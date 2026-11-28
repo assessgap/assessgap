@@ -119,12 +119,13 @@ if expect /sitemap.xml 200 application/xml; then
 fi
 
 if expect "/check/$pin" 200 text/html; then
-  label=$(grep -o 'aria-label="Your home \$[0-9.,]*/sq ft; Median \$[0-9.,]*/sq ft"' "$tmp/body" | head -1 || true)
+  # The chart's label starts with the two figures; a gap note may follow ("; the gap: …").
+  label=$(grep -o 'aria-label="Your home \$[0-9.,]*/sq ft; Median \$[0-9.,]*/sq ft[";]' "$tmp/body" | head -1 || true)
   if [ -z "$label" ]; then
     bad "/check/$pin: no \"Your home \$X/sq ft; Median \$Y/sq ft\" figures"
   else
     got=${label#aria-label=\"}
-    got=${got%\"}
+    got=${got%[\";]}
     want="$(sed -n 's/^ChartLabels.Subject = "\(.*\)"$/\1/p' "$golden"); $(sed -n 's/^ChartLabels.Median = "\(.*\)"$/\1/p' "$golden")"
     if [ "$got" = "$want" ]; then
       ok "/check/$pin: $got (matches $golden)"
