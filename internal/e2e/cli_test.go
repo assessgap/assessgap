@@ -96,7 +96,7 @@ func TestDatabaseFromEnvironment(t *testing.T) {
 	}
 }
 
-// TestBinaryMatchesGoldens runs every golden case through the built binary
+// TestBinaryMatchesGoldens runs every golden case through the command
 // and compares it with testdata/golden/check, as internal/golden does
 // in-process. The shipped program must say exactly what the goldens say.
 func TestBinaryMatchesGoldens(t *testing.T) {

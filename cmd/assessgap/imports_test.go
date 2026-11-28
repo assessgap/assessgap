@@ -46,7 +46,7 @@ var allowedImports = map[string][]string{
 		"internal/packet", "internal/refresh", "internal/search", "internal/store", "internal/web"},
 
 	// Test support, imported only from _test.go files. internal/e2e holds only
-	// tests (it runs the built binary) and a doc.go.
+	// tests (it runs the command as a subprocess) and a doc.go.
 	"internal/fixture": {"internal/ingest", "internal/store"},
 	"internal/golden":  nil,
 	"internal/e2e":     nil,

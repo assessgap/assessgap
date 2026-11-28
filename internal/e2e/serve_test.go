@@ -1,6 +1,7 @@
 package e2e
 
 import (
+	"context"
 	"database/sql"
 	"encoding/xml"
 	"io"
@@ -10,15 +11,14 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/assessgap/assessgap/internal/fixture"
 	"github.com/assessgap/assessgap/internal/store"
 )
 
 // noRedirect is a client that returns redirects instead of following them.
+// Each request's limit is the test's budget, set by fetch.
 var noRedirect = &http.Client{
-	Timeout:       30 * time.Second,
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 }
 
@@ -30,7 +30,9 @@ type response struct {
 
 func fetch(t *testing.T, method, u string, body io.Reader, hdr map[string]string) response {
 	t.Helper()
-	req, err := http.NewRequest(method, u, body)
+	ctx, cancel := context.WithTimeout(context.Background(), budget(t))
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, method, u, body)
 	if err != nil {
 		t.Fatal(err)
 	}
