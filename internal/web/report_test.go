@@ -45,7 +45,7 @@ func TestChartIdenticalValues(t *testing.T) {
 		{"narrow", narrowChart, 180, 3},
 	}
 	for _, tt := range tests {
-		ch := newChart(s, cs, nil, 25, tt.l)
+		ch := newChart(s, cs, nil, 25, 0, false, tt.l)
 		if ch.SubjectX != tt.x || ch.MedianX != tt.x || len(ch.Dots) != 20 || len(ch.Ticks) != tt.ticks {
 			t.Errorf("%s: subject x %v, median x %v, %d dots, %d ticks; want x %v, 20 dots, %d ticks",
 				tt.name, ch.SubjectX, ch.MedianX, len(ch.Dots), len(ch.Ticks), tt.x, tt.ticks)

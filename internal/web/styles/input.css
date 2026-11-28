@@ -2,8 +2,46 @@
 @source "../views";
 @source "../report.go";
 
+/* Space Grotesk (SIL OFL 1.1, static/fonts/OFL.txt), self-hosted: the CSP
+   allows no third-party fonts. Latin subset, 600 and 700 only. */
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/static/fonts/space-grotesk-latin-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/static/fonts/space-grotesk-latin-700.woff2") format("woff2");
+}
+
+/* Brand tokens (docs/brand/README.md). One rule: "gap" colors mark the gap
+   between a home's assessment and similar homes, and nothing else. Actions,
+   links and panels are ink. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-ink: #121417;
+  --color-ink-soft: #2a2e35; /* hover on ink */
+  --color-gap-mark: #f2611d; /* the mark's crossbar */
+  --color-gap: #e2561a; /* large text (24 px and up) and graphics */
+  --color-gap-text: #c2410c; /* small text in the gap color: 4.5:1 on white */
+  --color-gap-on-dark: #ff7a3d; /* on ink */
+  --color-gap-tint: #fff1ea; /* gap tile background */
+  --color-gap-tint-text: #9a3412; /* small text on the tint */
+}
+
+/* A faint blueprint grid behind the home hero: 1 px lines, 32 px cells. */
+.bg-blueprint {
+  background-image:
+    linear-gradient(to right, rgb(18 20 23 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(18 20 23 / 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 /* htmx: hide indicators until a request is in flight. */

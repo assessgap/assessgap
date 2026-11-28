@@ -48,7 +48,7 @@ func NotifyPage(s Site, result templ.Component) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<p class=\"mt-6\"><a href=\"/\" class=\"text-emerald-700 underline\">Back to AssessGap</a> · <a href=\"/townships\" class=\"text-emerald-700 underline\">Appeal dates by township</a></p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<p class=\"mt-6\"><a href=\"/\" class=\"text-ink underline\">Back to AssessGap</a> · <a href=\"/townships\" class=\"text-ink underline\">Appeal dates by township</a></p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

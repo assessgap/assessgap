@@ -11,14 +11,14 @@ templ Townships(s Site, x TownshipIndex) {
 		<div class="mx-auto max-w-3xl px-5 py-8 sm:py-10 space-y-8">
 			<header>
 				@breadcrumbs([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}}, true)
-				<h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-900 text-balance">Board of Review appeal dates by township</h1>
+				<h1 class="mt-2 font-display text-3xl font-bold tracking-tight text-ink text-balance sm:text-4xl">Board of Review appeal dates by township</h1>
 				<p class="mt-3 text-slate-600">
 					The Cook County Board of Review opens each of the county's 38 townships for appeals each session, for at least 30 days.
 					Pick your township for its dates, recent appeal outcomes and how to file on your own.
 				</p>
 				<p class="mt-2 text-sm text-slate-600">
 					From the Board's { fmt.Sprint(bor.SessionYear) } schedule, checked { x.ScheduleAsOf }.
-					<a href={ templ.SafeURL(bor.DatesURL) } rel="noopener" class="text-emerald-700 underline underline-offset-4">The Board's dates and deadlines →</a>
+					<a href={ templ.SafeURL(bor.DatesURL) } rel="noopener" class="text-ink underline underline-offset-4">The Board's dates and deadlines →</a>
 				</p>
 			</header>
 			<section aria-labelledby="az" class="rounded-2xl bg-white p-5 ring-1 ring-stone-200">
@@ -35,14 +35,14 @@ templ Townships(s Site, x TownshipIndex) {
 			<nav aria-label="Townships by appeal status" class="flex flex-wrap gap-x-5 text-sm">
 				for _, g := range x.Groups {
 					if len(g.Townships) > 0 {
-						<a href={ templ.SafeURL("#g-" + g.State) } class="inline-flex min-h-11 items-center text-emerald-700 underline underline-offset-4">{ g.Heading } ({ fmt.Sprint(len(g.Townships)) })</a>
+						<a href={ templ.SafeURL("#g-" + g.State) } class="inline-flex min-h-11 items-center text-ink underline underline-offset-4">{ g.Heading } ({ fmt.Sprint(len(g.Townships)) })</a>
 					}
 				}
 			</nav>
 			for _, g := range x.Groups {
 				if len(g.Townships) > 0 {
 					<section aria-labelledby={ "g-" + g.State }>
-						<h2 id={ "g-" + g.State } class="text-lg font-semibold text-slate-900">
+						<h2 id={ "g-" + g.State } class="font-display text-lg font-semibold text-ink">
 							{ g.Heading } <span class="font-normal text-slate-600">({ fmt.Sprint(len(g.Townships)) })</span>
 						</h2>
 						if g.State == "unscheduled" {
@@ -51,7 +51,7 @@ templ Townships(s Site, x TownshipIndex) {
 						<ul class="mt-3 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200 divide-y divide-stone-100">
 							for _, t := range g.Townships {
 								<li>
-									<a href={ templ.SafeURL("/townships/" + t.Slug) } class="flex flex-col gap-y-0.5 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-x-5 hover:bg-emerald-50 focus-visible:bg-emerald-50">
+									<a href={ templ.SafeURL("/townships/" + t.Slug) } class="flex flex-col gap-y-0.5 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-x-5 hover:bg-stone-100 focus-visible:bg-stone-100">
 										<span class="font-medium text-slate-900">{ t.Name }</span>
 										<span class="text-sm text-slate-600">{ t.Dates }</span>
 									</a>
@@ -69,7 +69,7 @@ templ Townships(s Site, x TownshipIndex) {
 templ townshipAZ(all []TownshipLink) {
 	<ul class="grid grid-cols-3 gap-x-2 text-sm sm:grid-cols-5 sm:gap-x-4">
 		for _, t := range all {
-			<li><a href={ templ.SafeURL("/townships/" + t.Slug) } class="flex min-h-11 items-center text-emerald-800 underline-offset-4 hover:underline sm:min-h-9">{ t.Name }</a></li>
+			<li><a href={ templ.SafeURL("/townships/" + t.Slug) } class="flex min-h-11 items-center text-ink underline-offset-4 hover:underline sm:min-h-9">{ t.Name }</a></li>
 		}
 	</ul>
 }
@@ -80,38 +80,38 @@ templ Township(s Site, t TownshipData) {
 		<div class="mx-auto max-w-3xl px-5 py-8 sm:py-10 space-y-8">
 			<header>
 				@breadcrumbs(TownshipCrumbs(t.Name, t.Slug), true)
-				<h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-900 text-balance">{ t.Name } Township property tax appeals</h1>
+				<h1 class="mt-2 font-display text-3xl font-bold tracking-tight text-ink text-balance sm:text-4xl">{ t.Name } Township property tax appeals</h1>
 				<p class="mt-2 text-slate-600">
 					Cook County Board of Review dates for { t.Name } Township, recent appeal outcomes, and how to file on your own.
-					<a href="/townships" class="whitespace-nowrap text-emerald-700 underline underline-offset-4">Not { t.Name }? All townships →</a>
+					<a href="/townships" class="whitespace-nowrap text-ink underline underline-offset-4">Not { t.Name }? All townships →</a>
 				</p>
 			</header>
 			@townshipWindow(t)
 			<section>
-				<h2 class="mb-3 text-lg font-semibold text-slate-900">Check a home in { t.Name }</h2>
+				<h2 class="mb-3 font-display text-lg font-semibold text-ink">Check a home in { t.Name }</h2>
 				@SearchBox("", false)
 			</section>
 			@fileSteps(t)
 			@townshipFacts(t)
 			if t.Window.State != "open" {
-				<section class="rounded-3xl bg-slate-900 p-6 sm:p-8 text-slate-100">
-					<h2 class="text-xl font-semibold text-white">
+				<section class="rounded-3xl bg-ink p-6 sm:p-8 text-stone-100">
+					<h2 class="font-display text-xl font-semibold text-white">
 						if t.Window.State == "closed" {
 							Get an email when { t.Name } opens again
 						} else {
 							Get an email when { t.Name } opens
 						}
 					</h2>
-					<p class="mt-2 text-slate-300">We'll write when the Board of Review opens { t.Name } Township for appeals.</p>
+					<p class="mt-2 text-stone-300">We'll write when the Board of Review opens { t.Name } Township for appeals.</p>
 					<div class="mt-4 max-w-lg">
 						@NotifyFormFor("", t.Slug, "township-opens", "")
 					</div>
 				</section>
 			}
 			<nav aria-label="Other townships" class="flex flex-wrap items-center justify-between gap-x-4 border-t border-stone-200 pt-4 text-sm">
-				<a href={ templ.SafeURL("/townships/" + t.Prev.Slug) } rel="prev" class="inline-flex min-h-11 items-center text-emerald-700 underline underline-offset-4">← { t.Prev.Name }</a>
-				<a href="/townships" class="inline-flex min-h-11 items-center font-medium text-emerald-700 underline underline-offset-4">All townships</a>
-				<a href={ templ.SafeURL("/townships/" + t.Next.Slug) } rel="next" class="inline-flex min-h-11 items-center text-emerald-700 underline underline-offset-4">{ t.Next.Name } →</a>
+				<a href={ templ.SafeURL("/townships/" + t.Prev.Slug) } rel="prev" class="inline-flex min-h-11 items-center text-ink underline underline-offset-4">← { t.Prev.Name }</a>
+				<a href="/townships" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">All townships</a>
+				<a href={ templ.SafeURL("/townships/" + t.Next.Slug) } rel="next" class="inline-flex min-h-11 items-center text-ink underline underline-offset-4">{ t.Next.Name } →</a>
 			</nav>
 		</div>
 	}
@@ -120,11 +120,10 @@ templ Township(s Site, t TownshipData) {
 templ townshipWindow(t TownshipData) {
 	{{ w := t.Window }}
 	<section aria-labelledby="window" class={ "rounded-2xl p-6 ring-1",
-		templ.KV("bg-emerald-50 ring-emerald-200 text-emerald-900", w.State == "open"),
-		templ.KV("bg-sky-50 ring-sky-200 text-sky-900", w.State == "upcoming" || w.State == "unscheduled"),
-		templ.KV("bg-stone-100 ring-stone-200 text-slate-700", w.State == "closed") }>
+		templ.KV("bg-ink ring-ink text-white", w.State != "closed"),
+		templ.KV("bg-stone-100 ring-stone-200 text-slate-800", w.State == "closed") }>
 		<h2 id="window" class="text-sm font-medium">Board of Review filing window, { fmt.Sprint(bor.SessionYear) } session</h2>
-		<p class="mt-1 text-2xl font-semibold tracking-tight">
+		<p class="mt-1 font-display text-2xl font-bold tracking-tight">
 			{ w.Label }
 			if w.DaysLeft != "" {
 				<span class="font-normal">· { w.DaysLeft }</span>
@@ -154,7 +153,7 @@ templ townshipWindow(t TownshipData) {
 
 templ townshipFacts(t TownshipData) {
 	<section class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-		<h2 class="text-lg font-semibold text-slate-900">{ t.Name } Township in the county data</h2>
+		<h2 class="font-display text-lg font-semibold text-ink">{ t.Name } Township in the county data</h2>
 		if t.Homes != "" {
 			<p class="mt-3 text-slate-700">
 				<strong class="font-semibold">{ t.Homes }</strong> parcels in classes 202–210, 234, 278 and 295, the single-family and
@@ -214,7 +213,7 @@ func townshipYears(t TownshipData) string {
 
 templ fileSteps(t TownshipData) {
 	<section id="file" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-		<h2 class="text-lg font-semibold text-slate-900">How to file on your own</h2>
+		<h2 class="font-display text-lg font-semibold text-ink">How to file on your own</h2>
 		<p class="mt-2 text-slate-600">
 			{ "Board Rule 1: individual taxpayers “may represent properties titled in their own names”, and “a person who is not an attorney may not represent a taxpayer before the Board of Review.”" }
 		</p>
@@ -226,8 +225,8 @@ templ fileSteps(t TownshipData) {
 			@fileStep("5", fmt.Sprintf("If you disagree with the decision, you can ask the Board for a re-review within %d days of the date on the decision letter, on one of the grounds in Board Rule 26 (no new arguments), or appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReviewDays, bor.PTABDays))
 		</ol>
 		<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-			<a href="/how-it-works" class="inline-flex min-h-11 items-center text-emerald-700 underline underline-offset-4">How AssessGap's comparison works</a>
-			<a href="https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md" rel="noopener" class="inline-flex min-h-11 items-center text-emerald-700 underline underline-offset-4">Our filing notes, with sources</a>
+			<a href="/how-it-works" class="inline-flex min-h-11 items-center text-ink underline underline-offset-4">How AssessGap's comparison works</a>
+			<a href="https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md" rel="noopener" class="inline-flex min-h-11 items-center text-ink underline underline-offset-4">Our filing notes, with sources</a>
 		</p>
 	</section>
 }
@@ -243,7 +242,7 @@ func evidenceStep(t TownshipData) string {
 // NotifyAlready answers a signup whose email (and PIN, if any) is already on
 // the list; nothing was stored.
 templ NotifyAlready() {
-	<div role="status" class="rounded-xl bg-emerald-500/10 p-4 ring-1 ring-emerald-500/40">
+	<div role="status" class="rounded-xl bg-stone-500/10 p-4 ring-1 ring-stone-400/40">
 		<p class="font-medium">This email is already on our list.</p>
 		<p class="text-sm opacity-80">Nothing changed. For now we keep one signup per email address, so a second township isn't added.</p>
 	</div>
@@ -251,7 +250,7 @@ templ NotifyAlready() {
 
 templ fileStep(n, text string) {
 	<li class="flex gap-3">
-		<span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-800">{ n }</span>
+		<span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">{ n }</span>
 		<span>{ text }</span>
 	</li>
 }

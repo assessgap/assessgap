@@ -13,12 +13,12 @@ templ Layout(s Site, title, desc string) {
 				<meta name="robots" content="noindex, nofollow"/>
 			}
 			<meta name="htmx-config" content='{"includeIndicatorStyles":false}'/>
-			<link rel="icon" href="/static/favicon.svg" type="image/svg+xml"/>
+			<link rel="icon" href={ s.Favicon } type="image/svg+xml"/>
 			<link rel="stylesheet" href={ s.CSS }/>
 			<script src="/static/htmx.min.js" defer></script>
 		</head>
 		<body class="min-h-full flex flex-col bg-stone-50 text-slate-800 antialiased">
-			<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-medium focus:text-slate-900 focus:ring-2 focus:ring-emerald-700">Skip to content</a>
+			<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-medium focus:text-slate-900 focus:ring-2 focus:ring-ink">Skip to content</a>
 			@siteHeader(shareFrom(ctx).Path)
 			<main id="main" tabindex="-1" class="flex-1 outline-hidden">
 				{ children... }
@@ -36,7 +36,7 @@ templ SearchBox(q string, autofocus bool) {
 templ searchForm(q string, autofocus bool, label string) {
 	<form action="/search" method="get" class="relative" role="search">
 		<label for="q" class="mb-2 block text-sm font-medium text-slate-700">{ label }</label>
-		<div class="flex rounded-2xl bg-white shadow-sm ring-1 ring-stone-300 focus-within:ring-2 focus-within:ring-emerald-700">
+		<div class="flex rounded-2xl bg-white shadow-sm ring-1 ring-stone-300 focus-within:ring-2 focus-within:ring-ink">
 			<input
 				id="q"
 				name="q"
@@ -53,7 +53,7 @@ templ searchForm(q string, autofocus bool, label string) {
 				hx-target="#results"
 				hx-sync="this:replace"
 			/>
-			<button type="submit" class="m-1.5 min-w-11 rounded-xl bg-emerald-700 px-5 font-medium text-white hover:bg-emerald-800">
+			<button type="submit" class="m-1.5 min-w-11 rounded-xl bg-ink px-5 font-medium text-white hover:bg-ink-soft">
 				Check
 			</button>
 		</div>
@@ -67,7 +67,7 @@ templ SearchResults(q string, ms []Match) {
 		<ul class="overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-stone-200 divide-y divide-stone-100 text-left">
 			for _, m := range ms {
 				<li class="flex flex-col sm:flex-row sm:items-stretch">
-					<a href={ templ.SafeURL("/check/" + m.PIN) } class="block flex-1 px-5 py-3 hover:bg-emerald-50 focus-visible:bg-emerald-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700">
+					<a href={ templ.SafeURL("/check/" + m.PIN) } class="block flex-1 px-5 py-3 hover:bg-stone-100 focus-visible:bg-stone-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink">
 						<span class="block">
 							<span class="font-medium text-slate-900">{ m.Address }</span>
 							{ " " }
@@ -76,7 +76,7 @@ templ SearchResults(q string, ms []Match) {
 						<span class="block text-xs text-slate-500">{ m.Kind } · { m.PINFmt }</span>
 					</a>
 					if m.TownshipURL != "" {
-						<a href={ templ.SafeURL(m.TownshipURL) } class="flex min-h-11 shrink-0 items-center px-5 pb-2 text-sm text-emerald-800 underline underline-offset-4 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700 sm:pb-0">{ m.Township } Township dates →</a>
+						<a href={ templ.SafeURL(m.TownshipURL) } class="flex min-h-11 shrink-0 items-center px-5 pb-2 text-sm text-ink underline underline-offset-4 hover:bg-stone-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink sm:pb-0">{ m.Township } Township dates →</a>
 					}
 				</li>
 			}
@@ -91,7 +91,7 @@ templ SearchResults(q string, ms []Match) {
 templ SearchPage(s Site, q string, ms []Match) {
 	@Layout(s, "Search · AssessGap", "Find your Cook County home.") {
 		<section class="mx-auto max-w-2xl px-5 py-10 sm:py-14">
-			<h1 class="text-2xl font-semibold tracking-tight text-slate-900 mb-6">Find your home</h1>
+			<h1 class="font-display text-2xl font-semibold tracking-tight text-ink mb-6">Find your home</h1>
 			@SearchBox(q, false)
 			<div class="mt-16">
 				@SearchResults(q, ms)
@@ -104,7 +104,7 @@ templ SearchPage(s Site, q string, ms []Match) {
 templ NotFound(s Site) {
 	@Layout(s, "Not found · AssessGap", "") {
 		<section class="mx-auto max-w-2xl px-5 py-14 sm:py-24">
-			<h1 class="text-2xl font-semibold tracking-tight text-slate-900">We couldn't find that page or PIN</h1>
+			<h1 class="font-display text-2xl font-semibold tracking-tight text-ink">We couldn't find that page or PIN</h1>
 			<p class="mt-3 text-slate-600">Search for your home by address or PIN, or go to one of the pages below.</p>
 			<div class="mt-8">
 				@SearchBox("", false)
@@ -120,10 +120,10 @@ templ NotFoundTownship(s Site, all []TownshipLink) {
 	@Layout(s, "Township not found · AssessGap", "") {
 		<section class="mx-auto max-w-3xl px-5 py-10 sm:py-14">
 			@breadcrumbs([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}, {Name: "Not found"}}, false)
-			<h1 class="mt-3 text-2xl font-semibold tracking-tight text-slate-900">We couldn't find that township</h1>
+			<h1 class="mt-3 font-display text-2xl font-semibold tracking-tight text-ink">We couldn't find that township</h1>
 			<p class="mt-3 text-slate-600">
 				Cook County has 38 townships. Pick yours below, or see
-				<a href="/townships" class="text-emerald-700 underline underline-offset-4">all townships and their appeal dates</a>.
+				<a href="/townships" class="text-ink underline underline-offset-4">all townships and their appeal dates</a>.
 			</p>
 			<div class="mt-6">
 				@townshipAZ(all)
@@ -134,7 +134,7 @@ templ NotFoundTownship(s Site, all []TownshipLink) {
 
 // pageLinks are the way onward from a page that has nothing else to offer.
 templ pageLinks() {
-	<ul class="mt-8 flex flex-wrap gap-x-6 text-emerald-700">
+	<ul class="mt-8 flex flex-wrap gap-x-6 text-ink">
 		<li><a href="/" class="inline-flex min-h-11 items-center underline underline-offset-4">Home page</a></li>
 		<li><a href="/townships" class="inline-flex min-h-11 items-center underline underline-offset-4">Appeal dates by township</a></li>
 		<li><a href="/how-it-works" class="inline-flex min-h-11 items-center underline underline-offset-4">How it works</a></li>
@@ -144,10 +144,10 @@ templ pageLinks() {
 templ Error(s Site) {
 	@Layout(s, "Something went wrong · AssessGap", "") {
 		<section class="mx-auto max-w-2xl px-5 py-14 sm:py-24">
-			<h1 class="text-2xl font-semibold tracking-tight text-slate-900">Something went wrong on our end</h1>
+			<h1 class="font-display text-2xl font-semibold tracking-tight text-ink">Something went wrong on our end</h1>
 			<p class="mt-3 text-slate-600">
 				Please try again in a minute. If it keeps happening, email
-				<a href="mailto:support@assessgap.com" class="text-emerald-700 underline underline-offset-4">support@assessgap.com</a>.
+				<a href="mailto:support@assessgap.com" class="text-ink underline underline-offset-4">support@assessgap.com</a>.
 			</p>
 			@pageLinks()
 		</section>

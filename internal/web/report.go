@@ -68,8 +68,11 @@ func toView(r *comps.Report) views.ReportData {
 	for _, sa := range r.Sales {
 		v.Sales = append(v.Sales, views.SaleRow{Date: shortDate(sa.Date), Price: format.Money(sa.Price)})
 	}
-	v.Chart = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, wideChart)
-	v.ChartNarrow = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, narrowChart)
+	// The chart measures the gap only when the home is assessed above similar
+	// homes by more than "in line": the gap color marks that and nothing else.
+	gap := !st.TooFewToCompare() && !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
+	v.Chart = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, wideChart)
+	v.ChartNarrow = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
 	return v
 }
 
@@ -141,14 +144,17 @@ func stageLabel(r *comps.Report) string {
 // Chart layouts. The wide one is shown from the sm breakpoint up; the narrow
 // one is drawn at phone scale so dots and labels stay legible.
 var (
-	wideChart   = views.ChartLayout{W: 1000, H: 140, Left: 40, Right: 960, Base: 104, Top: 30, DotR: 6, RowGap: 13, Font: 20, Ticks: 5}
-	narrowChart = views.ChartLayout{W: 360, H: 160, Left: 16, Right: 344, Base: 118, Top: 34, DotR: 5, RowGap: 11, Font: 12, Ticks: 3}
+	wideChart   = views.ChartLayout{W: 1000, H: 178, Left: 40, Right: 960, Base: 136, Top: 58, DotR: 6, RowGap: 13, Font: 20, Ticks: 5}
+	narrowChart = views.ChartLayout{W: 360, H: 186, Left: 16, Right: 344, Base: 140, Top: 50, DotR: 5, RowGap: 11, Font: 12, Ticks: 3}
 )
 
 // chartRows dots can stack at one x; beyond that they overlap in the top row.
 const chartRows = 5
 
-func newChart(s comps.Home, cs []comps.Comp, ev []comps.Comp, median float64, l views.ChartLayout) views.Chart {
+// newChart draws the strip chart. With gap set, a measuring bracket spans the
+// median to the home, labeled with pct (the share above or below the median,
+// as the headline states it) and the difference per square foot.
+func newChart(s comps.Home, cs []comps.Comp, ev []comps.Comp, median, pct float64, gap bool, l views.ChartLayout) views.Chart {
 	lo, hi := s.BldgAVPerSF, s.BldgAVPerSF
 	for _, c := range cs {
 		lo, hi = math.Min(lo, c.BldgAVPerSF), math.Max(hi, c.BldgAVPerSF)
@@ -179,6 +185,10 @@ func newChart(s comps.Home, cs []comps.Comp, ev []comps.Comp, median float64, l 
 	case mx > l.Left+(l.Right-l.Left)*0.8:
 		ch.MedAnchor = "end"
 	}
+	ch.MedLblX, ch.MedLblY = ch.MedianX, l.Top-l.Font*0.6
+	if gap {
+		placeGap(&ch, s.BldgAVPerSF-median, pct)
+	}
 	// Stack dots that would overlap into rows so each stays visible.
 	minDX := l.DotR * 2.3
 	for _, c := range cs {
@@ -198,6 +208,37 @@ func newChart(s comps.Home, cs []comps.Comp, ev []comps.Comp, median float64, l 
 		ch.Ticks = append(ch.Ticks, views.Tick{X: x(t), Label: perSFShort(t)})
 	}
 	return ch
+}
+
+// placeGap adds the bracket and its label above the plot, and moves the
+// median label beside the median line on the side away from the home, or under
+// the bracket when there's no room there. Label widths are estimated from the
+// font size, which is close enough for these short labels.
+func placeGap(ch *views.Chart, diff, pct float64) {
+	l := ch.L
+	sign := "+"
+	if pct < 0 {
+		sign = "−"
+	}
+	ch.Gap = true
+	ch.GapLbl = sign + format.Pct(math.Abs(pct)) + " · " + format.PerSF(math.Abs(diff)) + " per sq ft"
+	width := func(s string) float64 { return float64(len([]rune(s))) * l.Font * 0.55 }
+	lo, hi := math.Min(ch.MedianX, ch.SubjectX), math.Max(ch.MedianX, ch.SubjectX)
+	gw := width(ch.GapLbl)
+	ch.GapLblX = math.Min(math.Max((lo+hi)/2, l.Left+gw/2), l.Right-gw/2)
+	pad := l.Font * 0.5
+	mw := width(ch.MedLbl)
+	if ch.SubjectX >= ch.MedianX { // label to the left of the median line
+		ch.MedLblX, ch.MedAnchor = ch.MedianX-pad, "end"
+		if ch.MedLblX-mw < 0 || ch.MedLblX > ch.GapLblX-gw/2-pad {
+			ch.MedLblX, ch.MedLblY, ch.MedAnchor = ch.MedianX+pad, l.Top+l.Font*1.2, "start"
+		}
+	} else {
+		ch.MedLblX, ch.MedAnchor = ch.MedianX+pad, "start"
+		if ch.MedLblX+mw > l.W || ch.MedLblX < ch.GapLblX+gw/2+pad {
+			ch.MedLblX, ch.MedLblY, ch.MedAnchor = ch.MedianX-pad, l.Top+l.Font*1.2, "end"
+		}
+	}
 }
 
 func occupied(ds []views.Dot, x, y, minDX float64) bool {

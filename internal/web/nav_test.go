@@ -197,7 +197,7 @@ func TestTownshipWayfinding(t *testing.T) {
 	if status != 404 {
 		t.Errorf("unknown township: status %d", status)
 	}
-	if !strings.Contains(string(body), `<a href="/townships" class="text-emerald-700`) || len(links(body)) != 38 {
+	if !strings.Contains(string(body), `<a href="/townships" class="text-ink`) || len(links(body)) != 38 {
 		t.Errorf("township 404 should link /townships and all 38 townships (links %d)", len(links(body)))
 	}
 	status, _, body = get(t, ts.URL+"/no-such-page")

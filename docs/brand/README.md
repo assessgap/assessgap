@@ -1,6 +1,6 @@
 # AssessGap brand: the measuring A
 
-Status: **direction chosen, gap color still open (blue or orange).** Nothing in the app has changed yet. This folder is the handoff for whoever implements it: what was explored, what was picked, the exact specs, the assets and the mocks.
+Status: **implemented, orange.** The owner picked orange on 2026-11-28; the blue assets were removed. This folder records what was explored, what was picked, the exact specs, the assets and the mocks. The site's tokens live in `internal/web/styles/input.css`, the mark and wordmark in `internal/web/views/nav.templ` (`brandMark`, `wordmark`), and the preview image is drawn by `tools/ogimage`.
 
 The working canvas, with every artboard, is at https://claude.ai/artifact/3iLHC9jENjzFWHmMWUpZCb (private to the owner). Everything needed to implement is copied here.
 
@@ -63,7 +63,7 @@ Everything else is graphite: buttons, links, the township panel, the filing-wind
 - **Blue** is calm and factual ("here's the measurement") and needs one shade everywhere. But blue is also the web's default link/button color, so the gap reads less like a finding.
 - **Orange** is warmer and lands harder next to graphite, and it stands out among civic and fintech brands, most of which are blue. It needs the two shades above (bright for large, dark for small text). Risk: it can read as alarm.
 
-The designer's lean is orange. **The owner decides before implementation starts.** The implementer uses only the column picked and deletes the other asset folder.
+**Decision: orange** (owner, 2026-11-28). The blue column is kept above for the record.
 
 ## Mocks
 
@@ -91,3 +91,11 @@ The mocks reuse the real copy and structure from `home.templ` and `report.templ`
 - **No verdict labels.** An early mock had a "Strong case" badge; it was removed. `internal/golden/compliance_test.go` bans it.
 - **Privacy.** No third-party fonts, scripts or images. Everything is served from `/static`.
 - **Accessibility.** Small text in the gap color uses `gap-text`; the brackets are decorative (`aria-hidden`), and the meaning is always in the text too.
+
+## As implemented (differences from the mocks)
+
+- **The gap color appears only when a home is assessed above similar homes by more than "in line".** A home below the median, in line with it, or with too few similar homes gets no orange headline word and no bracket on its chart. The mocks only show the above case; orange on "30% below" would mark the wrong thing.
+- **The report's numbers row** keeps the current three cards (assessed value, value at the median rate, difference); the "Difference" card is the tinted gap tile. The mock's four-tile row and the gap column in the comparison table would add new figures, so they're left for a separate change.
+- **The filing-window banner** is ink while a township is open or upcoming, and light gray once it has closed.
+- **Fonts:** Space Grotesk 600/700, Latin subset, self-hosted (`internal/web/static/fonts/`, about 26 KB together, cached for a year). Every use goes through the `font-display` utility, so switching to a system font is a one-line change to `--font-display` in `input.css`.
+- **The favicon URL carries a content hash** (`/static/favicon.svg?v=…`), because everything under `/static` is cached for a year.

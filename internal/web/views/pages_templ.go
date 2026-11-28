@@ -128,7 +128,7 @@ func NotifyFormFor(pin, township, reason, errMsg string) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, " class=\"min-h-11 min-w-0 flex-1 rounded-xl bg-white px-4 py-2.5 text-slate-900 ring-1 ring-stone-300 outline-hidden focus:ring-2 focus:ring-emerald-500\"> <button type=\"submit\" class=\"min-h-11 rounded-xl bg-emerald-400 px-4 font-medium text-slate-950 ring-1 ring-emerald-600/40 hover:bg-emerald-300\">Notify me</button></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, " class=\"min-h-11 min-w-0 flex-1 rounded-xl bg-white px-4 py-2.5 text-slate-900 ring-1 ring-stone-300 outline-hidden focus:outline-2 focus:outline-offset-2 focus:outline-stone-400\"> <button type=\"submit\" class=\"min-h-11 rounded-lg bg-white px-4 font-medium text-ink ring-1 ring-stone-300 hover:bg-stone-200\">Notify me</button></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -176,7 +176,7 @@ func NotifyThanks() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<div role=\"status\" class=\"rounded-xl bg-emerald-500/10 p-4 ring-1 ring-emerald-500/40\"><p class=\"font-medium\">You're on the list.</p><p class=\"text-sm opacity-80\">We'll email you when your township opens at the Board of Review.</p></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<div role=\"status\" class=\"rounded-xl bg-stone-500/10 p-4 ring-1 ring-stone-400/40\"><p class=\"font-medium\">You're on the list.</p><p class=\"text-sm opacity-80\">We'll email you when your township opens at the Board of Review.</p></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -214,7 +214,7 @@ func prose(s Site, title, desc string) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<article class=\"mx-auto max-w-2xl px-5 py-8 sm:py-14 space-y-4 text-slate-700 leading-relaxed [&_h1]:text-3xl [&_h1]:font-semibold [&_h1]:tracking-tight [&_h1]:text-slate-900 [&_h2]:pt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-slate-900 [&_a]:text-emerald-700 [&_a]:underline [&_a]:underline-offset-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<article class=\"mx-auto max-w-2xl px-5 py-8 sm:py-14 space-y-4 text-slate-700 leading-relaxed [&_h1]:font-display [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:tracking-tight [&_h1]:text-ink [&_h2]:pt-4 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-ink [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -3,56 +3,109 @@ package views
 templ Home(s Site) {
 	@Layout(s, "AssessGap — Is your Cook County assessment higher than your neighbors'?",
 		"A free check that compares your home's assessed value with similar homes nearby, using public Cook County data.") {
-		<section id="check" class="relative overflow-visible">
-			<div class="absolute inset-x-0 top-0 -z-10 h-[32rem] bg-gradient-to-b from-emerald-50 to-transparent"></div>
-			<div class="mx-auto max-w-3xl px-5 pt-8 pb-12 sm:pt-20 sm:pb-16 text-center">
-				<p class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm text-emerald-800 ring-1 ring-emerald-200">
-					<span class="size-1.5 rounded-full bg-emerald-600"></span>
-					Free · Cook County homes · No sign-up
-				</p>
-				<h1 class="mt-5 sm:mt-6 text-3xl sm:text-5xl font-semibold tracking-tight text-slate-900 text-balance">
-					Is your home assessed higher than similar homes nearby?
-				</h1>
-				<p class="mt-4 sm:mt-5 sm:text-lg text-slate-600 text-pretty">
-					We compare your building's assessed value per square foot with similar homes in your Assessor neighborhood
-					and show you the numbers, so you can decide whether an appeal is worth your time.
-				</p>
-				<div class="mt-6 sm:mt-10 text-left">
-					@SearchBox("", true)
+		<section id="check" class="relative overflow-visible border-b border-stone-200 bg-white">
+			<div class="bg-blueprint absolute inset-0" aria-hidden="true"></div>
+			<div class="relative mx-auto grid max-w-5xl gap-10 px-5 pt-8 pb-12 sm:pt-16 sm:pb-16 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+				<div>
+					<p class="flex items-center gap-3 text-xs font-medium tracking-wide text-slate-700 uppercase">
+						<span class="h-px w-5 bg-ink" aria-hidden="true"></span>
+						Free · Cook County homes · No sign-up
+					</p>
+					<h1 class="mt-5 font-display text-4xl font-bold tracking-tight text-ink text-balance sm:text-5xl">
+						Is your home assessed
+						{ " " }
+						@gapWord("higher")
+						{ " " }
+						than similar homes nearby?
+					</h1>
+					<p class="mt-5 text-slate-700 text-pretty sm:text-lg">
+						We compare your building's assessed value per square foot with similar homes in your Assessor neighborhood
+						and show you the numbers, so you can decide whether an appeal is worth your time.
+					</p>
+					<div class="mt-7 text-left">
+						@SearchBox("", true)
+					</div>
+					<p class="mt-3 text-sm">
+						<a href="/townships" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">Appeal dates for all 38 townships →</a>
+					</p>
 				</div>
-				<p class="mt-4 text-left text-sm sm:text-center">
-					<a href="/townships" class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline underline-offset-4">Appeal dates for all 38 townships →</a>
-				</p>
+				@sampleChart()
 			</div>
 		</section>
-		<section class="mx-auto max-w-5xl px-5 pb-16" aria-label="Board of Review facts">
-			<div class="grid gap-4 sm:grid-cols-3">
+		<section class="mx-auto max-w-5xl px-5 py-12 sm:py-16" aria-label="Board of Review facts">
+			<div class="grid overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200 sm:grid-cols-3 divide-y divide-stone-200 sm:divide-x sm:divide-y-0">
 				@stat(s.WinRate(), "of homeowners who appealed on their own at the Board of Review got a reduction", s.Years())
 				@stat(s.AppealsShort(), "self-filed residential appeals in the data we analyzed", "Board of Review, "+s.Years())
 				@stat("Free", "to file at the Board of Review. You don't need a lawyer or a service to appeal.", "")
 			</div>
 			<p class="mt-3 text-sm text-slate-600">These are outcomes for people who chose to appeal; they are not a prediction for any one home.</p>
+			<div class="mt-6 flex flex-col gap-4 rounded-2xl bg-ink px-6 py-6 text-white sm:flex-row sm:items-center sm:justify-between">
+				<div>
+					<h2 class="font-display text-xl font-semibold">Find your township</h2>
+					<p class="mt-1 text-stone-300">Board of Review appeal dates for all 38 Cook County townships, where the Board has posted them.</p>
+				</div>
+				<a href="/townships" class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200">Appeal dates by township →</a>
+			</div>
 		</section>
-		<section class="border-y border-stone-200 bg-white" aria-labelledby="steps">
+		<section class="border-y border-stone-200 bg-stone-100" aria-labelledby="steps">
 			<div class="mx-auto max-w-5xl px-5 py-12 sm:py-16">
 				<h2 id="steps" class="sr-only">How it works</h2>
-				<div class="grid gap-8 sm:gap-10 sm:grid-cols-3">
-					@step("1", "Find your home", "Search by address or PIN. We pull your home's details and assessed value from public Assessor data.")
-					@step("2", "See how you compare", "We find similar homes nearby in your neighborhood (size, age, style) and compare the building's assessed value per square foot.")
-					@step("3", "Decide and file yourself", "You can appeal at the Board of Review for free. We show you the similar homes assessed lower than yours, so you can decide.")
+				<div class="grid gap-10 sm:grid-cols-3">
+					@step("01", "Find your home", "Search by address or PIN. We pull your home's details and assessed value from public Assessor data.", false)
+					@step("02", "See how you compare", "We find similar homes nearby in your neighborhood (size, age, style) and compare the building's assessed value per square foot.", false)
+					@step("03", "Decide and file yourself", "You can appeal at the Board of Review for free. We show you the similar homes assessed lower than yours, so you can decide.", true)
 				</div>
 				<p class="mt-8 flex flex-wrap gap-x-6 text-sm">
-					<a href="/how-it-works" class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline underline-offset-4">How the comparison works →</a>
-					<a href="/how-it-works#faq" class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline underline-offset-4">Common questions →</a>
+					<a href="/how-it-works" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">How the comparison works →</a>
+					<a href="/how-it-works#faq" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">Common questions →</a>
 				</p>
 			</div>
 		</section>
 	}
 }
 
+// gapWord is a word in the gap color with the measuring bracket under it, for
+// large headlines. The bracket is decoration; the word carries the meaning.
+templ gapWord(w string) {
+	<span class="relative inline-block whitespace-nowrap text-gap">
+		{ w }
+		<svg class="absolute inset-x-0 -bottom-2.5 h-3 w-full overflow-visible" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+			<path d="M1 6 H99 M1 1 V11 M99 1 V11" fill="none" class="stroke-gap" stroke-width="3" vector-effect="non-scaling-stroke"></path>
+		</svg>
+	</span>
+}
+
+// sampleChart illustrates the comparison with made-up dots. It is labeled as
+// a sample and shows no real home's figures.
+templ sampleChart() {
+	<figure class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200 sm:p-6">
+		<figcaption class="flex items-baseline justify-between gap-3 text-sm">
+			<span class="font-semibold text-ink">Building assessment per sq ft</span>
+			<span class="text-slate-600">Sample neighborhood</span>
+		</figcaption>
+		<svg viewBox="0 0 360 150" class="mt-3 h-auto w-full" role="img" aria-label="Illustration: one home's building is assessed above the median of similar homes; the distance between them is the gap.">
+			<line x1="0" x2="360" y1="118" y2="118" class="stroke-stone-300" stroke-width="1"></line>
+			for _, x := range []int{22, 44, 62, 76, 90, 100, 110, 128, 142, 152, 162, 174, 186, 200, 274, 300} {
+				<circle cx={ px(float64(x)) } cy="110" r="5" class="fill-slate-400"></circle>
+			}
+			for _, x := range []int{120, 134, 148} {
+				<circle cx={ px(float64(x)) } cy="97" r="5" class="fill-slate-400"></circle>
+			}
+			<line x1="137" x2="137" y1="34" y2="118" class="stroke-slate-500" stroke-width="1" stroke-dasharray="3 3"></line>
+			<line x1="252" x2="252" y1="34" y2="118" class="stroke-gap" stroke-width="1" stroke-dasharray="3 3"></line>
+			<path d="M137 34 H252 M137 28 V40 M252 28 V40" fill="none" class="stroke-gap" stroke-width="2" stroke-linecap="round"></path>
+			<text x="194.5" y="20" text-anchor="middle" font-size="12" font-weight="700" class="fill-gap-text">+18%</text>
+			<circle cx="252" cy="106" r="11" class="fill-white stroke-ink" stroke-width="2"></circle>
+			<circle cx="252" cy="106" r="7" class="fill-ink"></circle>
+			<text x="137" y="138" text-anchor="middle" font-size="11" class="fill-slate-600">Median</text>
+			<text x="252" y="138" text-anchor="middle" font-size="11" font-weight="600" class="fill-ink">Your home</text>
+		</svg>
+	</figure>
+}
+
 templ stat(big, label, foot string) {
-	<div class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-		<p class="text-4xl font-semibold tracking-tight text-emerald-700">{ big }</p>
+	<div class="p-6">
+		<p class="font-display text-4xl font-bold tracking-tight text-ink">{ big }</p>
 		<p class="mt-2 text-slate-700">{ label }</p>
 		if foot != "" {
 			<p class="mt-2 text-xs text-slate-600">{ foot }</p>
@@ -60,10 +113,16 @@ templ stat(big, label, foot string) {
 	</div>
 }
 
-templ step(n, title, body string) {
+// step is one of the three steps. The last one, deciding, is where the gap
+// matters, so its rule and number take the gap color.
+templ step(n, title, body string, gap bool) {
 	<div>
-		<span class="inline-flex size-8 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-800">{ n }</span>
-		<h3 class="mt-4 font-semibold text-slate-900">{ title }</h3>
+		<div class="flex items-center gap-3" aria-hidden="true">
+			<span class={ "font-display text-sm font-bold", templ.KV("text-gap-text", gap), templ.KV("text-ink", !gap) }>{ n }</span>
+			<span class={ "h-px flex-1", templ.KV("bg-gap", gap), templ.KV("bg-slate-400", !gap) }></span>
+			<span class={ "h-2.5 w-px", templ.KV("bg-gap", gap), templ.KV("bg-slate-400", !gap) }></span>
+		</div>
+		<h3 class="mt-4 font-display text-lg font-semibold text-ink"><span class="sr-only">Step { n }: </span>{ title }</h3>
 		<p class="mt-2 text-slate-600">{ body }</p>
 	</div>
 }

@@ -48,7 +48,8 @@ type Server struct {
 // New prepares a server. It reads a few site-wide numbers once at startup.
 func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.New(cook)}
-	s.site = views.Site{Dev: dev, CSS: "/static/app.css?v=" + fileHash("static/app.css")}
+	s.site = views.Site{Dev: dev, CSS: "/static/app.css?v=" + fileHash("static/app.css"),
+		Favicon: "/static/favicon.svg?v=" + fileHash("static/favicon.svg")}
 	err := cook.QueryRow(`
 		SELECT SUM(n_decrease) * 1.0 / SUM(n_appeals), SUM(n_appeals), MIN(first_year), MAX(last_year)
 		FROM nbhd_bor_stats WHERE pro_se = 1`).
