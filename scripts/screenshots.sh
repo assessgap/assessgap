@@ -24,7 +24,9 @@
 #
 # Headless Chrome's own --window-size can't go below 500 px, so this drives
 # Chrome through its DevTools protocol on a pipe (bash and Chrome only).
-# Environment: SUFFIX (e.g. -before); CHROME, the browser binary (default
+# Environment: SUFFIX (e.g. -before); TYPE, text to type into the page's
+# search box (#q) before capturing, to show the suggestions dropdown (waits for
+# its results); CHROME, the browser binary (default
 # Google Chrome on macOS, else google-chrome, chromium or chromium-browser).
 # Never commit the images to a code branch; see "Visual proof" in
 # CONTRIBUTING.md.
@@ -176,6 +178,14 @@ shoot() {
 			while (walk.nextNode()) { const t = walk.currentNode, v = t.nodeValue.replace(re, hide); if (v !== t.nodeValue) t.nodeValue = v; }
 			document.querySelectorAll('input').forEach(i => { i.value = i.value.replace(re, hide); });
 			document.title = document.title.replace(re, hide); return 1; })()" >/dev/null
+	fi
+	if [ -n "${TYPE:-}" ]; then
+		local typed=${TYPE//\\/\\\\}
+		typed=${typed//\'/\\\'}
+		eval_js "new Promise(done => { const q = document.querySelector('#q'), out = document.querySelector('#results');
+			if (!q || !out) return done(0); q.focus(); q.value = '$typed'; q.dispatchEvent(new Event('input', {bubbles: true}));
+			const t0 = Date.now(), poll = () => out.children.length || Date.now() - t0 > 5000 ? setTimeout(() => done(1), 150) : setTimeout(poll, 50); poll(); })" |
+			grep -q 1 || echo "warning: no search box on $url" >&2
 	fi
 	if [ -n "$selector" ]; then
 		selector=${selector//\'/\\\'}
