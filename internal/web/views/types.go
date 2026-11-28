@@ -8,6 +8,7 @@ import "fmt"
 type Site struct {
 	Dev          bool
 	CSS          string // stylesheet URL with cache-busting hash
+	Favicon      string // favicon URL, hashed the same way (/static is cached forever)
 	ProSeWinRate float64
 	ProSeAppeals int
 	FirstYear    int
@@ -94,6 +95,13 @@ type Chart struct {
 	Ticks              []Tick
 	SubjectLbl, MedLbl string
 	MedAnchor          string // text-anchor for the median label
+	MedLblX, MedLblY   float64
+
+	// The gap: a bracket from the median to the home, drawn only when the
+	// report states a gap.
+	Gap     bool
+	GapLbl  string // "+19% · $3.06 per sq ft"
+	GapLblX float64
 }
 
 type Dot struct {

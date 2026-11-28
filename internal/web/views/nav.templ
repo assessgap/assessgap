@@ -5,9 +5,9 @@ package views
 templ siteHeader(path string) {
 	<header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
 		<div class="relative mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-5">
-			<a href="/" class="-ml-1 flex h-11 shrink-0 items-center gap-2 rounded-lg px-1 font-semibold tracking-tight text-slate-900">
-				<span class="inline-flex size-7 items-center justify-center rounded-lg bg-emerald-700 text-sm text-white" aria-hidden="true">AG</span>
-				AssessGap
+			<a href="/" class="-ml-1 flex h-11 shrink-0 items-center gap-2 rounded-lg px-1">
+				@brandMark(false, "size-7")
+				@wordmark(false, "text-xl")
 			</a>
 			<nav aria-label="Main" class="hidden items-center gap-1 text-sm sm:flex">
 				for _, l := range navLinks {
@@ -18,7 +18,7 @@ templ siteHeader(path string) {
 							if cur != "" {
 								aria-current={ cur }
 							}
-							class="order-last ml-2 inline-flex h-10 items-center rounded-full bg-slate-900 px-4 font-medium text-white hover:bg-slate-700"
+							class="order-last ml-2 inline-flex h-10 items-center rounded-lg bg-ink px-4 font-medium text-white hover:bg-ink-soft"
 						>{ l.Label }</a>
 					} else {
 						<a
@@ -26,8 +26,8 @@ templ siteHeader(path string) {
 							if cur != "" {
 								aria-current={ cur }
 							}
-							class={ "inline-flex h-10 items-center rounded-lg px-3 hover:bg-stone-100 hover:text-slate-900",
-								templ.KV("font-semibold text-slate-900 underline decoration-emerald-600 decoration-2 underline-offset-8", cur != ""),
+							class={ "inline-flex h-10 items-center rounded-lg px-3 hover:bg-stone-100 hover:text-ink",
+								templ.KV("font-semibold text-ink underline decoration-ink decoration-2 underline-offset-8", cur != ""),
 								templ.KV("text-slate-600", cur == "") }
 						>{ l.Label }</a>
 					}
@@ -49,7 +49,7 @@ templ siteHeader(path string) {
 										aria-current={ cur }
 									}
 									class={ "flex min-h-12 items-center justify-between text-base",
-										templ.KV("font-semibold text-emerald-800", cur != ""),
+										templ.KV("font-semibold text-ink underline decoration-2 underline-offset-4", cur != ""),
 										templ.KV("text-slate-800", cur == "") }
 								>
 									{ l.Label }
@@ -65,32 +65,53 @@ templ siteHeader(path string) {
 }
 
 templ siteFooter() {
-	<footer class="border-t border-stone-200 bg-white">
-		<div class="mx-auto grid max-w-5xl grid-cols-2 gap-x-6 gap-y-6 px-5 py-8 text-sm text-slate-600 sm:grid-cols-4">
-			<nav aria-labelledby="footer-site">
-				<h2 id="footer-site" class="font-semibold text-slate-900">AssessGap</h2>
-				<ul class="mt-1">
-					@footerLink("/#check", "Check my home")
-					@footerLink("/townships", "Appeal dates by township")
-					@footerLink("/how-it-works", "How it works")
-				</ul>
-			</nav>
-			<nav aria-labelledby="footer-about">
-				<h2 id="footer-about" class="font-semibold text-slate-900">About</h2>
-				<ul class="mt-1">
-					@footerLink("/terms", "Terms")
-					@footerLink("/privacy", "Privacy")
-					@footerLink("https://github.com/assessgap/assessgap", "Free and open source")
-					@footerLink("mailto:support@assessgap.com", "support@assessgap.com")
-				</ul>
-			</nav>
-			<p class="col-span-2 text-slate-500 sm:order-first">
-				AssessGap is an independent tool. It is not affiliated with the Cook County Assessor, the Board of Review,
-				or any government office. It is not a law firm and does not give legal advice, and it is not an appraisal.
-				You can always file an appeal yourself for free.
-			</p>
+	<footer class="bg-ink text-stone-300">
+		<div class="mx-auto max-w-5xl px-5 pt-10 pb-8">
+			<a href="/" class="-ml-1 inline-flex h-11 items-center gap-2 rounded-lg px-1">
+				@brandMark(true, "size-7")
+				@wordmark(true, "text-xl")
+			</a>
+			<div class="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 text-sm sm:grid-cols-4">
+				<nav aria-labelledby="footer-site">
+					<h2 id="footer-site" class="font-semibold text-white">Site</h2>
+					<ul class="mt-1">
+						@footerLink("/#check", "Check my home")
+						@footerLink("/townships", "Appeal dates by township")
+						@footerLink("/how-it-works", "How it works")
+					</ul>
+				</nav>
+				<nav aria-labelledby="footer-about">
+					<h2 id="footer-about" class="font-semibold text-white">About</h2>
+					<ul class="mt-1">
+						@footerLink("/terms", "Terms")
+						@footerLink("/privacy", "Privacy")
+						@footerLink("https://github.com/assessgap/assessgap", "Free and open source")
+						@footerLink("mailto:support@assessgap.com", "support@assessgap.com")
+					</ul>
+				</nav>
+				<p class="col-span-2 text-stone-400 sm:order-first">
+					AssessGap is an independent tool. It is not affiliated with the Cook County Assessor, the Board of Review,
+					or any government office. It is not a law firm and does not give legal advice, and it is not an appraisal.
+					You can always file an appeal yourself for free.
+				</p>
+			</div>
 		</div>
 	</footer>
+}
+
+// brandMark is the measuring A: graphite legs, and a crossbar drawn as a
+// dimension line in the gap color (docs/brand). Decorative: the wordmark
+// beside it carries the name.
+templ brandMark(onDark bool, size string) {
+	<svg viewBox="0 0 64 64" class={ "shrink-0", size } aria-hidden="true" focusable="false">
+		<path d="M10 56 L32 8 L54 56" fill="none" stroke-width="7" stroke-linejoin="round" class={ templ.KV("stroke-white", onDark), templ.KV("stroke-ink", !onDark) }></path>
+		<path d="M26 40 H38 M26 35 V45 M38 35 V45" fill="none" stroke-width="3" stroke-linecap="round" class={ templ.KV("stroke-gap-on-dark", onDark), templ.KV("stroke-gap-mark", !onDark) }></path>
+	</svg>
+}
+
+// wordmark is "Assess" + "Gap", with "Gap" in the gap color.
+templ wordmark(onDark bool, size string) {
+	<span class={ "font-display font-semibold tracking-[-0.03em]", size, templ.KV("text-white", onDark), templ.KV("text-ink", !onDark) }>Assess<span class={ templ.KV("text-gap-on-dark", onDark), templ.KV("text-gap", !onDark) }>Gap</span></span>
 }
 
 templ footerLink(href, label string) {
@@ -100,7 +121,7 @@ templ footerLink(href, label string) {
 			if len(href) > 8 && href[:8] == "https://" {
 				rel="noopener"
 			}
-			class="inline-flex min-h-11 items-center break-all hover:text-slate-900 hover:underline sm:min-h-8"
+			class="inline-flex min-h-11 items-center break-all hover:text-white hover:underline sm:min-h-8"
 		>{ label }</a>
 	</li>
 }
