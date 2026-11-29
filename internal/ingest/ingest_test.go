@@ -68,3 +68,23 @@ func TestBuildSaleFilters(t *testing.T) {
 		t.Errorf("%d sales kept (%v), want 1119", n, err)
 	}
 }
+
+// TestBuildLatestAddress: a parcel gets its newest address on file. Two
+// fixture homes were renamed between the 2025 and 2026 address rows; no
+// golden case is one of them.
+func TestBuildLatestAddress(t *testing.T) {
+	db := fixture.Open(t)
+	tests := []struct{ pin, want string }{
+		{"24291000231012", "12250 S DOGWOOD LN"},   // 2025: 12250 S RIDGELAND AVE
+		{"24291000231056", "12240 S ARBOR TRL 10"}, // 2025: 12240 S RIDGELAND AVE
+	}
+	for _, tt := range tests {
+		var got string
+		if err := db.QueryRow(`SELECT address FROM parcel WHERE pin = ?`, tt.pin).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got != tt.want {
+			t.Errorf("parcel %s: address %q, want the 2026 row's %q", tt.pin, got, tt.want)
+		}
+	}
+}
