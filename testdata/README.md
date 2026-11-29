@@ -53,7 +53,7 @@ go run ./cmd/assessgap check -db data-fixture/cook.db 13331030130000
 
 | Directory | What | Written by |
 |---|---|---|
-| `check/` | `assessgap check -json` for 32 cases (exit status, stderr, and every field of the report, including the homeowner exemption on each tax bill in the Certificate of Error window) | `internal/golden` |
+| `check/` | `assessgap check -json` for 35 cases (exit status, stderr, and every field of the report, including the homeowner exemption on each tax bill in the Certificate of Error window) | `internal/golden` |
 | `pdf/` | the evidence report's text, for 5 PINs, prepared on a fixed date | `internal/golden` |
 | `web/` | the report page's formatted figures (`web.toView`) for 8 report cases, with the date-dependent filing window and the chart geometry left out; and the township pages and index for 5 cases on fixed dates | `internal/web` |
 
