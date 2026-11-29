@@ -233,7 +233,7 @@ func TestGroupKeepsError(t *testing.T) {
 		}
 	})
 	g.Go(func() error { return nil })
-	if err := g.Wait(); err != errFirst {
+	if err := g.Wait(); !errors.Is(err, errFirst) {
 		t.Errorf("Wait() = %v, want %v", err, errFirst)
 	}
 }
