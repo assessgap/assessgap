@@ -142,6 +142,12 @@ func TestLiveMatchesDatabase(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			// Live mode never has the exemptions: PTAXSIM is a 10 GB file,
+			// not part of the county API.
+			if got.Exemptions != nil {
+				t.Errorf("live report has exemptions: %+v", got.Exemptions)
+			}
+			want.Exemptions = nil
 			if !reflect.DeepEqual(got, want) {
 				t.Errorf("live report differs from the database's:\nlive %+v\ndb   %+v", got, want)
 			}

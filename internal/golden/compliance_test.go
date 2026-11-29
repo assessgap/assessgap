@@ -49,6 +49,13 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\bpaid us\b`),
 	regexp.MustCompile(`(?i)\b(one-time|flat|our) fee\b`),
 	regexp.MustCompile(`(?i)\$\d+(\.\d\d)? (report|packet|per report)\b`),
+	// Exemptions (roadmap item 1): state what the bill records and what the
+	// published procedure is, never that a refund is due or likely.
+	regexp.MustCompile(`(?i)\b(you|homeowners?)(['’]re| are| were)? owed\b`),
+	regexp.MustCompile(`(?i)\b(you|homeowners?|this home) (may |might |would |could |probably |likely )?qualif(y|ies)\b`),
+	regexp.MustCompile(`(?i)\b(you|homeowners?|this home)(['’]re| are| is| may be| might be| would be)? (likely |probably )?eligible\b`),
+	regexp.MustCompile(`(?i)\bchances? (of|to|that)\b`),
+	regexp.MustCompile(`(?i)\b(entitled to|owed) a refund\b`),
 	// Lowercase "worth" (the capitalized Worth Township and city are fine).
 	regexp.MustCompile(`\bworth\b`),
 }
@@ -164,6 +171,15 @@ func TestViolations(t *testing.T) {
 		{"This is not only an appraisal but a plan.", true},
 		{"No fee. This appraisal shows the gap.", true},
 		{"Not sure? Results guaranteed.", true},
+		{"You're owed $703.90 for 2022.", true},
+		{"You qualify for the homeowner exemption.", true},
+		{"You may qualify for a refund.", true},
+		{"You're eligible for a refund.", true},
+		{"This home is likely eligible.", true},
+		{"There's a good chance of a refund.", true},
+		{"You are entitled to a refund.", true},
+		{"No homeowner exemption is recorded for tax year 2023. If this was your main home on January 1, 2023, the Assessor's Certificate of Error process covers missed exemptions for that year.", false},
+		{"Homeowners 65 or older by the end of the tax year can apply for the senior exemption.", false},
 	}
 	for _, tt := range tests {
 		if got := len(violations(tt.text)) > 0; got != tt.bad {

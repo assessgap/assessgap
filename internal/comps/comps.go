@@ -59,6 +59,9 @@ func (e *Engine) Report(ctx context.Context, pin string, year int) (*Report, err
 	if sub.Certified {
 		r.AVStage = "certified"
 	}
+	if r.Exemptions, err = e.Exemptions(ctx, pin, CertificateOfError); err != nil {
+		return nil, fmt.Errorf("exemptions %s: %w", pin, err)
+	}
 	if r.Unsupported = unsupported(sub, year); r.Unsupported != "" {
 		return r, nil
 	}
