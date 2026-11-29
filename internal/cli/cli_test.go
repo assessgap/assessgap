@@ -183,14 +183,24 @@ func TestCheckText(t *testing.T) {
 		contains []string // in stdout, or stderr when code != 0
 	}{
 		// Figures the terminal report formats itself (the report's numbers are in the goldens).
+		// The figure lines are pinned whole: the goldens hold the report's
+		// numbers but not which one each line of this text prints.
 		{[]string{"check", "13331030130000"}, 0, []string{
 			"2329 N Lockwood Ave, Chicago", "(mailed value, not yet certified)", "30 of 30 similar homes",
+			"This home's building   $19.17 per sq ft        (building AV $20,706 on 1,080 sq ft)",
+			"Assessed value         $27,000 total           (building $20,706 + land $6,294)",
+			"Similar homes' median  $13.26 per sq ft        (building AV, 30 similar homes)",
+			"Gap                    45% above the median",
+			"At the median rate     $20,615 assessed value  (median × this home's sq ft + its land AV $6,294; $6,385 below this home's)",
+			"  1  13-33-103-014-0000  2325 N Lockwood Ave    203    <0.1 mi  1,080   1908       3 / 1      $15,706   $6,294   $22,000          $14.54",
 			"Filed by homeowners: 61% got a reduction (170 appeals, 2023–2025); average cut 9%"}},
 		// Two comps tie the subject exactly; only the 7 strictly lower count.
 		{[]string{"check", "13331050170000"}, 0, []string{"Assessed lower         7 of 9 similar homes"}},
 		{[]string{"check", "13-33-103-013-0000", "-year", "2025"}, 0, []string{"tax year 2025 (certified value)"}},
 		// Address resolution.
 		{[]string{"check", "2329", "n", "lockwood", "ave"}, 0, []string{"PIN 13-33-103-013-0000"}},
+		// Two parcels start "11 HARRISON ST", and one is exactly that address.
+		{[]string{"check", "11", "harrison", "st"}, 0, []string{"PIN 16-17-307-003-0000"}},
 		{[]string{"check", "2106 n laramie"}, 1, []string{"13-33-112-041-1001", "13-33-112-041-1002", "13-33-112-041-1003"}},
 		{[]string{"check", "99999 Nowhere"}, 1, []string{"no Cook County address"}},
 	}
