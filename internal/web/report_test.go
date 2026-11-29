@@ -57,3 +57,50 @@ func TestChartIdenticalValues(t *testing.T) {
 		}
 	}
 }
+
+// TestChartGapOnlyAboveInLine: the chart's measuring bracket marks a gap
+// only when the home is above the median by more than the ±1% the page
+// calls "about the same". The web goldens leave the chart out.
+func TestChartGapOnlyAboveInLine(t *testing.T) {
+	tests := []struct {
+		pct float64
+		gap bool
+	}{
+		{0.0725, true},
+		{0.0101, true},
+		{0.0084, false}, // in line: the headline says about the same
+		{-0.05, false},  // below the median
+	}
+	for _, tt := range tests {
+		s := comps.Home{PIN: "S", BldgSF: 1000, BldgAVPerSF: 18 * (1 + tt.pct)}
+		r := &comps.Report{PIN: s.PIN, Year: 2026, Class: "203", Subject: &s,
+			Stats: &comps.Stats{NumComps: 3, MedianBldgAVPerSF: 18, PctAboveMedian: tt.pct}}
+		for i := range 3 {
+			r.Comps = append(r.Comps, comps.Comp{Home: comps.Home{PIN: string(rune('a' + i)), BldgSF: 1000, BldgAVPerSF: 18}})
+		}
+		if v := toView(r); v.Chart.Gap != tt.gap || v.ChartNarrow.Gap != tt.gap {
+			t.Errorf("%+.2f%% above the median: chart gap %v (narrow %v), want %v", 100*tt.pct, v.Chart.Gap, v.ChartNarrow.Gap, tt.gap)
+		}
+	}
+}
+
+// TestSmallSample: the "treat these rates as rough" caveat shows when the
+// neighborhood has fewer than 20 self-filed appeals, or none. Every fixture
+// neighborhood has 76 or more.
+func TestSmallSample(t *testing.T) {
+	tests := []struct {
+		name  string
+		stats []comps.NbhdStat
+		small bool
+	}{
+		{"19 self-filed", []comps.NbhdStat{{ProSe: true, Appeals: 19}, {Appeals: 400}}, true},
+		{"20 self-filed", []comps.NbhdStat{{ProSe: true, Appeals: 20}}, false},
+		{"attorney appeals only", []comps.NbhdStat{{Appeals: 400}}, true},
+	}
+	for _, tt := range tests {
+		v := toView(&comps.Report{PIN: "S", Year: 2026, NbhdAppeals: tt.stats})
+		if v.SmallSample != tt.small {
+			t.Errorf("%s: SmallSample = %v, want %v", tt.name, v.SmallSample, tt.small)
+		}
+	}
+}
