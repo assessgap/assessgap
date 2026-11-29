@@ -24,6 +24,7 @@ AssessGap helps Cook County homeowners appeal their own property assessments by 
 | `internal/fixture`, `internal/golden`, `testdata/` | The frozen test fixture and the goldens ([testdata/README.md](testdata/README.md)) |
 | `tools/fixture` | Rebuilds the fixture from a full database |
 | `ops/` | Refresh and deploy scripts |
+| `docs/roadmap.md` | The next features, in build order |
 
 Generated and committed: `internal/web/views/*_templ.go` (`go tool templ generate -path internal/web/views`) and `internal/web/static/app.css` (`scripts/tailwind.sh`, then `go generate ./internal/web/...`).
 
