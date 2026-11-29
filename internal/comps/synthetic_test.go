@@ -306,6 +306,20 @@ func TestSyntheticUniformityFromShownMedian(t *testing.T) {
 
 // TestSyntheticMissingSplit: a record with a total but no building/land split
 // can't be compared: the subject says so, and such homes aren't comps.
+// TestSyntheticLatestYearWithValue: the default report year is the latest
+// with an assessed value. A new year's row with no values yet (the county
+// adds rows before it mails values) must not become the report's year.
+func TestSyntheticLatestYearWithValue(t *testing.T) {
+	s := newSynth(t)
+	s.add(sh{pin: "S", class: "203", sf: 1000, av: 30000, year: 1950})
+	if _, err := s.db.Exec(`INSERT INTO assessment (pin, year, class, nbhd) VALUES ('S', ?, '203', '99001')`, synthYear+1); err != nil {
+		t.Fatal(err)
+	}
+	if r := s.report("S"); r.Year != synthYear || r.Subject == nil || r.Subject.AV != 30000 {
+		t.Errorf("report year %d (subject %+v), want %d with AV 30000", r.Year, r.Subject, synthYear)
+	}
+}
+
 func TestSyntheticMissingSplit(t *testing.T) {
 	s := newSynth(t)
 	s.add(sh{pin: "S", class: "203", sf: 1000, av: 30000, year: 1950})
