@@ -42,21 +42,24 @@ type ReportData struct {
 
 	SubjectBldgAVPerSF, MedianBldgAVPerSF string
 	GapLabel                              string // "12% above" / "4% below"
-	NumComps                              int
-	SearchDesc                            string
-	SubjectAV, UniformityAV               string
-	SubjectBldgAV, SubjectLandAV          string
-	LandNote                              string
-	Reduction                             string // "" when there is none
-	Subject                               HomeRow
-	Evidence                              []HomeRow
-	Comps                                 []HomeRow
-	Flags                                 []string
-	Sales                                 []SaleRow
-	ProSe, Attorney                       *NbhdRow
-	SmallSample                           bool
-	Chart, ChartNarrow                    Chart
-	Disclaimer                            string
+	// Gap: the home's building is assessed above similar homes by more than
+	// "in line". Only then do the headline and chart use the gap color.
+	Gap                          bool
+	NumComps                     int
+	SearchDesc                   string
+	SubjectAV, UniformityAV      string
+	SubjectBldgAV, SubjectLandAV string
+	LandNote                     string
+	Reduction                    string // "" when there is none
+	Subject                      HomeRow
+	Evidence                     []HomeRow
+	Comps                        []HomeRow
+	Flags                        []string
+	Sales                        []SaleRow
+	ProSe, Attorney              *NbhdRow
+	SmallSample                  bool
+	Chart, ChartNarrow           Chart
+	Disclaimer                   string
 }
 
 // HomeRow is one line of the evidence grid. Characteristics are plain words;

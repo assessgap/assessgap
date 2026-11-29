@@ -500,7 +500,7 @@ func verdictCard(r ReportData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		if pre, gap, post, ok := splitGap(r.Headline, r.GapLabel); ok {
+		if pre, gap, post, ok := splitGap(r.Headline, r.GapLabel, r.Gap); ok {
 			var templ_7745c5c3_Var21 string
 			templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(pre)
 			if templ_7745c5c3_Err != nil {
@@ -2606,14 +2606,14 @@ func windowBanner(w Window) templ.Component {
 }
 
 // splitGap finds the gap label ("19% above") in the headline, so the headline
-// can draw it in the gap color. ok is false when the headline states no gap
-// above similar homes ("in line", "below", too few homes).
-func splitGap(headline, gap string) (pre, word, post string, ok bool) {
-	if !strings.HasSuffix(gap, " above") {
+// can draw it in the gap color. ok is false when the report shows no gap
+// (ReportData.Gap: in line, below, too few homes).
+func splitGap(headline, label string, gap bool) (pre, word, post string, ok bool) {
+	if !gap {
 		return "", "", "", false
 	}
-	pre, post, ok = strings.Cut(headline, gap)
-	return pre, gap, post, ok
+	pre, post, ok = strings.Cut(headline, label)
+	return pre, label, post, ok
 }
 
 // chartLabel describes the chart for screen readers.

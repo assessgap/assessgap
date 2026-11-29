@@ -99,13 +99,14 @@ templ siteFooter() {
 	</footer>
 }
 
-// brandMark is the measuring A: graphite legs, and a crossbar drawn as a
-// dimension line in the gap color (docs/brand). Decorative: the wordmark
-// beside it carries the name.
+// brandMark is the measuring A: graphite legs, and a crossbar in the gap color
+// (docs/brand). It is drawn at under 32 px (header, footer), where the
+// dimension line's end ticks blur into a speck, so it uses the plain crossbar
+// of the small-size spec. Decorative: the wordmark beside it carries the name.
 templ brandMark(onDark bool, size string) {
 	<svg viewBox="0 0 64 64" class={ "shrink-0", size } aria-hidden="true" focusable="false">
-		<path d="M10 56 L32 8 L54 56" fill="none" stroke-width="7" stroke-linejoin="round" class={ templ.KV("stroke-white", onDark), templ.KV("stroke-ink", !onDark) }></path>
-		<path d="M26 40 H38 M26 35 V45 M38 35 V45" fill="none" stroke-width="3" stroke-linecap="round" class={ templ.KV("stroke-gap-on-dark", onDark), templ.KV("stroke-gap-mark", !onDark) }></path>
+		<path d="M10 56 L32 8 L54 56" fill="none" stroke-width="8" stroke-linejoin="round" class={ templ.KV("stroke-white", onDark), templ.KV("stroke-ink", !onDark) }></path>
+		<path d="M24 40 H40" fill="none" stroke-width="6" stroke-linecap="round" class={ templ.KV("stroke-gap-on-dark", onDark), templ.KV("stroke-gap-mark", !onDark) }></path>
 	</svg>
 }
 
@@ -121,7 +122,7 @@ templ footerLink(href, label string) {
 			if len(href) > 8 && href[:8] == "https://" {
 				rel="noopener"
 			}
-			class="inline-flex min-h-11 items-center break-all hover:text-white hover:underline sm:min-h-8"
+			class="inline-flex min-h-11 items-center wrap-anywhere hover:text-white hover:underline sm:min-h-8"
 		>{ label }</a>
 	</li>
 }

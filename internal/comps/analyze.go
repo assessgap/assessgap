@@ -210,8 +210,12 @@ func decide(r *Report) (string, []string) {
 	var why []string
 
 	if st.TooFewToCompare() {
+		homes := "homes"
+		if n == 1 {
+			homes = "home"
+		}
 		return Weak, []string{fmt.Sprintf(
-			"We found only %d comparable home(s) in your neighborhood, too few to compare fairly.", n)}
+			"We found only %d comparable %s in your neighborhood, too few to compare fairly.", n, homes)}
 	}
 
 	gap := st.PctAboveMedian

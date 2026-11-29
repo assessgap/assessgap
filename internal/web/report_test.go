@@ -57,3 +57,28 @@ func TestChartIdenticalValues(t *testing.T) {
 		}
 	}
 }
+
+// TestChartGapLabel checks the bracket's figure against the two figures printed
+// beside it: $10.00 and $5.01 are a $4.99 gap, though the unrounded difference
+// (4.998) would print as $5.00.
+func TestChartGapLabel(t *testing.T) {
+	tests := []struct {
+		name         string
+		home, median float64
+		pct          float64
+		want         string
+	}{
+		{"rounds each figure first", 10.004, 5.006, 0.998, "+100% · $4.99 per sq ft"},
+		{"whole cents", 19.17, 13.26, 0.446, "+45% · $5.91 per sq ft"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := comps.Home{PIN: "S", BldgAVPerSF: tt.home}
+			cs := []comps.Comp{{Home: comps.Home{PIN: "a", BldgAVPerSF: tt.median}}}
+			ch := newChart(s, cs, nil, tt.median, tt.pct, true, wideChart)
+			if ch.GapLbl != tt.want {
+				t.Errorf("GapLbl = %q, want %q", ch.GapLbl, tt.want)
+			}
+		})
+	}
+}

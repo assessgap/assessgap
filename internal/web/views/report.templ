@@ -106,7 +106,7 @@ templ verdictCard(r ReportData) {
 	<section id="summary" class={ "rounded-3xl p-6 sm:p-8 ring-1", ring }>
 		<span class={ "inline-block rounded-md px-2.5 py-1 text-sm font-semibold", badge }>{ r.Badge }</span>
 		<h2 class="mt-4 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-3xl">
-			if pre, gap, post, ok := splitGap(r.Headline, r.GapLabel); ok {
+			if pre, gap, post, ok := splitGap(r.Headline, r.GapLabel, r.Gap); ok {
 				{ pre }
 				@gapWord(gap)
 				{ post }
@@ -441,14 +441,14 @@ templ windowBanner(w Window) {
 }
 
 // splitGap finds the gap label ("19% above") in the headline, so the headline
-// can draw it in the gap color. ok is false when the headline states no gap
-// above similar homes ("in line", "below", too few homes).
-func splitGap(headline, gap string) (pre, word, post string, ok bool) {
-	if !strings.HasSuffix(gap, " above") {
+// can draw it in the gap color. ok is false when the report shows no gap
+// (ReportData.Gap: in line, below, too few homes).
+func splitGap(headline, label string, gap bool) (pre, word, post string, ok bool) {
+	if !gap {
 		return "", "", "", false
 	}
-	pre, post, ok = strings.Cut(headline, gap)
-	return pre, gap, post, ok
+	pre, post, ok = strings.Cut(headline, label)
+	return pre, label, post, ok
 }
 
 // chartLabel describes the chart for screen readers.

@@ -3,6 +3,7 @@ package web
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"time"
 
@@ -68,11 +69,12 @@ func toView(r *comps.Report) views.ReportData {
 	for _, sa := range r.Sales {
 		v.Sales = append(v.Sales, views.SaleRow{Date: shortDate(sa.Date), Price: format.Money(sa.Price)})
 	}
-	// The chart measures the gap only when the home is assessed above similar
-	// homes by more than "in line": the gap color marks that and nothing else.
-	gap := !st.TooFewToCompare() && !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
-	v.Chart = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, wideChart)
-	v.ChartNarrow = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
+	// The headline and the chart show the gap only when the home is assessed
+	// above similar homes by more than "in line": the gap color marks that and
+	// nothing else.
+	v.Gap = !st.TooFewToCompare() && !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
+	v.Chart = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, st.PctAboveMedian, v.Gap, wideChart)
+	v.ChartNarrow = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, st.PctAboveMedian, v.Gap, narrowChart)
 	return v
 }
 
@@ -152,8 +154,8 @@ var (
 const chartRows = 5
 
 // newChart draws the strip chart. With gap set, a measuring bracket spans the
-// median to the home, labeled with pct (the share above or below the median,
-// as the headline states it) and the difference per square foot.
+// median to the home, labeled with pct (the share above the median, as the
+// headline states it) and the difference per square foot.
 func newChart(s comps.Home, cs []comps.Comp, ev []comps.Comp, median, pct float64, gap bool, l views.ChartLayout) views.Chart {
 	lo, hi := s.BldgAVPerSF, s.BldgAVPerSF
 	for _, c := range cs {
@@ -187,7 +189,7 @@ func newChart(s comps.Home, cs []comps.Comp, ev []comps.Comp, median, pct float6
 	}
 	ch.MedLblX, ch.MedLblY = ch.MedianX, l.Top-l.Font*0.6
 	if gap {
-		placeGap(&ch, s.BldgAVPerSF-median, pct)
+		placeGap(&ch, printedDiff(s.BldgAVPerSF, median), pct)
 	}
 	// Stack dots that would overlap into rows so each stays visible.
 	minDX := l.DotR * 2.3
@@ -216,12 +218,8 @@ func newChart(s comps.Home, cs []comps.Comp, ev []comps.Comp, median, pct float6
 // font size, which is close enough for these short labels.
 func placeGap(ch *views.Chart, diff, pct float64) {
 	l := ch.L
-	sign := "+"
-	if pct < 0 {
-		sign = "−"
-	}
 	ch.Gap = true
-	ch.GapLbl = sign + format.Pct(math.Abs(pct)) + " · " + format.PerSF(math.Abs(diff)) + " per sq ft"
+	ch.GapLbl = "+" + format.Pct(pct) + " · " + format.PerSF(diff) + " per sq ft"
 	width := func(s string) float64 { return float64(len([]rune(s))) * l.Font * 0.55 }
 	lo, hi := math.Min(ch.MedianX, ch.SubjectX), math.Max(ch.MedianX, ch.SubjectX)
 	gw := width(ch.GapLbl)
@@ -239,6 +237,19 @@ func placeGap(ch *views.Chart, diff, pct float64) {
 			ch.MedLblX, ch.MedLblY, ch.MedAnchor = ch.MedianX-pad, l.Top+l.Font*1.2, "end"
 		}
 	}
+}
+
+// printedDiff is home − median as the page prints them, to the cent. Rounding
+// the unrounded difference instead can land a cent off the two printed figures
+// beside it ($10.00 and $5.01 would show a $5.00 gap).
+// Cents come from the printed text itself, so a value at a half cent rounds
+// the same way here as on the page.
+func printedDiff(home, median float64) float64 {
+	cents := func(v float64) int64 {
+		c, _ := strconv.ParseInt(strings.Replace(strings.TrimPrefix(format.PerSF(v), "$"), ".", "", 1), 10, 64)
+		return c
+	}
+	return float64(cents(home)-cents(median)) / 100
 }
 
 func occupied(ds []views.Dot, x, y, minDX float64) bool {

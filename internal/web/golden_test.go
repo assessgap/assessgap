@@ -43,12 +43,12 @@ func TestGoldenReportView(t *testing.T) {
 				t.Fatal(err)
 			}
 			v := toView(r)
-			type labels struct{ Subject, Median string }
+			type labels struct{ Subject, Median, Gap string }
 			proj := struct {
 				views.ReportData
 				Window, Chart, ChartNarrow struct{}
 				ChartLabels                labels
-			}{ReportData: v, ChartLabels: labels{v.Chart.SubjectLbl, v.Chart.MedLbl}}
+			}{ReportData: v, ChartLabels: labels{v.Chart.SubjectLbl, v.Chart.MedLbl, v.Chart.GapLbl}}
 			b, err := json.Marshal(proj)
 			if err != nil {
 				t.Fatal(err)
