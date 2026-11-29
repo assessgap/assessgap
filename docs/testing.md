@@ -51,6 +51,34 @@ AssessGap's legal scope is a costly regression: it must never state a market val
 
 They live in one place, `internal/golden/compliance_test.go`, and scan every golden case's output. Add a phrase there when the scope line moves; don't scatter banned-word checks across packages.
 
+## How to add a test for…
+
+Each recipe names the layer that owns the behaviour; don't repeat it in the others.
+
+**A new report field** (a field on `comps.Report` or `comps.Stats`).
+1. Add the field. `go test ./internal/golden ./internal/web` then fails with `field: (new) → value` under each case that has it.
+2. Run `go test ./internal/golden ./internal/web -run Golden -update` and read `git diff testdata/golden`: check a few values by hand against the fixture, and explain them under "Numbers impact".
+3. If no golden case reaches an interesting value (zero, a tie, a boundary), add a synthetic case in `internal/comps/synthetic_test.go` with the arithmetic in a comment, or a new case in `internal/golden/cases.go` if a fixture home shows it.
+4. If the website or the terminal text shows it, the web goldens cover `toView`; a figure printed by `assessgap check` (no `-json`) needs a line in `TestCheckText`, because the goldens pin the JSON, not the text.
+
+**A new page** (a route in `internal/web`).
+1. A handler test in `internal/web` with `newSite(t, …)` and `httptest`: status codes, redirects, headers, input that must be refused. Don't assert copy.
+2. Add the route to `TestServe`'s list in `internal/e2e/serve_test.go`, which runs the real command.
+3. If homeowners read it, add its path to `TestComplianceWebsite` in `internal/golden/compliance_test.go`.
+4. If it shows figures, golden its view model as `TestGoldenReportView` and `TestGoldenTownships` do (fixed dates, the date-dependent parts left out), and add the file names to the cases `TestGoldenWebNoOrphans` knows.
+
+**A new CLI command.**
+1. In-process tests in `internal/cli` through `run(t, db, args...)`: arguments, exit codes (`exitError`), and the output's figures, pinned as whole lines.
+2. One `TestExitCodes` row in `internal/e2e` for a bad argument and one for success, so flag wiring and the process exit code are covered.
+3. If it reads the database, give it SQL a hand-built in-memory table can drive (as `TestLoadAppeals` does for the backtest), not only the fixture.
+
+**A new data column** (in `ingest.Columns`, used by `build.sql`).
+1. Add it to `ingest.Columns` and `build.sql`. The fake county API in `internal/live` serves whatever the raw tables hold, so `TestLiveMatchesDatabase` covers live mode once the fixture has the column.
+2. Rebuild the fixture with `tools/fixture` from a full database (testdata/README.md), and update the goldens in the same PR. If the column can hold a person's name, add it to `scrub` in `tools/fixture`; `TestCommittedFixture` checks the scrub and the sort order.
+3. A filter or `CASE` in `build.sql` that the fixture can't reach (a NULL flag, a $0 price) gets an `internal/ingest` test on hand-written raw rows (`writeRaw` in `build_fuzz_test.go`).
+
+**Showing a test fails without its change.** Break the line it guards (a `<` for `<=`, a dropped filter), run `go test -count=1` on the package and on every package that imports it (`go list -test -deps`), and restore it; `git diff` must be empty afterwards. `-count=1` matters: without it, go test can report a cached "ok".
+
 ## Running tests
 
 ```sh
