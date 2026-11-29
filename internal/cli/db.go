@@ -103,6 +103,14 @@ func dbPipeline(ctx context.Context, env *Env, step string, args []string) error
 	if err := ingest.Load(db, sel, rawDir, logf); err != nil {
 		return err
 	}
+	// The test fixture keeps PTAXSIM's raw tables as pages too, so
+	// "db load -raw testdata/fixture" gives the whole fixture. A real download
+	// has none: there "db ptaxsim" fills them from the PTAXSIM file.
+	if _, err := os.Stat(filepath.Join(rawDir, ingest.PTAXSIM[0].Name)); err == nil && len(names) == 0 {
+		if err := ingest.Load(db, ingest.PTAXSIM, rawDir, logf); err != nil {
+			return err
+		}
+	}
 	if step == "load" {
 		return nil
 	}
