@@ -121,7 +121,7 @@ templ footerLink(href, label string) {
 			if len(href) > 8 && href[:8] == "https://" {
 				rel="noopener"
 			}
-			class="inline-flex min-h-11 items-center break-all hover:text-white hover:underline sm:min-h-8"
+			class="inline-flex min-h-11 items-center [overflow-wrap:anywhere] hover:text-white hover:underline sm:min-h-8"
 		>{ label }</a>
 	</li>
 }
