@@ -26,7 +26,24 @@ type Snapshot struct {
 	// see the split go missing (say, certified totals published before their
 	// split).
 	SplitShare float64
+	// Exemptions is the exemption table's coverage beside what PTAXSIM itself
+	// had for the same filter when it was imported (data_source). A copy that
+	// lost rows or years must not ship: the report would say no exemption was
+	// recorded for a year we simply didn't load.
+	Exemptions Coverage
 }
+
+// Coverage is a table's rows and year range, and its source's.
+type Coverage struct {
+	Rows, First, Last                   int64
+	SourceRows, SourceFirst, SourceLast int64
+}
+
+const coverageSQL = `
+SELECT (SELECT COUNT(*) FROM exemption), COALESCE((SELECT MIN(year) FROM exemption), 0),
+	COALESCE((SELECT MAX(year) FROM exemption), 0),
+	COALESCE(s.rows, 0), COALESCE(s.first_year, 0), COALESCE(s.last_year, 0)
+FROM (SELECT 1) LEFT JOIN data_source s ON s.name = 'ptaxsim'`
 
 // splitSQL counts the latest year's assessed values and those with a split,
 // choosing the stage as comps does (certified, else mailed).
@@ -70,6 +87,15 @@ func Take(ctx context.Context, db *sql.DB) (Snapshot, error) {
 			s.SplitShare = float64(split) / float64(valued)
 		}
 	}
+	_, ex := s.Counts["exemption"]
+	_, src := s.Counts["data_source"]
+	if ex && src {
+		c := &s.Exemptions
+		if err := db.QueryRowContext(ctx, coverageSQL).Scan(&c.Rows, &c.First, &c.Last,
+			&c.SourceRows, &c.SourceFirst, &c.SourceLast); err != nil {
+			return s, fmt.Errorf("exemption coverage: %w", err)
+		}
+	}
 	return s, nil
 }
 
@@ -105,6 +131,14 @@ func Check(old *Snapshot, cur Snapshot, maxShrink float64) []string {
 	if old != nil && old.SplitShare-cur.SplitShare > maxShrink {
 		problems = append(problems, fmt.Sprintf("assessment: building/land split on record for %.1f%% of %d values, was %.1f%% of %d's, limit %.1f points",
 			100*cur.SplitShare, cur.LatestYear, 100*old.SplitShare, old.LatestYear, 100*maxShrink))
+	}
+	if c := cur.Exemptions; c.Rows != c.SourceRows || c.First != c.SourceFirst || c.Last != c.SourceLast {
+		problems = append(problems, fmt.Sprintf("exemption: %d rows for %d–%d, but PTAXSIM had %d for %d–%d",
+			c.Rows, c.First, c.Last, c.SourceRows, c.SourceFirst, c.SourceLast))
+	}
+	if old != nil && cur.Exemptions.Last < old.Exemptions.Last {
+		problems = append(problems, fmt.Sprintf("exemption: latest tax year went backwards (%d → %d)",
+			old.Exemptions.Last, cur.Exemptions.Last))
 	}
 	return problems
 }

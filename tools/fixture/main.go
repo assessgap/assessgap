@@ -9,6 +9,12 @@
 //
 //	go run ./tools/fixture -src data/cook.db -out testdata/fixture -nbhd 27080,39082,71280
 //
+// With -ptaxsim, it also writes the PTAXSIM raw tables (ingest.PTAXSIM) for
+// the same PINs from a database "assessgap db ptaxsim" loaded; -only limits
+// the output to the named datasets, so adding one leaves the others as they are:
+//
+//	go run ./tools/fixture -src data/cook.db -ptaxsim data/ptaxsim/raw.db -only ptaxsim_pin,ptaxsim_tax_code,ptaxsim_eq_factor,ptaxsim_source
+//
 // A rebuild changes the goldens; see testdata/README.md.
 package main
 
@@ -40,6 +46,8 @@ func main() {
 	src := flag.String("src", "data/cook.db", "full county database (opened read-only)")
 	out := flag.String("out", "testdata/fixture", "output directory")
 	nbhds := flag.String("nbhd", "27080,39082,71280", "comma-separated Assessor neighborhood codes")
+	ptaxsim := flag.String("ptaxsim", "", "database holding raw_ptaxsim_* tables (from assessgap db ptaxsim), opened read-only")
+	only := flag.String("only", "", "comma-separated datasets to write (default: all)")
 	flag.Parse()
 	log.SetFlags(0)
 
@@ -59,13 +67,36 @@ func main() {
 	pins := "SELECT pin FROM raw_parcel_universe WHERE nbhd_code IN " + in +
 		" UNION SELECT pin FROM raw_assessed_values WHERE nbhd IN " + in
 
-	names := make([]string, 0, len(ingest.Datasets))
-	for _, d := range ingest.Datasets {
-		names = append(names, d.Name)
+	sets := ingest.Datasets
+	if *ptaxsim != "" {
+		db.SetMaxOpenConns(1) // ATTACH is per connection
+		if _, err := db.Exec(`ATTACH ? AS pt`, "file:"+*ptaxsim+"?mode=ro"); err != nil {
+			log.Fatalf("fixture: %v", err)
+		}
+		sets = append(sets[:len(sets):len(sets)], ingest.PTAXSIM...)
+	}
+	want := map[string]bool{}
+	for _, n := range strings.Split(*only, ",") {
+		if n != "" {
+			want[n] = true
+		}
+	}
+	names := make([]string, 0, len(sets))
+	for _, d := range sets {
+		if len(want) == 0 || want[d.Name] {
+			names = append(names, d.Name)
+		}
+	}
+	if len(names) < len(want) {
+		log.Fatalf("fixture: -only names a dataset that isn't available: %s", *only)
 	}
 	sort.Strings(names)
 	for _, name := range names {
-		n, err := extract(db, name, pins, filepath.Join(*out, name))
+		q, err := query(name, pins)
+		if err != nil {
+			log.Fatalf("fixture: %s: %v", name, err)
+		}
+		n, err := extract(db, name, q, filepath.Join(*out, name))
 		if err != nil {
 			log.Fatalf("fixture: %s: %v", name, err)
 		}
@@ -73,16 +104,42 @@ func main() {
 	}
 }
 
-// extract writes dir/page-00000.csv with the dataset's rows for the PINs
-// selected by pinsSQL, ordered by every column so the output is stable.
-func extract(db *sql.DB, name, pinsSQL, dir string) (int, error) {
+// query selects a dataset's rows for the fixture PINs (pinsSQL), ordered by
+// every column so the output is stable. PTAXSIM's tax codes and equalizers
+// aren't per PIN: the fixture keeps the codes its PINs use and every year.
+// Its source row keeps PTAXSIM's version and dates, with the row count of the
+// fixture's slice, so refresh's drift check holds on the fixture too.
+func query(name, pinsSQL string) (string, error) {
 	cols := ingest.Columns[name]
 	order := make([]string, len(cols))
 	for i := range cols {
 		order[i] = fmt.Sprint(i + 1)
 	}
-	q := fmt.Sprintf(`SELECT "%s" FROM raw_%s WHERE pin IN (%s) ORDER BY %s`,
-		strings.Join(cols, `", "`), name, pinsSQL, strings.Join(order, ", "))
+	sel := `"` + strings.Join(cols, `", "`) + `"`
+	by := " ORDER BY " + strings.Join(order, ", ")
+	pinRows := `SELECT * FROM pt.raw_ptaxsim_pin WHERE pin IN (` + pinsSQL + `)`
+	switch name {
+	case "ptaxsim_pin":
+		return `SELECT ` + sel + ` FROM (` + pinRows + `)` + by, nil
+	case "ptaxsim_tax_code":
+		return `SELECT ` + sel + ` FROM pt.raw_ptaxsim_tax_code WHERE (year, tax_code_num) IN (SELECT year, tax_code_num FROM (` +
+			pinRows + `))` + by, nil
+	case "ptaxsim_eq_factor":
+		return `SELECT ` + sel + ` FROM pt.raw_ptaxsim_eq_factor` + by, nil
+	case "ptaxsim_source":
+		return `SELECT db_version, created_at, downloaded, url, first_year, last_year, (SELECT COUNT(*) FROM (` + pinRows +
+			`)) FROM pt.raw_ptaxsim_source`, nil
+	}
+	if _, ok := ingest.Columns[name]; !ok {
+		return "", fmt.Errorf("no columns for %s", name)
+	}
+	return fmt.Sprintf(`SELECT %s FROM raw_%s WHERE pin IN (%s)%s`, sel, name, pinsSQL, by), nil
+}
+
+// extract writes dir/page-00000.csv with the rows query q returns, under
+// the dataset's column names.
+func extract(db *sql.DB, name, q, dir string) (int, error) {
+	cols := ingest.Columns[name]
 	rows, err := db.Query(q)
 	if err != nil {
 		return 0, err

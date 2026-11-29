@@ -80,7 +80,7 @@ func build() (string, error) {
 		return "", err
 	}
 	quiet := func(string, ...any) {}
-	if err := ingest.Load(db, ingest.Datasets, Dir, quiet); err != nil {
+	if err := ingest.Load(db, append(ingest.Datasets[:len(ingest.Datasets):len(ingest.Datasets)], ingest.PTAXSIM...), Dir, quiet); err != nil {
 		db.Close()
 		return "", err
 	}

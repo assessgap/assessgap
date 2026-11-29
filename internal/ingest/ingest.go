@@ -54,6 +54,12 @@ var Columns = map[string][]string{
 	"bor_appeals": {"pin", "tax_year", "class", "majorclass", "appealtypedescription", "result", "attorneycode",
 		"assessor_totalvalue", "bor_totalvalue", "changereasondescription", "nochangereasondescription"},
 	"ccao_appeals": {"pin", "year", "class", "status", "change", "agent_name", "mailed_tot", "certified_tot", "reason_desc1"},
+
+	// PTAXSIM (ptaxsim.go), not Socrata. ptaxsim_source is written by ImportPTAXSIM.
+	"ptaxsim_pin":       {"pin", "year", "tax_code_num", "av_clerk", "exe_homeowner"},
+	"ptaxsim_tax_code":  {"year", "tax_code_num", "tax_code_rate"},
+	"ptaxsim_eq_factor": {"year", "eq_factor_final"},
+	"ptaxsim_source":    {"db_version", "created_at", "downloaded", "url", "first_year", "last_year", "pin_rows"},
 }
 
 // Select returns the named datasets (all of them when names is empty), each

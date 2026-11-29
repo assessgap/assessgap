@@ -9,9 +9,9 @@ One CSV page per ingested dataset, with only the columns `build.sql` reads (`ing
 | | |
 |---|---|
 | Neighborhoods | Assessor neighborhoods **27080** (Oak Park Township; 2026 values certified), **39082** (Worth Township; certified) and **71280** (Jefferson Township, Chicago; 2026 values mailed, not yet certified) |
-| Rows | every row, in every dataset, for every PIN whose parcel or assessed-value record is in those neighborhoods: 3,851 parcels, 19,251 assessed values (2022–2026), 6,054 characteristic cards, 7,702 addresses, 1,510 sales, 604 condo cards, 3,416 Board of Review appeals (2021–2025), 3,181 Assessor appeals |
-| Size | 4.6 MB of plain, diffable CSV |
-| Taken from | a full local build (`assessgap db sync`) whose downloads were made on 2026-11-24. Rebuilt on 2026-11-25 from the same download to add the assessed values' building and land columns (`*_bldg`, `*_land`); no existing value changed |
+| Rows | every row, in every dataset, for every PIN whose parcel or assessed-value record is in those neighborhoods: 3,851 parcels, 19,251 assessed values (2022–2026), 6,054 characteristic cards, 7,702 addresses, 1,510 sales, 604 condo cards, 3,416 Board of Review appeals (2021–2025), 3,181 Assessor appeals; and from PTAXSIM, 16,972 residential tax-bill rows (2021–2025) with the tax rates of the 75 tax-code-years they use and the five equalizers |
+| Size | 5.2 MB of plain, diffable CSV |
+| Taken from | a full local build (`assessgap db sync`) whose downloads were made on 2026-11-24. Rebuilt on 2026-11-25 from the same download to add the assessed values' building and land columns (`*_bldg`, `*_land`); no existing value changed. The `ptaxsim_*` pages were added on 2026-11-28 from PTAXSIM 2025.0.0 (downloaded that day), with `-only`, so no other page changed |
 | Why these three | three townships with different AV stages (mailed vs certified), all three class groups, condos, two-flats, multi-building parcels, commercial and exempt parcels, and real Board of Review appeal history (288 to 977 appeals per neighborhood in 2023–2025) |
 
 **Provenance.** Everything here is public data from the Cook County open data portal ([datacatalog.cookcountyil.gov](https://datacatalog.cookcountyil.gov/)), published by the Cook County Assessor's Office and the Board of Review:
@@ -26,19 +26,20 @@ One CSV page per ingested dataset, with only the columns `build.sql` reads (`ing
 | `condo_chars` | Assessor - Residential Condominium Unit Characteristics (`3r7i-mrz4`) |
 | `bor_appeals` | Board of Review Appeal Decision History (`7pny-nedm`) |
 | `ccao_appeals` | Assessor - Appeals (`y282-6ig3`) |
+| `ptaxsim_pin`, `ptaxsim_tax_code`, `ptaxsim_eq_factor`, `ptaxsim_source` | Not the portal: the Assessor's [PTAXSIM](https://github.com/ccao-data/ptaxsim) database, version 2025.0.0 (`pin`, `tax_code`, `eq_factor` and `metadata`). `ptaxsim_source.pin_rows` is the fixture's own row count, so the build's drift check holds on the fixture |
 
-**Terms.** The portal's dataset metadata names no licence (`license: null` for these datasets when checked on 2026-11-25); the data is published for public use under the portal's terms of use. Cite "Cook County Assessor's Office / Cook County Board of Review, via the Cook County open data portal".
+**Terms.** The portal's dataset metadata names no licence (`license: null` for these datasets when checked on 2026-11-25); the data is published for public use under the portal's terms of use. Cite "Cook County Assessor's Office / Cook County Board of Review, via the Cook County open data portal". The PTAXSIM rows: the package is AGPL-3.0 and the database has no separate licence; cite "Cook County Assessor's Office, PTAXSIM". They are public-record facts (the Clerk's and Treasurer's per-PIN values, exemptions and rates); see [docs/dev/2026-11-28-exemptions.md](../docs/dev/2026-11-28-exemptions.md#license-and-attribution).
 
-**Nothing personal.** The fixture holds parcel records only: PINs, property addresses, classes, assessed values, building characteristics, recorded sale prices and appeal outcomes. It has no owner or taxpayer names. The one column that names people, the Assessor appeals' `agent_name` (attorneys and agents), is replaced with `AGENT` by the builder; nothing reads it.
+**Nothing personal.** The fixture holds parcel records only: PINs, property addresses, classes, assessed values, building characteristics, recorded sale prices, appeal outcomes and the homeowner exemption on each tax bill. The senior, senior freeze, disabled persons and veterans exemptions are never copied from PTAXSIM, here or into any database. It has no owner or taxpayer names. The one column that names people, the Assessor appeals' `agent_name` (attorneys and agents), is replaced with `AGENT` by the builder; nothing reads it.
 
 **Rebuild** (deliberately; the fixture never changes when the county's data does):
 
 ```sh
-go run ./tools/fixture -src path/to/full/cook.db -out testdata/fixture -nbhd 27080,39082,71280
+go run ./tools/fixture -src path/to/full/cook.db -ptaxsim path/to/raw-ptaxsim.db -out testdata/fixture -nbhd 27080,39082,71280
 go test ./internal/golden ./internal/web -run Golden -update
 ```
 
-The builder opens the source read-only and writes rows sorted by every column, so the same source gives byte-identical files. A rebuild **must** update the goldens in the same pull request, and the description must say why the data changed.
+`-ptaxsim` names any database that `assessgap db ptaxsim` loaded (it needs only the `raw_ptaxsim_*` tables), and `-only ptaxsim_pin,ptaxsim_tax_code,ptaxsim_eq_factor,ptaxsim_source` rewrites just those pages. The builder opens the sources read-only and writes rows sorted by every column, so the same source gives byte-identical files. A rebuild **must** update the goldens in the same pull request, and the description must say why the data changed.
 
 To poke at the fixture by hand, build it into a scratch database (any `data-*/` directory is git-ignored):
 

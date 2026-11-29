@@ -9,6 +9,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/assessgap/assessgap/internal/ingest"
 	"github.com/assessgap/assessgap/internal/refresh"
@@ -21,6 +22,7 @@ Steps:
   sync      fetch, load and build in one go (what you usually want)
   fetch     download dataset pages into <data>/raw/<dataset>/
   load      (re)build raw_<dataset> tables from downloaded pages
+  ptaxsim   copy the homeowner exemptions from a downloaded PTAXSIM database (before build)
   build     turn raw_* tables into the typed, indexed tables the engine reads
   validate  compare a freshly built database with the one in service (ops/refresh.sh)
   finalize  checkpoint and switch a built database to a single file (ops/refresh.sh)
@@ -39,6 +41,8 @@ func runDB(ctx context.Context, env *Env, args []string) error {
 	switch step {
 	case "sync", "fetch", "load":
 		return dbPipeline(ctx, env, step, args)
+	case "ptaxsim":
+		return dbPTAXSIM(ctx, env, args)
 	case "build":
 		return dbBuild(ctx, env, args)
 	case "validate":
@@ -127,6 +131,41 @@ func dbBuild(ctx context.Context, env *Env, args []string) error {
 		return err
 	}
 	return logCounts(ctx, db, logf, *path)
+}
+
+// dbPTAXSIM copies the exemption columns from a PTAXSIM file into raw tables.
+// The file is about 10 GB and changes once a year, so it is downloaded by hand
+// (see ingest.PTAXSIMURL), not by fetch.
+func dbPTAXSIM(ctx context.Context, env *Env, args []string) error {
+	fl := newFlags(env, "db ptaxsim", "-src ptaxsim.db [-downloaded YYYY-MM-DD] [-db path]")
+	src := fl.String("src", "", "decompressed PTAXSIM database (opened read-only); download: "+ingest.PTAXSIMURL)
+	downloaded := fl.String("downloaded", "", "date the file was downloaded (default: its modification date)")
+	path := fl.String("db", DefaultDB, "database to load into")
+	if _, err := parseArgs(fl, args); err != nil {
+		return err
+	}
+	if *src == "" {
+		fl.Usage()
+		return errUsage
+	}
+	fi, err := os.Stat(*src)
+	if err != nil {
+		return err
+	}
+	if *downloaded == "" {
+		*downloaded = fi.ModTime().Format("2006-01-02")
+	} else if _, err := time.Parse("2006-01-02", *downloaded); err != nil {
+		return &exitError{2, "-downloaded: want YYYY-MM-DD"}
+	}
+	if _, err := os.Stat(*path); err != nil {
+		return err // load the Socrata datasets first; store.Open would create an empty file
+	}
+	db, err := store.Open(*path)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	return ingest.ImportPTAXSIM(ctx, db, *src, *downloaded, logger(env))
 }
 
 func logCounts(ctx context.Context, db *sql.DB, logf func(string, ...any), path string) error {

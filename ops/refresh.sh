@@ -1,14 +1,18 @@
 #!/bin/bash
 # Nightly rebuild of the county database from Cook County open data.
 #
-#   ops/refresh.sh [-no-swap] [-resume] [-data DIR] [-pins "PIN PIN"] [-pin-prefix P] [-restart LABEL]
+#   ops/refresh.sh [-no-swap] [-resume] [-data DIR] [-ptaxsim FILE] [-pins "PIN PIN"] [-pin-prefix P] [-restart LABEL]
 #
 # 1. Fetch every dataset into a fresh dated dir, DATA/raw-YYYYMMDD.
 #    socrata.Fetch skips pages that already exist, so an existing dir is an error
 #    unless -resume is passed (continue a fetch that failed earlier the same day).
-# 2. Load and build into DATA/cook.db.new. The live DATA/cook.db is never written.
+# 2. Load, copy the homeowner exemptions from PTAXSIM (-ptaxsim, default
+#    DATA/ptaxsim/ptaxsim.db, downloaded by hand once a year: see
+#    docs/data-inventory.md), and build into DATA/cook.db.new. The live
+#    DATA/cook.db is never written.
 # 3. Validate: integrity check, every typed table non-empty, no table shrinks >2%,
-#    the latest assessment year doesn't go backwards, "assessgap check" works on known PINs.
+#    the latest assessment year doesn't go backwards, the exemption table holds what PTAXSIM had,
+#    "assessgap check" works on known PINs.
 # 4. Finalize (checkpoint, rollback journal, no -wal/-shm), then swap with an atomic mv.
 #    The previous database stays as DATA/cook.db.prev (hard link) for rollback.
 #    -no-swap stops after finalize and leaves DATA/cook.db.new in place.
@@ -29,9 +33,10 @@ data=data
 pins="13212230300000 10152260210000"
 pin_prefix=""
 restart=""
+ptaxsim=""
 
 usage() {
-  sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
   exit 2
 }
 
@@ -40,6 +45,7 @@ while [ $# -gt 0 ]; do
     -no-swap) swap=0 ;;
     -resume) resume=1 ;;
     -data) data=${2:?}; shift ;;
+    -ptaxsim) ptaxsim=${2:?}; shift ;;
     -pins) pins=${2:?}; shift ;;
     -pin-prefix) pin_prefix=${2:?}; shift ;;  # dev only: tiny partial builds
     -restart) restart=${2:?}; shift ;;
@@ -53,6 +59,7 @@ db="$data/cook.db"
 new="$db.new"
 raw="$data/raw-$(date +%Y%m%d)"
 lock="$data/refresh.lock"
+ptaxsim=${ptaxsim:-$data/ptaxsim/ptaxsim.db}
 start=$SECONDS
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
@@ -102,7 +109,9 @@ if [ -e "$raw" ] && [ "$resume" -eq 0 ]; then
   die "$raw already exists; pass -resume to continue today's fetch, or remove it"
 fi
 
-log "refresh: data=$data raw=$raw swap=$swap"
+[ -f "$ptaxsim" ] || die "no PTAXSIM database at $ptaxsim (download and bzip2 -dk it, or pass -ptaxsim)"
+
+log "refresh: data=$data raw=$raw ptaxsim=$ptaxsim swap=$swap"
 
 step "build binary" go build -o bin/ ./cmd/assessgap
 
@@ -111,6 +120,7 @@ rm -f "$new" "$new-wal" "$new-shm"
 
 step "fetch" ./bin/assessgap db fetch "${ingest_flags[@]}"
 step "load" ./bin/assessgap db load "${ingest_flags[@]}" -db "$new"
+step "ptaxsim" ./bin/assessgap db ptaxsim -src "$ptaxsim" -db "$new"
 step "build" ./bin/assessgap db build -db "$new"
 step "validate" ./bin/assessgap db validate -old "$db" -new "$new"
 

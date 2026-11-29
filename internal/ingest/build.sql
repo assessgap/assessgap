@@ -236,6 +236,79 @@ WHERE b.majorclass = 'Residential'
   AND b.tax_year >= (SELECT MAX(tax_year) - 2 FROM bor_appeal)
 GROUP BY p.nbhd, b.pro_se;
 
+-- ---------------------------------------------------------------- tax bills: exemptions (PTAXSIM)
+-- From the Assessor's PTAXSIM database (ingest.ImportPTAXSIM), not Socrata. A
+-- build without it (live mode, the synthetic test builder) gets empty tables.
+-- Only the homeowner exemption is ever copied: the senior, freeze, disabled
+-- persons and veterans exemptions reveal a household's age, disability or
+-- service and never enter this database.
+CREATE TABLE IF NOT EXISTS raw_ptaxsim_pin (pin, year, tax_code_num, av_clerk, exe_homeowner);
+CREATE TABLE IF NOT EXISTS raw_ptaxsim_tax_code (year, tax_code_num, tax_code_rate);
+CREATE TABLE IF NOT EXISTS raw_ptaxsim_eq_factor (year, eq_factor_final);
+CREATE TABLE IF NOT EXISTS raw_ptaxsim_source (db_version, created_at, downloaded, url, first_year, last_year, pin_rows);
+
+-- One row per residential (class 2xx) PIN per tax year on the Clerk's books.
+DROP TABLE IF EXISTS exemption;
+CREATE TABLE exemption (
+  pin        TEXT NOT NULL,
+  year       INTEGER NOT NULL,   -- tax year; the bill is paid the next year
+  tax_code   TEXT,               -- joins tax_rate
+  av         REAL,               -- the Clerk's AV, the one the bill used
+  homeowner  REAL NOT NULL,      -- homeowner exemption on the bill, in EAV; 0 = none
+  PRIMARY KEY (pin, year)
+) WITHOUT ROWID;
+
+INSERT INTO exemption
+SELECT pin, CAST(CAST(year AS REAL) AS INTEGER), tax_code_num, CAST(av_clerk AS REAL), CAST(exe_homeowner AS REAL)
+FROM raw_ptaxsim_pin;
+
+-- Composite rate of each tax code, in percent (the Clerk's 6.999 = 6.999%).
+DROP TABLE IF EXISTS tax_rate;
+CREATE TABLE tax_rate (
+  year      INTEGER NOT NULL,
+  tax_code  TEXT NOT NULL,
+  rate      REAL NOT NULL,
+  PRIMARY KEY (year, tax_code)
+) WITHOUT ROWID;
+
+INSERT INTO tax_rate
+SELECT CAST(CAST(year AS REAL) AS INTEGER), tax_code_num, CAST(tax_code_rate AS REAL) FROM raw_ptaxsim_tax_code;
+
+-- Per tax year: the final state equalizer, and the homeowner exemption on most
+-- bills that had one (the most common amount; $10,000 of EAV in 2021–2025).
+DROP TABLE IF EXISTS tax_year;
+CREATE TABLE tax_year (
+  year               INTEGER PRIMARY KEY,
+  equalizer          REAL,
+  homeowner_typical  REAL
+);
+
+INSERT INTO tax_year
+SELECT CAST(CAST(e.year AS REAL) AS INTEGER), CAST(e.eq_factor_final AS REAL),
+       (SELECT homeowner FROM exemption x WHERE x.year = CAST(CAST(e.year AS REAL) AS INTEGER) AND homeowner > 0
+        GROUP BY homeowner ORDER BY COUNT(*) DESC, homeowner LIMIT 1)
+FROM raw_ptaxsim_eq_factor e;
+
+-- Where non-Socrata data came from: version, release and download dates, and
+-- what the source itself has (rows and years), which refresh.Check compares
+-- with the typed table.
+DROP TABLE IF EXISTS data_source;
+CREATE TABLE data_source (
+  name        TEXT PRIMARY KEY,
+  version     TEXT,
+  released    TEXT,
+  downloaded  TEXT,
+  url         TEXT,
+  first_year  INTEGER,
+  last_year   INTEGER,
+  rows        INTEGER
+);
+
+INSERT INTO data_source
+SELECT 'ptaxsim', db_version, created_at, downloaded, url,
+       CAST(first_year AS INTEGER), CAST(last_year AS INTEGER), CAST(pin_rows AS INTEGER)
+FROM raw_ptaxsim_source;
+
 -- ---------------------------------------------------------------- comp-search indexes
 CREATE INDEX IF NOT EXISTS parcel_nbhd ON parcel(nbhd, class);
 CREATE INDEX IF NOT EXISTS parcel_address ON parcel(address);  -- prefix search on the site
