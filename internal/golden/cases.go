@@ -26,6 +26,9 @@ var Cases = []Case{
 	{"slightly-above", []string{"13331030180000"}},         // +4.8%, 18 of 30: possible
 	{"above-but-few-comps", []string{"16171280200000"}},    // +23%, 6 of 7: under 8 comps, possible
 	{"in-line", []string{"13331110210000"}},                // +0.8%, 19 of 30: in line, so weak though most are lower
+	{"just-above-1-percent", []string{"13331140110000"}},   // +1.09%, 19 of 30: the smallest gap where a difference is stated
+	{"just-below-1-percent", []string{"13331030370000"}},   // −1.02%, 14 of 30: more than 1% below, a quarter or more lower
+	{"three-comps-above", []string{"16171190350000"}},      // 3 comps, +15.7%, 3 of 3 lower: the fewest that compare, possible
 	{"below-none-lower", []string{"13331020180000"}},       // −30%, 0 of 30, the 30-comp cut
 	{"below-widened-to-group", []string{"13331050110000"}}, // search level 1; now −0.3% (in line), 15 of 30 (widened-level-3 covers below after widening)
 	{"land-rate-differs", []string{"13332060380000"}},      // land $1.79 vs $1.85 per land sq ft: the land check
@@ -63,4 +66,5 @@ var PacketPINs = []Case{
 	{"few-comps-4", []string{"13332250110000"}},
 	{"in-line", []string{"13331110210000"}},           // within 1%: no difference stated, like the web page
 	{"land-rate-differs", []string{"13332060380000"}}, // the land "please verify" item
+	{"three-comps-above", []string{"16171190350000"}}, // the fewest comps a PDF is offered for
 }
