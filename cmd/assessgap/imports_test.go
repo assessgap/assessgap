@@ -91,8 +91,15 @@ func moduleImports(t *testing.T, root string) map[string][]string {
 		}
 		name := d.Name()
 		if d.IsDir() {
-			if path != root && (strings.HasPrefix(name, ".") || strings.HasPrefix(name, "data") ||
-				name == "bin" || name == "dist" || name == "testdata" || name == "node_modules") {
+			if path == root {
+				return nil
+			}
+			// Go ignores these at any depth. The scratch directories are
+			// git-ignored only at the root (/data*, /bin, /dist), so a
+			// package named internal/dataset is still checked.
+			atRoot := filepath.Dir(path) == root
+			if strings.HasPrefix(name, ".") || name == "testdata" || name == "node_modules" ||
+				atRoot && (strings.HasPrefix(name, "data") || name == "bin" || name == "dist") {
 				return filepath.SkipDir
 			}
 			return nil
