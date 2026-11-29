@@ -130,6 +130,7 @@ func writeText(w io.Writer, r *comps.Report, now time.Time) error {
 	if r.Unsupported != "" {
 		p.line("")
 		p.line("We can't compare this property: %s", r.Unsupported)
+		p.exemptions(r.Exemptions)
 		p.line("")
 		p.line(r.Disclaimer)
 		return p.err
@@ -178,6 +179,7 @@ func writeText(w io.Writer, r *comps.Report, now time.Time) error {
 			p.line("  - %s", f.Message)
 		}
 	}
+	p.exemptions(r.Exemptions)
 	p.line("")
 	p.line(r.Disclaimer)
 	return p.err
@@ -202,6 +204,39 @@ func (p *printer) nbhd(r *comps.Report) {
 		p.line("%s", line)
 	}
 	p.line("  These are outcomes for people who chose to appeal. They aren't a prediction for any one home.")
+}
+
+// exemptions prints the homeowner exemption on each tax bill in the
+// Certificate of Error window. Without PTAXSIM data (live mode) it prints
+// nothing: no data isn't the same as no exemption.
+func (p *printer) exemptions(x *comps.Exemptions) {
+	if x == nil {
+		return
+	}
+	p.line("")
+	p.line("Exemptions on your tax bills, tax years %d–%d (the years the Assessor's Certificate of Error process covers):", x.FirstYear, x.LastYear)
+	for _, y := range x.Years {
+		mark := "no record"
+		switch {
+		case y.OnRecord && y.Homeowner:
+			mark = "on the bill"
+		case y.OnRecord:
+			mark = "not recorded"
+		}
+		p.line("  %d  %-12s  %s", y.Year, mark, y.Note)
+		if y.TaxNote != "" {
+			p.line("  %20s%s", "", y.TaxNote)
+		}
+	}
+	if x.Missing() > 0 {
+		p.line("  Certificate of Error: %s", x.URL)
+	}
+	p.line("  From %s, the Assessor's tax-bill data (bills through tax year %d). Its figures aren't official; your tax bill is.", x.Source, x.LatestYear)
+	p.line("  %s", comps.ExemptionsNote)
+	for _, o := range comps.OtherExemptions {
+		p.line("  - %s: %s", o.Name, o.Who)
+	}
+	p.line("  Requirements: %s", comps.ExemptionsURL)
 }
 
 func homeTable(w io.Writer, hs []comps.Comp) {

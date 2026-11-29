@@ -5,13 +5,14 @@ AssessGap is one Go binary (`assessgap`) with subcommands, plus a few developer 
 ## Data flow
 
 ```
-Cook County open data (Socrata)
-   │  socrata: paged CSV downloads, retries
-   ▼
-raw_<dataset> tables ── store.LoadRaw (every column as text)
+Cook County open data (Socrata)          PTAXSIM (the Assessor's tax-bill SQLite file)
+   │  socrata: paged CSV downloads, retries    │  ingest.ImportPTAXSIM: a few columns, read-only
+   ▼                                           ▼
+raw_<dataset> tables ── store.LoadRaw     raw_ptaxsim_* tables
    │  ingest.Build runs build.sql
    ▼
-typed tables: parcel, assessment, res_char, sale, bor_appeal, nbhd_bor_stats, …   (cook.db)
+typed tables: parcel, assessment, res_char, sale, bor_appeal, nbhd_bor_stats,
+              exemption, tax_rate, tax_year, data_source, …   (cook.db)
    │  comps.Engine.Report(pin, year): pool → widening search → similarity → stats → reasons
    ▼
 comps.Report  ──►  web (report page, via web/views)
@@ -19,7 +20,7 @@ comps.Report  ──►  web (report page, via web/views)
               ──►  cli (check text, check -json)
 ```
 
-- **Full build** (`assessgap db sync`, or `fetch`, `load`, `build`): every dataset goes to `data/raw/`, then `cook.db`. `refresh` takes a snapshot of the old and new databases and refuses a new one that shrank or lost data (`db validate`), and `db finalize` makes it ready to serve. `ops/refresh.sh` runs those steps, and `ops/deploy/sync-data.sh` ships the served tables to the server.
+- **Full build** (`assessgap db sync`, or `fetch`, `load`, `build`): every dataset goes to `data/raw/`, then `cook.db`. PTAXSIM is downloaded by hand once a year (about 10 GB; [data-inventory.md](data-inventory.md#ptaxsim-the-assessors-ptaxsim-tax-bill-database-not-socrata)), and `assessgap db ptaxsim` copies it in before `build`. A build without it (live mode, the synthetic test builder) gets empty exemption tables. `refresh` takes a snapshot of the old and new databases and refuses a new one that shrank or lost data (`db validate`), and `db finalize` makes it ready to serve. `ops/refresh.sh` runs those steps, and `ops/deploy/sync-data.sh` ships the served tables to the server.
 - **Live mode** (`check -live`, `report -live`): `live.Fetcher` downloads only one home's neighborhood, loads it with the same `store.LoadRaw` and `ingest.Build` into an in-memory SQLite database, and runs the same `comps.Engine` on it. `assessgap live-eval` checks that both paths give identical reports.
 - **The website** opens `cook.db` read-only and never calls the county API. Email signups go to a separate `app.db`.
 
@@ -75,7 +76,8 @@ cmd/assessgap ─► cli ─► web ─► web/views
 | Supported classes | `comps/scope.go` |
 | Report text from the engine (reasons, flags, differences) | `comps/analyze.go`, `comps/describe.go` |
 | Filing windows, deadlines, portal URLs | `bor/bor.go` (one hand-edited session a year). `bor.StatusOf` decides the state and `State.Slug()` names it. Each surface words it: `web/window.go`, `cli/format.go` (`windowText`), `packet/steps.go` (`windowStep`) |
-| Datasets, columns kept, year floors | `ingest/ingest.go` |
+| The Certificate of Error window (tax years covered for missed exemptions) and its source | `comps/exempt.go` (`CertificateOfError`, one edit a year), with `Engine.Exemptions`. The report gets it for every PIN, supported or not |
+| Datasets, columns kept, year floors | `ingest/ingest.go`; PTAXSIM's in `ingest/ptaxsim.go` |
 | Typed schema | `ingest/build.sql` |
 | SQLite pragmas | `store/open.go` |
 | Website limits and timeouts | `web/server.go`, `web/limit.go`, `cli/serve.go` |

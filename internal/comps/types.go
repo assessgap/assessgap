@@ -145,6 +145,9 @@ type Report struct {
 	Flags       []Flag     `json:"please_verify,omitempty"`
 	NbhdAppeals []NbhdStat `json:"neighborhood_appeals,omitempty"`
 	Sales       []Sale     `json:"recent_sales,omitempty"`
+	// Exemptions is set for every PIN, supported or not, when the database
+	// has PTAXSIM data: it doesn't depend on the comparison.
+	Exemptions *Exemptions `json:"exemptions,omitempty"`
 
 	Disclaimer string `json:"disclaimer"`
 }

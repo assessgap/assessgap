@@ -62,6 +62,18 @@ func TestCheck(t *testing.T) {
 		{"split missing for half the values", &Snapshot{Counts: full(1000), LatestYear: 2026, SplitShare: 1},
 			Snapshot{Counts: full(1000), LatestYear: 2026, SplitShare: 0.5},
 			[]string{"split on record for 50.0% of 2026 values, was 100.0% of 2026's"}},
+		// The exemption table must hold exactly what PTAXSIM had when imported.
+		{"exemption rows match PTAXSIM", &base, Snapshot{Counts: full(1000), LatestYear: 2026,
+			Exemptions: Coverage{1000, 2021, 2025, 1000, 2021, 2025}}, nil},
+		{"exemption lost rows", &base, Snapshot{Counts: full(1000), LatestYear: 2026,
+			Exemptions: Coverage{999, 2021, 2025, 1000, 2021, 2025}},
+			[]string{"exemption: 999 rows for 2021–2025, but PTAXSIM had 1000 for 2021–2025"}},
+		{"exemption lost its latest year", &base, Snapshot{Counts: full(1000), LatestYear: 2026,
+			Exemptions: Coverage{1000, 2021, 2024, 1000, 2021, 2025}},
+			[]string{"but PTAXSIM had 1000 for 2021–2025"}},
+		{"exemption year backwards", &Snapshot{Counts: full(1000), LatestYear: 2026, Exemptions: Coverage{1, 2021, 2025, 1, 2021, 2025}},
+			Snapshot{Counts: full(1000), LatestYear: 2026, Exemptions: Coverage{1, 2021, 2024, 1, 2021, 2024}},
+			[]string{"exemption: latest tax year went backwards (2025 → 2024)"}},
 		{"several problems", &base, Snapshot{Counts: with(with(full(1000), "parcel", 0), "sale", 500), LatestYear: 2024},
 			[]string{"parcel: table is empty", "sale: shrank 50.0%", "went backwards"}},
 	}

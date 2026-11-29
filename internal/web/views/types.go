@@ -56,8 +56,29 @@ type ReportData struct {
 	ProSe, Attorney                       *NbhdRow
 	SmallSample                           bool
 	Chart, ChartNarrow                    Chart
+	Exemptions                            *Exemptions // nil without PTAXSIM data: the section isn't shown
 	Disclaimer                            string
 }
+
+// Exemptions is the "Exemptions on your tax bills" section.
+type Exemptions struct {
+	Years                 string // "2022–2025"
+	Rows                  []ExemptionRow
+	Missing               int // rows on record without a homeowner exemption
+	Source                string
+	CoEURL, ExemptionsURL string
+	Note                  string // why the other exemptions aren't shown
+	Others                []OtherExemption
+}
+
+// ExemptionRow is one tax year. State is "on" (on the bill), "off" (bill on
+// record, no homeowner exemption) or "none" (no bill on record).
+type ExemptionRow struct {
+	Year, State, Label string
+	Note, TaxNote      string
+}
+
+type OtherExemption struct{ Name, Who string }
 
 // HomeRow is one line of the evidence grid. Characteristics are plain words;
 // "" means not on record.

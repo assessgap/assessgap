@@ -417,6 +417,30 @@ API rows: 11,436,289. Rows last updated 2026-11-15. Fill rates over 457,239 clas
 | `is_common_area` | checkbox | Building common area indicator | 100.0% | 2 | B |
 | `row_id` | text | Unique row key for API | 100.0% | 457239 | – |
 
+### ptaxsim: the Assessor's PTAXSIM tax-bill database (not Socrata)
+
+Added 2026-11-28 for the missed-exemption check ([dev log](dev/2026-11-28-exemptions.md)). [PTAXSIM](https://github.com/ccao-data/ptaxsim) is one SQLite file the Assessor's office publishes on its public S3 bucket, built from the Clerk's and Treasurer's records. It updates once a year, after bills go out.
+
+- **Version** 2025.0.0, created 2026-11-10, tax years 2006–2025. Downloaded 2026-11-28 (1.09 GB compressed, 9.99 GB after `bzip2 -dk`).
+- **Getting it.** Download the link in the PTAXSIM README (`ptaxsim-<version>.db.bz2`), decompress it with `bzip2 -dk`, and put it at `data/ptaxsim/ptaxsim.db` (or pass `ops/refresh.sh -ptaxsim FILE`). `assessgap db ptaxsim -src FILE [-downloaded YYYY-MM-DD]` copies what we use into `raw_ptaxsim_*` before `db build`, and records the version, release date, download date and PTAXSIM's own row count in `data_source`.
+- **Rows kept.** Residential (class 2xx) PINs, tax years 2021 on: 7,935,245 PIN-years for 2025.0.0. In the served database they take about 270 MB.
+- **Terms.** The package is AGPL-3.0; the database has no separate license and a disclaimer ("for educational purposes only", "not official"). Cite "Cook County Assessor's Office, PTAXSIM". Why redistributing the rows is allowed: [dev log](dev/2026-11-28-exemptions.md#license-and-attribution).
+
+| Table.column | Type | Meaning | Used today |
+|---|---|---|---|
+| `pin.year` | int | Tax year (the bill is paid the next year) | R (`exemption.year`) |
+| `pin.pin` | text | PIN | R |
+| `pin.class` | text | The Clerk's class that year | filter only (`2%`) |
+| `pin.tax_code_num` | text | Tax code; joins `tax_code` | R (`exemption.tax_code`) |
+| `pin.av_clerk` | int | AV the bill used | R (`exemption.av`) |
+| `pin.exe_homeowner` | int | Homeowner exemption, in EAV | R (`exemption.homeowner`) |
+| `pin.exe_senior`, `exe_freeze`, `exe_disabled`, `exe_vet_*`, `exe_wwii` | int | Senior, senior freeze, disabled persons and veterans exemptions | **never copied**: they reveal a household's age, disability or service |
+| `pin.exe_longtime_homeowner`, `exe_abate` | int | Longtime homeowner exemption; abatements | – |
+| `pin.tax_bill_total`, `av_mailed`, `av_certified`, `av_board` | | The bill total; AV by stage | – (the bill total checked the data: see the dev log) |
+| `tax_code.tax_code_rate` | double | Composite rate of the tax code, in percent, repeated on each of its districts' rows | R (`tax_rate.rate`) |
+| `eq_factor.eq_factor_final` | double | The state equalizer bills use | R (`tax_year.equalizer`) |
+| `metadata.db_version`, `created_at`, `data_year_max` | | Version and coverage | R (`data_source`, and the import's year check) |
+
 ## Part 2: other datasets that could add per-parcel attributes
 
 From the Socrata discovery API (`api.us.socrata.com/api/catalog/v1?domains=datacatalog.cookcountyil.gov`), which lists 523 datasets on the county portal. 89 of them have a `pin`, `pin10` or `pin14` column. Most of those are archived Assessor tables, single-year parcel shapefiles (2000–2010, 2019–2021), Recorder extracts from 2011–2015, and old Treasurer tax-sale lists. The current, maintained datasets we don't ingest yet:
@@ -432,7 +456,7 @@ From the Socrata discovery API (`api.us.socrata.com/api/catalog/v1?domains=datac
 
 Datasets we already ingest have more columns available than we load. The biggest is the parcel universe: census geographies, school, park and library districts, ward, community area, FEMA flood zone, airport noise, walkability, subdivision. See its table in Part 1.
 
-Not useful here: **Assessor - Commercial Valuation Data** (`csik-bsws`) is commercial only, and its columns are market-value estimates, which we don't use. The Recorder and Treasurer extracts stop in 2011–2016. The Clerk's tax-rate tables stop in 2010, so a dollar estimate of tax savings still needs another source (see `docs/methodology.md`).
+Not useful here: **Assessor - Commercial Valuation Data** (`csik-bsws`) is commercial only, and its columns are market-value estimates, which we don't use. The Recorder and Treasurer extracts stop in 2011–2016. The Clerk's tax-rate tables stop in 2010; PTAXSIM (above) has the rates since.
 
 ## Part 3: proposal for a configurable comparison
 

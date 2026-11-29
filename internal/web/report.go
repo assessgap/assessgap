@@ -31,6 +31,7 @@ func toView(r *comps.Report) views.ReportData {
 		}
 	}
 	v.SmallSample = v.ProSe == nil || v.ProSe.Appeals < 20
+	v.Exemptions = exemptionsView(r.Exemptions)
 	if r.Subject == nil {
 		return v
 	}
@@ -73,6 +74,34 @@ func toView(r *comps.Report) views.ReportData {
 	gap := !st.TooFewToCompare() && !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
 	v.Chart = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, wideChart)
 	v.ChartNarrow = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
+	return v
+}
+
+// exemptionsView lays out the homeowner exemption on each tax bill. The words
+// come from the engine, so the page, the CLI and the JSON say the same.
+func exemptionsView(x *comps.Exemptions) *views.Exemptions {
+	if x == nil {
+		return nil
+	}
+	v := &views.Exemptions{
+		Years:   fmt.Sprintf("%d–%d", x.FirstYear, x.LastYear),
+		Missing: x.Missing(), CoEURL: x.URL, ExemptionsURL: comps.ExemptionsURL, Note: comps.ExemptionsNote,
+		Source: fmt.Sprintf("From %s, the Assessor's tax-bill data, with bills through tax year %d. Its figures aren't official; your tax bill is.",
+			x.Source, x.LatestYear),
+	}
+	for _, y := range x.Years {
+		row := views.ExemptionRow{Year: fmt.Sprint(y.Year), State: "none", Label: "No bill on record", Note: y.Note, TaxNote: y.TaxNote}
+		switch {
+		case y.OnRecord && y.Homeowner:
+			row.State, row.Label = "on", "On the bill"
+		case y.OnRecord:
+			row.State, row.Label = "off", "Not recorded"
+		}
+		v.Rows = append(v.Rows, row)
+	}
+	for _, o := range comps.OtherExemptions {
+		v.Others = append(v.Others, views.OtherExemption{Name: o.Name, Who: o.Who})
+	}
 	return v
 }
 

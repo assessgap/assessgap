@@ -1,0 +1,2 @@
+db_version,created_at,downloaded,url,first_year,last_year,pin_rows
+2025.0.0,2026-11-10 17:18:26,2026-11-28,https://ccao-data-public-us-east-1.s3.amazonaws.com/ptaxsim/ptaxsim-2025.0.0.db.bz2,2021,2025,16972
