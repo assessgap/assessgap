@@ -30,6 +30,9 @@ templ Report(s Site, r ReportData) {
 			}
 			if r.Unsupported != "" {
 				@unsupported(r)
+				if r.Exemptions != nil {
+					@exemptions(r.Exemptions)
+				}
 			} else {
 				@onThisPage(r)
 				@verdictCard(r)
@@ -37,6 +40,9 @@ templ Report(s Site, r ReportData) {
 				@evidenceList(r)
 				if len(r.Flags) > 0 {
 					@flags(r)
+				}
+				if r.Exemptions != nil {
+					@exemptions(r.Exemptions)
 				}
 				@nbhd(r)
 				@nextSteps(r)
@@ -72,6 +78,9 @@ templ onThisPage(r ReportData) {
 			}
 			if len(r.Flags) > 0 {
 				@otpLink("#details", "Details to check")
+			}
+			if r.Exemptions != nil {
+				@otpLink("#exemptions", "Exemptions")
 			}
 			@otpLink("#appeals", "Past appeals")
 			@otpLink("#options", "How to file")
@@ -353,6 +362,56 @@ templ flags(r ReportData) {
 				<li>{ m }</li>
 			}
 		</ul>
+	</section>
+}
+
+// exemptions is the homeowner exemption on each tax bill in the Certificate
+// of Error window. A year without one is stated plainly, in ink: the gap
+// colors mean the assessment gap and nothing else. Works without JavaScript
+// (the guidance is a details element).
+templ exemptions(x *Exemptions) {
+	<section id="exemptions" aria-labelledby="exemptions-h" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+		<h2 id="exemptions-h" class="font-display text-lg font-semibold text-ink">Exemptions on your tax bills</h2>
+		<p class="mt-1 text-sm text-slate-600">Whether a homeowner exemption was on this property's tax bill in each tax year the Assessor's Certificate of Error process covers ({ x.Years }).</p>
+		<ul class="mt-4 divide-y divide-stone-100">
+			for _, y := range x.Rows {
+				<li class="flex flex-col gap-1.5 py-3 sm:flex-row sm:gap-4">
+					<div class="flex shrink-0 items-center gap-3 sm:w-44 sm:self-start sm:pt-0.5">
+						<span class="font-display font-semibold tabular-nums text-ink">{ y.Year }</span>
+						<span class={ "whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium",
+							templ.KV("bg-stone-200 text-slate-800", y.State == "on"),
+							templ.KV("bg-ink text-white", y.State == "off"),
+							templ.KV("bg-white text-slate-600 ring-1 ring-stone-300", y.State == "none") }>{ y.Label }</span>
+					</div>
+					<div class="text-slate-700">
+						<p>{ y.Note }</p>
+						if y.TaxNote != "" {
+							<p class="mt-1 text-sm text-slate-600">{ y.TaxNote }</p>
+						}
+					</div>
+				</li>
+			}
+		</ul>
+		if x.Missing > 0 {
+			<p class="mt-1">
+				<a href={ templ.SafeURL(x.CoEURL) } rel="noopener" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">The Assessor's Certificate of Error page →</a>
+			</p>
+		}
+		<p class="mt-2 text-sm text-slate-600">{ x.Source }</p>
+		<details class="mt-4 rounded-xl bg-stone-50 px-4 ring-1 ring-stone-200">
+			<summary class="flex min-h-11 cursor-pointer items-center font-medium text-ink">Senior, disability and veterans exemptions</summary>
+			<div class="pb-4">
+				<p class="text-sm text-slate-700">{ x.Note }</p>
+				<ul class="mt-3 space-y-2 text-sm text-slate-700">
+					for _, o := range x.Others {
+						<li><strong class="font-semibold text-slate-900">{ o.Name }:</strong> { o.Who }</li>
+					}
+				</ul>
+				<p class="mt-2">
+					<a href={ templ.SafeURL(x.ExemptionsURL) } rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">Each exemption's requirements (Assessor) →</a>
+				</p>
+			</div>
+		</details>
 	</section>
 }
 

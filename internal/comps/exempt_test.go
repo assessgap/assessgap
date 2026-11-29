@@ -34,12 +34,21 @@ func TestExemptionsHandChecked(t *testing.T) {
 		{Year: 2024, OnRecord: true, Homeowner: true, HomeownerEAV: 10000},
 		{Year: 2025, OnRecord: true, Homeowner: true, HomeownerEAV: 10000},
 	}
-	if x == nil || !reflect.DeepEqual(x.Years, want) {
+	if x == nil || !reflect.DeepEqual(figures(x.Years), want) {
 		t.Fatalf("years = %+v\nwant    %+v", x, want)
 	}
 	if x.Source != "PTAXSIM 2025.0.0" || x.LatestYear != 2025 || x.Missing() != 2 {
 		t.Errorf("source %q, latest %d, missing %d; want PTAXSIM 2025.0.0, 2025, 2", x.Source, x.LatestYear, x.Missing())
 	}
+}
+
+// figures drops the wording, which the goldens cover.
+func figures(ys []ExemptionYear) []ExemptionYear {
+	out := append([]ExemptionYear(nil), ys...)
+	for i := range out {
+		out[i].Note, out[i].TaxNote = "", ""
+	}
+	return out
 }
 
 // TestExemptionsEdges covers what real data doesn't reach cleanly. Rows go
@@ -91,8 +100,8 @@ func TestExemptionsEdges(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !reflect.DeepEqual(x.Years, tt.want) {
-			t.Errorf("%s: %+v\nwant %+v", tt.pin, x.Years, tt.want)
+		if got := figures(x.Years); !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("%s: %+v\nwant %+v", tt.pin, got, tt.want)
 		}
 	}
 }

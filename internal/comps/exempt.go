@@ -6,6 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
+
+	"github.com/dustin/go-humanize"
 )
 
 // CoEWindow is the span of tax years the Assessor's Certificate of Error
@@ -65,6 +68,59 @@ type ExemptionYear struct {
 	TypicalEAV   float64 `json:"typical_eav,omitempty"`
 	TaxRate      float64 `json:"tax_rate,omitempty"`
 	TaxOnTypical float64 `json:"tax_on_typical,omitempty"`
+
+	// Note states the year's record as a fact; TaxNote states TaxOnTypical
+	// ("" when it is 0). Every surface shows these words.
+	Note    string `json:"note"`
+	TaxNote string `json:"tax_note,omitempty"`
+}
+
+// ExemptionsURL is the Assessor's page listing every exemption and its requirements.
+const ExemptionsURL = "https://www.cookcountyassessoril.gov/exemptions"
+
+// ExemptionsNote says why the report shows only the homeowner exemption.
+const ExemptionsNote = "Tax bills can also carry a senior exemption, the senior freeze, and exemptions for persons with " +
+	"disabilities and for veterans. They reveal a household's age, disability or military service, so this report " +
+	"never shows them for any property, whether a bill has them or not. The Certificate of Error process covers " +
+	"them for the same tax years."
+
+// OtherExemption is general guidance on one exemption the report never shows per property.
+type OtherExemption struct{ Name, Who string }
+
+// OtherExemptions is who each sensitive exemption is for, in general terms;
+// the Assessor's pages (ExemptionsURL) have the requirements.
+var OtherExemptions = []OtherExemption{
+	{"Senior exemption", "for homeowners 65 or older during the tax year who live in the home as their main residence."},
+	{"Senior freeze", "for senior homeowners whose household income is under the limit the Assessor publishes; it can hold the home's taxable value at an earlier year's level. It is renewed each year."},
+	{"Persons with disabilities", "for homeowners with a disability, shown with documents such as a disability benefits award."},
+	{"Veterans with disabilities", "for veterans with a service-connected disability certified by the U.S. Department of Veterans Affairs."},
+	{"Returning veterans", "for veterans returning from active duty in an armed conflict, for the year they come home."},
+}
+
+// describe words one year's record.
+func (y *ExemptionYear) describe(source string, latest int) {
+	switch {
+	case y.OnRecord && y.Homeowner:
+		y.Note = fmt.Sprintf("A homeowner exemption of %s of equalized assessed value (EAV) is on the tax year %d bill.",
+			money(y.HomeownerEAV), y.Year)
+	case y.OnRecord:
+		y.Note = fmt.Sprintf("No homeowner exemption is recorded for tax year %d. If this was your main home on January 1, %d, "+
+			"the Assessor's Certificate of Error process covers missed exemptions for that year.", y.Year, y.Year)
+		if y.TaxOnTypical > 0 {
+			y.TaxNote = fmt.Sprintf("At this tax code's %d rate of %s%%, %s of EAV, the homeowner exemption on most bills that year, is %s of tax.",
+				y.Year, strconv.FormatFloat(y.TaxRate, 'f', -1, 64), money(y.TypicalEAV), cents(y.TaxOnTypical))
+		}
+	case y.Year > latest:
+		y.Note = fmt.Sprintf("Tax year %d bills aren't in %s yet.", y.Year, source)
+	default:
+		y.Note = fmt.Sprintf("No residential tax bill for this PIN is on record for tax year %d.", y.Year)
+	}
+}
+
+// cents is dollars to the cent: "$1,120.52".
+func cents(x float64) string {
+	c := int64(math.Round(x * 100))
+	return fmt.Sprintf("$%s.%02d", humanize.Comma(c/100), c%100)
 }
 
 // Missing counts the years with a bill on record and no homeowner exemption.
@@ -140,6 +196,7 @@ func (e *Engine) Exemptions(ctx context.Context, pin string, w CoEWindow) (*Exem
 		if !ok {
 			y = ExemptionYear{Year: yr}
 		}
+		y.describe(x.Source, x.LatestYear)
 		x.Years = append(x.Years, y)
 	}
 	return x, nil

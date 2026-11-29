@@ -99,3 +99,44 @@ A scratch copy of the slim tables (class 2xx PINs, tax years 2021–2025), measu
 | `tax_rate` (year, tax code, composite rate) | 22,119 | 0.5 MB |
 
 The tables the server serves today (`parcel`, `assessment`, `res_char`, `sale`, `nbhd_bor_stats` and their indexes) are about 2.04 GB in the full build, so the served database grows by about 13%, to about 2.3 GB. That fits the 25 GB disk, including the second copy `sync-data.sh` writes while it swaps. A report reads at most five rows by primary key, so memory doesn't change.
+
+**Checked on a real build.** A copy of the full local database went through `db ptaxsim`, `db build` and `db validate` against the database in service: 7,935,245 exemption rows, `validation: ok`, and every existing table's row count unchanged. Before `VACUUM` the new table takes 403 MB in the build database (rows arrive out of key order); `sync-data.sh` dumps and vacuums, which gives the 269 MB above. A report for one PIN on the full database ran in under 0.1 s.
+
+## What was built
+
+A `gh stack`, bottom to top:
+
+1. **`exempt-data`**: `assessgap db ptaxsim` copies the homeowner exemption, tax code and clerk AV of every class 2xx PIN from tax year 2021 on, the composite rates and the equalizers, read-only, and records the version, dates and PTAXSIM's own row count in `data_source`. `build.sql` types them into `exemption`, `tax_rate`, `tax_year` and `data_source`. The import refuses a copy whose rows or years differ from PTAXSIM's; `db validate` refuses a database whose exemption table differs from what was imported, or whose latest tax year went backwards. `ops/refresh.sh` runs the import (and stops if the PTAXSIM file is missing); `sync-data.sh` ships the new tables. The fixture gains PTAXSIM pages for its 3,852 PINs (16,972 rows), written with a new `-only` flag so no existing page changed.
+2. **`exempt-engine`**: `comps.CertificateOfError` (the window, its source and check date) and `Engine.Exemptions`. `Report.Exemptions` is filled for every PIN, supported or not. A hand-checked case, synthetic edge cases, and the roadmap's phrases in the compliance test.
+3. **`exempt-report`**: the "Exemptions on your tax bills" section on the report page and in the CLI, the general guidance on the other exemptions, and `docs/methodology.md`.
+
+In the fixture, among class 2xx PINs with bills in all four years 2022–2025, 2,234 have the exemption every year and 382 lack it in some years but not all. Countywide, 702,262 of 1,602,275 residential PINs lack it in at least one of those years, 485,527 of them in all four. Most of those will be rentals, which aren't eligible: the report states the record and the rule, not a conclusion.
+
+## Decisions
+
+- **The window is 2022–2025, not 2021–2025.** See [above](#the-certificate-of-error-window). The Assessor's consolidated application form is named `certOfErrorAppForm_TY-2025-2021` (August 2026), so 2021 may still be accepted. I chose the sentence that describes eligibility, because listing a year as covered when it isn't would be the worse error. The data keeps 2021, so it's a one-line change.
+- **The dollar line is a computation, not a claim.** It states what the most common homeowner exemption that year comes to at the tax code's rate, to the cent. It can't be the home's own exemption, because there wasn't one. It never uses the equalizer (the roadmap's formula would have been about three times too high).
+- **Other exemptions never enter the database.** They aren't filtered at display time: the senior, freeze, disabled persons and veterans columns are never copied, so no bug or new surface can leak them. The dollar line ignores them too, which is why it is worded as a rate computation, not "your bill would have been".
+- **Condos and other unsupported PINs get the section.** It was a small change (the section doesn't depend on the comparison), and condo owners benefit most. It shows under the "we can't check this property yet" card.
+- **No PTAXSIM data means no section,** not "no exemption". That covers live mode and a server still on a database built before this change.
+- **The evidence PDF is unchanged**, as the roadmap recommends: the appeal and the Certificate of Error are filed separately.
+- **Brand.** No gap colors in the section. A year without the exemption gets an ink pill ("Not recorded"); a year with it, stone; a year without a bill, an outlined pill.
+- **Fixture extraction.** The fixture tool gained `-ptaxsim` (a database the import loaded) and `-only` (write only the named datasets), so adding the PTAXSIM pages didn't rewrite the frozen county pages.
+
+## What to check by hand
+
+1. **The window.** Read the [Certificate of Error page](https://www.cookcountyassessoril.gov/certificates-error) and decide 2022–2025 or 2021–2025 (`comps.CertificateOfError`).
+2. **The general guidance** in `comps.OtherExemptions`. It is written in general terms from the statutes as I understand them, not copied from the Assessor's pages, which I didn't fetch (one fetch of the Certificate of Error page only). In particular: the senior freeze description and the returning veterans "for the year they come home".
+3. **The licence call** ([above](#license-and-attribution)): the database has no licence of its own; I judged redistribution of the slim rows allowed under either reading.
+4. **One bill by hand.** For 13331030130000, tax year 2023, compare the Treasurer's bill (AV 17,000, EAV 51,277, rate 6.999%, $3,588.88, no homeowner exemption) with the report.
+5. **The page on a phone** and with JavaScript off (it's server-rendered; the guidance is a `<details>` element). Screenshots are in the top PR.
+6. **Before the first refresh after merging:** put the PTAXSIM file at `data/ptaxsim/ptaxsim.db` on the refresh machine, or `ops/refresh.sh` stops.
+
+## Follow-ups
+
+- **CI**: nothing is needed for the gate. Optionally, a yearly reminder (an issue template or a scheduled workflow) to re-check the window and download the new PTAXSIM after it updates; I can't change `.github/workflows/`.
+- Automate the PTAXSIM download in `ops/refresh.sh` (check the README link's version monthly; download and `bzip2 -dk` when it changes) instead of doing it by hand.
+- The longtime homeowner and home improvement exemptions, if they turn out not to be sensitive.
+- The tax effect of an assessment reduction (methodology "Known gaps"), now that rates and equalizers are in the database. `comps/tax.go` has the formula, unused.
+- A condo page (roadmap item 3) can reuse the section as it is.
+- PTAXSIM rows follow each tax year's class: a PIN whose class wasn't 2xx in a year shows "no residential tax bill on record" for it. Rare, but worth a look if users report it.

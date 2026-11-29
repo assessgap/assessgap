@@ -91,6 +91,16 @@ Caveats:
 
 Reproduce with `go run ./cmd/assessgap backtest -years 2025` against a full database (`-tsv` writes one line per appeal). The comparison with the previous method, with its confidence intervals, is `go run ./tools/tune prep` and then `go run ./tools/tune holdout -out <empty dir>` (see the dev log).
 
+## Exemptions on your tax bills
+Every report, for any residential PIN (condos and other properties we can't compare included), has a section on the homeowner exemption. It doesn't depend on the comparison.
+
+- **Which years.** The tax years the Assessor's [Certificate of Error](https://www.cookcountyassessoril.gov/certificates-error) process covers for a homestead exemption that wasn't applied to a bill: **2022–2025**, as the Assessor's page stated it on 2026-11-28. The window is one constant with its source (`comps.CertificateOfError`), edited when the page changes.
+- **Data.** The Assessor's [PTAXSIM](https://github.com/ccao-data/ptaxsim) tax-bill database (version 2025.0.0, bills through tax year 2025), built from the Clerk's and Treasurer's records. It updates once a year after bills go out, and the section names the version and the latest bill year. PTAXSIM's figures aren't official; the tax bill is. Rebuilt from PTAXSIM's own tables, bills match the Treasurer's totals within $1 for 99.9% of residential bills ([dev log](dev/2026-11-28-exemptions.md#self-consistency-checks)).
+- **Each year says one of four things:** a homeowner exemption is on the bill (with its amount); no homeowner exemption is recorded, with the Certificate of Error sentence ("If this was your main home on January 1, …"); no residential bill for the PIN is on record that year; or the year's bills aren't in PTAXSIM yet.
+- **The dollar line.** For a year without a homeowner exemption, the report states a computation: the homeowner exemption on most bills that year (the most common amount in PTAXSIM, $10,000 of equalized assessed value in every year 2021–2025) times the tax code's composite rate that year. For example, at a 6.999% rate, $10,000 of EAV is $699.90 of tax. A Cook County bill is (EAV − exemptions) × the composite rate, so EAV taken off the bill lowers it by exactly that. There is no equalizer in it: the exemption is already an amount of EAV. The line is left out when the rate isn't on record or the bill's EAV is under the exemption plus $150 (below $150 of taxable EAV a bill is $0). It is not a statement that the home had the exemption coming, or that a refund is due.
+- **What is never shown.** The senior, senior freeze, persons with disabilities and veterans exemptions reveal a household's age, disability or military service, and anyone can open a report by typing an address. They are never copied into our database, so no report can show them, present or absent. The section gives general guidance on who each is for and links the Assessor's pages instead. The longtime homeowner and home improvement exemptions aren't shown yet either.
+- **Live mode** (`check -live`) has no PTAXSIM data and shows no exemption section. The evidence report PDF stays about the Board of Review appeal and has no exemption section: the two are filed separately.
+
 ## Known gaps
-- No dollar estimate of tax savings yet: the open data has no current tax rates (they stop in 2013). PTAXSIM is the likely source.
+- No dollar estimate of the tax effect of an assessment reduction yet. PTAXSIM now gives the rates and equalizers it needs (2021–2025); the estimate itself isn't built.
 - Board of Review only; Assessor-stage appeals aren't covered yet.
