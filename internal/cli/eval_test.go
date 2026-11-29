@@ -17,6 +17,7 @@ func TestBuckets(t *testing.T) {
 		want string
 	}{
 		{"2 comps", comps.Stats{NumComps: 2, PctAboveMedian: 0.5, CompsLower: 2}, "<3 comps"},
+		{"3 comps, +1%, 3 of 3 lower", comps.Stats{NumComps: 3, PctAboveMedian: 0.01, CompsLower: 3}, ">= +1%, >= 3/4 lower"},
 		{"+1%, 6 of 8 lower", comps.Stats{NumComps: 8, PctAboveMedian: 0.01, CompsLower: 6}, ">= +1%, >= 3/4 lower"},
 		{"+1%, 5 of 8 lower", comps.Stats{NumComps: 8, PctAboveMedian: 0.01, CompsLower: 5}, ">= +1%, < 3/4 lower"},
 		{"+0.99%", comps.Stats{NumComps: 8, PctAboveMedian: 0.0099, CompsLower: 8}, "in line (±1%)"},
@@ -38,6 +39,10 @@ func TestBuckets(t *testing.T) {
 		{0.5, 2, "<3 comps", "<3 comps"},
 		{0.30, 3, ">= +5%", ">= 30%"},
 		{0.2999, 3, ">= +5%", "20..30%"},
+		{0.20, 3, ">= +5%", "20..30%"},
+		{0.1999, 3, ">= +5%", "10..20%"},
+		{0.10, 3, ">= +5%", "10..20%"},
+		{0.0999, 3, ">= +5%", "5..10%"},
 		{0.05, 3, ">= +5%", "5..10%"},
 		{0.0499, 3, "+1..+5%", "0..5%"},
 		{0.01, 3, "+1..+5%", "0..5%"},

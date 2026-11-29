@@ -294,6 +294,7 @@ func TestCharacteristicFlags(t *testing.T) {
 		{"sqft far below peers", peers, func(h *Home) { h.BldgSF = 600 }, []string{"bldg_sf"}},
 		{"sqft outlier but under 10 peers", peers[:9], func(h *Home) { h.BldgSF = 2400 }, nil},
 		{"more beds than rooms", peers, func(h *Home) { h.Beds = 6 }, []string{"beds"}},
+		{"as many beds as rooms", peers, func(h *Home) { h.Beds = h.Rooms }, nil}, // a studio-like layout, not a data error
 		{"no full baths", peers, func(h *Home) { h.FullBaths = 0 }, []string{"fbath"}},
 		{"missing year built", peers, func(h *Home) { h.YearBuilt = 0 }, []string{"yrblt"}},
 	}

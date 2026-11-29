@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/csv"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/fixture"
@@ -152,6 +154,87 @@ func TestLiveMatchesDatabase(t *testing.T) {
 	}
 	if _, err := f.Fetch(context.Background(), "99999999999999", 0); err == nil {
 		t.Error("unknown PIN: no error")
+	}
+
+	// A neighborhood with more PIN blocks than one query holds is fetched in
+	// chunks, whose parts must all be merged. The fixture's neighborhoods
+	// have 29 to 49 blocks, under maxBlocksPerQuery, so this runs Fetch's
+	// rounds with the real blocks split by maxBlocksPerQuery made-up ones
+	// (which match nothing): both chunks then hold real rows.
+	t.Run("blocks in chunks", func(t *testing.T) {
+		ctx := context.Background()
+		pin := "13331030130000"
+		db, err := memDB()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		client, _ := f.client(t.Logf)
+		q := &queries{client: client, db: db, dir: t.TempDir(), log: t.Logf}
+		y, nbhd, err := q.subjectRound(ctx, pin, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		blocks, err := q.neighborhoodRound(ctx, pin, y, nbhd)
+		if err != nil {
+			t.Fatal(err)
+		}
+		half := len(blocks) / 2
+		padded := append([]string(nil), blocks[:half]...)
+		for i := range maxBlocksPerQuery {
+			padded = append(padded, fmt.Sprintf("00%05d", i))
+		}
+		padded = append(padded, blocks[half:]...)
+		if n := len(chunks(padded, maxBlocksPerQuery)); n != 2 {
+			t.Fatalf("%d chunks, want 2", n)
+		}
+		if err := q.blockRound(ctx, pin, padded); err != nil {
+			t.Fatal(err)
+		}
+		if err := ingest.Build(ctx, db, t.Logf); err != nil {
+			t.Fatal(err)
+		}
+		got, err := comps.New(db).Report(ctx, pin, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Compared with an ordinary live fetch, which the loop above
+		// compares with the database.
+		one, err := f.Fetch(ctx, pin, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer one.Close()
+		want, err := comps.New(one.DB).Report(ctx, pin, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("live report from 2 chunks of blocks differs from 1 chunk:\n2 chunks %+v\n1 chunk  %+v", got, want)
+		}
+	})
+}
+
+// TestGroupKeepsError: a failed request in a round must end Fetch with that
+// error, and stop the round's other requests. Ignoring it would build the
+// report from part of a neighborhood.
+func TestGroupKeepsError(t *testing.T) {
+	errFirst := errors.New("HTTP 500")
+	g, ctx := newGroup(context.Background())
+	failed := make(chan struct{})
+	g.Go(func() error { defer close(failed); return errFirst })
+	g.Go(func() error {
+		<-failed
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-time.After(10 * time.Second):
+			return errors.New("not canceled 10s after another request failed")
+		}
+	})
+	g.Go(func() error { return nil })
+	if err := g.Wait(); !errors.Is(err, errFirst) {
+		t.Errorf("Wait() = %v, want %v", err, errFirst)
 	}
 }
 

@@ -109,7 +109,7 @@ func FuzzBuildFields(f *testing.F) {
 				t.Fatalf("%s %q became %v", field, text, got)
 			}
 		}
-		check("certified total", tot, `SELECT mailed FROM assessment`)
+		check("mailed total", tot, `SELECT mailed FROM assessment`)
 		check("building sq ft", sf, `SELECT bldg_sf FROM res_char`)
 		if decimal.MatchString(year) {
 			if y, err := strconv.ParseFloat(year, 64); err == nil && math.Abs(y) < 1e15 {

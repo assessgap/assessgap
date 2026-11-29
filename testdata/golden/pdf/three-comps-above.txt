@@ -1,0 +1,202 @@
+# Evidence report text for PIN 16171190350000, prepared 2026-11-24
+# Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
+Assessment comparison: tax year 2026
+PIN 16-17-119-035-0000 · Tax year 2026
+Page 1 of 3
+AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+Prepared November 24, 2026 from public Cook County Assessor data. Figures are assessed values (AV) as published by the
+Assessor.
+Property
+Address
+741 S Lombard Ave, Oak Park
+PIN
+16-17-119-035-0000
+Property class
+207
+Township
+Oak Park
+Tax year
+2026
+Assessed value
+$45,000 (building $38,250 + land $6,750)
+Value stage
+Certified: the Assessor's value after Assessor appeals
+Building
+1,321 sq ft, built 1971, 3 bedrooms, 1.5 baths
+Comparison with similar homes
+The property's building is assessed at $28.96 per square foot of building area (building AV $38,250 ÷ 1,321
+sq ft). The median of 3 similar homes in the same Assessor neighborhood is $25.03 per square foot, so the
+property is 16% above the median.
+The building part of the assessment is compared, per square foot, because the Assessor values land
+separately at a neighborhood rate per square foot of land.
+3 of the 3 comparable homes have a building assessed lower per square foot than the property. The
+property ranks at the 100th percentile of the comparable homes by building AV per square foot.
+How comparable homes were chosen: same neighborhood, multi-story homes, building sqft within ±50%,
+built within ±40 years (Assessor neighborhood 27080), excluding multi-building parcels and homes without
+recorded square footage or a building assessment. The 3 most similar by distance (weighted most), size,
+age, baths, lot, design and construction (the nearer home first when two are equally similar) are listed on
+page 2.
+Uniformity figure
+Applying the comparable homes' median building rate of $25.03 per square foot to the property's 1,321
+square feet, and adding the property's land AV of $6,750, gives an assessed value of $39,815. That is
+$5,185 less than the current assessed value of $45,000.
+This compares Cook County assessed values (AV), and the building's AV per square foot, among similar homes, using
+public Assessor data. It is not an appraisal and does not estimate what any property would sell for. AssessGap is not
+affiliated with Cook County. You file and sign your own appeal.
+Comparable property grid
+PIN 16-17-119-035-0000 · Tax year 2026
+Page 2 of 3
+AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+Tax year 2026 assessed values from the Cook County Assessor, certified stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
+building square feet), because the Assessor values land separately at a neighborhood rate. Evidence comparables are the most similar homes whose building is assessed lower per square foot than the
+subject's. Away = straight-line distance from the subject.
+PIN
+Address
+Away
+Class
+Stories
+Construction
+Bldg
+sq ft
+Built
+Beds /
+baths
+Basement
+Central
+air
+Fire-
+places
+Garage
+Land
+sq ft
+Building
+AV
+Land
+AV
+Total
+AV
+Bldg AV
+/ sq ft
+Subject property
+16-17-119-035-0000
+741 S Lombard Ave
+–
+207
+2-story
+Frame and masonry
+1,321
+1971
+3 / 1.5
+Partial, finished
+Yes
+0
+2-car
+3,750
+$38,250
+$6,750
+$45,000
+$28.96
+Evidence comparables (3): similar homes with the building assessed lower per sq ft
+16-17-119-032-0000
+745 S Lombard Ave
+<0.1 mi
+205
+2-story
+Masonry
+1,560
+1941
+3 / 1.5
+Full basement
+Yes
+0
+2-car
+4,375
+$36,125
+$7,875
+$44,000
+$23.16
+16-17-106-007-0000
+518 S Lyman Ave
+0.3 mi
+207
+2-story
+Frame
+1,468
+1988
+3 / 1.5
+Slab
+Yes
+0
+2-car
+4,588
+$36,742
+$8,258
+$45,000
+$25.03
+16-17-304-008-0000
+914 S Lombard Ave
+0.2 mi
+207
+2-story
+Frame
+1,863
+2001
+3 / 2.5
+Full, finished
+Yes
+0
+2-car
+3,075
+$47,465
+$5,535
+$53,000
+$25.48
+Median building AV / sq ft of the 3 comparable homes: $25.03. Subject: $28.96 (16% above the median).
+Differences of each evidence comparable from the subject (theirs vs the subject's):
+1. 745 S Lombard Ave: under 0.1 mi away · class 205 vs 207 · masonry vs frame and masonry · 18% larger · built 30 years earlier · full basement vs partial basement
+2. 518 S Lyman Ave: 0.3 mi away · frame vs frame and masonry · 11% larger · built 17 years later · slab vs partial basement
+3. 914 S Lombard Ave: 0.2 mi away · frame vs frame and masonry · 41% larger · built 30 years later · 1 more full bath · full basement vs partial basement
+Filing steps: Cook County Board of Review
+PIN 16-17-119-035-0000 · Tax year 2026
+Page 3 of 3
+AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked
+2026-11-24). Rules and dates change; the Board's website is the final word. This is general information, not legal
+advice. You file, sign and present your own appeal.
+1.
+Oak Park Township's 2026 Board of Review window closed on September 1, 2026. Check
+https://www.cookcountyboardofreview.com/dates-and-deadlines for next year's dates.
+2.
+Take a color photo of the front of your home. The Board's Rule 14 requires one, taken within the last
+12 months, in the brief you upload. Mark the date it was taken. Photos of the comparable homes are
+encouraged.
+3.
+Check the details on page 2 (square feet, year built, bedrooms, baths) against your home. If the
+Assessor has something wrong, say so in your brief.
+4.
+Go to https://appeals.cookcountyboardofreview.com/ and choose Submit an Appeal. You can create
+an account or continue as a guest (guests get the decision by mail only; account holders also get it
+by email).
+5.
+Choose "Property Over-Assessed" as the type of appeal and enter PIN 16-17-119-035-0000. When
+asked if you are a Board of Review attorney, answer No. Choose your appellant type (owner).
+6.
+Decide whether you want a hearing. It is optional, held by phone for homeowners, and the Board
+says you are not penalized for skipping it. You choose this when you file.
+7.
+Enter comparable properties if you like (optional: the Board's analysts also pull their own). The
+evidence comparables on page 2 are similar homes in your Assessor neighborhood whose building
+is assessed lower per square foot than yours; the other homes listed there are not.
+8.
+Review, initial, confirm and submit before the deadline. Save your complaint number.
+9.
+Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the
+evidence deadline for your township.
+10.
+Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
+https://apps.cookcountyil.gov/BORDecisionSearch/. A re-review must be requested within 3 days of
+the decision letter. If you disagree with the decision, you can appeal to the state Property Tax
+Appeal Board within 30 days, and you can appeal again next year.
+AssessGap is not affiliated with Cook County. You file and sign your own appeal. This compares Cook County assessed
+values (AV), and the building's AV per square foot, among similar homes, using public Assessor data. It is not an appraisal
+and does not estimate what any property would sell for.

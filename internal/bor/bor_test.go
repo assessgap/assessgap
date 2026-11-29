@@ -28,7 +28,7 @@ func TestStatusOf(t *testing.T) {
 	for _, tt := range tests {
 		got := StatusOf(tt.town, tt.now)
 		if got.State != tt.want || got.DaysLeft != tt.days {
-			t.Errorf("%s: StatusOf(%q, %s) = %v/%d, want %v/%d", tt.name, tt.town, tt.now, got.State, got.DaysLeft, tt.want, tt.days)
+			t.Errorf("%s: StatusOf(%q, %s) = %s, %d days left; want %s, %d", tt.name, tt.town, tt.now, got.State.Slug(), got.DaysLeft, tt.want.Slug(), tt.days)
 		}
 	}
 }
@@ -42,7 +42,7 @@ func TestDaysLeftAcrossDST(t *testing.T) {
 	Schedule = []Group{{"test", []string{"Worth"}, d("2027-02-22"), d("2027-03-23"), d("2027-04-02")}}
 	got := StatusOf("Worth", d("2027-03-01").Add(15*time.Hour))
 	if got.State != Open || got.DaysLeft != 23 {
-		t.Errorf("StatusOf on 2027-03-01 = %v/%d, want Open/23", got.State, got.DaysLeft)
+		t.Errorf("StatusOf on 2027-03-01 = %s, %d days left; want open, 23", got.State.Slug(), got.DaysLeft)
 	}
 }
 

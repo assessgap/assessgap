@@ -235,10 +235,19 @@ func TestNotifyInput(t *testing.T) {
 			}
 		})
 	}
-	// Signing up twice for the same PIN keeps one row.
+}
+
+// TestNotifyRepeat: signing up twice for the same PIN keeps one row and says
+// so. It needs its own server: TestNotifyInput's posts use up the per-IP
+// limit, and a 429 would keep one row without reaching the dedup.
+func TestNotifyRepeat(t *testing.T) {
+	site, ts := newSite(t, false)
 	form := url.Values{"email": {"ann@example.com"}, "pin": {"13331030130000"}}
-	postNotify(t, ts, form, nil)
-	postNotify(t, ts, form, nil)
+	for i := range 2 {
+		if code, _ := postNotify(t, ts, form, nil); code != 200 {
+			t.Fatalf("signup %d: status %d, want 200", i+1, code)
+		}
+	}
 	var n int
 	if err := site.App.QueryRow(`SELECT COUNT(*) FROM signup WHERE email = 'ann@example.com'`).Scan(&n); err != nil || n != 1 {
 		t.Errorf("%d rows after a repeat signup (%v), want 1", n, err)

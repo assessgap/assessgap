@@ -2,6 +2,7 @@ package packet
 
 import (
 	"bytes"
+	"compress/zlib"
 	"context"
 	"database/sql"
 	"errors"
@@ -10,9 +11,11 @@ import (
 	"os"
 	"reflect"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/fixture"
@@ -132,8 +135,14 @@ func TestGridFitsEveryValue(t *testing.T) {
 		if col.title == "Address" {
 			continue
 		}
-		if _, size := cellText(bold, col.w-2*cellPad, v, false); size < 5 {
+		w := col.w - 2*cellPad
+		s, size := cellText(bold, w, v, false)
+		if size < 5 {
 			t.Errorf("%s column draws %q at %.1f pt, want 5 pt or more", col.title, v, size)
+		}
+		// Shrunk enough to fit, or it runs into the next column's figure.
+		if got := textWidth(bold, size, s); got > w+0.01 {
+			t.Errorf("%s column draws %q %.1f pt wide in a %.1f pt cell", col.title, s, got, w)
 		}
 	}
 }
@@ -176,6 +185,32 @@ func TestRenderWorstCaseGrid(t *testing.T) {
 // Stats carries it rounded to the cent first, $19.31 (comps rounds half away
 // from zero), so printing that on page 2 put two rates on one report.
 func TestSubjectRateOneRounding(t *testing.T) {
+	txt, err := Text(threeComps(), when)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(txt, "19.31") || !strings.Contains(txt, "Subject: $19.30") {
+		t.Errorf("subject rate printed inconsistently; want $19.30 everywhere:\n%s", txt)
+	}
+}
+
+// TestPercentileRounded: page 1's percentile is rounded, as the website
+// shows it (66.7 is the 67th); the goldens' percentiles are all whole.
+func TestPercentileRounded(t *testing.T) {
+	r := threeComps()
+	r.Stats.SubjectPercentile = 66.7
+	txt, err := Text(r, when)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(txt, "at the 67th percentile") {
+		t.Errorf("want the 67th percentile for 66.7:\n%s", txt)
+	}
+}
+
+// threeComps is a supported report with 3 comps, for figures the fixture
+// doesn't reach: a subject rate of $19.305 per sq ft against a median of $18.
+func threeComps() *comps.Report {
 	subject := comps.Home{PIN: "13331030130000", Address: "1 MAIN ST", Class: "203", AV: 25305, BldgAV: 19305,
 		LandAV: 6000, BldgAVPerSF: 19.305, BldgSF: 1000, NumCards: 1, HasSplit: true}
 	r := &comps.Report{PIN: subject.PIN, Year: 2026, AVStage: "mailed", Class: "203", Nbhd: "71280",
@@ -186,12 +221,34 @@ func TestSubjectRateOneRounding(t *testing.T) {
 		h := comps.Home{PIN: fmt.Sprintf("1333103%03d0000", i), Class: "203", BldgSF: 1000, BldgAVPerSF: 18}
 		r.Comps = append(r.Comps, comps.Comp{Home: h, Miles: 0.1})
 	}
-	txt, err := Text(r, when)
+	return r
+}
+
+// TestWindowStep pins the dates page 3 gives in each state of Hyde Park's
+// 2026 window (November 9 – December 8, evidence by December 18). The
+// goldens are prepared on a day when no fixture township is open or about
+// to open. Update the dates with bor.Schedule.
+func TestWindowStep(t *testing.T) {
+	chicago, err := time.LoadLocation("America/Chicago")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(txt, "19.31") || !strings.Contains(txt, "Subject: $19.30") {
-		t.Errorf("subject rate printed inconsistently; want $19.30 everywhere:\n%s", txt)
+	at := func(m time.Month, d int) time.Time { return time.Date(2026, m, d, 15, 0, 0, 0, chicago) }
+	tests := []struct {
+		name string
+		now  time.Time
+		want []string
+	}{
+		{"open", at(time.November, 24), []string{"File by December 8, 2026.", "Evidence is due by December 18, 2026."}},
+		{"upcoming", at(time.November, 8), []string{"on November 9, 2026 and closes on December 8, 2026.", "Evidence is due by December 18, 2026."}},
+	}
+	for _, tt := range tests {
+		got := windowStep("Hyde Park", tt.now)
+		for _, w := range tt.want {
+			if !strings.Contains(got, w) {
+				t.Errorf("%s: %q lacks %q", tt.name, got, w)
+			}
+		}
 	}
 }
 
@@ -275,6 +332,53 @@ func TestPDFString(t *testing.T) {
 		if got := pdfString(tt.in); got != tt.want {
 			t.Errorf("pdfString(%q) = %q, want %q", tt.in, got, tt.want)
 		}
+	}
+}
+
+// TestRenderStreams reads the PDF bytes back: each content stream's /Length
+// is its exact size, and the drawn text is escaped WinAnsi. The goldens pin
+// the text before it's encoded (Text), so neither would show there; a
+// lenient viewer repairs a wrong length, but a printer or a strict reader
+// may refuse the page.
+func TestRenderStreams(t *testing.T) {
+	r := threeComps()
+	r.Subject.Address = "1 MAIN ST (REAR)" // a ( that must be escaped
+	var buf bytes.Buffer
+	if err := Render(&buf, r, when); err != nil {
+		t.Fatal(err)
+	}
+	pdf := buf.Bytes()
+	head := regexp.MustCompile(`<< /Length (\d+) /Filter /FlateDecode >>\nstream\n`)
+	var content []byte
+	for _, m := range head.FindAllSubmatchIndex(pdf, -1) {
+		n, err := strconv.Atoi(string(pdf[m[2]:m[3]]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		start := m[1]
+		if start+n > len(pdf) || !bytes.HasPrefix(pdf[start+n:], []byte("\nendstream")) {
+			t.Fatalf("stream at byte %d: /Length %d doesn't end at endstream", start, n)
+		}
+		zr, err := zlib.NewReader(bytes.NewReader(pdf[start : start+n]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := io.ReadAll(zr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		content = append(content, b...)
+	}
+	if got := countPages(pdf); got == 0 || len(head.FindAll(pdf, -1)) != got {
+		t.Fatalf("%d content streams for %d pages", len(head.FindAll(pdf, -1)), got)
+	}
+	if !bytes.Contains(content, []byte(`\(`)) {
+		t.Error("the address's ( isn't escaped in any content stream")
+	}
+	// Every drawn string goes through pdfString, so no UTF-8 multibyte
+	// sequence (such as an en dash's E2 80 93) reaches a stream.
+	if i := bytes.IndexFunc(content, func(r rune) bool { return r > 0x7f && r != utf8.RuneError }); i >= 0 {
+		t.Errorf("content stream has UTF-8 text at byte %d: %q", i, content[i:min(i+20, len(content))])
 	}
 }
 

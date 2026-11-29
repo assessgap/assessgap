@@ -43,7 +43,7 @@ comps.Report  ──►  web (report page, via web/views)
 | | `internal/ingest` | Dataset list, the columns we keep, `build.sql` |
 | | `internal/refresh` | Validation and finalizing of a rebuilt database |
 | | `internal/live` | One home's data from the API, for live mode: the fetch plan in `live.go` (`Fetch` and its three rounds), the dataset plumbing in `queries.go` |
-| Tests | `internal/fixture`, `internal/golden`, `internal/e2e` | The frozen fixture database, the golden files, and end-to-end tests of the built binary (test-only) |
+| Tests | `internal/fixture`, `internal/golden`, `internal/e2e` | The frozen fixture database, the golden files, and end-to-end tests of the command run as a subprocess (test-only) |
 | Tools | `tools/*` | Fixture rebuild, tuning, share image, PR checks (not part of the binary) |
 
 ## Dependency rules

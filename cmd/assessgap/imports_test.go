@@ -46,7 +46,7 @@ var allowedImports = map[string][]string{
 		"internal/packet", "internal/refresh", "internal/search", "internal/store", "internal/web"},
 
 	// Test support, imported only from _test.go files. internal/e2e holds only
-	// tests (it runs the built binary) and a doc.go.
+	// tests (it runs the command as a subprocess) and a doc.go.
 	"internal/fixture": {"internal/ingest", "internal/store"},
 	"internal/golden":  nil,
 	"internal/e2e":     nil,
@@ -91,8 +91,15 @@ func moduleImports(t *testing.T, root string) map[string][]string {
 		}
 		name := d.Name()
 		if d.IsDir() {
-			if path != root && (strings.HasPrefix(name, ".") || strings.HasPrefix(name, "data") ||
-				name == "bin" || name == "dist" || name == "testdata" || name == "node_modules") {
+			if path == root {
+				return nil
+			}
+			// Go ignores these at any depth. The scratch directories are
+			// git-ignored only at the root (/data*, /bin, /dist), so a
+			// package named internal/dataset is still checked.
+			atRoot := filepath.Dir(path) == root
+			if strings.HasPrefix(name, ".") || name == "testdata" || name == "node_modules" ||
+				atRoot && (strings.HasPrefix(name, "data") || name == "bin" || name == "dist") {
 				return filepath.SkipDir
 			}
 			return nil

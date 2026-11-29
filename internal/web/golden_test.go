@@ -3,6 +3,8 @@ package web
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -17,6 +19,7 @@ import (
 var viewCases = map[string]bool{
 	"well-above-mailed": true, "slightly-above": true, "in-line": true, "below-none-lower": true,
 	"too-few-comps": true, "check-no-full-baths": true, "sales-with-deed-types": true, "unsupported-condo": true,
+	"just-above-1-percent": true, // the smallest gap the page states a difference for
 }
 
 // TestGoldenReportView compares the report page's formatted figures with
@@ -64,6 +67,40 @@ func TestGoldenReportView(t *testing.T) {
 	}
 }
 
+// townshipGoldens are the township pages goldened by TestGoldenTownships,
+// as testdata/golden/web/township-<slug>-<on>.txt, with the township index on
+// townshipIndexOn.
+var townshipGoldens = []struct{ township, slug, on string }{
+	{"Oak Park", "oak-park", "2026-08-20"},   // open; in the fixture
+	{"Worth", "worth", "2026-09-15"},         // dates not posted; in the fixture
+	{"Jefferson", "jefferson", "2026-09-15"}, // dates not posted; in the fixture
+	{"Hyde Park", "hyde-park", "2026-09-15"}, // opening soon; no data in the fixture
+}
+
+const townshipIndexOn = "2026-09-15"
+
+// TestGoldenWebNoOrphans: every file in testdata/golden/web belongs to a
+// case above. A file left behind when a case is removed would look like
+// coverage and never be compared again.
+func TestGoldenWebNoOrphans(t *testing.T) {
+	want := map[string]bool{"townships-index-" + townshipIndexOn + ".txt": true}
+	for name := range viewCases {
+		want[name+".txt"] = true
+	}
+	for _, c := range townshipGoldens {
+		want["township-"+c.slug+"-"+c.on+".txt"] = true
+	}
+	files, err := os.ReadDir(filepath.Join(golden.Dir, "web"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range files {
+		if !want[f.Name()] {
+			t.Errorf("testdata/golden/web/%s has no case; delete it with git rm or restore its case", f.Name())
+		}
+	}
+}
+
 // TestGoldenTownships compares the township pages' data on fixed dates with
 // testdata/golden/web/township*.txt: the filing window (from internal/bor)
 // and the figures aggregated from the fixture's neighborhoods. Dates are
@@ -94,18 +131,13 @@ func TestGoldenTownships(t *testing.T) {
 		}
 		golden.CheckFields(t, "web/"+name+".txt", name, header, got)
 	}
-	for _, c := range []struct{ township, on string }{
-		{"Oak Park", "2026-08-20"},  // open; in the fixture
-		{"Worth", "2026-09-15"},     // dates not posted; in the fixture
-		{"Jefferson", "2026-09-15"}, // dates not posted; in the fixture
-		{"Hyde Park", "2026-09-15"}, // opening soon; no data in the fixture
-	} {
+	for _, c := range townshipGoldens {
 		v := townshipView(c.township, facts[c.township], day(c.on))
 		check("township-"+v.Slug+"-"+c.on, v)
 	}
 	// All is bor.Townships in order, not data: left out, like the report's Window.
-	check("townships-index-2026-09-15", struct {
+	check("townships-index-"+townshipIndexOn, struct {
 		views.TownshipIndex
 		All struct{}
-	}{TownshipIndex: townshipIndex(day("2026-09-15"))})
+	}{TownshipIndex: townshipIndex(day(townshipIndexOn))})
 }

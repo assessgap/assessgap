@@ -29,6 +29,11 @@ func FuzzParsePIN(f *testing.F) {
 		if len(pin) != 14 || strings.Trim(pin, "0123456789") != "" {
 			t.Fatalf("ParsePIN(%q) = %q, not 14 ASCII digits", q, pin)
 		}
+		// Anything but digits, dashes and spaces makes it an address, even
+		// with 10 or 14 digits in it ("12345 S Halsted St 60628").
+		if rest := strings.Trim(strings.TrimSpace(q), "0123456789- "); rest != "" {
+			t.Fatalf("ParsePIN(%q) = %q, true; it holds %q, so it isn't a PIN", q, pin, rest)
+		}
 		typed := strings.Map(func(r rune) rune {
 			if r >= '0' && r <= '9' {
 				return r
