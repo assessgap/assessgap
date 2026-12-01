@@ -43,7 +43,7 @@ type Server struct {
 	site    views.Site
 	towns   map[string]townshipFacts
 	method  views.Methodology // the /methodology page's data, also used by /how-it-works
-	ogImage string // share image path with a cache-busting hash
+	ogImage string            // share image path with a cache-busting hash
 }
 
 // New prepares a server. It reads a few site-wide numbers once at startup.
