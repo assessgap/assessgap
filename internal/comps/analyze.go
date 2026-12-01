@@ -142,9 +142,11 @@ func computeStats(subject Home, comps []Comp) Stats {
 func ComputeStats(subject Home, comps []Comp) Stats { return computeStats(subject, comps) }
 
 // DataFlags returns the "worth double-checking" items a report for tax year
-// year would show.
+// year shows, in its order: the record checks, land, then the checks against
+// peers (appended last, so earlier flags keep their places).
 func DataFlags(subject Home, pool []Home, comps []Comp, year int) []Flag {
-	return append(characteristicFlags(subject, pool, year),landFlag(subject, comps, computeStats(subject, comps))...)
+	flags := append(characteristicFlags(subject, pool, year), landFlag(subject, comps, computeStats(subject, comps))...)
+	return append(flags, peerFlags(subject, pool, comps)...)
 }
 
 // evidenceComps picks the most similar comps whose building is assessed lower
@@ -321,13 +323,10 @@ func characteristicFlags(s Home, pool []Home, year int) []Flag {
 
 	// Building sqft vs. same-group homes with the same rooms and bedrooms.
 	var peerSF []float64
-	for _, h := range pool {
-		if h.PIN != s.PIN && h.NumCards == 1 && h.BldgSF > 0 &&
-			classGroup[h.Class] == classGroup[s.Class] && h.Rooms == s.Rooms && h.Beds == s.Beds {
-			peerSF = append(peerSF, h.BldgSF)
-		}
+	for _, h := range layoutPeers(s, pool) {
+		peerSF = append(peerSF, h.BldgSF)
 	}
-	if s.Rooms > 0 && len(peerSF) >= minPeers {
+	if len(peerSF) >= minPeers {
 		med := median(peerSF)
 		if s.BldgSF > sfHighFactor*med || s.BldgSF < sfLowFactor*med {
 			add("bldg_sf",

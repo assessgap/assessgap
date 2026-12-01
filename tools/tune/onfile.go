@@ -213,6 +213,11 @@ var candidates = func() []candidate {
 		{"now: no full bath", shippedFlag("fbath")},
 		{"now: year built", shippedFlag("yrblt")},
 		{"now: land rate", shippedFlag("land")},
+		// The checks that shipped, as the engine runs them: each must match
+		// its candidate's row exactly.
+		{"shipped: baths", shippedFlag("baths")},
+		{"shipped: bsmt_fin", shippedFlag("bsmt_fin")},
+		{"shipped: air", shippedFlag("air")},
 
 		{"bldg_sf over 1.5× layout median", func(h onfileHome) bool { return ge(ratio(h, h.layout, fSF), 1.5) }},
 		{"bldg_sf under 1/1.5 of layout median", func(h onfileHome) bool { return le(ratio(h, h.layout, fSF), 1/1.5) }},
