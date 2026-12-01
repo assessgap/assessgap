@@ -51,13 +51,30 @@ type ReportData struct {
 	Subject                               HomeRow
 	Evidence                              []HomeRow
 	Comps                                 []HomeRow
-	Flags                                 []string
+	OnFile                                []OnFileRow // the please-verify messages are on their rows
+	Verify                                int         // how many rows ask the owner to verify
+	Corrections                           []Correction
+	CorrectionsChecked                    string // "November 30, 2026"
 	Sales                                 []SaleRow
 	ProSe, Attorney                       *NbhdRow
 	SmallSample                           bool
 	Chart, ChartNarrow                    Chart
 	Exemptions                            *Exemptions // nil without PTAXSIM data: the section isn't shown
 	Disclaimer                            string
+}
+
+// OnFileRow is one row of "What the Assessor has on file".
+type OnFileRow struct {
+	Label    string
+	Recorded string   // "Not on record" when missing
+	Typical  string   // "–" when there are too few peers
+	Compared string   // "20 of 30 similar homes"
+	Verify   []string // please-verify messages for this row
+}
+
+// Correction is one published route in "How to correct a record".
+type Correction struct {
+	Name, Text, URL, LinkText string
 }
 
 // Exemptions is the "Exemptions on your tax bills" section.

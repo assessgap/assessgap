@@ -46,6 +46,43 @@ const (
 	MostCommon = "most common"
 )
 
+var characteristicLabels = map[string]string{
+	"bldg_sf": "Building size", "land_sf": "Land size", "rooms": "Rooms", "beds": "Bedrooms",
+	"baths": "Baths", "bsmt": "Basement", "bsmt_fin": "Basement finish", "garage": "Garage",
+	"air": "Central air", "frpl": "Fireplaces", "yrblt": "Year built",
+}
+
+// Label names the row for homeowners ("Building size").
+func (c Characteristic) Label() string { return characteristicLabels[c.Field] }
+
+// Compared says which homes the typical value comes from, for every surface:
+// "20 of 30 similar homes", "median of 106 homes with 5 rooms and 2
+// bedrooms". s is the subject the row describes. "" for a basement finish
+// when the home has no basement.
+func (c Characteristic) Compared(s Home) string {
+	who := plural(c.Peers, "similar home")
+	layout := fmt.Sprintf("in the neighborhood with %d rooms and %d %s", s.Rooms, s.Beds, plural(s.Beds, "bedroom"))
+	if c.PeerGroup == SameLayout {
+		who = plural(c.Peers, "home") + " " + layout
+	}
+	switch {
+	case c.Recorded == noBasement:
+		return ""
+	case c.Peers == 0 && c.PeerGroup == SameLayout && s.Rooms <= 0:
+		return "rooms not on record"
+	case c.Peers == 0 && c.PeerGroup == SameLayout:
+		return "no other home " + layout
+	case c.Peers == 0:
+		return "no similar home has it on record"
+	case c.Typical == "":
+		return fmt.Sprintf("only %d %s %s it on record", c.Peers, who, pick(c.Peers == 1, "has", "have"))
+	case c.Basis == Median:
+		return fmt.Sprintf("median of %d %s", c.Peers, who)
+	default:
+		return fmt.Sprintf("%d of %d %s", c.Matching, c.Peers, who)
+	}
+}
+
 // flagRow places each please-verify flag on a row of the table. A flag whose
 // field isn't listed here sits on the row of the same name.
 var flagRow = map[string]string{"land": "land_sf", "fbath": "baths"}
@@ -201,11 +238,13 @@ func mostCommon(peers []Home, val func(Home) (string, float64)) (best string, ma
 	return keys[0], n[keys[0]], total
 }
 
+const noBasement = "No basement"
+
 // finishRow is the basement finish, for a home with a full or partial
 // basement; its peers are the similar homes that have one.
 func finishRow(s Home, similar []Home) Characteristic {
 	if s.Basement == "Slab" || s.Basement == "Crawl" {
-		return Characteristic{Field: "bsmt_fin", Recorded: "No basement", Basis: MostCommon, PeerGroup: Similar}
+		return Characteristic{Field: "bsmt_fin", Recorded: noBasement, Basis: MostCommon, PeerGroup: Similar}
 	}
 	return commonRow("bsmt_fin", Similar, s, similar, func(h Home) (string, float64) { return capitalize(h.BasementFinish()), 0 })
 }
