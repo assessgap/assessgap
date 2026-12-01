@@ -7,11 +7,10 @@ import "strconv"
 // (comps' rules and the committed backtest outputs); none is typed here.
 templ MethodologyPage(s Site, m Methodology) {
 	@prose(s, "Methodology", "How AssessGap picks similar homes, and how the method did against past Board of Review decisions.") {
-		<h1>How we pick similar homes, and how well it has matched past decisions</h1>
+		<h1>How we pick similar homes, and how the method did on past appeals</h1>
 		<p>
-			AssessGap compares your home's assessment with similar homes nearby. This page explains exactly how we pick those homes, and what
-			happened when we ran the same method on { m.HoldoutAppeals } past Board of Review appeals. It is a comparison of assessed values,
-			not an appraisal: we never estimate what a home would sell for.
+			How we pick the similar homes in your report, and how the method did on { m.HoldoutAppeals } past Board of Review appeals.
+			We compare assessed values only. We never estimate what a home would sell for.
 		</p>
 		<nav aria-labelledby="otp" class="rounded-2xl bg-white px-4 py-3 ring-1 ring-stone-200 text-sm">
 			<h2 id="otp" class="pt-0! text-sm! font-medium! text-slate-600!">On this page</h2>
@@ -26,8 +25,8 @@ templ MethodologyPage(s Site, m Methodology) {
 		</nav>
 		<h2 id="compare">What we compare</h2>
 		<p>
-			Your assessed value has two parts: the building and the land. We compare the <strong>building</strong> part, per square foot of
-			building: the building's assessed value divided by its square footage, for your home and for each similar home.
+			Your assessed value has two parts, the building and the land. We compare the building: its assessed value divided by its
+			square footage, for your home and for each similar home.
 		</p>
 		<p>
 			Why not the total? The Assessor values land separately, usually at one rate per square foot of land for the whole neighborhood.
@@ -60,8 +59,8 @@ templ MethodologyPage(s Site, m Methodology) {
 			}
 		</ol>
 		<p>
-			Two rules are never relaxed: the same <strong>neighborhood</strong> and the same <strong>class group</strong>. The report says when
-			the search widened, because that makes the comparison less precise. The class groups follow the Assessor's own split:
+			Two rules are never relaxed: the same neighborhood and the same class group. When the search widens, the report says so,
+			because the match is looser. The class groups follow the Assessor's own split:
 		</p>
 		<ul>
 			for _, g := range m.ClassGroups {
@@ -93,21 +92,20 @@ templ MethodologyPage(s Site, m Methodology) {
 			assessed lower per square foot than yours. It offers the free evidence report when yours is at least { m.InLine } above the median
 			and at least { strconv.Itoa(m.MinEvidence) } of them are assessed lower.
 		</p>
-		<h2 id="accuracy">How well it matched past Board of Review decisions</h2>
+		<h2 id="accuracy">How the method did on past appeals</h2>
 		<p>
-			We ran the method on Board of Review appeals for homes it supports that ended in a reduction or no change, starting from the
-			value the Board started from, and compared with what the Board decided. Any reduction counts.
+			We ran the method on past Board of Review appeals for the homes it supports, using the values the Board started from, and
+			checked it against what the Board decided: a reduction of any size, or no change.
 		</p>
 		<p>
-			<strong>An honest time split.</strong> We chose the rules (the weights above, how many homes to keep, and how to compare) using
-			{ m.TuningAppeals } appeals from { m.TuningYears } only. Then we tested the chosen rules once on { m.HoldoutAppeals } appeals from
-			{ strconv.Itoa(m.HoldoutYear) }, which the choice never saw. All { strconv.Itoa(m.HoldoutYear) } figures below are from that test.
+			We chose the rules (the weights above, how many homes to keep, how to compare) using { m.TuningAppeals } appeals from
+			{ m.TuningYears } only. Then we tested them once on { m.HoldoutAppeals } appeals from { strconv.Itoa(m.HoldoutYear) }, which
+			the choice never saw. Every { strconv.Itoa(m.HoldoutYear) } figure below comes from that test.
 		</p>
 		<p>
-			<strong>How well it sorts.</strong> Take two { strconv.Itoa(m.HoldoutYear) } appeals filed by homeowners: one the Board reduced and
-			one it didn't. The method ranked the reduced one higher { m.ProSe.Per100 } times out of 100. Sorting at random would manage 50.
-			(Statisticians call this the AUC: { m.ProSe.Rank }.) It measures how well the method sorts appeals as a whole, not how any one
-			home will do.
+			Take two { strconv.Itoa(m.HoldoutYear) } appeals filed by homeowners, one the Board reduced and one it didn't. The method
+			ranked the reduced one higher { m.ProSe.Per100 } times out of 100. Picking at random gets 50. (Statisticians call this the
+			AUC: { m.ProSe.Rank }.) It describes appeals as a whole, not how any one home will do.
 		</p>
 		<details class="rounded-xl bg-white px-4 py-2 ring-1 ring-stone-200">
 			<summary class="min-h-11 cursor-pointer py-2 font-medium text-ink">The AUC in detail</summary>
@@ -128,15 +126,13 @@ templ MethodologyPage(s Site, m Methodology) {
 			</ul>
 		</details>
 		<p>
-			<strong>Reduction rates by group.</strong> Each report quotes the rate for one of five groups: first how far your building rate is
-			from the median, then how many of the similar homes are assessed lower. For homeowners who appealed on their own in
-			{ strconv.Itoa(m.HoldoutYear) }:
+			Each report quotes the reduction rate for one of five groups, based on how far your building rate is from the median and how
+			many similar homes are assessed lower. For homeowners who appealed on their own in { strconv.Itoa(m.HoldoutYear) }:
 		</p>
 		<div>
 			<table class="w-full text-sm">
 				<caption class="pb-2 text-left text-slate-600">
 					Self-filed Board of Review appeals, tax year { strconv.Itoa(m.HoldoutYear) }, by the report's groups.
-					These are rates for each group as a whole, not a prediction for any one home.
 				</caption>
 				<thead>
 					<tr class="border-b border-stone-300 text-left">
@@ -162,17 +158,16 @@ templ MethodologyPage(s Site, m Methodology) {
 			</table>
 		</div>
 		<p>
-			People who appeal usually already have a reason to, so these rates are not a prediction for any one home. Homes assessed higher
-			than most of their nearest similar homes got reductions far more often, in every year we tested and for both kinds of filer.
+			People who appeal usually have a reason to, so these are past results, not a prediction for any one home. Homes assessed above
+			most of their nearest similar homes got reductions far more often, in every year we tested and for both kinds of filer.
 		</p>
 		<p>
-			<strong>Self-filed and attorney appeals.</strong> Appeals filed by an attorney got reductions less often in every group, and the
-			order of the groups is the same:
+			Appeals filed by attorneys got reductions less often in every group, in the same order:
 		</p>
 		<div>
 			<table class="w-full text-sm">
 				<caption class="pb-2 text-left text-slate-600">
-					Got a reduction, by who filed, and the same rules on the tuning years. Group rates, not a prediction for any one home.
+					Share that got a reduction, by who filed, with the tuning years for comparison. Group rates, not a prediction for any one home.
 				</caption>
 				<thead>
 					<tr class="border-b border-stone-300 text-left">
@@ -195,16 +190,15 @@ templ MethodologyPage(s Site, m Methodology) {
 			</table>
 		</div>
 		<p>
-			<strong>How often the evidence report is offered.</strong> For { m.OfferedShare } of { strconv.Itoa(m.HoldoutYear) } self-filed
-			appeals ({ m.OfferedN } of { m.OfferedOf }), the report would have offered the evidence report.
+			The evidence report would have been offered for { m.OfferedShare } of { strconv.Itoa(m.HoldoutYear) } self-filed appeals
+			({ m.OfferedN } of { m.OfferedOf }).
 		</p>
 		<h2 id="checks">The "please verify" checks</h2>
 		<p>
-			Some reports ask you to verify a detail the Assessor has on file. We measured each check the same way, on self-filed appeals: the
-			share of flagged appeals the Board reduced, divided by the share of the rest. We call that the lift. A lift of 1 means no
-			difference; below 1, flagged appeals were reduced less often. Across all self-filed appeals, { m.FlagBase[0] } were reduced in
-			{ m.TuningYears } and { m.FlagBase[1] } in { strconv.Itoa(m.HoldoutYear) }. Like every rate here, these describe groups of past
-			appeals, not a prediction for any one home.
+			Some reports ask you to verify a detail the Assessor has on file. We measured each check on self-filed appeals: the share of
+			flagged appeals the Board reduced, divided by the share of the rest. That's the lift. A lift of 1 means no difference, and
+			below 1 means flagged appeals were reduced less often. For reference, { m.FlagBase[0] } of all self-filed appeals were reduced
+			in { m.TuningYears } and { m.FlagBase[1] } in { strconv.Itoa(m.HoldoutYear) }.
 		</p>
 		<ul class="list-none! pl-0! space-y-3!">
 			for _, f := range m.Flags {
@@ -221,38 +215,36 @@ templ MethodologyPage(s Site, m Methodology) {
 					} else {
 						<p class="mt-1 text-sm">
 							Too rare to measure: { f.Tuning.Flagged } flagged appeals in { m.TuningYearsAbbr } and { f.Holdout.Flagged } in
-							{ strconv.Itoa(m.HoldoutYear) } (we state a lift from { strconv.Itoa(m.FlagMinN) } in each).
+							{ strconv.Itoa(m.HoldoutYear) } (we need at least { strconv.Itoa(m.FlagMinN) } in each period to state a lift).
 						</p>
 					}
 				</li>
 			}
 		</ul>
 		<p>
-			The last three checks (bathrooms, basement finish, central air) were added because flagged appeals were reduced more often in
-			both periods. The rules for adding a check were written down before the { strconv.Itoa(m.HoldoutYear) } results were opened. The
-			two older common checks don't go with more reductions: a building size far from homes with the same layout comes out close to
-			1, and a land rate unlike the neighbors' below it (such homes are often on unusual lots). We show them anyway. A please-verify
-			check is about whether the county's record of your home is right, not about winning an appeal, and a wrong record matters
-			whether or not you appeal.
+			We added the last three checks (bathrooms, basement finish, central air) because flagged appeals were reduced more often in
+			both periods, under rules we wrote down before opening the { strconv.Itoa(m.HoldoutYear) } results. The two older checks don't
+			go with more reductions: building size comes out close to 1, and land rate below it (those homes are often on unusual lots).
+			We show them anyway. A please-verify check is about whether the county's record of your home is right, not about winning an
+			appeal.
 		</p>
 		<h2 id="limits">Limits</h2>
 		<ul>
 			<li>
-				<strong>Characteristics are the latest on record.</strong> The county publishes only recent building records, so every year's
-				test uses today's square footage, rooms and so on. A record corrected after an appeal shows the corrected value in earlier
+				Characteristics are the latest on record. The county publishes only recent building records, so every year's test uses
+				today's square footage, rooms and so on. A record corrected after an appeal shows the corrected value in earlier
 				years too, which probably makes every method look a little better than it was, most in the oldest year.
 			</li>
 			<li>
-				<strong>Different values.</strong> The test used the certified values the Board started from. Reports mostly use the values
+				The test used the certified values the Board started from. Reports mostly use the values
 				the Assessor mailed for the current year, which can change before the Board sees them.
 			</li>
 			<li>
-				<strong>People who appeal already have a reason to.</strong> These are outcomes for homeowners who chose to appeal, so the
-				rates are not a prediction for any one home.
+				People who appeal usually have a reason to, so the rates are not a prediction for any one home.
 			</li>
 			<li>
-				<strong>Reasons aren't recorded.</strong> A Board reduction can come from reasons other than uniformity (a vacancy, a recent
-				sale, a record error). We don't split by reason.
+				The Board doesn't record why it reduced a value. A reduction can come from something other than uniformity (a vacancy, a
+				recent sale, a record error), and we can't separate those out.
 			</li>
 		</ul>
 		<h2 id="reproduce">Check it yourself</h2>
