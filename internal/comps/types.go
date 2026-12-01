@@ -1,12 +1,11 @@
 package comps
 
 // Disclaimer goes on every report. We compare assessed values only.
-const Disclaimer = "This compares Cook County assessed values (AV), and the building's AV per square foot, " +
-	"among similar homes, using public Assessor data. It is not an appraisal and does not " +
-	"estimate what any property would sell for."
+const Disclaimer = "This compares assessed values (AV) from public Assessor data. " +
+	"It isn't an appraisal, and it doesn't estimate what any home would sell for."
 
 // LandNote explains, in every report surface, why only the building is compared.
-const LandNote = "We compare the building part of your assessment, per square foot, because the Assessor values land separately at a neighborhood rate."
+const LandNote = "We compare buildings only. The Assessor values land separately, at one rate per square foot for the whole neighborhood."
 
 // Verdicts.
 const (

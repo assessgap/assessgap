@@ -21,7 +21,7 @@ templ Report(s Site, r ReportData) {
 					}
 				</p>
 				<p class="mt-3 max-w-3xl text-sm text-slate-600">
-					AssessGap compares this home's assessed value with similar homes nearby, using public Cook County data. It is free and independent of the county.
+					How this home's assessment compares with similar homes nearby, from the county's public data.
 					<a href="/how-it-works" class="whitespace-nowrap text-ink underline underline-offset-4">How it works →</a>
 				</p>
 			</header>
@@ -178,13 +178,13 @@ templ numbers(r ReportData) {
 	<section id="numbers" aria-label="Your numbers" class="space-y-3">
 		if r.Reduction != "" {
 			<div class="grid gap-4 sm:grid-cols-3">
-				@numberCard("Your assessed value", r.SubjectAV, "What the Assessor has on record for "+fmt.Sprint(r.Year)+": building "+r.SubjectBldgAV+" plus land "+r.SubjectLandAV+".")
-				@numberCard("At similar homes' median rate", r.UniformityAV, "Similar homes' median building assessment per sq ft, times your square footage, plus your land's "+r.SubjectLandAV+".")
-				@gapCard("Difference", r.Reduction, "How much higher your assessed value is than that. A reduction lowers your assessed value, and your tax bill with it.")
+				@numberCard("Your assessed value", r.SubjectAV, fmt.Sprint(r.Year)+": building "+r.SubjectBldgAV+" + land "+r.SubjectLandAV+".")
+				@numberCard("At similar homes' median rate", r.UniformityAV, "The median per sq ft for similar homes, times your square footage, plus your land.")
+				@gapCard("Difference", r.Reduction, "How much higher your assessed value is.")
 			</div>
 		} else {
 			<div class="grid gap-4 sm:grid-cols-3">
-				@numberCard("Your assessed value", r.SubjectAV, "What the Assessor has on record for "+fmt.Sprint(r.Year)+": building "+r.SubjectBldgAV+" plus land "+r.SubjectLandAV+".")
+				@numberCard("Your assessed value", r.SubjectAV, fmt.Sprint(r.Year)+": building "+r.SubjectBldgAV+" + land "+r.SubjectLandAV+".")
 			</div>
 		}
 		<p class="text-sm text-slate-600">{ r.LandNote }</p>
@@ -210,30 +210,30 @@ templ gapCard(label, value, note string) {
 
 templ nbhd(r ReportData) {
 	<section id="appeals" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-		<h2 class="font-display text-lg font-semibold text-ink">How Board of Review appeals went in your neighborhood</h2>
+		<h2 class="font-display text-lg font-semibold text-ink">Past appeals in your neighborhood</h2>
 		if r.ProSe != nil {
 			<p class="mt-3 text-slate-700">
-				Among homeowners in your Assessor neighborhood who appealed on their own, <strong class="font-semibold">{ r.ProSe.WinRate }</strong> got a reduction
-				({ fmt.Sprint(r.ProSe.Appeals) } appeals, { r.ProSe.Years }). Reductions averaged { r.ProSe.AvgCut } of assessed value.
+				Of homeowners here who appealed to the Board of Review on their own, <strong class="font-semibold">{ r.ProSe.WinRate }</strong> got a reduction
+				({ fmt.Sprint(r.ProSe.Appeals) } appeals, { r.ProSe.Years }). The average cut was { r.ProSe.AvgCut } of assessed value.
 			</p>
 		} else {
-			<p class="mt-3 text-slate-700">We don't have recent records of homeowners in your neighborhood appealing on their own.</p>
+			<p class="mt-3 text-slate-700">We have no recent appeals filed by homeowners on their own in your neighborhood.</p>
 		}
 		if r.Attorney != nil {
-			<p class="mt-2 text-slate-600">Appeals filed by attorneys or tax firms: { r.Attorney.WinRate } got a reduction ({ fmt.Sprint(r.Attorney.Appeals) } appeals).</p>
+			<p class="mt-2 text-slate-600">Attorneys and tax firms: { r.Attorney.WinRate } got a reduction ({ fmt.Sprint(r.Attorney.Appeals) } appeals).</p>
 		}
 		if r.SmallSample {
-			<p class="mt-3 text-sm font-medium text-slate-800">Small sample: fewer than 20 self-filed appeals here, so treat these rates as rough.</p>
+			<p class="mt-3 text-sm font-medium text-slate-800">Fewer than 20 homeowners here appealed on their own, so treat these rates as rough.</p>
 		}
-		<p class="mt-3 text-sm text-slate-600">These are outcomes for people who chose to appeal, who usually had a reason to. They aren't a prediction for any one home.</p>
+		<p class="mt-3 text-sm text-slate-600">People who appeal usually have a reason to, so these are past results, not a prediction for any one home.</p>
 	</section>
 }
 
 templ evidenceList(r ReportData) {
 	if len(r.Evidence) > 0 {
 		<section id="lower" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-			<h2 class="font-display text-lg font-semibold text-ink">Similar homes with the building assessed lower</h2>
-			<p class="mt-1 text-sm text-slate-600">The most similar homes whose building is assessed lower per square foot than yours ({ r.Subject.PerSF }), with how each differs from your home.</p>
+			<h2 class="font-display text-lg font-semibold text-ink">Similar homes assessed lower</h2>
+			<p class="mt-1 text-sm text-slate-600">The closest matches with a building assessed below your { r.Subject.PerSF } per sq ft, and how each differs from your home.</p>
 			<ol class="mt-4 divide-y divide-stone-100">
 				for _, c := range r.Evidence {
 					<li class="py-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
@@ -252,7 +252,7 @@ templ evidenceList(r ReportData) {
 // gridCaption says exactly which rows are shaded: the subject, and the
 // evidence homes listed above (not every home assessed lower).
 func gridCaption(r ReportData) string {
-	c := "Compared on: " + r.SearchDesc + ". Your home is the first row."
+	c := "Matched on: " + r.SearchDesc + ". Your home is the first row."
 	switch n := len(r.Evidence); n {
 	case 0:
 	case 1:
@@ -260,7 +260,7 @@ func gridCaption(r ReportData) string {
 	default:
 		c += fmt.Sprintf(" Shaded rows are the %d homes listed above as assessed lower.", n)
 	}
-	return c + " Scroll sideways for every detail."
+	return c + " Scroll sideways for more."
 }
 
 templ homesGrid(r ReportData) {
@@ -358,13 +358,12 @@ templ onFile(r ReportData) {
 	<section id="on-file" aria-labelledby="on-file-h" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
 		<h2 id="on-file-h" class="font-display text-lg font-semibold text-ink">What the Assessor has on file</h2>
 		<p class="mt-1 max-w-3xl text-sm text-slate-600">
-			The Assessor values your home from details like these. Each is shown next to what's typical for similar homes in your
-			neighborhood. Homes differ, so a difference alone says nothing about the record. If a detail doesn't match your home,
-			the county's published ways to correct it are below.
+			The Assessor values your home from these details, so check them against the real thing. Being different from similar
+			homes is normal. Being wrong isn't, and you can ask to have it corrected.
 		</p>
 		if r.Verify > 0 {
 			<p class="mt-3 font-medium text-slate-900">
-				{ plural(r.Verify, "detail is", "details are") } marked <span class="whitespace-nowrap">“Please verify”</span>.
+				{ plural(r.Verify, "detail stands", "details stand") } out from similar homes. Worth a second look.
 			</p>
 		}
 		<table class="mt-4 hidden w-full text-left text-sm sm:table">
@@ -424,7 +423,7 @@ templ onFile(r ReportData) {
 			}
 		</ul>
 		<h3 class="mt-6 font-display font-semibold text-ink">How to correct a record</h3>
-		<p class="mt-1 max-w-3xl text-sm text-slate-600">The county's published ways to have a recorded detail corrected, as each agency's own page described them on { r.CorrectionsChecked }.</p>
+		<p class="mt-1 max-w-3xl text-sm text-slate-600">As each office describes it on its own website (checked { r.CorrectionsChecked }).</p>
 		<ul class="mt-3 space-y-4">
 			for _, c := range r.Corrections {
 				<li class="max-w-3xl">
@@ -451,7 +450,7 @@ func plural(n int, one, many string) string {
 templ exemptions(x *Exemptions) {
 	<section id="exemptions" aria-labelledby="exemptions-h" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
 		<h2 id="exemptions-h" class="font-display text-lg font-semibold text-ink">Exemptions on your tax bills</h2>
-		<p class="mt-1 text-sm text-slate-600">Whether a homeowner exemption was on this property's tax bill in each tax year the Assessor's Certificate of Error process covers ({ x.Years }).</p>
+		<p class="mt-1 text-sm text-slate-600">Whether each tax bill from { x.Years } had a homeowner exemption. A missed one from these years can still be claimed through the Assessor's Certificate of Error process.</p>
 		<ul class="mt-4 divide-y divide-stone-100">
 			for _, y := range x.Rows {
 				<li class="flex flex-col gap-1.5 py-3 sm:flex-row sm:gap-4">
@@ -496,11 +495,11 @@ templ exemptions(x *Exemptions) {
 
 templ nextSteps(r ReportData) {
 	<section id="options" class="rounded-3xl bg-ink p-6 sm:p-8 text-stone-100">
-		<h2 class="font-display text-xl font-semibold text-white">Your options</h2>
+		<h2 class="font-display text-xl font-semibold text-white">What you can do</h2>
 		<ul class="mt-4 space-y-3 text-stone-300">
 			<li>
-				<strong class="font-semibold text-white">File yourself, for free.</strong>
-				The Board of Review accepts appeals from homeowners when your township is open. If it says no, you can take it to the state
+				<strong class="font-semibold text-white">File it yourself, for free.</strong>
+				When your township is open, you can appeal to the Board of Review on your own. If the Board says no, you can go to the state
 				Property Tax Appeal Board, and you can appeal again next year.
 				if r.Window.TownshipURL != "" {
 					<span class="mt-1 block">
@@ -510,9 +509,9 @@ templ nextSteps(r ReportData) {
 			</li>
 			if r.Verdict != "weak" {
 				<li>
-					<strong class="font-semibold text-white">Download your evidence report (free PDF).</strong>
-					It lists the similar homes whose building is assessed lower per square foot than yours, with their PINs and details, the statistics, and step-by-step
-					instructions for filing with the Board of Review. You still file and sign everything yourself.
+					<strong class="font-semibold text-white">Download the evidence report (free PDF).</strong>
+					The similar homes assessed lower, with their PINs and details, plus step-by-step instructions for filing with the Board of Review.
+					You file and sign it yourself.
 					<span class="mt-3 block">
 						<a href={ templ.SafeURL("/check/" + r.PIN + "/report.pdf") } download class="inline-flex min-h-11 items-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200">
 							Download the PDF
@@ -522,13 +521,13 @@ templ nextSteps(r ReportData) {
 			} else {
 				<li>
 					<strong class="font-semibold text-white">Check your home's details.</strong>
-					If the Assessor has something wrong, such as square footage or the number of bathrooms, you can ask for a correction.
-					We only offer the evidence report when enough similar homes have a building assessed lower per square foot than yours to include.
+					If the Assessor has your square footage or bathrooms wrong, you can ask for a correction (see "What the Assessor has on file").
+					We offer the evidence report only when enough similar homes are assessed lower than yours.
 				</li>
 			}
 			<li>
 				<strong class="font-semibold text-white">Hire an attorney or tax firm.</strong>
-				They prepare and file the appeal for you. Many charge a share of what you save instead of an upfront fee.
+				They file for you. Many take a share of what you save.
 			</li>
 		</ul>
 		<div class="mt-6 max-w-lg">
@@ -540,7 +539,7 @@ templ nextSteps(r ReportData) {
 templ sales(r ReportData) {
 	<section id="sales" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
 		<h2 class="font-display text-lg font-semibold text-ink">Recorded sales of this property</h2>
-		<p class="mt-1 text-sm text-slate-600">From county records, for reference.</p>
+		<p class="mt-1 text-sm text-slate-600">From county records.</p>
 		<ul class="mt-3 text-slate-700 tabular-nums">
 			for _, s := range r.Sales {
 				<li>{ s.Date }: { s.Price }</li>

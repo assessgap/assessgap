@@ -274,8 +274,8 @@ func peerFlags(s Home, pool []Home, comps []Comp) []Flag {
 		}
 		if med := median(b); s.Baths()-med >= bathsAbove {
 			flags = append(flags, Flag{Field: "baths", Message: fmt.Sprintf(
-				"Please verify the bathroom count. The Assessor records %s; the median for %d homes in your neighborhood "+
-					"with %d rooms and %d bedrooms is %s baths, counting a half bath as half.",
+				"Please verify the bathroom count. The Assessor has %s. The median for %d homes in your neighborhood "+
+					"with %d rooms and %d bedrooms is %s baths (a half bath counts as half).",
 				bathsWords(s), len(layout), s.Rooms, s.Beds, strconv.FormatFloat(med, 'f', -1, 64))})
 		}
 	}
@@ -298,8 +298,8 @@ func peerFlags(s Home, pool []Home, comps []Comp) []Flag {
 		}
 		if n >= minPeers && float64(unfinished) >= mostShare*float64(n) {
 			flags = append(flags, Flag{Field: "bsmt_fin", Message: fmt.Sprintf(
-				"Please verify the basement finish. The Assessor records a finished basement (a recreation room); "+
-					"%d of the %d similar homes with a basement have an unfinished one on record.", unfinished, n)})
+				"Please verify the basement finish. The Assessor has it as finished (a rec room), "+
+					"but %d of the %d similar homes with a basement have an unfinished one.", unfinished, n)})
 		}
 	}
 
@@ -316,8 +316,8 @@ func peerFlags(s Home, pool []Home, comps []Comp) []Flag {
 		}
 		if n >= minPeers && float64(none) >= mostShare*float64(n) {
 			flags = append(flags, Flag{Field: "air", Message: fmt.Sprintf(
-				"Please verify central air. The Assessor records central air conditioning; "+
-					"%d of the %d similar homes have none on record.", none, n)})
+				"Please verify central air. The Assessor has central air on record, "+
+					"but %d of the %d similar homes don't.", none, n)})
 		}
 	}
 	return flags
