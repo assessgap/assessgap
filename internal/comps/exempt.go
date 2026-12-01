@@ -79,10 +79,9 @@ type ExemptionYear struct {
 const ExemptionsURL = "https://www.cookcountyassessoril.gov/exemptions"
 
 // ExemptionsNote says why the report shows only the homeowner exemption.
-const ExemptionsNote = "Tax bills can also carry a senior exemption, the senior freeze, and exemptions for persons with " +
-	"disabilities and for veterans. They reveal a household's age, disability or military service, so this report " +
-	"never shows them for any property, whether a bill has them or not. The Certificate of Error process covers " +
-	"them for the same tax years."
+const ExemptionsNote = "Bills can also carry senior, disability and veterans exemptions. We don't show those for any home, " +
+	"because they'd reveal a household's age, disability or military service. If a bill missed one you qualified for, " +
+	"the Certificate of Error process covers the same tax years."
 
 // OtherExemption is general guidance on one exemption the report never shows per property.
 type OtherExemption struct{ Name, Who string }
@@ -90,30 +89,30 @@ type OtherExemption struct{ Name, Who string }
 // OtherExemptions is who each sensitive exemption is for, in general terms;
 // the Assessor's pages (ExemptionsURL) have the requirements.
 var OtherExemptions = []OtherExemption{
-	{"Senior exemption", "for homeowners 65 or older during the tax year who live in the home as their main residence."},
-	{"Senior freeze", "for senior homeowners whose household income is under the limit the Assessor publishes; it can hold the home's taxable value at an earlier year's level. It is renewed each year."},
-	{"Persons with disabilities", "for homeowners with a disability, shown with documents such as a disability benefits award."},
-	{"Veterans with disabilities", "for veterans with a service-connected disability certified by the U.S. Department of Veterans Affairs."},
-	{"Returning veterans", "for veterans returning from active duty in an armed conflict, for the year they come home."},
+	{"Senior exemption", "homeowners 65 or older during the tax year, living in the home as their main residence."},
+	{"Senior freeze", "seniors with household income under the Assessor's limit. It can hold the home's taxable value at an earlier year's level, and you renew it each year."},
+	{"Persons with disabilities", "homeowners with a disability, shown with documents such as a disability benefits award."},
+	{"Veterans with disabilities", "veterans with a service-connected disability certified by the U.S. Department of Veterans Affairs."},
+	{"Returning veterans", "veterans back from active duty in an armed conflict, for the year they return."},
 }
 
 // describe words one year's record.
 func (y *ExemptionYear) describe(source string, latest int) {
 	switch {
 	case y.OnRecord && y.Homeowner:
-		y.Note = fmt.Sprintf("A homeowner exemption of %s of equalized assessed value (EAV) is on the tax year %d bill.",
+		y.Note = fmt.Sprintf("Homeowner exemption of %s in equalized assessed value (EAV) on the %d bill.",
 			money(y.HomeownerEAV), y.Year)
 	case y.OnRecord:
-		y.Note = fmt.Sprintf("No homeowner exemption is recorded for tax year %d. If this was your main home on January 1, %d, "+
-			"the Assessor's Certificate of Error process covers missed exemptions for that year.", y.Year, y.Year)
+		y.Note = fmt.Sprintf("No homeowner exemption on the %d bill. If this was your main home on January 1, %d, "+
+			"you can apply for it through the Assessor's Certificate of Error process.", y.Year, y.Year)
 		if y.TaxOnTypical > 0 {
-			y.TaxNote = fmt.Sprintf("At this tax code's %d rate of %s%%, %s of EAV, the homeowner exemption on most bills that year, is %s of tax.",
+			y.TaxNote = fmt.Sprintf("At this property's %d tax rate of %s%%, the usual %s exemption comes to %s of tax.",
 				y.Year, strconv.FormatFloat(y.TaxRate, 'f', -1, 64), money(y.TypicalEAV), cents(y.TaxOnTypical))
 		}
 	case y.Year > latest:
-		y.Note = fmt.Sprintf("Tax year %d bills aren't in %s yet.", y.Year, source)
+		y.Note = fmt.Sprintf("%d bills aren't in %s yet.", y.Year, source)
 	default:
-		y.Note = fmt.Sprintf("No residential tax bill for this PIN is on record for tax year %d.", y.Year)
+		y.Note = fmt.Sprintf("No residential tax bill on record for this PIN for %d.", y.Year)
 	}
 }
 

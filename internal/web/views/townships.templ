@@ -29,7 +29,7 @@ templ Townships(s Site, x TownshipIndex) {
 			</section>
 			<section aria-labelledby="find" class="rounded-2xl bg-white p-5 ring-1 ring-stone-200">
 				<h2 id="find" class="font-semibold text-slate-900">Find your township</h2>
-				<p class="mt-1 mb-4 text-sm text-slate-600">Not sure which township you're in? Search your address: each result names its township and links to its dates.</p>
+				<p class="mt-1 mb-4 text-sm text-slate-600">Not sure which township you're in? Search your address. Each result shows its township.</p>
 				@searchForm("", false, "Your address or PIN")
 			</section>
 			<nav aria-label="Townships by appeal status" class="flex flex-wrap gap-x-5 text-sm">
@@ -46,7 +46,7 @@ templ Townships(s Site, x TownshipIndex) {
 							{ g.Heading } <span class="font-normal text-slate-600">({ fmt.Sprint(len(g.Townships)) })</span>
 						</h2>
 						if g.State == "unscheduled" {
-							<p class="mt-1 text-sm text-slate-600">You can pre-register on the Board's portal before your township opens.</p>
+							<p class="mt-1 text-sm text-slate-600">You can pre-register with the Board before your township opens.</p>
 						}
 						<ul class="mt-3 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200 divide-y divide-stone-100">
 							for _, t := range g.Townships {
@@ -137,7 +137,7 @@ templ townshipWindow(t TownshipData) {
 			</dl>
 			<p class="mt-4 text-sm opacity-80">From the Board's posted schedule (group { w.Group }), checked { t.ScheduleAsOf }.</p>
 		} else {
-			<p class="mt-3">The Board hasn't posted dates yet (as of { t.ScheduleAsOf }). It opens each township after the Assessor has assessed it, and says its dates aren't set in advance.</p>
+			<p class="mt-3">The Board hasn't posted dates yet (as of { t.ScheduleAsOf }). The Board opens a township once the Assessor finishes it, and doesn't set dates in advance.</p>
 		}
 		<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
 			switch w.State {
@@ -156,8 +156,8 @@ templ townshipFacts(t TownshipData) {
 		<h2 class="font-display text-lg font-semibold text-ink">{ t.Name } Township in the county data</h2>
 		if t.Homes != "" {
 			<p class="mt-3 text-slate-700">
-				<strong class="font-semibold">{ t.Homes }</strong> parcels in classes 202–210, 234, 278 and 295, the single-family and
-				townhome classes AssessGap compares. A few, such as parcels with more than one building, can't be checked yet.
+				<strong class="font-semibold">{ t.Homes }</strong> single-family homes and townhomes (classes 202–210, 234, 278 and 295).
+				We can check most of them. A few, like parcels with more than one building, not yet.
 			</p>
 		}
 		if t.ProSe != nil || t.Attorney != nil {
@@ -179,9 +179,9 @@ templ townshipFacts(t TownshipData) {
 				</table>
 			</div>
 			<p class="mt-3 text-sm text-slate-500">
-				Source: Cook County Board of Review appeal decisions on the county's open data portal, tax years { townshipYears(t) }:
-				residential appeals other than condominiums. The average reduction is among appeals that got one, as a share of assessed value.
-				These are outcomes for people who chose to appeal, who usually had a reason to. They aren't a prediction for any one home.
+				Board of Review decisions from the county's open data, tax years { townshipYears(t) }, for homes other than condos.
+				The average reduction counts only appeals that got one, as a share of assessed value. People who appeal usually have
+				a reason to, so these are past results, not a prediction for any one home.
 			</p>
 		} else {
 			<p class="mt-3 text-slate-700">We don't have recent Board of Review appeal records for { t.Name } Township.</p>
@@ -215,17 +215,17 @@ templ fileSteps(t TownshipData) {
 	<section id="file" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
 		<h2 class="font-display text-lg font-semibold text-ink">How to file on your own</h2>
 		<p class="mt-2 text-slate-600">
-			{ "Board Rule 1: individual taxpayers “may represent properties titled in their own names”, and “a person who is not an attorney may not represent a taxpayer before the Board of Review.”" }
+			{ "You can file for a home in your own name. Filing for anyone else takes an attorney (Board Rule 1)." }
 		</p>
 		<ol class="mt-4 space-y-4 text-slate-700">
 			@fileStep("1", "Find your 14-digit PIN. It's on your tax bill, and the search above shows it too.")
 			@fileStep("2", "While "+t.Name+" is open, go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “"+bor.AppealType+"”. You can file with an account or as a guest; guests get the decision by mail only.")
 			@fileStep("3", evidenceStep(t))
 			@fileStep("4", "You can ask for a hearing when you file. Hearings for people filing on their own are by phone, and you aren't penalized for skipping one. The Board says decisions come "+bor.DecisionWeeks+" weeks after the township closes.")
-			@fileStep("5", fmt.Sprintf("If you disagree with the decision, you can ask the Board for a re-review within %d days of the date on the decision letter, on one of the grounds in Board Rule 26 (no new arguments), or appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReviewDays, bor.PTABDays))
+			@fileStep("5", fmt.Sprintf("If you disagree with the decision, you have two options. You can ask the Board for a re-review within %d days of the date on the decision letter, on one of the grounds in Board Rule 26 (no new arguments). Or you can appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReviewDays, bor.PTABDays))
 		</ol>
 		<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-			<a href="/how-it-works" class="inline-flex min-h-11 items-center text-ink underline underline-offset-4">How AssessGap's comparison works</a>
+			<a href="/how-it-works" class="inline-flex min-h-11 items-center text-ink underline underline-offset-4">How our comparison works</a>
 			<a href="https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md" rel="noopener" class="inline-flex min-h-11 items-center text-ink underline underline-offset-4">Our filing notes, with sources</a>
 		</p>
 	</section>

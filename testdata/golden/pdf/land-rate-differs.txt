@@ -41,12 +41,11 @@ square feet, and adding the property's land AV of $13,495, gives an assessed val
 below the current assessed value of $23,000.
 Please verify
 •
-Please verify your land assessment. The Assessor records land AV of $13,495 on 7,560 sq ft of land, or
-$1.79 per sq ft; the median for the similar homes is $1.85 per sq ft. The Assessor values land separately
-from the building, usually at one rate per neighborhood.
-This compares Cook County assessed values (AV), and the building's AV per square foot, among similar homes, using
-public Assessor data. It is not an appraisal and does not estimate what any property would sell for. AssessGap is not
-affiliated with Cook County. You file and sign your own appeal.
+Please verify your land assessment. The Assessor has land AV of $13,495 on 7,560 sq ft, or $1.79 per
+sq ft. Similar homes' median is $1.85 per sq ft, and land is usually assessed at one rate across a
+neighborhood.
+This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for. AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Comparable property grid
 PIN 13-33-206-038-0000 · Tax year 2026
 Page 2 of 3
@@ -685,6 +684,5 @@ Watch for the decision, usually 8–16 weeks after your township closes. You can
 https://apps.cookcountyil.gov/BORDecisionSearch/. A re-review must be requested within 3 days of
 the decision letter. If you disagree with the decision, you can appeal to the state Property Tax
 Appeal Board within 30 days, and you can appeal again next year.
-AssessGap is not affiliated with Cook County. You file and sign your own appeal. This compares Cook County assessed
-values (AV), and the building's AV per square foot, among similar homes, using public Assessor data. It is not an appraisal
-and does not estimate what any property would sell for.
+AssessGap is not affiliated with Cook County. You file and sign your own appeal. This compares assessed values (AV)
+from public Assessor data. It isn't an appraisal, and it doesn't estimate what any home would sell for.

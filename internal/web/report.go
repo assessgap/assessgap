@@ -103,7 +103,7 @@ func exemptionsView(x *comps.Exemptions) *views.Exemptions {
 	v := &views.Exemptions{
 		Years:   fmt.Sprintf("%d–%d", x.FirstYear, x.LastYear),
 		Missing: x.Missing(), CoEURL: x.URL, ExemptionsURL: comps.ExemptionsURL, Note: comps.ExemptionsNote,
-		Source: fmt.Sprintf("From %s, the Assessor's tax-bill data, with bills through tax year %d. Its figures aren't official; your tax bill is.",
+		Source: fmt.Sprintf("Source: %s, the Assessor's tax-bill data, through tax year %d. Your tax bill is the official record.",
 			x.Source, x.LatestYear),
 	}
 	for _, y := range x.Years {
@@ -148,13 +148,13 @@ func headline(r *comps.Report) string {
 	st := r.Stats
 	switch {
 	case st == nil || st.TooFewToCompare():
-		return "We found too few similar homes to compare."
+		return "We found too few similar homes nearby to compare."
 	case comps.InLine(st.PctAboveMedian):
-		return "Your home's building is assessed about the same per square foot as similar homes nearby."
+		return "Per square foot, your building is assessed about the same as similar homes nearby."
 	case st.PctAboveMedian > 0:
-		return "Your home's building is assessed " + format.Pct(st.PctAboveMedian) + " above similar homes nearby, per square foot."
+		return "Per square foot, your building is assessed " + format.Pct(st.PctAboveMedian) + " above similar homes nearby."
 	default:
-		return "Your home's building is assessed " + format.Pct(math.Abs(st.PctAboveMedian)) + " below similar homes nearby, per square foot."
+		return "Per square foot, your building is assessed " + format.Pct(math.Abs(st.PctAboveMedian)) + " below similar homes nearby."
 	}
 }
 
@@ -163,7 +163,7 @@ func badge(r *comps.Report) string {
 	if r.Stats == nil || r.Stats.TooFewToCompare() {
 		return "Too few similar homes"
 	}
-	return fmt.Sprintf("%d of %d similar homes have a building assessed lower per sq ft",
+	return fmt.Sprintf("%d of %d similar homes are assessed lower per sq ft",
 		comps.CountBelow(*r.Subject, r.Comps), r.Stats.NumComps)
 }
 
@@ -181,10 +181,10 @@ func location(r *comps.Report) string {
 // stageLabel explains which assessed value we used.
 func stageLabel(r *comps.Report) string {
 	if r.AVStage == "certified" {
-		return fmt.Sprintf("Uses the Assessor's certified %d values, the ones the Board of Review reviews.", r.Year)
+		return fmt.Sprintf("It uses the Assessor's certified %d values, which are what the Board of Review reviews.", r.Year)
 	}
-	return fmt.Sprintf("Uses the %d values the Assessor mailed. The Assessor hasn't certified this township yet, "+
-		"and certified values can change after Assessor appeals. We update our copy as the county publishes new data.", r.Year)
+	return fmt.Sprintf("It uses the %d values the Assessor mailed. This township's certified values aren't out yet, "+
+		"and they can change after Assessor appeals. We update as the county publishes.", r.Year)
 }
 
 // Chart layouts. The wide one is shown from the sm breakpoint up; the narrow
