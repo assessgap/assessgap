@@ -1,0 +1,47 @@
+name: weekly
+# Slower checks that would make every PR wait: the race detector with shuffled test order,
+# and each fuzz target for a minute. Mondays 09:00 UTC, or by hand from the Actions tab.
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  race:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test -race -shuffle=on -count=2 -timeout 20m ./...
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { pkg: ./internal/search, fn: FuzzParsePIN }
+          - { pkg: ./internal/search, fn: FuzzNormalizeQuery }
+          - { pkg: ./internal/ingest, fn: FuzzBuildFields }
+          - { pkg: ./internal/socrata, fn: FuzzFetchPage }
+          - { pkg: ./internal/live, fn: FuzzFetchCountyRows }
+          - { pkg: ./internal/live, fn: FuzzSQLQuote }
+          - { pkg: ./internal/web, fn: FuzzCheckRoute }
+          - { pkg: ./internal/web, fn: FuzzSearchRoute }
+          - { pkg: ./internal/web, fn: FuzzTownshipSlug }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test -run '^$' -fuzz '^${{ matrix.target.fn }}$' -fuzztime 60s ${{ matrix.target.pkg }}
+      # A failing input is written under testdata/fuzz; keep it so it can become a regression case.
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-${{ matrix.target.fn }}
+          path: "**/testdata/fuzz/**"
