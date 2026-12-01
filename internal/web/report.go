@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/web/views"
@@ -63,8 +64,24 @@ func toView(r *comps.Report) views.ReportData {
 	for _, c := range r.Comps {
 		v.Comps = append(v.Comps, homeRow(c, ev[c.PIN]))
 	}
-	for _, fl := range r.Flags {
-		v.Flags = append(v.Flags, fl.Message)
+	for _, c := range r.OnFile {
+		row := views.OnFileRow{Label: c.Label(), Recorded: c.Recorded, Typical: c.Typical, Compared: c.Compared(s), Verify: c.Verify}
+		if row.Recorded == "" {
+			row.Recorded = "Not on record"
+		}
+		if row.Typical == "" {
+			row.Typical = "–"
+		}
+		if len(c.Verify) > 0 {
+			v.Verify++
+		}
+		v.OnFile = append(v.OnFile, row)
+	}
+	if d, err := time.Parse(time.DateOnly, bor.CorrectionsCheckedOn); err == nil {
+		v.CorrectionsChecked = d.Format("January 2, 2006")
+	}
+	for _, c := range bor.CorrectionRoutes {
+		v.Corrections = append(v.Corrections, views.Correction{Name: c.Name, Text: c.Text, URL: c.URL, LinkText: c.LinkText})
 	}
 	for _, sa := range r.Sales {
 		v.Sales = append(v.Sales, views.SaleRow{Date: shortDate(sa.Date), Price: format.Money(sa.Price)})

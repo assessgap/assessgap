@@ -76,6 +76,8 @@ cmd/assessgap ─► cli ─► web ─► web/views
 | The /methodology page's rules (search steps, weights, thresholds) | Read from `comps.DefaultParams`, `comps.CurrentThresholds` and `comps.ClassGroups` by `web/methodology.go`; it refuses to build if a rule changes that the page doesn't describe |
 | Supported classes | `comps/scope.go` |
 | Report text from the engine (reasons, flags, differences) | `comps/analyze.go`, `comps/describe.go` |
+| What the Assessor has on file: the rows, their peers, the checks against peers and their thresholds | `comps/onfile.go` (`onFile`, `peerFlags`); backtest in `tools/tune/onfile.go` |
+| The published routes to correct a record, with their check date | `bor/correct.go` (`CorrectionRoutes`; sources in `docs/bor-filing-facts.md` §9) |
 | Filing windows, deadlines, portal URLs | `bor/bor.go` (one hand-edited session a year). `bor.StatusOf` decides the state and `State.Slug()` names it. Each surface words it: `web/window.go`, `cli/format.go` (`windowText`), `packet/steps.go` (`windowStep`) |
 | The Certificate of Error window (tax years covered for missed exemptions) and its source | `comps/exempt.go` (`CertificateOfError`, one edit a year), with `Engine.Exemptions`. The report gets it for every PIN, supported or not |
 | Datasets, columns kept, year floors | `ingest/ingest.go`; PTAXSIM's in `ingest/ptaxsim.go` |

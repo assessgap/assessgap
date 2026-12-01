@@ -7,8 +7,9 @@
 //	go run ./tools/tune trial   -cache data/tune -log trials.tsv -kind T trials.jsonl ... # one JSON Trial per line
 //	go run ./tools/tune signals -cache data/tune -log trials.tsv           # context signals, grouped CV
 //	go run ./tools/tune holdout -cache data/tune -finalists finalists.json # 2025, once per finalist
+//	go run ./tools/tune onfile  -cache data/tune [-holdout]               # candidate please-verify flags
 //
-// See docs/dev/2026-11-26-tune.md.
+// See docs/dev/2026-11-26-tune.md and docs/dev/2026-11-30-onfile.md.
 package main
 
 import (
@@ -41,6 +42,8 @@ func main() {
 	tsv := fl.String("tsv", "", "verify: the engine backtest's -tsv output")
 	finalists := fl.String("finalists", "docs/dev/tune-2026-11-26/finalists.json", "holdout: finalists file")
 	out := fl.String("out", "docs/dev/tune-2026-11-26", "holdout: output directory")
+	onfileOut := fl.String("onfile-out", "", "onfile: also write the tables to this file")
+	useHoldout := fl.Bool("holdout", false, "onfile: score the held-out year (2025) instead of the tuning years")
 	dry := fl.Bool("dry", false, "holdout: run on the tuning years instead, to test the command without opening 2025")
 	if err := fl.Parse(os.Args[2:]); err != nil {
 		log.Fatal(err)
@@ -62,6 +65,8 @@ func main() {
 		err = runSignals(*cache, *logPath)
 	case "holdout":
 		err = runHoldout(*cache, *finalists, *out, *dry)
+	case "onfile":
+		err = runOnfile(*cache, *useHoldout, *onfileOut)
 	default:
 		err = fmt.Errorf("unknown command %q", os.Args[1])
 	}

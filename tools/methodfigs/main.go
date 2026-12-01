@@ -145,14 +145,18 @@ var groupLabels = []string{
 	"< -1%, < 1/4 lower",
 }
 
-// flagRows maps the flag tables' "now:" rows (the checks every report runs
-// today) to comps.Flag.Field.
+// flagRows maps the flag tables' rows for the checks reports run to
+// comps.Flag.Field: "now:" are the checks before 2026-11-30, "shipped:" the
+// ones that run added (the engine's own comps.DataFlags in both cases).
 var flagRows = []struct{ row, key string }{
 	{"now: bldg_sf", "bldg_sf"},
 	{"now: beds > rooms", "beds"},
 	{"now: no full bath", "fbath"},
 	{"now: year built", "yrblt"},
 	{"now: land rate", "land"},
+	{"shipped: baths", "baths"},
+	{"shipped: bsmt_fin", "bsmt_fin"},
+	{"shipped: air", "air"},
 }
 
 func load(root string, src Sources) (Figures, error) {

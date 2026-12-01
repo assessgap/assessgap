@@ -109,7 +109,7 @@ step "package and file names" check_names
 step "go vet" go vet $pkgs
 step "golangci-lint $GOLANGCI_LINT_VERSION" lint
 # shellcheck disable=SC2086
-step "go test" go test $pkgs
+step "go test" go test -timeout 10m $pkgs
 step "generated files up to date" check_generated
 # shellcheck disable=SC2086
 step "go build" go build $pkgs

@@ -297,13 +297,16 @@ func TestCharacteristicFlags(t *testing.T) {
 		{"as many beds as rooms", peers, func(h *Home) { h.Beds = h.Rooms }, nil}, // a studio-like layout, not a data error
 		{"no full baths", peers, func(h *Home) { h.FullBaths = 0 }, []string{"fbath"}},
 		{"missing year built", peers, func(h *Home) { h.YearBuilt = 0 }, []string{"yrblt"}},
+		// The report is for tax year 2024 (whatever today's date is).
+		{"built in the tax year", peers, func(h *Home) { h.YearBuilt = 2024 }, nil},
+		{"built the year after the tax year", peers, func(h *Home) { h.YearBuilt = 2025 }, []string{"yrblt"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s := home("S", "203", 1100, 30000)
 			tt.mutate(&s)
 			var got []string
-			for _, f := range characteristicFlags(s, tt.peers) {
+			for _, f := range characteristicFlags(s, tt.peers, 2024) {
 				got = append(got, f.Field)
 			}
 			if strings.Join(got, ",") != strings.Join(tt.want, ",") {
@@ -330,3 +333,127 @@ func fill(n int, v float64) []float64 {
 }
 
 func pin(i int) string { return fmt.Sprintf("c%02d", i) }
+
+// TestPeerFlags covers each check against peers at its boundary
+// (docs/dev/2026-11-30-onfile.md). The default test home has 5 rooms, 2
+// bedrooms, 1 full bath, a full basement and nothing recorded for finish or
+// air, so only the check a row sets up can fire.
+func TestPeerFlags(t *testing.T) {
+	layout := func(n int) []Home { return repeat(n, func(i int) Home { return home(pin(i), "203", 1100, 30000) }) }
+	with := func(n int, set func(*Home)) []Home {
+		return repeat(n, func(i int) Home { h := home(fmt.Sprintf("x%02d", i), "203", 1100, 30000); set(&h); return h })
+	}
+	fin := func(b, f string) func(*Home) { return func(h *Home) { h.Basement, h.BsmtFin = b, f } }
+	air := func(a string) func(*Home) { return func(h *Home) { h.Air = a } }
+	cat := func(hs ...[]Home) []Home {
+		var out []Home
+		for _, h := range hs {
+			out = append(out, h...)
+		}
+		return out
+	}
+	tests := []struct {
+		name    string
+		pool    []Home // layout peers
+		similar []Home // the report's similar homes
+		mutate  func(*Home)
+		want    []string
+	}{
+		// Peers have 1 full bath (1.0). 2 full + 1 half = 2.5: 1.5 above.
+		{"baths 1.5 above the layout median", layout(10), nil, func(h *Home) { h.FullBaths, h.HalfBaths = 2, 1 }, []string{"baths"}},
+		{"baths 1 above the layout median", layout(10), nil, func(h *Home) { h.FullBaths = 2 }, nil},
+		{"baths 1.5 above but 9 layout peers", layout(9), nil, func(h *Home) { h.FullBaths, h.HalfBaths = 2, 1 }, nil},
+		// 9 of 12 = 75% unfinished.
+		{"finished, 75% of similar unfinished", nil, cat(with(9, fin("Full", "Unfinished")), with(3, fin("Partial", "Formal Rec Room"))),
+			fin("Full", "Formal Rec Room"), []string{"bsmt_fin"}},
+		// 8 of 12 = 67%.
+		{"finished, 67% of similar unfinished", nil, cat(with(8, fin("Full", "Unfinished")), with(4, fin("Full", "Formal Rec Room"))),
+			fin("Full", "Formal Rec Room"), nil},
+		{"finished, all 9 similar unfinished", nil, with(9, fin("Full", "Unfinished")), fin("Full", "Formal Rec Room"), nil},
+		{"unfinished where similar are finished", nil, with(12, fin("Full", "Formal Rec Room")), fin("Full", "Unfinished"), nil},
+		// Slab homes have no basement to finish: 7 of the 10 with one are
+		// unfinished (70%); counting the 10 slabs would make it 17 of 20.
+		{"homes without a basement aren't peers for finish", nil,
+			cat(with(7, fin("Full", "Unfinished")), with(3, fin("Full", "Formal Rec Room")), with(10, fin("Slab", "Unfinished"))),
+			fin("Full", "Formal Rec Room"), nil},
+		{"central air, 75% of similar without", nil, cat(with(9, air("No Central A/C")), with(3, air("Central A/C"))),
+			air("Central A/C"), []string{"air"}},
+		{"central air, 67% of similar without", nil, cat(with(8, air("No Central A/C")), with(4, air("Central A/C"))),
+			air("Central A/C"), nil},
+		{"central air, all 9 similar without", nil, with(9, air("No Central A/C")), air("Central A/C"), nil},
+		{"no central air where similar have it", nil, with(12, air("Central A/C")), air("No Central A/C"), nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := home("S", "203", 1100, 30000)
+			tt.mutate(&s)
+			var cs []Comp
+			for _, h := range tt.similar {
+				cs = append(cs, Comp{Home: h})
+			}
+			var got []string
+			for _, f := range peerFlags(s, tt.pool, cs) {
+				got = append(got, f.Field)
+			}
+			if strings.Join(got, ",") != strings.Join(tt.want, ",") {
+				t.Errorf("flags %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestOnFile(t *testing.T) {
+	s := home("S", "203", 1150, 30000)
+	s.Basement = "Slab"
+	// Layout peers (5 rooms, 2 bedrooms, like the subject).
+	var pool []Home
+	for i, v := range []struct {
+		sf float64
+		fb int
+	}{{1000, 1}, {1100, 1}, {1201, 2}, {1300, 2}} {
+		h := home(pin(i), "203", v.sf, 30000)
+		h.FullBaths = v.fb
+		pool = append(pool, h)
+	}
+	// Similar homes, not layout peers (6 or 7 rooms).
+	var cs []Comp
+	for i, v := range []struct {
+		rooms                 int
+		land                  float64
+		bsmt, fin, garage, ac string
+		fireplaces            int
+	}{
+		{6, 3000, "Full", "Unfinished", "2 cars", "Central A/C", 0},
+		{6, 5000, "Full", "Formal Rec Room", "2 cars", "Central A/C", 1},
+		{7, 4000, "Slab", "", "", "No Central A/C", -1},
+	} {
+		h := home(fmt.Sprintf("x%d", i), "203", 1150, 30000)
+		h.Rooms, h.LandSF, h.Basement, h.BsmtFin = v.rooms, v.land, v.bsmt, v.fin
+		h.Garage, h.Air, h.Fireplaces = v.garage, v.ac, v.fireplaces
+		cs = append(cs, Comp{Home: h})
+	}
+	flags := []Flag{{Field: "land", Message: "L"}, {Field: "fbath", Message: "F1"}, {Field: "baths", Message: "F2"}}
+	got := map[string]Characteristic{}
+	for _, c := range onFile(s, pool, cs, flags) {
+		got[c.Field] = c
+	}
+	want := []Characteristic{
+		// Median of 1,000, 1,100, 1,201 and 1,300 = 1,150.5, shown rounded.
+		{Field: "bldg_sf", Recorded: "1,150 sq ft", Typical: "1,151 sq ft", Basis: Median, PeerGroup: SameLayout, Peers: 4},
+		{Field: "land_sf", Recorded: "3,750 sq ft", Typical: "4,000 sq ft", Basis: Median, PeerGroup: Similar, Peers: 3, Verify: []string{"L"}},
+		{Field: "rooms", Recorded: "5", Typical: "6", Basis: MostCommon, PeerGroup: Similar, Peers: 3, Matching: 2},
+		// A tie, 2 and 2: the fewer baths is shown.
+		{Field: "baths", Recorded: "1 full", Typical: "1 full", Basis: MostCommon, PeerGroup: SameLayout, Peers: 4, Matching: 2, Verify: []string{"F1", "F2"}},
+		{Field: "bsmt", Recorded: "Slab", Typical: "Full basement", Basis: MostCommon, PeerGroup: Similar, Peers: 3, Matching: 2},
+		{Field: "bsmt_fin", Recorded: "No basement", Basis: MostCommon, PeerGroup: Similar},
+		// Two similar homes have a garage on record: too few for a typical value.
+		{Field: "garage", Basis: MostCommon, PeerGroup: Similar, Peers: 2},
+		{Field: "air", Typical: "Yes", Basis: MostCommon, PeerGroup: Similar, Peers: 3, Matching: 2},
+		{Field: "frpl", Recorded: "0", Basis: MostCommon, PeerGroup: Similar, Peers: 2},
+	}
+	for _, w := range want {
+		if g := got[w.Field]; fmt.Sprintf("%+v", g) != fmt.Sprintf("%+v", w) {
+			t.Errorf("%s:\n got %+v\nwant %+v", w.Field, g, w)
+		}
+	}
+}

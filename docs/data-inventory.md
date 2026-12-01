@@ -28,7 +28,7 @@ Everything here compares **assessed values** and the characteristics the Assesso
 
 ## Summary
 
-- **The engine uses 11 characteristics today**: building sq ft, year built, land sq ft, full and half baths, residence type, exterior wall, number of buildings (cards), class, neighborhood and, since 2026-11-25c, location (parcel latitude/longitude, for distance, the heaviest similarity term since 2026-11-26). Bedrooms and rooms are used only in the data checks and the display; basement type (weight 0 since 2026-11-26), basement finish, central air, fireplaces and garage in the evidence grid and the "differences" line.
+- **The engine uses 11 characteristics today**: building sq ft, year built, land sq ft, full and half baths, residence type, exterior wall, number of buildings (cards), class, neighborhood and, since 2026-11-25c, location (parcel latitude/longitude, for distance, the heaviest similarity term since 2026-11-26). Bedrooms and rooms are used only in the data checks and the display; basement type (weight 0 since 2026-11-26), basement finish, central air, fireplaces and garage in the evidence grid and the "differences" line. Since 2026-11-30 every one of these is also a row of "What the Assessor has on file", and basement finish and central air feed a data check ([methodology](methodology.md#what-the-assessor-has-on-file)).
 - **Well filled and with real variety** (good candidates to offer as user choices): building sq ft, land sq ft, year built, bedrooms, rooms, full and half baths, residence type (5 values), exterior wall (4), basement type (4), basement finish (3), garage size (8), central air (2), attic type and finish (3 each), fireplaces, porch (3), garage attached (2).
 - **Filled but almost constant** (99%+ one value; not useful for matching, and they could mislead): construction quality, repair condition, CDU (the portal itself says "not well maintained"), site desirability, use, apartments, commercial units.
 - **Too sparse**: renovation (1.2% filled, and only ever "Yes").
@@ -77,14 +77,14 @@ API rows: 30,656,402. Rows last updated 2026-11-15. Fill rates over 934,627 rows
 | `char_ext_wall` | text | Exterior wall material. Values: Masonry (40%), Frame (31%), Frame + Masonry (27%), Stucco (2%) | 100.0% | 4 | E (distance) |
 | `char_heat` | text | Central heating. Values: Warm Air Furnace (89%), Hot Water Steam (10%), Electric Heater (0%), None (0%) | 100.0% | 4 | – |
 | `char_repair_cnd` | text | Repair condition. Values: Average (99%), Above Average (1%), Below Average (0%) | 100.0% | 3 | B |
-| `char_bsmt_fin` | text | Basement finish. Values: Unfinished (65%), Formal Rec Room (35%), Apartment (0%) | 99.6% | 3 | R (grid, differences) |
+| `char_bsmt_fin` | text | Basement finish. Values: Unfinished (65%), Formal Rec Room (35%), Apartment (0%) | 99.6% | 3 | E (check); R (grid, differences, on file) |
 | `char_roof_cnst` | text | Roof material. Values: Shingle + Asphalt (95%), Tar + Gravel (3%), Shake (1%), Tile (1%), Other (1%), Slate (0%) | 100.0% | 6 | – |
 | `char_use` | text | Single vs. multi-family use. Values: Single-Family (100%), Multi-Family (0%) | 100.0% | 2 | – |
 | `char_site` | text | Site desirability. Values: Not Relevant To Value (99%), Beneficial To Value (1%), Detracts From Value (0%) | 100.0% | 3 | – |
 | `char_ncu` | text | Number of commercial units on the parcel (the vast majority are for properties with class 212). Values: 0 (99%) | 98.9% | 6 | – |
 | `char_renovation` | text | Renovation. Values: Yes (1%) | 1.2% | 1 | – |
 | `char_porch` | text | Porch. Values: None (85%), Frame Enclosed (14%), Masonry Enclosed (1%) | 99.8% | 3 | – |
-| `char_air` | text | Central air conditioning. Values: Central A/C (57%), No Central A/C (43%) | 100.0% | 2 | R (grid, differences) |
+| `char_air` | text | Central air conditioning. Values: Central A/C (57%), No Central A/C (43%) | 100.0% | 2 | E (check); R (grid, differences, on file) |
 | `char_tp_plan` | text | Design plan. Values: Stock Plan (69%), None (29%), Architect (2%) | 100.0% | 3 | – |
 | `row_id` | text | Unique row key for API | 100.0% | 934627 | – |
 

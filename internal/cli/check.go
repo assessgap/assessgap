@@ -12,6 +12,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/search"
@@ -172,17 +173,53 @@ func writeText(w io.Writer, r *comps.Report, now time.Time) error {
 		}
 	}
 	p.nbhd(r)
-	if len(r.Flags) > 0 {
-		p.line("")
-		p.line("Worth double-checking:")
-		for _, f := range r.Flags {
-			p.line("  - %s", f.Message)
-		}
-	}
+	p.onFile(w, r)
 	p.exemptions(r.Exemptions)
 	p.line("")
 	p.line(r.Disclaimer)
 	return p.err
+}
+
+// onFile prints "What the Assessor has on file": each recorded detail next to
+// what's typical for its peers, a mark on the rows to verify with their
+// messages after the table, then the published ways to correct a record.
+func (p *printer) onFile(w io.Writer, r *comps.Report) {
+	p.line("")
+	p.line("What the Assessor has on file, next to similar homes in the neighborhood:")
+	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(tw, "  \tOn file\tTypical\tBased on")
+	var verify []string
+	for _, c := range r.OnFile {
+		label, rec, typ := c.Label(), c.Recorded, c.Typical
+		if rec == "" {
+			rec = "not on record"
+		}
+		if typ == "" {
+			typ = "–"
+		}
+		if len(c.Verify) > 0 {
+			label += " *"
+			for _, m := range c.Verify {
+				verify = append(verify, c.Label()+": "+m)
+			}
+		}
+		fmt.Fprintf(tw, "  %s\t%s\t%s\t%s\n", label, rec, typ, c.Compared(*r.Subject))
+	}
+	if err := tw.Flush(); err != nil && p.err == nil {
+		p.err = err
+	}
+	if len(verify) > 0 {
+		p.line("")
+		p.line("* Please verify:")
+		for _, m := range verify {
+			p.line("  - %s", m)
+		}
+	}
+	p.line("")
+	p.line("How to correct a record (the agencies' published routes, checked %s):", bor.CorrectionsCheckedOn)
+	for _, c := range bor.CorrectionRoutes {
+		p.line("  - %s. %s %s", c.Name, c.Text, c.URL)
+	}
 }
 
 func (p *printer) nbhd(r *comps.Report) {

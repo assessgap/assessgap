@@ -64,6 +64,18 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\b\d+(\.\d+)?% accurate\b`),
 	regexp.MustCompile(`(?i)\b(you|your home|this home) (will|would) (get|receive|win) a reduction\b`),
 	regexp.MustCompile(`(?i)\bpredicts? (whether|that|if) (you|your)\b`),
+	// What the Assessor has on file (roadmap item 2): state the record and the
+	// peers' records, and ask the owner to verify. Never say a record is wrong
+	// (asserted, not "if the record is wrong"), that the Assessor erred, what a
+	// correction would do to the assessment, or what the owner should do
+	// beyond the published routes.
+	regexp.MustCompile(`(?i)(^|[.;:!?]\s+|\b(so|and|but|because)\s+)(your|the|this|their) (assessor's )?records? (is|are|was|were|looks?|seems?|appears?) (to be )?(wrong|incorrect|inaccurate|in error|mistaken|an error|a mistake)\b`),
+	regexp.MustCompile(`(?i)\b(is|are|was|were) (wrong|incorrect|inaccurate|mis-?recorded) (on|in) (your|the|this) (record|assessor's record)`),
+	regexp.MustCompile(`(?i)\b(the )?assessor (made|has made) (an? )?(error|mistake)\b`),
+	regexp.MustCompile(`(?i)\b(the )?assessor (has|got) (it|this|your \w+) wrong\b`),
+	regexp.MustCompile(`(?i)\boverstat(e|es|ed|ing)\b`),
+	regexp.MustCompile(`(?i)\bcorrect(ing|ion|ed)?\b[^.]{0,60}\b(will|would|should) (lower|reduce|cut)\b`),
+	regexp.MustCompile(`(?i)\b(you|homeowners?) (should|must|need to) (correct|fix|change|update) (the|your|this) (record|characteristics?)\b`),
 	// Lowercase "worth" (the capitalized Worth Township and city are fine).
 	regexp.MustCompile(`\bworth\b`),
 }
@@ -188,6 +200,15 @@ func TestViolations(t *testing.T) {
 		{"You are entitled to a refund.", true},
 		{"No homeowner exemption is recorded for tax year 2023. If this was your main home on January 1, 2023, the Assessor's Certificate of Error process covers missed exemptions for that year.", false},
 		{"Homeowners 65 or older by the end of the tax year can apply for the senior exemption.", false},
+		{"Please verify your building square footage. If the record is wrong, correcting it may matter more than comparables.", false},
+		{"Please verify central air. The Assessor records central air conditioning; 28 of the 30 similar homes have none on record.", false},
+		{"Your record is wrong: you have 2 full baths.", true},
+		{"The record shows 3 baths. The record appears to be incorrect.", true},
+		{"Central air is wrong on your record.", true},
+		{"The Assessor made a mistake with your basement.", true},
+		{"Your square footage is overstated.", true},
+		{"Correcting the basement finish would lower your assessment.", true},
+		{"You should correct the record before you appeal.", true},
 	}
 	for _, tt := range tests {
 		if got := len(violations(tt.text)) > 0; got != tt.bad {

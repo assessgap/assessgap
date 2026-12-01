@@ -22,7 +22,7 @@ type Methodology struct {
 	MinEvidence   int
 	MaxEvidence   int
 	LandTolerance string // "1%"
-	SFPeers       int
+	MinPeers      int
 	SFHigh        string // "1.5 times"
 
 	TuningYears     string // "2023 and 2024"

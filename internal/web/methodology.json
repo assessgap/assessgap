@@ -166,6 +166,51 @@
         "unflagged_rate": 60.8,
         "lift": 0.69
       }
+    },
+    {
+      "key": "baths",
+      "tuning": {
+        "flagged": 2073,
+        "flagged_rate": 67.9,
+        "unflagged_rate": 58.5,
+        "lift": 1.16
+      },
+      "holdout": {
+        "flagged": 1297,
+        "flagged_rate": 67.8,
+        "unflagged_rate": 60.3,
+        "lift": 1.12
+      }
+    },
+    {
+      "key": "bsmt_fin",
+      "tuning": {
+        "flagged": 6328,
+        "flagged_rate": 66.2,
+        "unflagged_rate": 58.2,
+        "lift": 1.14
+      },
+      "holdout": {
+        "flagged": 3837,
+        "flagged_rate": 68.2,
+        "unflagged_rate": 60,
+        "lift": 1.14
+      }
+    },
+    {
+      "key": "air",
+      "tuning": {
+        "flagged": 2623,
+        "flagged_rate": 67.6,
+        "unflagged_rate": 58.5,
+        "lift": 1.16
+      },
+      "holdout": {
+        "flagged": 1645,
+        "flagged_rate": 70.2,
+        "unflagged_rate": 60.2,
+        "lift": 1.16
+      }
     }
   ]
 }

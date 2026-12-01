@@ -1,6 +1,6 @@
 # Cook County Board of Review: pro se residential filing facts
 
-All facts checked **2026-11-24** against official pages only (cookcountyboardofreview.com, its PDFs, apps.cookcountyil.gov, cookcountyassessoril.gov, ptab.illinois.gov). "Not confirmed" means no official page I could reach states it.
+All facts checked **2026-11-24** (section 9: **2026-11-30**) against official pages only (cookcountyboardofreview.com, its PDFs, apps.cookcountyil.gov, cookcountyassessoril.gov, ptab.illinois.gov). "Not confirmed" means no official page I could reach states it.
 
 **Access limits:** The BOR appeals portal (`appeals.cookcountyboardofreview.com`, every page) shows a bot-check CAPTCHA to automated fetches. I did not try to get past it. The BOR "Portal Guide" pages (`/portal-guide-property-owners`, `/portal-guide-attorney`) return 403 Access Denied. So I could not see the screens inside the portal: the field labels, upload widget and dropdown options.
 
@@ -106,4 +106,26 @@ This matches the "~16 remaining" estimate. **Not confirmed:** that they will ope
   - Residential appeals seeking a change under $100,000 AV may use comparables or an appraisal. "If you checked **Equity**, submit assessment data on at least three properties in the Grid Analysis (Sec. V)." The grid must be completed in full. (filing.html)
   - PTAB takes evidence not presented to the BOR (35 ILCS 200/16-180 as quoted on https://www.cookcountyboardofreview.com/what-we-do/property-tax-appeal-board).
 - **Circuit court:** the FAQ says only that "After first appealing to the Board of Review, you may choose to appeal further to the Cook County Circuit Court or the Property Tax Appeal Board (PTAB)." Rule 27 (Administrative No Change) "preserves the taxpayer's right to appeal to the Cook County Circuit Court or Illinois Property Tax Appeal Board." **Tax-objection mechanics and deadlines: not confirmed** from the allowed sources (they would be in 35 ILCS 200/23 and on Circuit Court or Treasurer pages, which I did not check).
+
+## 9. Correcting a recorded characteristic
+
+Checked **2026-11-30**, one fetch of each page below. These are the routes `bor.CorrectionRoutes` lists under "How to correct a record" (the report page and `assessgap check`).
+
+**Assessor: "Correct Property Characteristics"** (https://www.cookcountyassessor.com/online-appeals, the Assessor's "File an Appeal Online" page)
+- Verbatim: "Correct Property Characteristics. This filing allows a residential property owner to fix the "Property Characteristics" that are on file with the Assessor's Office. This can be done year-round and is not an appeal filing."
+- The filing itself is on `propertytaxfilings.cookcountyil.gov`, under a name that carries the year (`CCAO_VALUE_RESPROPCHAR_2026`), so the report links the Assessor's page, not the filing.
+- The same page says an appeal "can only be filed during certain timeframes" and links the Assessor's calendar for when a township is open.
+
+**Board of Review: appeal on the grounds of a factual error** (https://www.cookcountyboardofreview.com/how-present-case, "Present" above)
+- Verbatim, under "Typically grounds for filing an Appeal for Pro Se Appellants are": "Correction of factual error. You may file an Over Assessment Appeal on the grounds of an incorrect description of property like the square footage of living area."
+- Its "Resources" for this ground, verbatim: "Appraisal with the correct characteristics of the property. Plat of survey. Certified architects Letter. Architects Drawing."
+- The report says "supporting evidence such as a plat of survey, a certified architect's letter or an architect's drawing" and leaves out the appraisal. `internal/golden/compliance_test.go` allows the word "appraisal" only after a denial, so that AssessGap never seems to call anything an appraisal. The page's full list is here.
+- Item 2 of the same page: "Taxpayers must file an Appeal on or before the date established as the official closing date for the Township in which the property is located."
+
+**Assessor: Certificate of Error for an issued bill** (https://www.cookcountyassessoril.gov/certificates-error)
+- Verbatim: "Illinois law provides the Certificate of Error procedure to allow the Cook County Assessor to apply changes to a property tax bill that has already been issued. It is a way to make a correction after the assessment for that tax year is finalized."
+- "There are two types of Certificates of Error. One is for missing exemptions for past tax years. The other is to correct a property's assessed valuation after a tax bill has been issued."
+- "If the property's assessment has been previously reviewed by the Board of Review, the Board of Review must approve the Certificate of Error as well." And: "Certificate of Error applications can be denied."
+- The page lists tax years only for missing exemptions (2025, 2024, 2023 and 2022). **Not confirmed:** which past tax years a valuation Certificate of Error covers. The report states no years for it.
+- Forms on the page include the "Taxable Property Certificate of Error" (`prodassets.cookcountyassessoril.gov/s3fs-public/form_documents/CofE_general.pdf`), and it says "You can file online if you are submitting a Certificate of Error with an appeal filing for the current year."
 

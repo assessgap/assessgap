@@ -55,6 +55,9 @@ func TestLoadReadsTheRightRows(t *testing.T) {
 		{"land lift tuning", f.Flags[4].Tuning.Lift, 0.55},
 		{"land lift holdout", f.Flags[4].Holdout.Lift, 0.69},
 		{"land flagged rate holdout", f.Flags[4].Holdout.FlaggedRate, 41.7},
+		{"air flagged holdout", float64(f.Flags[7].Holdout.Flagged), 1645},
+		{"air lift holdout", f.Flags[7].Holdout.Lift, 1.16},
+		{"baths lift tuning", f.Flags[5].Tuning.Lift, 1.16},
 	}
 	for _, c := range checks {
 		if c.got != c.want {

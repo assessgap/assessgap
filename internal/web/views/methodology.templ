@@ -228,8 +228,10 @@ templ MethodologyPage(s Site, m Methodology) {
 			}
 		</ul>
 		<p>
-			Neither of the two common checks goes with more reductions: a building size far from homes with the same layout comes out close
-			to 1, and a land rate unlike the neighbors' below it (such homes are often on unusual lots). We show them anyway. A please-verify
+			The last three checks (bathrooms, basement finish, central air) were added because flagged appeals were reduced more often in
+			both periods. The rules for adding a check were written down before the { strconv.Itoa(m.HoldoutYear) } results were opened. The
+			two older common checks don't go with more reductions: a building size far from homes with the same layout comes out close to
+			1, and a land rate unlike the neighbors' below it (such homes are often on unusual lots). We show them anyway. A please-verify
 			check is about whether the county's record of your home is right, not about winning an appeal, and a wrong record matters
 			whether or not you appeal.
 		</p>
@@ -269,10 +271,15 @@ templ MethodologyPage(s Site, m Methodology) {
 		<pre class="rounded-xl bg-ink p-4 text-sm whitespace-pre-wrap text-stone-100 [overflow-wrap:anywhere]"><code>go run ./cmd/assessgap db sync
 go run ./cmd/assessgap backtest -years { strconv.Itoa(m.HoldoutYear) }
 go run ./cmd/assessgap backtest -years { m.TuningYearsCSV }</code></pre>
+		<p>The please-verify tables come from the tuning tool, on the same download:</p>
+		<pre class="rounded-xl bg-ink p-4 text-sm whitespace-pre-wrap text-stone-100 [overflow-wrap:anywhere]"><code>go run ./tools/tune prep -db data/cook.db
+go run ./tools/tune onfile
+go run ./tools/tune onfile -holdout</code></pre>
 		<p>
 			The county keeps updating its records, so a fresh download can differ slightly from the committed results. How the rules were
 			chosen, every rule we tried and the ones that didn't work are in
-			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-26-tune.md") } rel="noopener">the tuning log</a>.
+			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-26-tune.md") } rel="noopener">the tuning log</a> and
+			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-30-onfile.md") } rel="noopener">the please-verify log</a>.
 		</p>
 		<p class="flex flex-wrap gap-x-6 pt-4">
 			<a href="/#check" class="inline-flex min-h-11 items-center font-medium">Check your home →</a>

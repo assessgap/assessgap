@@ -25,7 +25,7 @@ Classes 202–210, 234, 278 and 295 (single-family homes and townhomes). Condos 
 | Similarity | Score = 4·min(1, miles) + 1·\|Δsqft\|/sqft + \|Δyears\|/15 + 0.5·\|Δbaths\| + 0.5·min(1, \|Δland\|/land) + 0.5 for each mismatch in residence type or exterior wall + 0.25 if the class differs. An unknown location counts as 1 mile. The 30 most similar are kept; among equally similar homes, the nearer comes first. Within the size and age bands above, nearness counts most. |
 | Statistics | Median building AV per sq ft of the similar homes; the subject's gap from that median; how many of the similar homes have a building assessed lower per sq ft (strictly lower); the value at the median rate (median × the subject's building square feet + the subject's own land AV). |
 | Lower-assessed homes | The most similar homes (up to 6) whose building AV per sq ft is below the subject's. These are highlighted, and each gets a factual "differences from your home" line. |
-| Data checks | Building square footage far from similar neighbors, more bedrooms than rooms, zero full baths, missing or implausible year built, and a land rate more than 1% from the similar homes' median: shown as "worth double-checking". |
+| Data checks | Building square footage far from similar neighbors, more bedrooms than rooms, zero full baths, a year built that is missing, before 1800 or after the report's tax year, a land rate more than 1% from the similar homes' median, and (since 2026-11-30) baths, a finished basement or central air recorded where most similar homes have less: shown as "Please verify" in [What the Assessor has on file](#what-the-assessor-has-on-file). |
 
 The weights, the number of homes kept and the tiers below were chosen on 2026-11-26 with an honest time split: rules were tuned on Board of Review appeals from tax years 2023 and 2024 only, and the chosen rule was then checked once on tax year 2025, which the search never saw. See [docs/dev/2026-11-26-tune.md](dev/2026-11-26-tune.md) and [Backtest](#backtest) below.
 
@@ -33,6 +33,30 @@ The weights, the number of homes kept and the tiers below were chosen on 2026-11
 For the subject and each similar home the report shows: address and PIN, distance, class, stories, construction (exterior wall), building sq ft, year built, bedrooms and baths, basement and finish, central air, fireplaces, garage, land sq ft, building AV, land AV, total AV and building AV per sq ft. Characteristics are the Assessor's published words, reworded plainly ("Formal Rec Room" → "finished"); a bare numeric code is never shown.
 
 "Differences from your home" lists, for each lower-assessed home, only differences in the features Property Tax Appeal Board decisions weigh when they compare homes (as reasons for less weight, or as adjustments): distance (whenever both locations are known), class, stories, construction, living area (5% or more), age (10 years or more), full and half baths, basement type and finish, central air, fireplaces and garage. It states facts only.
+
+## What the Assessor has on file
+Every supported report has a table of the characteristics the Assessor records for the home, each next to what's typical for its peers. It states the record and the peers' records; it never says a record is right or wrong. CLI JSON: `on_file`.
+
+| Row | Typical value | Peers |
+|---|---|---|
+| Building size | median | same layout |
+| Land size | median | similar homes |
+| Rooms, bedrooms | most common | similar homes |
+| Baths (full and half) | most common | same layout |
+| Basement, garage, central air, fireplaces | most common | similar homes |
+| Basement finish | most common | similar homes with a full or partial basement ("No basement" for a slab or crawl space) |
+| Year built | median | similar homes |
+
+- **Similar homes** are the report's own (up to 30), the ones in its grid. **Same layout** is the group the square-footage check has always used: supported single-building homes in the neighborhood and class group with the same rooms and bedrooms. Size and baths follow the layout; rooms and bedrooms can't use it, since it matches on them.
+- The typical value needs at least 3 peers with the value on record; otherwise the row shows the record alone and says how many peers have it. Each row says how many peers it rests on ("median of 30 similar homes", "20 of 30 similar homes"). A median is rounded for display. Among equally common values the lower is shown (fewer baths, a smaller garage, less basement).
+- **Please verify.** Every data check above is shown on its row. The three checks against peers added on 2026-11-30 need at least 10 peers:
+  - **Baths:** full baths plus half a bath per half bath at least 1.5 above the same-layout median;
+  - **Basement finish:** recorded as finished (a recreation room) while at least 75% of similar homes with a basement are unfinished;
+  - **Central air:** recorded while at least 75% of similar homes have none.
+
+  Each was chosen by a backtest on Board of Review decisions, tuned on tax years 2023–24 and checked once on 2025: self-filed appeals of flagged homes got a reduction more often than others (2025: 67.8% vs 60.3% for baths, 68.2% vs 60.0% for finish, 70.2% vs 60.2% for air), also within the report's groups. Rules that didn't (basement type, garage, land square footage, fireplaces, rooms, bedrooms, and every "less than peers" direction) aren't checked. The baths check is the weakest: within the report's groups it adds almost nothing. See [docs/dev/2026-11-30-onfile.md](dev/2026-11-30-onfile.md).
+- **How to correct a record.** Below the table, the published routes, as each agency's own page stated them on 2026-11-30 ([bor-filing-facts.md](bor-filing-facts.md#9-correcting-a-recorded-characteristic)): the Assessor's year-round "Correct Property Characteristics" filing, a Board of Review appeal on the grounds of a factual error while the township is open, and a Certificate of Error for a bill already issued. They live in one place, `bor.CorrectionRoutes`.
+- The evidence report PDF keeps its "Please verify" list and has no table: it is the appeal's evidence, not a record review.
 
 ## How we describe results
 We state facts and don't tell anyone whether to appeal. Internally, a report is in one of three tiers, which only controls styling and whether the evidence report is offered:
@@ -89,7 +113,7 @@ Caveats:
 - Reports mostly use mailed 2026 values; the backtest used certified values.
 - The previous method's distance weight was chosen on 2024–2025 data, so in the 2025 check it had a small head start.
 
-The website's [/methodology](https://assessgap.com/methodology) page shows these results, and the measured lift of each "worth double-checking" check ([2023–24](dev/onfile-2026-11-30/tune-2023-24.md), [2025](dev/onfile-2026-11-30/holdout-2025.md)), from `internal/web/methodology.json`. That file is generated from the committed outputs by `go run ./tools/methodfigs`, and a test fails if it goes stale.
+The website's [/methodology](https://assessgap.com/methodology) page shows these results, and the measured lift of each please-verify check ([2023–24](dev/onfile-2026-11-30/tune-2023-24.md), [2025](dev/onfile-2026-11-30/holdout-2025.md)), from `internal/web/methodology.json`. That file is generated from the committed outputs by `go run ./tools/methodfigs`, and a test fails if it goes stale.
 
 Reproduce with `go run ./cmd/assessgap backtest -years 2025` against a full database (`-tsv` writes one line per appeal). The comparison with the previous method, with its confidence intervals, is `go run ./tools/tune prep` and then `go run ./tools/tune holdout -out <empty dir>` (see the dev log).
 

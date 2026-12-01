@@ -135,16 +135,20 @@ type Report struct {
 	Class       string `json:"class,omitempty"`
 	Unsupported string `json:"unsupported,omitempty"`
 
-	Subject     *Home      `json:"subject,omitempty"`
-	Search      *Search    `json:"search,omitempty"`
-	Stats       *Stats     `json:"stats,omitempty"`
-	Verdict     string     `json:"verdict,omitempty"`
-	Reasons     []string   `json:"reasons,omitempty"`
-	Evidence    []Comp     `json:"evidence_comps,omitempty"`
-	Comps       []Comp     `json:"comps,omitempty"`
-	Flags       []Flag     `json:"please_verify,omitempty"`
-	NbhdAppeals []NbhdStat `json:"neighborhood_appeals,omitempty"`
-	Sales       []Sale     `json:"recent_sales,omitempty"`
+	Subject  *Home    `json:"subject,omitempty"`
+	Search   *Search  `json:"search,omitempty"`
+	Stats    *Stats   `json:"stats,omitempty"`
+	Verdict  string   `json:"verdict,omitempty"`
+	Reasons  []string `json:"reasons,omitempty"`
+	Evidence []Comp   `json:"evidence_comps,omitempty"`
+	Comps    []Comp   `json:"comps,omitempty"`
+	Flags    []Flag   `json:"please_verify,omitempty"`
+	// OnFile is what the Assessor has on file for a supported subject, each
+	// characteristic next to what's typical for its peers, with Flags placed
+	// on their rows.
+	OnFile      []Characteristic `json:"on_file,omitempty"`
+	NbhdAppeals []NbhdStat       `json:"neighborhood_appeals,omitempty"`
+	Sales       []Sale           `json:"recent_sales,omitempty"`
 	// Exemptions is set for every PIN, supported or not, when the database
 	// has PTAXSIM data: it doesn't depend on the comparison.
 	Exemptions *Exemptions `json:"exemptions,omitempty"`

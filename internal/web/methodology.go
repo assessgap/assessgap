@@ -139,7 +139,7 @@ func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Met
 	if m.LowShare, err = shareWords(t.LowShare); err != nil {
 		return m, err
 	}
-	m.MinComparable, m.MinEvidence, m.MaxEvidence, m.SFPeers = t.MinComparable, t.MinEvidence, t.MaxEvidence, t.SFPeers
+	m.MinComparable, m.MinEvidence, m.MaxEvidence, m.MinPeers = t.MinComparable, t.MinEvidence, t.MaxEvidence, t.MinPeers
 	m.SFHigh = w(t.SFHigh) + " times"
 	if math.Abs(t.SFLow*t.SFHigh-1) > 1e-9 {
 		return m, errors.New("the building-size check is no longer symmetric; reword its rule")
@@ -202,6 +202,10 @@ func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Met
 
 	m.FlagBase = [2]string{pct1(f.FlagBase[0]), pct1(f.FlagBase[1])}
 	m.FlagMinN = flagMinN
+	most, err := shareWords(t.MostShare)
+	if err != nil {
+		return m, err
+	}
 	for _, fl := range f.Flags {
 		v := views.MethodFlag{Tuning: flagView(fl.Tuning), Holdout: flagView(fl.Holdout),
 			Measured: fl.Tuning.Flagged >= flagMinN && fl.Holdout.Flagged >= flagMinN}
@@ -209,7 +213,7 @@ func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Met
 		case "bldg_sf":
 			v.Name = "Building size"
 			v.Rule = fmt.Sprintf("Building square footage more than %s the median of at least %d homes in the neighborhood "+
-				"with the same rooms and bedrooms, or less than that median divided by %s", m.SFHigh, t.SFPeers, w(t.SFHigh))
+				"with the same rooms and bedrooms, or less than that median divided by %s", m.SFHigh, t.MinPeers, w(t.SFHigh))
 		case "land":
 			v.Name = "Land rate"
 			v.Rule = "Land assessed value per square foot of land more than " + m.LandTolerance + " from the similar homes' median"
@@ -219,6 +223,17 @@ func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Met
 			v.Name, v.Rule = "Full bathrooms", "No full bathroom on record"
 		case "yrblt":
 			v.Name, v.Rule = "Year built", "Missing or implausible"
+		case "baths":
+			v.Name = "Bathrooms"
+			v.Rule = fmt.Sprintf("At least %s more baths (a half bath counting half) than the median of at least %d homes in the neighborhood "+
+				"with the same rooms and bedrooms", w(t.BathsAbove), t.MinPeers)
+		case "bsmt_fin":
+			v.Name = "Basement finish"
+			v.Rule = fmt.Sprintf("A finished basement on record, where at least %s of at least %d similar homes with a basement have an unfinished one",
+				most, t.MinPeers)
+		case "air":
+			v.Name = "Central air"
+			v.Rule = fmt.Sprintf("Central air on record, where at least %s of at least %d similar homes have none", most, t.MinPeers)
 		default:
 			return m, fmt.Errorf("methodology.json: no description for check %q", fl.Key)
 		}
