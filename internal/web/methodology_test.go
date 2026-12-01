@@ -59,9 +59,16 @@ func TestMethodologyPageShowsResults(t *testing.T) {
 	for _, a := range f.AUC {
 		want = append(want, fmt.Sprintf("%.3f", a.Rank), fmt.Sprintf("%.3f", a.Previous), format.Num(float64(a.N)))
 	}
+	// Each table row's cells, in order, so a figure typed into one table
+	// can't hide behind the same figure in the other.
+	total := 0
 	for _, g := range f.Groups {
-		want = append(want, format.Num(float64(g.ProSeN)), fmt.Sprintf("%.1f%%", g.ProSeWin),
-			fmt.Sprintf("%.1f%%", g.AttorneyWin), fmt.Sprintf("%.1f%%", g.TuningProSeWin))
+		total += g.ProSeN
+	}
+	for _, g := range f.Groups {
+		want = append(want,
+			fmt.Sprintf("%s %.1f%% %.1f%%", format.Num(float64(g.ProSeN)), 100*float64(g.ProSeN)/float64(total), g.ProSeWin),
+			fmt.Sprintf("%.1f%% %.1f%% of %s %.1f%%", g.ProSeWin, g.AttorneyWin, format.Num(float64(g.AttorneyN)), g.TuningProSeWin))
 	}
 	for _, fl := range f.Flags {
 		for _, r := range []flagResult{fl.Tuning, fl.Holdout} {
