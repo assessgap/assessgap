@@ -135,7 +135,7 @@ func scoreOne(d *Dataset, a Appeal, p comps.Params, stat string, withFlags bool)
 	st := comps.ComputeStats(s, cs)
 	r := Scored{OK: true, N: len(cs), Gap: st.PctAboveMedian, Level: search.Level}
 	if withFlags {
-		for _, f := range comps.DataFlags(s, pool, cs) {
+		for _, f := range comps.DataFlags(s, pool, cs, a.Year) {
 			r.Flags |= flagBits[f.Field]
 		}
 	}

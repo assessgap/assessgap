@@ -3,7 +3,6 @@ package comps
 import (
 	"fmt"
 	"sort"
-	"time"
 
 	"github.com/dustin/go-humanize"
 )
@@ -142,9 +141,10 @@ func computeStats(subject Home, comps []Comp) Stats {
 // ComputeStats is computeStats for callers outside the package (tools/tune).
 func ComputeStats(subject Home, comps []Comp) Stats { return computeStats(subject, comps) }
 
-// DataFlags returns the "worth double-checking" items a report would show.
-func DataFlags(subject Home, pool []Home, comps []Comp) []Flag {
-	return append(characteristicFlags(subject, pool), landFlag(subject, comps, computeStats(subject, comps))...)
+// DataFlags returns the "worth double-checking" items a report for tax year
+// year would show.
+func DataFlags(subject Home, pool []Home, comps []Comp, year int) []Flag {
+	return append(characteristicFlags(subject, pool, year),landFlag(subject, comps, computeStats(subject, comps))...)
 }
 
 // evidenceComps picks the most similar comps whose building is assessed lower
@@ -311,7 +311,9 @@ const (
 
 // characteristicFlags looks for obvious record errors worth a second look.
 // They're phrased as requests to verify, since the record may well be right.
-func characteristicFlags(s Home, pool []Home) []Flag {
+// A year built after the report's tax year is implausible, since the record
+// is for that year; the wall clock doesn't enter into it.
+func characteristicFlags(s Home, pool []Home, year int) []Flag {
 	var flags []Flag
 	add := func(field, msg string, args ...any) {
 		flags = append(flags, Flag{Field: field, Message: fmt.Sprintf(msg, args...)})
@@ -340,7 +342,7 @@ func characteristicFlags(s Home, pool []Home) []Flag {
 	if s.FullBaths == 0 {
 		add("fbath", "Please verify the bathroom count: the record shows no full bathrooms.")
 	}
-	if s.YearBuilt < 1800 || s.YearBuilt > time.Now().Year() {
+	if s.YearBuilt < 1800 || s.YearBuilt > year {
 		add("yrblt", "Please verify the year built: the record shows %d.", s.YearBuilt)
 	}
 	return flags

@@ -297,13 +297,16 @@ func TestCharacteristicFlags(t *testing.T) {
 		{"as many beds as rooms", peers, func(h *Home) { h.Beds = h.Rooms }, nil}, // a studio-like layout, not a data error
 		{"no full baths", peers, func(h *Home) { h.FullBaths = 0 }, []string{"fbath"}},
 		{"missing year built", peers, func(h *Home) { h.YearBuilt = 0 }, []string{"yrblt"}},
+		// The report is for tax year 2024 (whatever today's date is).
+		{"built in the tax year", peers, func(h *Home) { h.YearBuilt = 2024 }, nil},
+		{"built the year after the tax year", peers, func(h *Home) { h.YearBuilt = 2025 }, []string{"yrblt"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s := home("S", "203", 1100, 30000)
 			tt.mutate(&s)
 			var got []string
-			for _, f := range characteristicFlags(s, tt.peers) {
+			for _, f := range characteristicFlags(s, tt.peers, 2024) {
 				got = append(got, f.Field)
 			}
 			if strings.Join(got, ",") != strings.Join(tt.want, ",") {

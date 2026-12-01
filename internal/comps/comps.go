@@ -77,7 +77,7 @@ func (e *Engine) Report(ctx context.Context, pin string, year int) (*Report, err
 	r.Comps, r.Search, r.Stats = comps, &search, &st
 	r.Evidence = evidenceComps(subject, comps)
 	r.Verdict, r.Reasons = decide(r)
-	r.Flags = append(characteristicFlags(subject, pool), landFlag(subject, comps, st)...)
+	r.Flags = append(characteristicFlags(subject, pool, year), landFlag(subject, comps, st)...)
 
 	if r.NbhdAppeals, err = e.loadNbhdStats(ctx, sub.Nbhd); err != nil {
 		return nil, fmt.Errorf("nbhd stats: %w", err)
