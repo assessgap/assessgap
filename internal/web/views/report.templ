@@ -38,9 +38,7 @@ templ Report(s Site, r ReportData) {
 				@verdictCard(r)
 				@numbers(r)
 				@evidenceList(r)
-				if len(r.Flags) > 0 {
-					@flags(r)
-				}
+				@onFile(r)
 				if r.Exemptions != nil {
 					@exemptions(r.Exemptions)
 				}
@@ -76,9 +74,7 @@ templ onThisPage(r ReportData) {
 			if len(r.Evidence) > 0 {
 				@otpLink("#lower", "Homes assessed lower")
 			}
-			if len(r.Flags) > 0 {
-				@otpLink("#details", "Details to check")
-			}
+			@otpLink("#on-file", "On file")
 			if r.Exemptions != nil {
 				@otpLink("#exemptions", "Exemptions")
 			}
@@ -353,16 +349,99 @@ templ homeTR(h HomeRow, subject bool) {
 	</tr>
 }
 
-templ flags(r ReportData) {
-	<section id="details" class="rounded-2xl border-l-4 border-ink bg-white p-6 ring-1 ring-stone-200">
-		<h2 class="font-display text-lg font-semibold text-ink">Worth double-checking</h2>
-		<p class="mt-1 text-sm text-slate-600">If the Assessor has a detail about your home wrong, correcting it can matter as much as the comparison.</p>
-		<ul class="mt-3 space-y-2 text-slate-800">
-			for _, m := range r.Flags {
-				<li>{ m }</li>
+// onFile is "What the Assessor has on file": each recorded detail next to
+// what's typical for its peers, then the published ways to correct a record.
+// A table from sm up; on a phone each row is a short card, so nothing scrolls
+// sideways. Please-verify messages sit under their row in ink: the gap colors
+// mean the assessment gap and nothing else. No JavaScript.
+templ onFile(r ReportData) {
+	<section id="on-file" aria-labelledby="on-file-h" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
+		<h2 id="on-file-h" class="font-display text-lg font-semibold text-ink">What the Assessor has on file</h2>
+		<p class="mt-1 max-w-3xl text-sm text-slate-600">
+			The Assessor values your home from details like these. Each is shown next to what's typical for similar homes in your
+			neighborhood. Homes differ, so a difference alone says nothing about the record. If a detail doesn't match your home,
+			the county's published ways to correct it are below.
+		</p>
+		if r.Verify > 0 {
+			<p class="mt-3 font-medium text-slate-900">
+				{ plural(r.Verify, "detail is", "details are") } marked <span class="whitespace-nowrap">“Please verify”</span>.
+			</p>
+		}
+		<table class="mt-4 hidden w-full text-left text-sm sm:table">
+			<caption class="sr-only">What the Assessor has on file, next to similar homes</caption>
+			<thead class="text-slate-600">
+				<tr class="border-b border-stone-200">
+					<th scope="col" class="py-2 pr-4 font-medium">Detail</th>
+					<th scope="col" class="py-2 pr-4 font-medium">On file</th>
+					<th scope="col" class="py-2 pr-4 font-medium">Typical for similar homes</th>
+					<th scope="col" class="py-2 font-medium">Based on</th>
+				</tr>
+			</thead>
+			<tbody>
+				for _, row := range r.OnFile {
+					<tr class={ "border-t border-stone-100", templ.KV("bg-stone-50", len(row.Verify) > 0) }>
+						<th scope="row" class="py-2.5 pl-2 pr-4 font-medium text-slate-900">
+							{ row.Label }
+							if len(row.Verify) > 0 {
+								<span class="ml-1 whitespace-nowrap rounded-md bg-ink px-1.5 py-0.5 text-xs font-semibold text-white">Please verify</span>
+							}
+						</th>
+						<td class="py-2.5 pr-4 tabular-nums text-slate-900">{ row.Recorded }</td>
+						<td class="py-2.5 pr-4 tabular-nums text-slate-700">{ row.Typical }</td>
+						<td class="py-2.5 pr-2 text-slate-600">{ row.Compared }</td>
+					</tr>
+					if len(row.Verify) > 0 {
+						<tr class="bg-stone-50">
+							<td colspan="4" class="pb-3 pl-2 pr-2">
+								for _, m := range row.Verify {
+									<p class="border-l-4 border-ink pl-3 text-slate-800">{ m }</p>
+								}
+							</td>
+						</tr>
+					}
+				}
+			</tbody>
+		</table>
+		<ul class="mt-4 divide-y divide-stone-100 sm:hidden">
+			for _, row := range r.OnFile {
+				<li class="py-3">
+					<div class="flex items-baseline justify-between gap-3">
+						<span class="font-medium text-slate-900">{ row.Label }</span>
+						<span class="text-right tabular-nums text-slate-900">{ row.Recorded }</span>
+					</div>
+					if row.Compared != "" {
+						<p class="mt-0.5 text-sm text-slate-600">Typical: <span class="tabular-nums text-slate-800">{ row.Typical }</span> · { row.Compared }</p>
+					}
+					if len(row.Verify) > 0 {
+						<div class="mt-2 border-l-4 border-ink pl-3">
+							<span class="rounded-md bg-ink px-1.5 py-0.5 text-xs font-semibold text-white">Please verify</span>
+							for _, m := range row.Verify {
+								<p class="mt-1 text-sm text-slate-800">{ m }</p>
+							}
+						</div>
+					}
+				</li>
+			}
+		</ul>
+		<h3 class="mt-6 font-display font-semibold text-ink">How to correct a record</h3>
+		<p class="mt-1 max-w-3xl text-sm text-slate-600">The county's published ways to have a recorded detail corrected, as each agency's own page described them on { r.CorrectionsChecked }.</p>
+		<ul class="mt-3 space-y-4">
+			for _, c := range r.Corrections {
+				<li class="max-w-3xl">
+					<p class="font-medium text-slate-900">{ c.Name }</p>
+					<p class="mt-0.5 text-sm text-slate-700">{ c.Text }</p>
+					<a href={ templ.SafeURL(c.URL) } rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">{ c.LinkText } →</a>
+				</li>
 			}
 		</ul>
 	</section>
+}
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return fmt.Sprintf("%d %s", n, many)
 }
 
 // exemptions is the homeowner exemption on each tax bill in the Certificate

@@ -194,6 +194,12 @@ func TestCheckText(t *testing.T) {
 			"At the median rate     $20,615 assessed value  (median × this home's sq ft + its land AV $6,294; $6,385 below this home's)",
 			"  1  13-33-103-014-0000  2325 N Lockwood Ave    203    <0.1 mi  1,080   1908       3 / 1      $15,706   $6,294   $22,000          $14.54",
 			"Filed by homeowners: 61% got a reduction (170 appeals, 2023–2025); average cut 9%"}},
+		// What the Assessor has on file: the row as the table lays it out, and a
+		// row to verify marked and its message listed (figures in the goldens).
+		{[]string{"check", "13331140110000"}, 0, []string{
+			"  Building size      1,259 sq ft     1,025 sq ft    median of 106 homes in the neighborhood with 5 rooms and 2 bedrooms\n",
+			"  Central air *      Yes             No             28 of 30 similar homes\n",
+			"  - Central air: Please verify central air."}},
 		// Two comps tie the subject exactly; only the 7 strictly lower count.
 		{[]string{"check", "13331050170000"}, 0, []string{"Assessed lower         7 of 9 similar homes"}},
 		{[]string{"check", "13-33-103-013-0000", "-year", "2025"}, 0, []string{"tax year 2025 (certified value)"}},

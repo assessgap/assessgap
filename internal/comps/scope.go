@@ -25,6 +25,10 @@ var classGroup = map[string]string{
 // InScope reports whether a class is supported.
 func InScope(class string) bool { _, ok := classGroup[class]; return ok }
 
+// ClassGroup names a supported class's group ("one-story", "multi-story",
+// "townhome"), or "" for an unsupported class.
+func ClassGroup(class string) string { return classGroup[class] }
+
 // ScopeClasses lists the supported classes (for SQL IN clauses).
 func ScopeClasses() []string {
 	out := make([]string, 0, len(classGroup))

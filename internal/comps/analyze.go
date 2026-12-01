@@ -3,7 +3,6 @@ package comps
 import (
 	"fmt"
 	"sort"
-	"time"
 
 	"github.com/dustin/go-humanize"
 )
@@ -142,9 +141,12 @@ func computeStats(subject Home, comps []Comp) Stats {
 // ComputeStats is computeStats for callers outside the package (tools/tune).
 func ComputeStats(subject Home, comps []Comp) Stats { return computeStats(subject, comps) }
 
-// DataFlags returns the "worth double-checking" items a report would show.
-func DataFlags(subject Home, pool []Home, comps []Comp) []Flag {
-	return append(characteristicFlags(subject, pool), landFlag(subject, comps, computeStats(subject, comps))...)
+// DataFlags returns the "worth double-checking" items a report for tax year
+// year shows, in its order: the record checks, land, then the checks against
+// peers (appended last, so earlier flags keep their places).
+func DataFlags(subject Home, pool []Home, comps []Comp, year int) []Flag {
+	flags := append(characteristicFlags(subject, pool, year), landFlag(subject, comps, computeStats(subject, comps))...)
+	return append(flags, peerFlags(subject, pool, comps)...)
 }
 
 // evidenceComps picks the most similar comps whose building is assessed lower
@@ -311,7 +313,9 @@ const (
 
 // characteristicFlags looks for obvious record errors worth a second look.
 // They're phrased as requests to verify, since the record may well be right.
-func characteristicFlags(s Home, pool []Home) []Flag {
+// A year built after the report's tax year is implausible, since the record
+// is for that year; the wall clock doesn't enter into it.
+func characteristicFlags(s Home, pool []Home, year int) []Flag {
 	var flags []Flag
 	add := func(field, msg string, args ...any) {
 		flags = append(flags, Flag{Field: field, Message: fmt.Sprintf(msg, args...)})
@@ -319,13 +323,10 @@ func characteristicFlags(s Home, pool []Home) []Flag {
 
 	// Building sqft vs. same-group homes with the same rooms and bedrooms.
 	var peerSF []float64
-	for _, h := range pool {
-		if h.PIN != s.PIN && h.NumCards == 1 && h.BldgSF > 0 &&
-			classGroup[h.Class] == classGroup[s.Class] && h.Rooms == s.Rooms && h.Beds == s.Beds {
-			peerSF = append(peerSF, h.BldgSF)
-		}
+	for _, h := range layoutPeers(s, pool) {
+		peerSF = append(peerSF, h.BldgSF)
 	}
-	if s.Rooms > 0 && len(peerSF) >= minPeers {
+	if len(peerSF) >= minPeers {
 		med := median(peerSF)
 		if s.BldgSF > sfHighFactor*med || s.BldgSF < sfLowFactor*med {
 			add("bldg_sf",
@@ -340,7 +341,7 @@ func characteristicFlags(s Home, pool []Home) []Flag {
 	if s.FullBaths == 0 {
 		add("fbath", "Please verify the bathroom count: the record shows no full bathrooms.")
 	}
-	if s.YearBuilt < 1800 || s.YearBuilt > time.Now().Year() {
+	if s.YearBuilt < 1800 || s.YearBuilt > year {
 		add("yrblt", "Please verify the year built: the record shows %d.", s.YearBuilt)
 	}
 	return flags
