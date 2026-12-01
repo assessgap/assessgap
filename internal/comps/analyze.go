@@ -193,9 +193,8 @@ func landFlag(s Home, comps []Comp, st Stats) []Flag {
 		subjS, medS = fmt.Sprintf("$%.3f", subj), fmt.Sprintf("$%.3f", median(rates))
 	}
 	return []Flag{{Field: "land", Message: fmt.Sprintf(
-		"Please verify your land assessment. The Assessor records land AV of %s on %s sq ft of land, or %s per sq ft; "+
-			"the median for the similar homes is %s per sq ft. The Assessor values land separately from the building, "+
-			"usually at one rate per neighborhood.",
+		"Please verify your land assessment. The Assessor has land AV of %s on %s sq ft, or %s per sq ft. "+
+			"Similar homes' median is %s per sq ft, and land is usually assessed at one rate across a neighborhood.",
 		money(s.LandAV), humanize.Comma(int64(s.LandSF)), subjS, medS)}}
 }
 
@@ -213,7 +212,7 @@ func decide(r *Report) (string, []string) {
 
 	if st.TooFewToCompare() {
 		return Weak, []string{fmt.Sprintf(
-			"We found only %d comparable home(s) in your neighborhood, too few to compare fairly.", n)}
+			"We found only %d similar %s in your neighborhood. That's too few for a fair comparison.", n, plural(n, "home"))}
 	}
 
 	gap := st.PctAboveMedian
@@ -226,36 +225,35 @@ func decide(r *Report) (string, []string) {
 	default:
 		rel = pct(-gap) + " below the median"
 	}
+	// The headline and badge already give the gap and the count, and the
+	// numbers section gives LandNote, so these add only what they don't.
 	why = append(why, fmt.Sprintf(
-		"Your home's building is assessed at %s per sq ft. The median of %d similar homes in your neighborhood is %s per sq ft, so yours is %s.",
+		"Your building is assessed at %s per sq ft. The median for %d similar homes in your neighborhood is %s, so yours is %s.",
 		perSF(s.BldgAVPerSF), n, perSF(st.MedianBldgAVPerSF), rel))
-	why = append(why, LandNote)
-	why = append(why, fmt.Sprintf("%d of the %d comparable homes have a building assessed lower per sq ft than yours.",
-		countBelow(*s, r.Comps), n))
 	if r.Search.Level > 0 {
 		why = append(why, "There weren't enough close matches, so we widened the search ("+
-			r.Search.Description+"). That makes the comparison less precise.")
+			r.Search.Description+"). The match is looser as a result.")
 	}
 
 	// Facts only: no recommendation about whether to appeal. The verdict is an
 	// internal tier (styling, and whether we offer a packet), never shown as a label.
 	if AboveMedian(gap) {
 		why = append(why, fmt.Sprintf(
-			"At similar homes' median building rate per sq ft, plus your land's assessed value of %s, your assessed value would be %s, which is %s lower than now.",
+			"Assessed at the median rate, plus your land (%s), your home would be at %s, or %s less than now.",
 			money(s.LandAV), money(st.UniformityAV), money(st.PotentialAVReduction)))
 	}
 	g := Group(*st)
 	// The caveat sits in the same sentence pair as the rate, so no surface can
 	// quote one without the other (internal/golden's compliance tests check).
-	why = append(why, fmt.Sprintf("In our test of past Board of Review decisions, homeowners who appealed on their own "+
-		"with a building assessed %s got a reduction about %d%% of the time. "+
-		"This is what happened to past appeals like this one; it is not a prediction for any one home.", groupWords[g], groupRates[g]))
+	why = append(why, fmt.Sprintf("In 2025, homeowners who appealed on their own with a building %s "+
+		"got a reduction about %d%% of the time. "+
+		"That's what happened to past appeals, not a prediction for any one home.", groupWords[g], groupRates[g]))
 	switch {
 	case g == 0 && n >= minComps && ev >= minEvidence:
 		return Strong, why
 	case g <= 1 && ev >= minEvidence:
 		if g == 0 {
-			why = append(why, fmt.Sprintf("We found only %d similar homes, so this comparison rests on a small group.", n))
+			why = append(why, fmt.Sprintf("This rests on only %d similar homes.", n))
 		}
 		return Possible, why
 	default:
@@ -264,11 +262,11 @@ func decide(r *Report) (string, []string) {
 }
 
 var groupWords = [5]string{
-	"at least 1% above similar homes' median, and higher than at least three quarters of them,",
-	"at least 1% above similar homes' median, but higher than fewer than three quarters of them,",
-	"within 1% of similar homes' median",
-	"more than 1% below similar homes' median, but higher than at least a quarter of them,",
-	"more than 1% below similar homes' median, and higher than fewer than a quarter of them,",
+	"at least 1% above the median and above three quarters or more of similar homes",
+	"at least 1% above the median but above fewer than three quarters of similar homes",
+	"within 1% of the median",
+	"more than 1% below the median but still above a quarter or more of similar homes",
+	"more than 1% below the median and above fewer than a quarter of similar homes",
 }
 
 // groupRates: pro se reduction rates by Group, tax year 2025, which the
@@ -330,19 +328,19 @@ func characteristicFlags(s Home, pool []Home, year int) []Flag {
 		med := median(peerSF)
 		if s.BldgSF > sfHighFactor*med || s.BldgSF < sfLowFactor*med {
 			add("bldg_sf",
-				"Please verify your building square footage. The Assessor records %s sq ft; the median for %d similar homes in your neighborhood with %d rooms and %d bedrooms is %s sq ft. If the record is wrong, correcting it may matter more than comparables.",
+				"Please verify your building square footage. The Assessor has %s sq ft. The median for %d homes in your neighborhood with %d rooms and %d bedrooms is %s sq ft. If the record is wrong, fixing it may matter more than any comparison.",
 				humanize.Comma(int64(s.BldgSF)), len(peerSF), s.Rooms, s.Beds, humanize.Comma(int64(med)))
 		}
 	}
 
 	if s.Rooms > 0 && s.Beds > s.Rooms {
-		add("beds", "Please verify the room counts: the record shows %d bedrooms but only %d rooms in total.", s.Beds, s.Rooms)
+		add("beds", "Please verify the room counts. The record has %d bedrooms but only %d rooms in total.", s.Beds, s.Rooms)
 	}
 	if s.FullBaths == 0 {
-		add("fbath", "Please verify the bathroom count: the record shows no full bathrooms.")
+		add("fbath", "Please verify the bathroom count. The record has no full bathrooms.")
 	}
 	if s.YearBuilt < 1800 || s.YearBuilt > year {
-		add("yrblt", "Please verify the year built: the record shows %d.", s.YearBuilt)
+		add("yrblt", "Please verify the year built. The record has %d.", s.YearBuilt)
 	}
 	return flags
 }

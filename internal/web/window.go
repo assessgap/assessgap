@@ -32,7 +32,7 @@ func window(township string, now time.Time) views.Window {
 		w.Text = fmt.Sprintf("%s's %d Board of Review window closed on %s. Leave your email below and we'll tell you when the next one opens.", t, bor.SessionYear, day(st.Group.Close))
 		w.LinkText, w.LinkURL = "Board of Review dates", bor.DatesURL
 	default:
-		w.Text = fmt.Sprintf("The Board of Review hasn't posted %s's dates yet. You can pre-register on the Board's portal now, and we'll email you when it opens if you leave your email below.", t)
+		w.Text = fmt.Sprintf("The Board of Review hasn't posted %s's dates yet. You can pre-register with the Board now, or leave your email below and we'll tell you when it opens.", t)
 		w.LinkText, w.LinkURL = "Pre-register with the Board", bor.PortalURL
 	}
 	return w

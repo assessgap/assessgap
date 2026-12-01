@@ -20,25 +20,23 @@ const CorrectionsCheckedOn = "2026-11-30"
 // bill is issued.
 var CorrectionRoutes = []CorrectionRoute{
 	{
-		Name: "Correct Property Characteristics, with the Assessor",
-		Text: "The Assessor's online filing system has a \"Correct Property Characteristics\" filing that lets a residential " +
-			"property owner fix the property characteristics on file. The Assessor says it can be filed year-round and is not an appeal.",
+		Name: "Ask the Assessor to correct it",
+		Text: "The Assessor's online filings include \"Correct Property Characteristics\" for homeowners. " +
+			"You can file it any time of year, and it isn't an appeal.",
 		URL:      "https://www.cookcountyassessor.com/online-appeals",
 		LinkText: "The Assessor's online filings",
 	},
 	{
-		Name: "A Board of Review appeal for a factual error",
-		Text: "While a township is open for appeals, the Board of Review accepts an appeal on the grounds of \"an incorrect " +
-			"description of property like the square footage of living area.\" Its page lists supporting evidence such as a plat " +
-			"of survey, a certified architect's letter or an architect's drawing.",
+		Name: "Appeal to the Board of Review",
+		Text: "While your township is open, the Board accepts appeals for \"an incorrect description of property like the " +
+			"square footage of living area.\" For evidence it suggests a plat of survey, a certified architect's letter or an architect's drawing.",
 		URL:      "https://www.cookcountyboardofreview.com/how-present-case",
 		LinkText: "The Board of Review's grounds for an appeal",
 	},
 	{
-		Name: "A Certificate of Error, for a bill already issued",
-		Text: "The Assessor's Certificate of Error process can correct a property's assessed valuation after a tax bill has been " +
-			"issued. If the Board of Review already reviewed that assessment, the Board must approve it too. The Assessor notes " +
-			"that applications can be denied.",
+		Name: "Fix a bill that's already out",
+		Text: "A Certificate of Error from the Assessor can correct an assessment after the tax bill is issued. If the Board of " +
+			"Review already reviewed that year, the Board has to approve it too. Applications can be denied.",
 		URL:      "https://www.cookcountyassessoril.gov/certificates-error",
 		LinkText: "The Assessor's Certificate of Error page",
 	},

@@ -261,9 +261,9 @@ func TestSyntheticLandTolerance(t *testing.T) {
 		// $3.3633 vs $3.3333: 0.9% apart.
 		{"within 1%", 10090, 10000, false, ""},
 		// $3.3700 vs $3.3333: 1.1% apart.
-		{"just over 1%", 10110, 10000, true, "or $3.37 per sq ft; the median for the similar homes is $3.33 per sq ft"},
+		{"just over 1%", 10110, 10000, true, "or $3.37 per sq ft. Similar homes' median is $3.33 per sq ft"},
 		// $0.4953 vs $0.5047: 1.9% apart, though both round to $0.50, so a third decimal is shown.
-		{"apart, same in cents", 1486, 1514, true, "or $0.495 per sq ft; the median for the similar homes is $0.505 per sq ft"},
+		{"apart, same in cents", 1486, 1514, true, "or $0.495 per sq ft. Similar homes' median is $0.505 per sq ft"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

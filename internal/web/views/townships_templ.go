@@ -98,7 +98,7 @@ func Townships(s Site, x TownshipIndex) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div></section><section aria-labelledby=\"find\" class=\"rounded-2xl bg-white p-5 ring-1 ring-stone-200\"><h2 id=\"find\" class=\"font-semibold text-slate-900\">Find your township</h2><p class=\"mt-1 mb-4 text-sm text-slate-600\">Not sure which township you're in? Search your address: each result names its township and links to its dates.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div></section><section aria-labelledby=\"find\" class=\"rounded-2xl bg-white p-5 ring-1 ring-stone-200\"><h2 id=\"find\" class=\"font-semibold text-slate-900\">Find your township</h2><p class=\"mt-1 mb-4 text-sm text-slate-600\">Not sure which township you're in? Search your address. Each result shows its township.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -220,7 +220,7 @@ func Townships(s Site, x TownshipIndex) templ.Component {
 						return templ_7745c5c3_Err
 					}
 					if g.State == "unscheduled" {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<p class=\"mt-1 text-sm text-slate-600\">You can pre-register on the Board's portal before your township opens.</p>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<p class=\"mt-1 text-sm text-slate-600\">You can pre-register with the Board before your township opens.</p>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -802,7 +802,7 @@ func townshipWindow(t TownshipData) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "). It opens each township after the Assessor has assessed it, and says its dates aren't set in advance.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "). The Board opens a township once the Assessor finishes it, and doesn't set dates in advance.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -918,7 +918,7 @@ func townshipFacts(t TownshipData) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "</strong> parcels in classes 202–210, 234, 278 and 295, the single-family and townhome classes AssessGap compares. A few, such as parcels with more than one building, can't be checked yet.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "</strong> single-family homes and townhomes (classes 202–210, 234, 278 and 295). We can check most of them. A few, like parcels with more than one building, not yet.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -936,20 +936,20 @@ func townshipFacts(t TownshipData) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 80, "</tbody></table></div><p class=\"mt-3 text-sm text-slate-500\">Source: Cook County Board of Review appeal decisions on the county's open data portal, tax years ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 80, "</tbody></table></div><p class=\"mt-3 text-sm text-slate-500\">Board of Review decisions from the county's open data, tax years ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var50 string
 			templ_7745c5c3_Var50, templ_7745c5c3_Err = templ.JoinStringErrs(townshipYears(t))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `townships.templ`, Line: 182, Col: 119}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `townships.templ`, Line: 182, Col: 87}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var50))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, ": residential appeals other than condominiums. The average reduction is among appeals that got one, as a share of assessed value. These are outcomes for people who chose to appeal, who usually had a reason to. They aren't a prediction for any one home.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, ", for homes other than condos. The average reduction counts only appeals that got one, as a share of assessed value. People who appeal usually have a reason to, so these are past results, not a prediction for any one home.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1101,9 +1101,9 @@ func fileSteps(t TownshipData) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var58 string
-		templ_7745c5c3_Var58, templ_7745c5c3_Err = templ.JoinStringErrs("Board Rule 1: individual taxpayers “may represent properties titled in their own names”, and “a person who is not an attorney may not represent a taxpayer before the Board of Review.”")
+		templ_7745c5c3_Var58, templ_7745c5c3_Err = templ.JoinStringErrs("You can file for a home in your own name. Filing for anyone else takes an attorney (Board Rule 1).")
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `townships.templ`, Line: 218, Col: 198}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `townships.templ`, Line: 218, Col: 105}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var58))
 		if templ_7745c5c3_Err != nil {
@@ -1129,11 +1129,11 @@ func fileSteps(t TownshipData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = fileStep("5", fmt.Sprintf("If you disagree with the decision, you can ask the Board for a re-review within %d days of the date on the decision letter, on one of the grounds in Board Rule 26 (no new arguments), or appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReviewDays, bor.PTABDays)).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = fileStep("5", fmt.Sprintf("If you disagree with the decision, you have two options. You can ask the Board for a re-review within %d days of the date on the decision letter, on one of the grounds in Board Rule 26 (no new arguments). Or you can appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReviewDays, bor.PTABDays)).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 95, "</ol><p class=\"mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm\"><a href=\"/how-it-works\" class=\"inline-flex min-h-11 items-center text-ink underline underline-offset-4\">How AssessGap's comparison works</a> <a href=\"https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md\" rel=\"noopener\" class=\"inline-flex min-h-11 items-center text-ink underline underline-offset-4\">Our filing notes, with sources</a></p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 95, "</ol><p class=\"mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm\"><a href=\"/how-it-works\" class=\"inline-flex min-h-11 items-center text-ink underline underline-offset-4\">How our comparison works</a> <a href=\"https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md\" rel=\"noopener\" class=\"inline-flex min-h-11 items-center text-ink underline underline-offset-4\">Our filing notes, with sources</a></p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

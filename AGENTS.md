@@ -24,6 +24,7 @@ AssessGap helps Cook County homeowners appeal their own property assessments by 
 | `internal/fixture`, `internal/golden`, `testdata/` | The frozen test fixture and the goldens ([testdata/README.md](testdata/README.md)) |
 | `tools/fixture` | Rebuilds the fixture from a full database |
 | `ops/` | Refresh and deploy scripts |
+| `docs/writing.md` | How to write anything a homeowner reads (`scripts/copycheck.sh`) |
 | `docs/roadmap.md` | The next features, in build order |
 
 Generated and committed: `internal/web/views/*_templ.go` (`go tool templ generate -path internal/web/views`) and `internal/web/static/app.css` (`scripts/tailwind.sh`, then `go generate ./internal/web/...`).
@@ -42,6 +43,7 @@ Generated and committed: `internal/web/views/*_templ.go` (`go tool templ generat
 - **No vague names.** No packages or files named `util`, `utils`, `helper(s)`, `common` or `misc`; `scripts/check.sh` rejects them. Name things for what they hold.
 - **Small packages** with one job, standard library first. No new dependency without a reason in the PR.
 - **Comments say why**, in a line or two; the code says what.
+- **Anything a homeowner reads** (pages, report sentences, PDF, CLI, emails) follows [docs/writing.md](docs/writing.md): fact first, said once, plain words. Run `scripts/copycheck.sh`.
 - Return errors (wrapped with `%w`, compared with `errors.Is`); no `panic` outside `main`, tests and init-time impossibilities. Write output to the `io.Writer` you were given, never `fmt.Print*` from `internal/`.
 - `gofmt`, idiomatic Go, table-driven tests where cases differ.
 

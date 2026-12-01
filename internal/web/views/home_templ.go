@@ -38,7 +38,7 @@ func Home(s Site) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section id=\"check\" class=\"relative overflow-visible border-b border-stone-200 bg-white\"><div class=\"bg-blueprint absolute inset-0\" aria-hidden=\"true\"></div><div class=\"relative mx-auto grid max-w-5xl gap-10 px-5 pt-8 pb-12 sm:pt-16 sm:pb-16 lg:grid-cols-[1.15fr_1fr] lg:items-center\"><div><p class=\"flex items-center gap-3 text-xs font-medium tracking-wide text-slate-700 uppercase\"><span class=\"h-px w-5 bg-ink\" aria-hidden=\"true\"></span> Free · Cook County homes · No sign-up</p><h1 class=\"mt-5 font-display text-4xl font-bold tracking-tight text-ink text-balance sm:text-5xl\">Is your home assessed ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section id=\"check\" class=\"relative overflow-visible border-b border-stone-200 bg-white\"><div class=\"bg-blueprint absolute inset-0\" aria-hidden=\"true\"></div><div class=\"relative mx-auto grid max-w-5xl gap-10 px-5 pt-8 pb-12 sm:pt-16 sm:pb-16 lg:grid-cols-[1.15fr_1fr] lg:items-center\"><div><p class=\"flex items-center gap-3 text-xs font-medium tracking-wide text-slate-700 uppercase\"><span class=\"h-px w-5 bg-ink\" aria-hidden=\"true\"></span> Free, no sign-up</p><h1 class=\"mt-5 font-display text-4xl font-bold tracking-tight text-ink text-balance sm:text-5xl\">Is your home assessed ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -68,7 +68,7 @@ func Home(s Site) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " than similar homes nearby?</h1><p class=\"mt-5 text-slate-700 text-pretty sm:text-lg\">We compare your building's assessed value per square foot with similar homes in your Assessor neighborhood and show you the numbers, so you can decide whether an appeal is worth your time.</p><div class=\"mt-7 text-left\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " than similar homes nearby?</h1><p class=\"mt-5 text-slate-700 text-pretty sm:text-lg\">Look up your home to see how its assessment per square foot compares with similar homes in your neighborhood, using the county's own data.</p><div class=\"mt-7 text-left\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -92,27 +92,27 @@ func Home(s Site) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = stat(s.AppealsShort(), "self-filed residential appeals in the data we analyzed", "Board of Review, "+s.Years()).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = stat(s.AppealsShort(), "homeowner appeals in our data, filed without a lawyer", "Board of Review, "+s.Years()).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = stat("Free", "to file at the Board of Review. You don't need a lawyer or a service to appeal.", "").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = stat("Free", "to file at the Board of Review. No lawyer needed.", "").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div><p class=\"mt-3 text-sm text-slate-600\">These are outcomes for people who chose to appeal; they are not a prediction for any one home.</p><div class=\"mt-6 flex flex-col gap-4 rounded-2xl bg-ink px-6 py-6 text-white sm:flex-row sm:items-center sm:justify-between\"><div><h2 class=\"font-display text-xl font-semibold\">Find your township</h2><p class=\"mt-1 text-stone-300\">Board of Review appeal dates for all 38 Cook County townships, where the Board has posted them.</p></div><a href=\"/townships\" class=\"inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200\">Appeal dates by township →</a></div></section><section class=\"border-y border-stone-200 bg-stone-100\" aria-labelledby=\"steps\"><div class=\"mx-auto max-w-5xl px-5 py-12 sm:py-16\"><h2 id=\"steps\" class=\"sr-only\">How it works</h2><div class=\"grid gap-10 sm:grid-cols-3\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div><p class=\"mt-3 text-sm text-slate-600\">Past results for people who chose to appeal, not a prediction for any one home.</p><div class=\"mt-6 flex flex-col gap-4 rounded-2xl bg-ink px-6 py-6 text-white sm:flex-row sm:items-center sm:justify-between\"><div><h2 class=\"font-display text-xl font-semibold\">Find your township</h2><p class=\"mt-1 text-stone-300\">When each of the county's 38 townships opens for Board of Review appeals, once the Board posts the dates.</p></div><a href=\"/townships\" class=\"inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200\">Appeal dates by township →</a></div></section><section class=\"border-y border-stone-200 bg-stone-100\" aria-labelledby=\"steps\"><div class=\"mx-auto max-w-5xl px-5 py-12 sm:py-16\"><h2 id=\"steps\" class=\"sr-only\">How it works</h2><div class=\"grid gap-10 sm:grid-cols-3\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = step("01", "Find your home", "Search by address or PIN. We pull your home's details and assessed value from public Assessor data.", false).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = step("01", "Find your home", "Search by address or PIN. We pull up its assessment and details from the Assessor's public data.", false).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = step("02", "See how you compare", "We find similar homes nearby in your neighborhood (size, age, style) and compare the building's assessed value per square foot.", false).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = step("02", "See how you compare", "We find similar homes in your neighborhood, close in size, age and style, and compare what each building is assessed per square foot.", false).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = step("03", "Decide and file yourself", "You can appeal at the Board of Review for free. We show you the similar homes assessed lower than yours, so you can decide.", true).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = step("03", "File it yourself", "If similar homes are assessed lower, you can appeal to the Board of Review on your own, for free. The report lists those homes.", true).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -122,8 +122,8 @@ func Home(s Site) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = Layout(s, "AssessGap — Is your Cook County assessment higher than your neighbors'?",
-			"A free check that compares your home's assessed value with similar homes nearby, using public Cook County data.").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Layout(s, "Is your Cook County assessment higher than your neighbors'? | AssessGap",
+			"See how your home's assessed value compares with similar homes nearby. Free, from the county's public data.").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
