@@ -45,7 +45,7 @@ comps.Report  ──►  web (report page, via web/views)
 | | `internal/refresh` | Validation and finalizing of a rebuilt database |
 | | `internal/live` | One home's data from the API, for live mode: the fetch plan in `live.go` (`Fetch` and its three rounds), the dataset plumbing in `queries.go` |
 | Tests | `internal/fixture`, `internal/golden`, `internal/e2e` | The frozen fixture database, the golden files, and end-to-end tests of the command run as a subprocess (test-only) |
-| Tools | `tools/*` | Fixture rebuild, tuning, share image, PR checks (not part of the binary) |
+| Tools | `tools/*` | Fixture rebuild, tuning, the methodology page's figures (`methodfigs`), share image, PR checks (not part of the binary) |
 
 ## Dependency rules
 
@@ -72,7 +72,8 @@ cmd/assessgap ─► cli ─► web ─► web/views
 | Core types (home, comparable, statistics, report) | `comps/types.go` |
 | Comparison rules: search steps, weights, how many homes | `comps/select.go` (`DefaultParams`: steps, weights, `MinComps` 8, `MaxComps` 30) |
 | Thresholds: in line (±1%), too few to compare (3), evidence counts, groups, land tolerance | `comps/analyze.go` (constants at the top). Surfaces ask `comps.InLine`, `AboveMedian`, `Stats.TooFewToCompare` and `Stats.StatesReduction`, never a literal. The backtest's buckets in `cli/buckets.go` keep their own numbers on purpose, so runs stay comparable across versions |
-| The rates quoted to homeowners (backtest of 2025 decisions) | `comps/analyze.go` (`groupRates`), also typed into `web/views/pages.templ` and `docs/methodology.md`. `comps/rates_test.go` fails if the three disagree |
+| The rates quoted to homeowners (backtest of 2025 decisions) | `comps/analyze.go` (`groupRates`, typed by hand) and `docs/methodology.md`. The website's pages (`/how-it-works`, `/methodology`) read every backtest figure from `web/methodology.json`, which `go run ./tools/methodfigs` generates from the committed outputs under `docs/dev`. `comps/rates_test.go` fails if the three disagree, and `tools/methodfigs`' test if the JSON is stale |
+| The /methodology page's rules (search steps, weights, thresholds) | Read from `comps.DefaultParams`, `comps.CurrentThresholds` and `comps.ClassGroups` by `web/methodology.go`; it refuses to build if a rule changes that the page doesn't describe |
 | Supported classes | `comps/scope.go` |
 | Report text from the engine (reasons, flags, differences) | `comps/analyze.go`, `comps/describe.go` |
 | Filing windows, deadlines, portal URLs | `bor/bor.go` (one hand-edited session a year). `bor.StatusOf` decides the state and `State.Slug()` names it. Each surface words it: `web/window.go`, `cli/format.go` (`windowText`), `packet/steps.go` (`windowStep`) |

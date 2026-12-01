@@ -42,6 +42,7 @@ type Server struct {
 	eng     *comps.Engine
 	site    views.Site
 	towns   map[string]townshipFacts
+	method  views.Methodology // the /methodology page's data, also used by /how-it-works
 	ogImage string // share image path with a cache-busting hash
 }
 
@@ -58,6 +59,9 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 		return nil, err
 	}
 	s.ogImage = "/static/og.png?v=" + fileHash("static/og.png")
+	if s.method, err = loadMethodology(); err != nil {
+		return nil, err
+	}
 	if s.towns, err = loadTownshipFacts(context.Background(), cook); err != nil {
 		return nil, err
 	}
@@ -91,7 +95,8 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /townships/{$}", http.RedirectHandler("/townships", http.StatusMovedPermanently))
 
 	mux.HandleFunc("GET /{$}", s.page(func(r *http.Request) templ.Component { return views.Home(s.site) }))
-	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site) }))
+	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.method) }))
+	mux.HandleFunc("GET /methodology", s.page(func(r *http.Request) templ.Component { return views.MethodologyPage(s.site, s.method) }))
 	mux.HandleFunc("GET /terms", s.page(func(r *http.Request) templ.Component { return views.Terms(s.site) }))
 	mux.HandleFunc("GET /privacy", s.page(func(r *http.Request) templ.Component { return views.Privacy(s.site) }))
 	heavy := newBusy(4)

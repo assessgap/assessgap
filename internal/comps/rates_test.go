@@ -1,10 +1,10 @@
 package comps
 
 import (
+	"encoding/json"
 	"math"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -12,17 +12,28 @@ import (
 )
 
 // TestQuotedRatesMatch ties the backtest rates the reasons text quotes
-// (groupRates) to the two other places a homeowner or reviewer reads them:
-// the How it works page and docs/methodology.md. All three are typed by hand,
-// so a re-run of the backtest that updates one and not the others would show
-// different rates on different pages.
+// (groupRates, typed by hand) to the two other places a homeowner or reviewer
+// reads them: internal/web/methodology.json, which the website's pages show
+// (generated from the backtest output by tools/methodfigs), and
+// docs/methodology.md. A re-run of the backtest that updates one and not the
+// others would show different rates on different pages.
 func TestQuotedRatesMatch(t *testing.T) {
 	want := groupRates[:]
 
-	page := read(t, filepath.Join("..", "web", "views", "pages.templ"))
-	tested := between(t, page, `id="tested"`, `id="if-not"`)
-	if got := ints(regexp.MustCompile(`about (\d+)%`).FindAllStringSubmatch(tested, -1)); !slices.Equal(got, want) {
-		t.Errorf("pages.templ (How we tested it) quotes %v, groupRates is %v", got, want)
+	var figs struct {
+		Groups []struct {
+			ProSeWin float64 `json:"pro_se_win"`
+		} `json:"groups"`
+	}
+	if err := json.Unmarshal([]byte(read(t, filepath.Join("..", "web", "methodology.json"))), &figs); err != nil {
+		t.Fatal(err)
+	}
+	var fromJSON []int
+	for _, g := range figs.Groups {
+		fromJSON = append(fromJSON, int(math.Round(g.ProSeWin)))
+	}
+	if !slices.Equal(fromJSON, want) {
+		t.Errorf("internal/web/methodology.json (the website) rounds to %v, groupRates is %v", fromJSON, want)
 	}
 
 	// The table under "By the report's groups": the third column is the
@@ -67,13 +78,4 @@ func between(t *testing.T, s, from, to string) string {
 		t.Fatalf("%q not found after %q", to, from)
 	}
 	return before
-}
-
-func ints(ms [][]string) []int {
-	var out []int
-	for _, m := range ms {
-		n, _ := strconv.Atoi(m[1])
-		out = append(out, n)
-	}
-	return out
 }

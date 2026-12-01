@@ -83,7 +83,7 @@ const townshipIndexOn = "2026-09-15"
 // case above. A file left behind when a case is removed would look like
 // coverage and never be compared again.
 func TestGoldenWebNoOrphans(t *testing.T) {
-	want := map[string]bool{"townships-index-" + townshipIndexOn + ".txt": true}
+	want := map[string]bool{"townships-index-" + townshipIndexOn + ".txt": true, "methodology.txt": true}
 	for name := range viewCases {
 		want[name+".txt"] = true
 	}

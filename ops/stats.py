@@ -13,7 +13,7 @@ tz = ZoneInfo("America/Chicago")
 since = datetime.datetime.now(tz).date() - datetime.timedelta(days=days - 1)
 
 BOT = re.compile(r"bot|crawl|spider|slurp|curl|wget|python|go-http|httpx|scan|preview|monitor|uptime|headless", re.I)
-PAGES = {"/", "/how-it-works", "/terms", "/privacy", "/townships", "/search"}
+PAGES = {"/", "/how-it-works", "/methodology", "/terms", "/privacy", "/townships", "/search"}
 TOWNSHIP = re.compile(r"^/townships/[a-z-]+$")
 REPORT = re.compile(r"^/check/[0-9-]+$")
 PDF = re.compile(r"^/check/[0-9-]+/report\.pdf$")
