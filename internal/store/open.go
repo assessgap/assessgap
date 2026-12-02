@@ -65,8 +65,11 @@ func OpenRecords(path string, year int) (*sql.DB, error) {
 func CheckRecords(db *sql.DB, year int) error {
 	var n, other int
 	err := db.QueryRow(`SELECT COUNT(*), COUNT(*) FILTER (WHERE year != ?) FROM temp.res_char`, year).Scan(&n, &other)
-	if err != nil || n == 0 || other != 0 {
-		return fmt.Errorf("the connection holding %d's records was replaced or changed (%d rows, %d from other years): %v", year, n, other, err)
+	if err != nil {
+		return fmt.Errorf("the connection holding %d's records was replaced: %w", year, err)
+	}
+	if n == 0 || other != 0 {
+		return fmt.Errorf("the connection holding %d's records changed: %d rows, %d from other years", year, n, other)
 	}
 	return nil
 }
