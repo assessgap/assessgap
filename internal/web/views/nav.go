@@ -37,6 +37,9 @@ func navCurrent(section, path string) string {
 		if path == "/how-it-works" {
 			return "page"
 		}
+		if path == "/methodology" { // the detail behind How it works
+			return "true"
+		}
 	}
 	return ""
 }

@@ -113,6 +113,8 @@ Caveats:
 - Reports mostly use mailed 2026 values; the backtest used certified values.
 - The previous method's distance weight was chosen on 2024–2025 data, so in the 2025 check it had a small head start.
 
+The website's [/methodology](https://assessgap.com/methodology) page shows these results, and the measured lift of each please-verify check ([2023–24](dev/onfile-2026-11-30/tune-2023-24.md), [2025](dev/onfile-2026-11-30/holdout-2025.md)), from `internal/web/methodology.json`. That file is generated from the committed outputs by `go run ./tools/methodfigs`, and a test fails if it goes stale.
+
 Reproduce with `go run ./cmd/assessgap backtest -years 2025` against a full database (`-tsv` writes one line per appeal). The comparison with the previous method, with its confidence intervals, is `go run ./tools/tune prep` and then `go run ./tools/tune holdout -out <empty dir>` (see the dev log).
 
 ## Exemptions on your tax bills

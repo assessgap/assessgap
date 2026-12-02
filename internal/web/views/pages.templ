@@ -1,5 +1,7 @@
 package views
 
+import "strconv"
+
 templ NotifyForm(pin, reason, errMsg string) {
 	@NotifyFormFor(pin, "", reason, errMsg)
 }
@@ -51,7 +53,9 @@ templ prose(s Site, title, desc string) {
 	}
 }
 
-templ HowItWorks(s Site) {
+// HowItWorks takes its figures from m, the same data as /methodology, which
+// has the detail.
+templ HowItWorks(s Site, m Methodology) {
 	@prose(s, "How it works", "How AssessGap compares your assessment with similar homes.") {
 		<h1>How it works</h1>
 		<nav aria-labelledby="otp" class="rounded-2xl bg-white px-4 py-3 ring-1 ring-stone-200 text-sm">
@@ -71,18 +75,19 @@ templ HowItWorks(s Site) {
 		<p>
 			One ground the Board of Review accepts is <em>lack of uniformity</em>: similar homes nearby are assessed lower than yours.
 			We look up homes in your Assessor neighborhood with the same property class (or the same broad group), similar size
-			(within 25% of your square footage) and similar age (within 15 years). Then we keep the 30 that match best, counting how close
-			they are to your home most, then size, age, bathrooms, lot, style and exterior.
+			(within { m.Steps[0].Size } of your square footage) and similar age (within { m.Steps[0].Age }). Then we keep the
+			{ strconv.Itoa(m.MaxComps) } closest matches. Distance counts most, then size, age, bathrooms, lot, style and exterior.
+			<a href="/methodology#similar">The exact rules</a>.
 		</p>
 		<p>
-			Your assessed value has two parts: the building and the land. We compare the building part of your assessment, per square foot,
-			because the Assessor values land separately at a neighborhood rate. So for each home we divide the building's assessed value by its
-			building square footage. If yours is well above the median of similar homes, that's the kind of evidence a uniformity appeal uses.
-			Comparing the total instead would make a home on a bigger lot look over-assessed even when its building is assessed like its neighbors'.
+			Your assessed value has two parts, the building and the land. We compare the building, per square foot, because the Assessor
+			values land separately at one rate for the neighborhood. Comparing the total would make a home on a bigger lot look over-assessed
+			even when its building is assessed like its neighbors'. If your building is well above the median of similar homes, that's the
+			kind of evidence a uniformity appeal uses.
 		</p>
 		<p>
-			We check the land separately: if your land is assessed at a different rate per square foot of land than similar homes', we point
-			that out so you can check it with the Assessor.
+			We check the land separately. If your land rate per square foot differs from similar homes', the report points it out so you can
+			check it with the Assessor.
 		</p>
 		<p>
 			For each similar home we list the details the Property Tax Appeal Board weighs when it compares homes: distance, design, construction,
@@ -90,19 +95,22 @@ templ HowItWorks(s Site) {
 		</p>
 		<h2 id="describe">How we describe the comparison</h2>
 		<p>
-			We don't tell you whether to appeal. We show how your building's assessed value per square foot compares with the median of similar homes,
-			how many of them are assessed lower than yours, and how appeals have gone for homeowners in your neighborhood. We offer the
-			free evidence report (a PDF) when at least 3 similar homes have a building assessed lower per square foot than yours and yours is at
-			least 1% above the median.
+			We don't tell you whether to appeal. The report shows how your building compares with the median of similar homes, how many of
+			them are assessed lower, and how appeals have gone in your neighborhood. We offer the
+			free evidence report (a PDF) when at least { strconv.Itoa(m.MinEvidence) } similar homes have a building assessed lower per square
+			foot than yours and yours is at least { m.InLine } above the median.
 		</p>
 		<h2 id="tested">How we tested it</h2>
 		<p>
-			We chose how to pick and compare similar homes using about 370,000 Board of Review decisions from 2023 and 2024, then tested
-			the result once on about 220,000 decisions from 2025 that the choice never used. Among homeowners who appealed on their own in
-			2025, those whose building was assessed at least 1% above similar homes' median got a reduction about 92% of the time if it was
-			also higher than at least three quarters of them, and about 84% otherwise. Within 1% of the median: about 67%. More than 1%
-			below: about 52% if it was still higher than at least a quarter of them, and about 25% if not. People who appeal usually already
-			have a reason to, so these rates aren't a prediction for any one home.
+			We chose how to pick and compare similar homes using { m.TuningAppeals } Board of Review appeals from { m.TuningYears }, then
+			tested the result once on { m.HoldoutAppeals } appeals from { strconv.Itoa(m.HoldoutYear) } that the choice never used.
+			Of homeowners who appealed on their own in { strconv.Itoa(m.HoldoutYear) } with a building { lower(m.Groups[0].Gap) } of similar
+			homes, and { m.Groups[0].Share }, about { m.Groups[0].About } got a reduction. With a building { lower(m.Groups[4].Gap) }, and
+			{ m.Groups[4].Share }, about { m.Groups[4].About } did. People who appeal usually have a reason to, so these are past results,
+			not a prediction for any one home.
+		</p>
+		<p>
+			<a href="/methodology">The full results, the limits, and how to check them yourself →</a>
 		</p>
 		<h2 id="if-not">If an appeal doesn't work</h2>
 		<p>

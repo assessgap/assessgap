@@ -52,11 +52,12 @@ var allowedImports = map[string][]string{
 	"internal/e2e":     nil,
 
 	// Developer tools.
-	"tools/fixture": {"internal/ingest", "internal/store"},
-	"tools/ogimage": nil,
-	"tools/prcheck": nil,
-	"tools/prloc":   nil,
-	"tools/tune":    {"internal/comps", "internal/store"},
+	"tools/fixture":    {"internal/ingest", "internal/store"},
+	"tools/methodfigs": nil,
+	"tools/ogimage":    nil,
+	"tools/prcheck":    nil,
+	"tools/prloc":      nil,
+	"tools/tune":       {"internal/comps", "internal/store"},
 }
 
 // TestImports fails when a package imports one of this module's packages that

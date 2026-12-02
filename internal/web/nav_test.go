@@ -23,6 +23,7 @@ func TestHeaderNav(t *testing.T) {
 		{"/townships", 200, map[string]string{"/townships": "page"}},
 		{"/townships/jefferson", 200, map[string]string{"/townships": "true"}},
 		{"/how-it-works", 200, map[string]string{"/how-it-works": "page"}},
+		{"/methodology", 200, map[string]string{"/how-it-works": "true"}},
 		{"/check/13331030130000", 200, map[string]string{"/#check": "true"}},
 		{"/terms", 200, nil},
 		{"/no-such-page", 404, nil},
@@ -136,6 +137,7 @@ func TestInPageAnchors(t *testing.T) {
 		{"/check/13331030130000", []string{"summary", "numbers", "lower", "appeals", "options", "homes"}}, // evidence to list
 		{"/check/13331020180000", []string{"summary", "numbers", "appeals", "options", "homes"}},          // lowest tier
 		{"/how-it-works", []string{"compare", "tested", "dont", "faq"}},
+		{"/methodology", []string{"compare", "similar", "accuracy", "checks", "limits", "reproduce"}},
 		{"/townships", nil},
 		{"/townships/jefferson", nil},
 	} {

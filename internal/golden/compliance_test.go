@@ -56,6 +56,14 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\b(you|homeowners?|this home)(['’]re| are| is| may be| might be| would be)? (likely |probably )?eligible\b`),
 	regexp.MustCompile(`(?i)\bchances? (of|to|that)\b`),
 	regexp.MustCompile(`(?i)\b(entitled to|owed) a refund\b`),
+	// The methodology page (2026-12-01): backtest results describe groups of
+	// past appeals. Never a personal probability, a win rate or an accuracy
+	// claim about a home.
+	regexp.MustCompile(`(?i)\b(your|the) (odds|probability)\b`),
+	regexp.MustCompile(`(?i)\b(win|success) rate\b`),
+	regexp.MustCompile(`(?i)\b\d+(\.\d+)?% accurate\b`),
+	regexp.MustCompile(`(?i)\b(you|your home|this home) (will|would) (get|receive|win) a reduction\b`),
+	regexp.MustCompile(`(?i)\bpredicts? (whether|that|if) (you|your)\b`),
 	// What the Assessor has on file (roadmap item 2): state the record and the
 	// peers' records, and ask the owner to verify. Never say a record is wrong
 	// (asserted, not "if the record is wrong"), that the Assessor erred, what a
