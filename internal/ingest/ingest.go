@@ -29,7 +29,9 @@ var Datasets = []socrata.Dataset{
 	{Name: "addresses", ID: "3723-97qp", Where: "year >= '2025'"},
 	{Name: "assessed_values", ID: "uzyt-m557", Where: "year >= '2022'"},
 	{Name: "sales", ID: "wvhk-k5uv", Where: "year >= '2018'"},
-	{Name: "res_chars", ID: "x54s-btds", Where: "year >= '2025'"},
+	// From 2023, the earliest year the backtest scores: each tax year is scored
+	// on its own records (res_char_year). The website reads only the latest.
+	{Name: "res_chars", ID: "x54s-btds", Where: "year >= '2023'"},
 	{Name: "condo_chars", ID: "3r7i-mrz4", Where: "year >= '2025'"},
 	{Name: "bor_appeals", ID: "7pny-nedm", Where: "tax_year >= '2021'"},
 	{Name: "ccao_appeals", ID: "y282-6ig3", Where: "year >= '2021'"},

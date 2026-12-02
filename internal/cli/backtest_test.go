@@ -3,8 +3,14 @@ package cli
 import (
 	"context"
 	"database/sql"
+	"os"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
+
+	"github.com/assessgap/assessgap/internal/fixture"
+	"github.com/assessgap/assessgap/internal/store"
 
 	_ "modernc.org/sqlite"
 )
@@ -47,5 +53,96 @@ func TestLoadAppeals(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("loadAppeals =\n%+v\nwant\n%+v", got, want)
+	}
+}
+
+// TestRecordYear: a tax year is scored on its own records when published,
+// else the latest earlier year's, else the earliest published (2023 and 2024
+// on 2025's: the Assessor publishes from 2025 on).
+func TestRecordYear(t *testing.T) {
+	tests := []struct {
+		published []int
+		taxYear   int
+		want      int
+	}{
+		{[]int{2025, 2026}, 2023, 2025},
+		{[]int{2025, 2026}, 2025, 2025},
+		{[]int{2025, 2026}, 2026, 2026},
+		{[]int{2025, 2026}, 2027, 2026},
+		{[]int{2025, 2027}, 2026, 2025},
+	}
+	for _, tt := range tests {
+		if got := recordYear(tt.published, tt.taxYear); got != tt.want {
+			t.Errorf("recordYear(%v, %d) = %d, want %d", tt.published, tt.taxYear, got, tt.want)
+		}
+	}
+}
+
+// TestCheckRecords: the check the backtest runs before closing a record
+// year's connection passes only on that connection with that year's TEMP
+// table. A plain connection (what database/sql would reopen) fails it.
+func TestCheckRecords(t *testing.T) {
+	path := fixture.Path(t)
+	rdb, err := store.OpenRecords(path, 2025)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rdb.Close()
+	if err := store.CheckRecords(rdb, 2025); err != nil {
+		t.Errorf("2025 records: %v", err)
+	}
+	if err := store.CheckRecords(rdb, 2026); err == nil {
+		t.Error("2025 records passed as 2026's")
+	}
+	plain, err := store.OpenReadOnly(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer plain.Close()
+	if err := store.CheckRecords(plain, 2025); err == nil {
+		t.Error("a connection without the TEMP table passed")
+	}
+}
+
+// TestBacktestRecords runs the backtest on the fixture with each tax year's
+// own records and with the latest. PIN 13332030270000 has 1,615 sq ft on its
+// 2025 record and 1,791 on its 2026 one, so its 2025 appeal's gap must move
+// with the records: a backtest that quietly read today's records for 2025
+// would repeat the leak 2026-12-02 measured.
+func TestBacktestRecords(t *testing.T) {
+	db := fixture.Path(t)
+	const pin = "13332030270000"
+	tests := []struct {
+		records  string
+		header   string
+		gapField string
+	}{
+		{"appeal", "characteristics: 2025 records for tax years 2025\n", "-0.4795"},
+		{"latest", "characteristics: the latest records (res_char) for tax years 2025\n", "-0.7448"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.records, func(t *testing.T) {
+			tsv := filepath.Join(t.TempDir(), "b.tsv")
+			code, out, stderr := run(t, db, "backtest", "-years", "2025", "-records", tt.records, "-tsv", tsv)
+			if code != 0 || !strings.Contains(out, tt.header) {
+				t.Fatalf("exit %d, stderr %q; want exit 0 and %q in\n%s", code, stderr, tt.header, out)
+			}
+			b, err := os.ReadFile(tsv)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var row []string
+			for _, line := range strings.Split(string(b), "\n") {
+				if strings.HasPrefix(line, pin+"\t2025\t") {
+					row = strings.Split(line, "\t")
+				}
+			}
+			if row == nil {
+				t.Fatalf("no 2025 row for %s", pin)
+			}
+			if gap := row[5]; gap != tt.gapField {
+				t.Errorf("%s gap = %s, want %s", pin, gap, tt.gapField)
+			}
+		})
 	}
 }

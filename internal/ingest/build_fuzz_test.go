@@ -19,8 +19,17 @@ import (
 var decimal = regexp.MustCompile(`^[+-]?[0-9]+(\.[0-9]*)?([eE][+-]?[0-9]+)?$`)
 
 // writeRaw writes one CSV page per dataset under dir, header only except for
-// the rows given.
+// the row given; writeRawRows takes several.
 func writeRaw(t *testing.T, dir string, rows map[string][]string) {
+	t.Helper()
+	many := map[string][][]string{}
+	for k, r := range rows {
+		many[k] = [][]string{r}
+	}
+	writeRawRows(t, dir, many)
+}
+
+func writeRawRows(t *testing.T, dir string, rows map[string][][]string) {
 	t.Helper()
 	for _, d := range ingest.Datasets {
 		sub := filepath.Join(dir, d.Name)
@@ -36,10 +45,8 @@ func writeRaw(t *testing.T, dir string, rows map[string][]string) {
 		if err := w.Write(cols); err != nil {
 			t.Fatal(err)
 		}
-		if r, ok := rows[d.Name]; ok {
-			if err := w.Write(r); err != nil {
-				t.Fatal(err)
-			}
+		if err := w.WriteAll(rows[d.Name]); err != nil {
+			t.Fatal(err)
 		}
 		w.Flush()
 		if err := f.Close(); err != nil {

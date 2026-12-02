@@ -29,7 +29,7 @@ func TestResCharStatements(t *testing.T) {
 	if len(stmts) != 2 || !strings.Contains(stmts[0], "CREATE TEMP TABLE res_char (") {
 		t.Fatalf("want CREATE TEMP TABLE then INSERT, got %d statements", len(stmts))
 	}
-	if !strings.Contains(stmts[1], "FROM raw_res_chars WHERE CAST(year AS REAL) <= 2025 GROUP BY pin") ||
+	if !strings.Contains(stmts[1], "FROM raw_res_chars WHERE CAST(year AS REAL) >= 2025 AND CAST(year AS REAL) <= 2025 GROUP BY pin") ||
 		!strings.Contains(stmts[1], "SUM(CAST(char_bldg_sf AS REAL))") {
 		t.Fatalf("insert lacks the cap or the build's multi-card sum:\n%s", stmts[1])
 	}

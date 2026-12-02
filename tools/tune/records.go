@@ -12,9 +12,11 @@ import (
 // Characteristic records. The build keeps one res_char row per PIN from the
 // latest year the Assessor publishes (2026 today), and every appeal year was
 // scored with it. An appeal that got a home's recorded size corrected then
-// leaks the corrected size back into earlier years. The Assessor also
-// publishes 2025 records, the earliest there are, so the tool can rebuild
-// res_char from them for every appeal year.
+// leaks the corrected size back into earlier years. The tool rebuilds
+// res_char from 2025 records for every appeal year. (2025 was the earliest
+// year in the database the 2026-12-02 run used. The county publishes records
+// back to 1999; the build keeps them from 2023 since 2026-12-02, and
+// assessgap backtest scores each year on its own.)
 const (
 	recordsLatest = 2026 // the build's res_char, as every run before 2026-12-02 used
 	records2025   = 2025
@@ -32,12 +34,12 @@ func resCharStatements(maxYear int) ([]string, error) {
 			// The TEMP table is new on its own connection.
 		case strings.Contains(stmt, "CREATE TABLE res_char ("):
 			out = append(out, strings.Replace(stmt, "CREATE TABLE res_char (", "CREATE TEMP TABLE res_char (", 1))
-		case strings.Contains(stmt, "INSERT INTO res_char"):
-			const from = "SELECT pin, MAX(CAST(year AS REAL)) y FROM raw_res_chars GROUP BY pin"
+		case strings.Contains(stmt, "INSERT INTO res_char\n"): // not res_char_year
+			const from = "SELECT pin, MAX(CAST(year AS REAL)) y FROM raw_res_chars WHERE CAST(year AS REAL) >= 2025 GROUP BY pin"
 			if strings.Count(stmt, from) != 1 {
 				return nil, fmt.Errorf("build.sql res_char statement changed shape: %q not found once", from)
 			}
-			to := fmt.Sprintf("SELECT pin, MAX(CAST(year AS REAL)) y FROM raw_res_chars WHERE CAST(year AS REAL) <= %d GROUP BY pin", maxYear)
+			to := fmt.Sprintf("SELECT pin, MAX(CAST(year AS REAL)) y FROM raw_res_chars WHERE CAST(year AS REAL) >= 2025 AND CAST(year AS REAL) <= %d GROUP BY pin", maxYear)
 			out = append(out, strings.Replace(stmt, from, to, 1))
 		}
 	}
