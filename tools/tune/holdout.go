@@ -504,6 +504,11 @@ func report(w io.Writer, hold *Dataset, pop []int, holdBase []Scored, methods []
 		fmt.Fprintln(w)
 	}
 
+	// Methods[1] is the shipped rule on 2026 records: on 2025 it should give
+	// the 2026-11-26 holdout's finalist 1 figure on the same population.
+	fmt.Fprintf(w, "**Sanity check:** %s, pro se AUC %.4f on %d appeals; the 2026-11-26 holdout reported 0.8166 on 68,092 for 2025.\n\n",
+		methods[1].name, res.auc["pro se"][1].point, len(res.subs["pro se"]))
+
 	fmt.Fprintln(w, "## Township groups (pro se AUC Δ vs baseline; sorted township codes, round robin)")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "| method | group 1 | group 2 | group 3 | group 4 | group 5 | up |")
@@ -568,8 +573,8 @@ func report(w io.Writer, hold *Dataset, pop []int, holdBase []Scored, methods []
 				att = append(att, o)
 			}
 		}
-		tp, sp := topShareWin(pro, 0.25)
-		ta, sa := topShareWin(att, 0.25)
+		tp, sp := topShareWin(pro)
+		ta, sa := topShareWin(att)
 		fmt.Fprintf(w, "| %s | %.1f%% (%.1f%%) | %.1f%% (%.1f%%) | %.3f |\n", m.name, 100*tp, 100*sp, 100*ta, 100*sa, spearman(ws, wc))
 	}
 	fmt.Fprintln(w)

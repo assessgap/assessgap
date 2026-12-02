@@ -72,3 +72,26 @@ A type (a) or (b) finalist passes only if all hold:
 ## Sales on a report
 
 A report never states a market value or anything that implies one. Sales may drive a type (a) or (b) finalist only; wording would need the owner's sign-off. Draft sentences for each sales-based group are added to this file before the finalists are committed.
+
+## Addendum: finalists, written after the trials and before any holdout (2026-12-02)
+
+Nothing above changed. Budget used: 45 rule configurations of 80 (`trials.tsv`, kinds `measure`, `phase1`–`phase4`) and 15 distinct signal models of 15 (16 rows: the `rank` reference was logged twice, once per `signals` run). No configuration failed.
+
+**How each finalist was chosen, by the rules above** (all on 2025 records, Δ vs the shipped rule on 2025 records, 2023–24):
+
+| Finalist | Rule that picks it | Pro se AUC | Δ | Δ 2023 / 2024 | Groups up | Attorney Δ |
+|---|---|--:|--:|--:|--:|--:|
+| **F1** `first10_age0.25_miles2` (type a) | robust type (a) rule with the highest pooled pro se AUC | 0.8359 | +0.0034 | +0.0043 / +0.0024 | 5/5 | +0.0026 |
+| **F2** `groups_landflag_first10_age0.5_miles2` (type b) | robust grouping with the highest pooled pro se AUC | 0.8391 | +0.0065 | +0.0080 / +0.0049 | 5/5 | +0.0055 |
+| **F3** `rank+all+sales+district` (measurement only) | logistic model with the highest CV AUC | CV 0.8428 | +0.0075 vs the rank model | 2023→2024 +0.0067 | 5/5 | – |
+
+- Runner-up type (a) rules: `first5_age0.5_miles2` 0.8356, `first10_age0.5_miles2` 0.8355 (both robust). F1's pooled lead is 0.0003; that is noise-sized, and the holdout decides.
+- F1 can pass the gate only if its 2025 gain reaches +0.005, above its +0.0034 tuning gain. It is nominated because the rules nominate it.
+- The tuning gains were found by a search over 45 configurations on the same two years, so they are optimistic; the "keep half" condition is there for that.
+
+**What each finalist would mean on a report.**
+
+- **F1 (comparison rule).** The comps are chosen as now, except that up to 10 similar homes that sold in the three years before January 1 of the tax year are taken first; age counts a quarter as much, and distance half as much (2 per mile). The report still compares assessed value per square foot only. Draft sentence for the selection text: *"We start with similar homes nearby that sold in the three years before January 1, 2025, then add the nearest other similar homes."* No sale price is shown or used in any figure on the report. Whether naming "sold" at all is acceptable is for the owner to decide.
+- **F2 (groups).** The report's five groups, each split by whether the report already asks the owner to check the land assessment (the land rate differs from similar homes'), on F1-style comps (age weight 0.5). Draft sentence, one per group: *"Homes [the group's existing description], where the report also asked the owner to check the land assessment, got a reduction X% of the time (homeowners who appealed on their own, 2025)."* It states no value and uses no sale price. The land check is already on every report.
+- **Sales-based groups.** The only sales-based grouping measured (`soldlevel95`: similar homes that sold assessed at 95% or more of 10% of their prices) lost AUC and is not a finalist. Its draft sentence would have been *"Similar homes near yours that sold from 2022 to 2024 were assessed at an average of X% of one tenth of their sale prices"*. That implies a market value for comparable homes, so it would need the owner's sign-off even if it had worked.
+- **F3** is a fitted probability. It is measured, never shown and never chosen.

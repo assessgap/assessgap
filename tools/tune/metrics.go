@@ -49,7 +49,8 @@ func aucSorted(s []obs) float64 {
 
 // topShareWin is the win rate among the top share of appeals by score, and
 // the share actually taken (ties at the cut are all included).
-func topShareWin(xs []obs, share float64) (rate, taken float64) {
+func topShareWin(xs []obs) (rate, taken float64) {
+	const share = 0.25
 	s := append([]obs(nil), xs...)
 	sort.Slice(s, func(i, j int) bool { return s[i].s > s[j].s })
 	k := int(math.Ceil(share * float64(len(s))))
@@ -115,23 +116,6 @@ func tierOf(gap float64) int {
 	case gap >= 0.01:
 		return 1
 	case gap > -0.01:
-		return 2
-	default:
-		return 3
-	}
-}
-
-// Bands for a percentile score (the share of similar homes assessed lower),
-// fixed before the holdout was opened.
-var pctTierNames = []string{">=75% lower", "50-75%", "25-50%", "<25%"}
-
-func pctTierOf(p float64) int {
-	switch {
-	case p >= 75:
-		return 0
-	case p >= 50:
-		return 1
-	case p >= 25:
 		return 2
 	default:
 		return 3

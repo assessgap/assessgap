@@ -1,0 +1,10 @@
+# Phase 3: groupings (type b). Each is the report's five groups split by one fact on record before the decision, ordered by 2023–24 pro se rates (groups.go), the shipped rank within a group. Then neighbours of the best phase 2 rule (first10_age0.5, +0.0023). 2025 records; Δ vs the shipped rule on 2025 records.
+{"name":"groups_shipped5","base":"1126","records":2025,"stat":"pctile_gap","groups":"shipped5"}
+{"name":"groups_rise40","base":"1126","records":2025,"stat":"pctile_gap","groups":"rise40"}
+{"name":"groups_landflag","base":"1126","records":2025,"stat":"pctile_gap","groups":"landflag"}
+{"name":"groups_noprior","base":"1126","records":2025,"stat":"pctile_gap","groups":"noprior"}
+{"name":"groups_reassessed","base":"1126","records":2025,"stat":"pctile_gap","groups":"reassessed"}
+{"name":"groups_soldlevel95","base":"1126","records":2025,"stat":"pctile_gap","groups":"soldlevel95"}
+{"name":"first5_age0.5","base":"1126","records":2025,"stat":"pctile_gap","sold":"first5","params":{"WAge":0.5}}
+{"name":"first10_age0.25","base":"1126","records":2025,"stat":"pctile_gap","sold":"first10","params":{"WAge":0.25}}
+{"name":"first10_age0.5_miles2","base":"1126","records":2025,"stat":"pctile_gap","sold":"first10","params":{"WAge":0.5,"WMiles":2}}

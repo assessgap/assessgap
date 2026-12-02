@@ -1,0 +1,7 @@
+# Phase 4: neighbours of the best phase 3 rule (first10_age0.5_miles2, +0.0030), the same without sales, and the two robust groupings on its comps. 2025 records; Δ vs the shipped rule on 2025 records.
+{"name":"age0.5_miles2","base":"1126","records":2025,"stat":"pctile_gap","params":{"WAge":0.5,"WMiles":2}}
+{"name":"first5_age0.5_miles2","base":"1126","records":2025,"stat":"pctile_gap","sold":"first5","params":{"WAge":0.5,"WMiles":2}}
+{"name":"first10_age0.25_miles2","base":"1126","records":2025,"stat":"pctile_gap","sold":"first10","params":{"WAge":0.25,"WMiles":2}}
+{"name":"first10_age0.5_miles2_maxmiles0.5","base":"1126","records":2025,"stat":"pctile_gap","sold":"first10","params":{"WAge":0.5,"WMiles":2,"MaxMiles":0.5}}
+{"name":"groups_landflag_first10_age0.5_miles2","base":"1126","records":2025,"stat":"pctile_gap","groups":"landflag","sold":"first10","params":{"WAge":0.5,"WMiles":2}}
+{"name":"groups_rise40_first10_age0.5_miles2","base":"1126","records":2025,"stat":"pctile_gap","groups":"rise40","sold":"first10","params":{"WAge":0.5,"WMiles":2}}

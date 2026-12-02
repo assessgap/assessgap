@@ -36,7 +36,7 @@ type Trial struct {
 	Reassess json.RawMessage `json:"reassess,omitempty"`
 	// Sold: how recently sold similar homes enter the comparison (sales.go).
 	// "" not at all; "only": the comps are the similar homes that sold, if 3
-	// or more did; "first10": up to 10 of those first, then the nearest
+	// or more did; "firstK" (5, 10, 15): up to K of those first, then the nearest
 	// others; "weight2": the usual comps, a sold one counting twice in the rank.
 	Sold string `json:"sold,omitempty"`
 	// Groups names a grouping (groupings): the score is the home's group,
@@ -89,7 +89,7 @@ func shippedTrial(name string, records int) Trial {
 // rule25c supports with 3+ comps on the latest records, as in 2026-11-26.
 var popTrial = Trial{Name: "population", Records: recordsLatest}
 
-var soldModes = map[string]bool{"": true, "only": true, "first10": true, "weight2": true}
+var soldModes = map[string]bool{"": true, "only": true, "first5": true, "first10": true, "first15": true, "weight2": true}
 
 // validate checks a trial before anything runs on it.
 func (t Trial) validate() error {
@@ -165,7 +165,7 @@ func (t Trial) reassessParams() (comps.Params, error) {
 }
 
 // strictParams decodes overrides onto p and rejects unknown field names, so
-// a misspelt weight can't silently leave the base rule in place.
+// a misspelled weight can't silently leave the base rule in place.
 func strictParams(raw json.RawMessage, p *comps.Params) error {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
@@ -228,6 +228,9 @@ func score(d *Dataset, t Trial, opt scoreOpts) ([]Scored, error) {
 	if opt.sales || t.Sold != "" || t.Groups != "" {
 		levels = d.saleLevels()
 	}
+	if t.Groups != "" {
+		opt.flags = true // a grouping may split by a data check
+	}
 	out := make([]Scored, len(d.Appeals))
 	idx := make(chan int, 1024)
 	var wg sync.WaitGroup
@@ -282,8 +285,8 @@ func scoreOne(d *Dataset, a Appeal, p comps.Params, t Trial, opt scoreOpts, leve
 			if len(sold) >= 3 {
 				cs = sold
 			}
-		case "first10":
-			cs = soldFirst(sold, cs, 10, p.MaxComps)
+		case "first5", "first10", "first15":
+			cs = soldFirst(sold, cs, map[string]int{"first5": 5, "first10": 10, "first15": 15}[t.Sold], p.MaxComps)
 		}
 	}
 

@@ -140,8 +140,8 @@ func measure(d *Dataset, pop []int, base, sc []Scored, baseT, t Trial) metrics {
 		}
 		m.minFoldD = math.Min(m.minFoldD, dd)
 	}
-	m.top25, m.top25Share = topShareWin(pro, 0.25)
-	m.top25Base, _ = topShareWin(proBase, 0.25)
+	m.top25, m.top25Share = topShareWin(pro)
+	m.top25Base, _ = topShareWin(proBase)
 	m.spearman = spearman(winScore, winCut)
 	m.calib = math.NaN()
 	if ys := sortedYears(yearTiers); len(ys) == 2 {

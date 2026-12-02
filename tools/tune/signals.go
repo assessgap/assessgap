@@ -203,11 +203,6 @@ func modelFeatures(model string, a Appeal, s Scored, np nbhdPrior) []float64 {
 	return x
 }
 
-func isSignalModel(m string) bool {
-	_, _, err := parseModel(m)
-	return err == nil
-}
-
 func globalPrior(d *Dataset) nbhdPrior {
 	type ky struct {
 		nb string

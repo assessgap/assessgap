@@ -58,7 +58,7 @@ func TestReadFinalistsRejects(t *testing.T) {
 	for _, c := range []struct{ name, body string }{
 		{"unknown field", `[{"name":"F1","type":"a","why":"x","trail":{}}]`},
 		{"records not 2025", `[{"name":"F1","type":"a","why":"x","trial":{"name":"t","base":"1126","stat":"pctile_gap"}}]`},
-		{"misspelt param", `[{"name":"F1","type":"a","why":"x","trial":{"name":"t","base":"1126","records":2025,"stat":"pctile_gap","params":{"WMile":2}}}]`},
+		{"misspelled param", `[{"name":"F1","type":"a","why":"x","trial":{"name":"t","base":"1126","records":2025,"stat":"pctile_gap","params":{"WMile":2}}}]`},
 		{"type b without grouping", `[{"name":"F1","type":"b","why":"x","trial":{"name":"t","base":"1126","records":2025,"stat":"pctile_gap"}}]`},
 		{"model as type a", `[{"name":"F1","type":"a","why":"x","model":"rank"}]`},
 		{"unknown model", `[{"name":"F1","type":"measurement","why":"x","model":"rank+nope"}]`},
