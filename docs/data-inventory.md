@@ -44,7 +44,7 @@ API rows: 30,656,402. Rows last updated 2026-11-15. Fill rates over 934,627 rows
 | Column | Type | Meaning (from the portal) | Filled | Distinct | Used today |
 |---|---|---|--:|--:|---|
 | `pin` | text | Parcel Identification Number (PIN) | 100.0% | 931911 | E |
-| `year` | number | Tax year | 100.0% | 1 | B (latest year kept) |
+| `year` | number | Tax year (1999–2026 on the portal; the build fetches 2023 on) | 100.0% | 1 | B (res_char: latest year; res_char_year: every year, for the backtest) |
 | `card` | number | Card number. Each card is an improvement/building on the parcel | 100.0% | 36 | E (multi-building exclusion) |
 | `class` | text | Property class. Values: 203 (37%), 202 (12%), 234 (10%), 278 (9%), 205 (9%), 204 (6%), 295 (6%), 206 (5%) | 100.0% | 12 | B |
 | `township_code` | text | Township code | 100.0% | 38 | – |

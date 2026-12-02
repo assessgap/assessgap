@@ -1,0 +1,83 @@
+$ assessgap backtest -years 2023,2024 on the copy before the 2023-24 records were added (both years on 2025 records)
+
+in-scope BOR appeals (PIN-years) 2023,2024: 368881
+characteristics: 2025 records for tax years 2023, 2024
+scored in 18m17s; errors 0; skipped (unsupported) 2409
+      10  Class 100 is not residential
+       2  Class 200 is not supported
+       2  Class 241 is not supported
+       1  Class EX is not residential
+     157  Multi-family buildings (class 211) are not supported yet.
+      13  Multi-family buildings (class 212) are not supported yet.
+     331  No building characteristics on record for this PIN.
+       8  No building square footage on record for this PIN
+    1885  This parcel has more than one building on record
+
+**Tax year all**
+
+| verdict | pro se n | win | avg cut | attorney n | win | avg cut | all n | win | avg cut |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| strong | 22326 | 93.1% | 10.0% | 38807 | 79.5% | 9.2% | 61133 | 84.5% | 9.5% |
+| possible | 22198 | 82.6% | 8.1% | 46313 | 66.9% | 7.2% | 68511 | 72.0% | 7.5% |
+| weak | 67535 | 39.4% | 7.5% | 169293 | 28.7% | 6.5% | 236828 | 31.8% | 6.8% |
+
+**Tax year 2023**
+
+| verdict | pro se n | win | avg cut | attorney n | win | avg cut | all n | win | avg cut |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| strong | 11055 | 93.8% | 10.0% | 19612 | 80.5% | 9.0% | 30667 | 85.3% | 9.4% |
+| possible | 11079 | 83.9% | 8.2% | 23311 | 67.5% | 7.2% | 34390 | 72.8% | 7.6% |
+| weak | 32225 | 42.1% | 7.7% | 83343 | 28.6% | 6.7% | 115568 | 32.4% | 7.1% |
+
+**Tax year 2024**
+
+| verdict | pro se n | win | avg cut | attorney n | win | avg cut | all n | win | avg cut |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| strong | 11271 | 92.4% | 10.0% | 19195 | 78.6% | 9.3% | 30466 | 83.7% | 9.6% |
+| possible | 11119 | 81.3% | 7.9% | 23002 | 66.3% | 7.1% | 34121 | 71.2% | 7.4% |
+| weak | 35310 | 37.0% | 7.3% | 85950 | 28.8% | 6.2% | 121260 | 31.2% | 6.6% |
+
+**By subject building AV/sf vs. comp median (all years)**
+
+| gap | pro se n | win | avg cut | attorney n | win | avg cut | all n | win | avg cut |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| <3 comps | 51 | 52.9% | 12.7% | 322 | 23.6% | 10.8% | 373 | 27.6% | 11.3% |
+| < -10% | 16036 | 19.2% | 9.2% | 46683 | 14.5% | 8.0% | 62719 | 15.7% | 8.4% |
+| -10..-5% | 15860 | 28.3% | 7.7% | 39489 | 20.7% | 6.6% | 55349 | 22.8% | 7.0% |
+| -5..0% | 27376 | 49.4% | 7.2% | 63981 | 37.8% | 6.2% | 91357 | 41.3% | 6.6% |
+| 0..5% | 26089 | 79.0% | 7.3% | 54374 | 62.8% | 6.3% | 80463 | 68.0% | 6.7% |
+| 5..10% | 12809 | 90.9% | 8.3% | 22697 | 76.6% | 7.5% | 35506 | 81.8% | 7.9% |
+| 10..20% | 8821 | 91.7% | 10.2% | 16194 | 76.6% | 9.3% | 25015 | 81.9% | 9.7% |
+| 20..30% | 2418 | 89.7% | 13.0% | 4973 | 74.2% | 11.7% | 7391 | 79.3% | 12.2% |
+| >= 30% | 2599 | 81.8% | 17.7% | 5700 | 63.8% | 15.5% | 8299 | 69.4% | 16.3% |
+
+**By the gap cut points the reports used until 2026-11-26 (all years)**
+
+| gap | pro se n | win | avg cut | attorney n | win | avg cut | all n | win | avg cut |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| <3 comps | 51 | 52.9% | 12.7% | 322 | 23.6% | 10.8% | 373 | 27.6% | 11.3% |
+| >= +5% | 26647 | 90.2% | 10.2% | 49564 | 74.9% | 9.3% | 76211 | 80.2% | 9.7% |
+| +1..+5% | 17882 | 84.4% | 7.4% | 35599 | 69.5% | 6.5% | 53481 | 74.5% | 6.8% |
+| in line (±1%) | 14788 | 64.4% | 7.2% | 33769 | 49.1% | 6.0% | 48557 | 53.7% | 6.4% |
+| < -1% | 52691 | 32.4% | 7.7% | 135159 | 23.6% | 6.7% | 187850 | 26.1% | 7.0% |
+
+**By the report's groups: gap from the median, then share of similar homes assessed lower (all years)**
+
+| group | pro se n | win | avg cut | attorney n | win | avg cut | all n | win | avg cut |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| <3 comps | 51 | 52.9% | 12.7% | 322 | 23.6% | 10.8% | 373 | 27.6% | 11.3% |
+| >= +1%, >= 3/4 lower | 22366 | 93.0% | 10.0% | 39011 | 79.4% | 9.2% | 61377 | 84.4% | 9.5% |
+| >= +1%, < 3/4 lower | 22163 | 82.6% | 8.0% | 46152 | 66.9% | 7.2% | 68315 | 72.0% | 7.5% |
+| in line (±1%) | 14788 | 64.4% | 7.2% | 33769 | 49.1% | 6.0% | 48557 | 53.7% | 6.4% |
+| < -1%, >= 1/4 lower | 23930 | 47.5% | 7.6% | 59012 | 35.2% | 6.6% | 82942 | 38.8% | 6.9% |
+| < -1%, < 1/4 lower | 28761 | 19.9% | 8.0% | 76147 | 14.6% | 6.9% | 104908 | 16.1% | 7.3% |
+
+**How well each score separates reductions from no change (AUC, 3+ comps)**
+
+Rank = the percentile among the comps, the gap breaking ties (docs/dev/2026-11-26-tune.md).
+
+| filer | n | AUC of the gap | AUC of the rank |
+|---|--:|--:|--:|
+| pro se | 112008 | 0.8173 | 0.8326 |
+| attorney | 254091 | 0.7694 | 0.7835 |
+| all | 366099 | 0.7834 | 0.7980 |

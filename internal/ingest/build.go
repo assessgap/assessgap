@@ -12,8 +12,13 @@ import (
 //go:embed build.sql
 var buildSQL string
 
+// BuildSQL returns the build script, so a tool can rerun one table's
+// statements (tools/tune rebuilds res_char from an earlier year's records)
+// rather than keep a second copy of the logic.
+func BuildSQL() string { return buildSQL }
+
 // Tables are the typed tables Build creates.
-var Tables = []string{"parcel", "assessment", "res_char", "condo_char", "sale", "bor_appeal", "ccao_appeal", "nbhd_bor_stats",
+var Tables = []string{"parcel", "assessment", "res_char", "res_char_year", "condo_char", "sale", "bor_appeal", "ccao_appeal", "nbhd_bor_stats",
 	"exemption", "tax_rate", "tax_year", "data_source"}
 
 // Build turns the raw_* tables in db into typed, indexed tables. It is

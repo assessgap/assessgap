@@ -1,11 +1,14 @@
 package ingest_test
 
 import (
+	"context"
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/assessgap/assessgap/internal/fixture"
 	"github.com/assessgap/assessgap/internal/ingest"
+	"github.com/assessgap/assessgap/internal/store"
 )
 
 func TestMain(m *testing.M) { os.Exit(fixture.Main(m)) }
@@ -86,5 +89,79 @@ func TestBuildLatestAddress(t *testing.T) {
 		if got != tt.want {
 			t.Errorf("parcel %s: address %q, want the 2026 row's %q", tt.pin, got, tt.want)
 		}
+	}
+}
+
+// TestBuildResCharYears: since the download keeps records from 2023, a PIN
+// can have older records than the website's. res_char_year keeps one row per
+// PIN and year (cards summed), and res_char takes the latest from 2025 on, so
+// a PIN whose newest record is from 2024 gets no characteristics on the
+// website instead of stale ones.
+func TestBuildResCharYears(t *testing.T) {
+	dir := t.TempDir()
+	card := func(pin, year, card, sf string) []string {
+		return []string{pin, year, card, "203", sf, "3000", "1920", "3", "1", "0", "6", "", "1", "1", "1", "1", "", "", "0", "", ""}
+	}
+	const both, old = "13331030130000", "13331030140000"
+	writeRawRows(t, dir, map[string][][]string{
+		"res_chars": {
+			card(both, "2024.0", "1", "1000"),
+			card(both, "2025.0", "1", "600"), card(both, "2025.0", "2", "500"),
+			card(old, "2024.0", "1", "900"),
+		},
+	})
+	db, err := store.Open(filepath.Join(dir, "cook.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	quiet := func(string, ...any) {}
+	if err := ingest.Load(db, ingest.Datasets, dir, quiet); err != nil {
+		t.Fatal(err)
+	}
+	if err := ingest.Build(context.Background(), db, quiet); err != nil {
+		t.Fatal(err)
+	}
+	var byYear, website string
+	if err := db.QueryRow(`SELECT group_concat(pin || ':' || year || ':' || bldg_sf || ':' || num_cards, ' ')
+		FROM (SELECT * FROM res_char_year ORDER BY pin, year)`).Scan(&byYear); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow(`SELECT group_concat(pin || ':' || year || ':' || bldg_sf, ' ') FROM res_char`).Scan(&website); err != nil {
+		t.Fatal(err)
+	}
+	if want := both + ":2024:1000.0:1 " + both + ":2025:1100.0:2 " + old + ":2024:900.0:1"; byYear != want {
+		t.Errorf("res_char_year = %s, want %s", byYear, want)
+	}
+	if want := both + ":2025:1100.0"; website != want {
+		t.Errorf("res_char = %s, want %s (no row for the PIN with only a 2024 record)", website, want)
+	}
+}
+
+// TestBuildResCharYear: res_char_year keeps every downloaded year's records,
+// and res_char is exactly its latest year from 2025 on for each PIN. The
+// backtest reads the first and the website the second, so they must not
+// drift apart.
+func TestBuildResCharYear(t *testing.T) {
+	db := fixture.Open(t)
+	var onlyLatest, onlyResChar, years, multiYear int
+	err := db.QueryRow(`
+		WITH latest AS (
+		  SELECT y.* FROM res_char_year y
+		  JOIN (SELECT pin, MAX(year) m FROM res_char_year WHERE year >= 2025 GROUP BY pin) l ON l.pin = y.pin AND l.m = y.year
+		)
+		SELECT (SELECT COUNT(*) FROM (SELECT * FROM latest EXCEPT SELECT * FROM res_char)),
+		       (SELECT COUNT(*) FROM (SELECT * FROM res_char EXCEPT SELECT * FROM latest)),
+		       (SELECT COUNT(DISTINCT year) FROM res_char_year),
+		       (SELECT COUNT(*) FROM (SELECT pin FROM res_char_year GROUP BY pin HAVING COUNT(*) > 1))`).
+		Scan(&onlyLatest, &onlyResChar, &years, &multiYear)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if onlyLatest != 0 || onlyResChar != 0 {
+		t.Errorf("res_char differs from res_char_year's latest rows: %d rows only in res_char_year, %d only in res_char", onlyLatest, onlyResChar)
+	}
+	if years != 2 || multiYear == 0 {
+		t.Errorf("res_char_year has %d years and %d PINs with more than one; want 2025 and 2026, and some PINs in both", years, multiYear)
 	}
 }

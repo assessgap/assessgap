@@ -1,0 +1,3 @@
+# Honest measurement: the shipped rule (rule1126, rank) on each record set. Δ is against the shipped rule on 2025 records.
+{"name":"shipped_2026rec","base":"1126","records":2026,"stat":"pctile_gap"}
+{"name":"shipped_2025rec","base":"1126","records":2025,"stat":"pctile_gap"}

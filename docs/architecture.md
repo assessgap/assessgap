@@ -13,6 +13,8 @@ raw_<dataset> tables ── store.LoadRaw     raw_ptaxsim_* tables
    ▼
 typed tables: parcel, assessment, res_char, sale, bor_appeal, nbhd_bor_stats,
               exemption, tax_rate, tax_year, data_source, …   (cook.db)
+              (res_char_year, every year's characteristics, is for the
+              backtest only and isn't shipped to the server)
    │  comps.Engine.Report(pin, year): pool → widening search → similarity → stats → reasons
    ▼
 comps.Report  ──►  web (report page, via web/views)

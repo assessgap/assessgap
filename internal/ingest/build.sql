@@ -89,8 +89,11 @@ CREATE TABLE res_char (
   num_cards   INTEGER
 ) WITHOUT ROWID;
 
+-- Only records from 2025 on, where the download started until 2026-12-02: a PIN
+-- whose newest record is older (2,072 of them, mostly retired PINs) stays
+-- without characteristics rather than showing stale ones.
 WITH latest AS (
-  SELECT pin, MAX(CAST(year AS REAL)) y FROM raw_res_chars GROUP BY pin
+  SELECT pin, MAX(CAST(year AS REAL)) y FROM raw_res_chars WHERE CAST(year AS REAL) >= 2025 GROUP BY pin
 ), cards AS (
   SELECT r.* FROM raw_res_chars r JOIN latest l ON l.pin = r.pin AND CAST(r.year AS REAL) = l.y
 ), agg AS (
@@ -107,6 +110,55 @@ SELECT c.pin, CAST(CAST(c.year AS REAL) AS INTEGER), c.class, a.bldg_sf,
        c.char_gar1_size, c.char_air, CAST(CAST(c.char_frpl AS REAL) AS INTEGER),
        c.char_cnst_qlty, c.char_repair_cnd, a.n
 FROM card1 c JOIN agg a ON a.pin = c.pin
+WHERE c.rn = 1;
+
+-- Every published year's records, one row per PIN and year, built the same way
+-- (multi-card sum, card 1 attributes). The website reads only res_char, the
+-- latest; `assessgap backtest` scores each tax year on that year's records, so
+-- a characteristic corrected after an appeal doesn't leak back into it
+-- (docs/dev/2026-12-02-tune2.md). Not shipped to the server (ops/deploy/sync-data.sh).
+-- res_char is exactly the latest year's rows of this table from 2025 on; a test checks it.
+DROP TABLE IF EXISTS res_char_year;
+CREATE TABLE res_char_year (
+  pin         TEXT,
+  year        INTEGER,
+  class       TEXT,
+  bldg_sf     REAL,
+  land_sf     REAL,
+  yrblt       INTEGER,
+  beds        INTEGER,
+  fbath       INTEGER,
+  hbath       INTEGER,
+  rooms       INTEGER,
+  apts        TEXT,
+  type_resd   TEXT,
+  ext_wall    TEXT,
+  bsmt        TEXT,
+  bsmt_fin    TEXT,
+  garage      TEXT,
+  air         TEXT,
+  frpl        INTEGER,
+  cnst_qlty   TEXT,
+  repair_cnd  TEXT,
+  num_cards   INTEGER,
+  PRIMARY KEY (pin, year)
+) WITHOUT ROWID;
+
+WITH agg AS (
+  SELECT pin, CAST(year AS REAL) y, SUM(CAST(char_bldg_sf AS REAL)) bldg_sf, COUNT(*) n
+  FROM raw_res_chars GROUP BY pin, CAST(year AS REAL)
+), card1 AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY pin, CAST(year AS REAL) ORDER BY CAST(card AS REAL)) rn FROM raw_res_chars
+)
+INSERT INTO res_char_year
+SELECT c.pin, CAST(CAST(c.year AS REAL) AS INTEGER), c.class, a.bldg_sf,
+       CAST(c.char_land_sf AS REAL), CAST(CAST(c.char_yrblt AS REAL) AS INTEGER),
+       CAST(CAST(c.char_beds AS REAL) AS INTEGER), CAST(CAST(c.char_fbath AS REAL) AS INTEGER),
+       CAST(CAST(c.char_hbath AS REAL) AS INTEGER), CAST(CAST(c.char_rooms AS REAL) AS INTEGER),
+       c.char_apts, c.char_type_resd, c.char_ext_wall, c.char_bsmt, c.char_bsmt_fin,
+       c.char_gar1_size, c.char_air, CAST(CAST(c.char_frpl AS REAL) AS INTEGER),
+       c.char_cnst_qlty, c.char_repair_cnd, a.n
+FROM card1 c JOIN agg a ON a.pin = c.pin AND a.y = CAST(c.year AS REAL)
 WHERE c.rn = 1;
 
 -- ---------------------------------------------------------------- condo characteristics

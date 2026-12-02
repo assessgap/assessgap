@@ -1,0 +1,73 @@
+$ go run ./cmd/assessgap backtest -db data/cook-measure.db -years 2025 -tsv <file>
+  (-records appeal, the default: each tax year on its own characteristic records. cook-measure.db is the
+  research database the holdout read, plus res_char_year from build.sql, with 2023-24 records downloaded
+  2026-12-02; see docs/dev/2026-12-02-tune2.md. Progress lines removed.)
+
+in-scope BOR appeals (PIN-years) 2025: 219816
+characteristics: 2025 records for tax years 2025
+scored in 6m30s; errors 0; skipped (unsupported) 1108
+       2  Class EX is not residential
+       4  No building square footage on record for this PIN
+       1  The Assessor's tax year 2025 record for this PIN doesn't split the assessed value into building and land, so the building can't be compared with similar homes.
+    1101  This parcel has more than one building on record
+
+**Tax year all**
+
+| verdict | pro se n | win | avg cut | attorney n | win | avg cut | all n | win | avg cut |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| strong | 13365 | 92.3% | 9.6% | 26082 | 82.4% | 8.6% | 39447 | 85.8% | 9.0% |
+| possible | 13005 | 84.2% | 7.6% | 26340 | 71.6% | 6.9% | 39345 | 75.8% | 7.2% |
+| weak | 41763 | 42.9% | 7.2% | 98153 | 33.2% | 6.6% | 139916 | 36.1% | 6.8% |
+
+**Tax year 2025**
+
+| verdict | pro se n | win | avg cut | attorney n | win | avg cut | all n | win | avg cut |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| strong | 13365 | 92.3% | 9.6% | 26082 | 82.4% | 8.6% | 39447 | 85.8% | 9.0% |
+| possible | 13005 | 84.2% | 7.6% | 26340 | 71.6% | 6.9% | 39345 | 75.8% | 7.2% |
+| weak | 41763 | 42.9% | 7.2% | 98153 | 33.2% | 6.6% | 139916 | 36.1% | 6.8% |
+
+**By subject building AV/sf vs. comp median (all years)**
+
+| gap | pro se n | win | avg cut | attorney n | win | avg cut | all n | win | avg cut |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| <3 comps | 34 | 44.1% | 6.9% | 152 | 23.0% | 11.1% | 186 | 26.9% | 9.8% |
+| < -10% | 9744 | 21.6% | 8.8% | 24646 | 18.8% | 8.2% | 34390 | 19.6% | 8.4% |
+| -10..-5% | 10071 | 31.9% | 7.5% | 22227 | 23.2% | 7.0% | 32298 | 25.9% | 7.2% |
+| -5..0% | 17076 | 54.2% | 6.8% | 39297 | 41.6% | 6.2% | 56373 | 45.4% | 6.5% |
+| 0..5% | 16265 | 81.1% | 6.9% | 35330 | 68.0% | 6.2% | 51595 | 72.1% | 6.4% |
+| 5..10% | 7271 | 91.0% | 7.9% | 14288 | 80.9% | 7.3% | 21559 | 84.3% | 7.5% |
+| 10..20% | 4725 | 90.4% | 9.8% | 9073 | 79.2% | 9.2% | 13798 | 83.0% | 9.4% |
+| 20..30% | 1327 | 89.0% | 12.5% | 2569 | 76.2% | 11.7% | 3896 | 80.6% | 12.0% |
+| >= 30% | 1620 | 84.4% | 18.9% | 2993 | 68.6% | 15.8% | 4613 | 74.2% | 17.0% |
+
+**By the gap cut points the reports used until 2026-11-26 (all years)**
+
+| gap | pro se n | win | avg cut | attorney n | win | avg cut | all n | win | avg cut |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| <3 comps | 34 | 44.1% | 6.9% | 152 | 23.0% | 11.1% | 186 | 26.9% | 9.8% |
+| >= +5% | 14943 | 89.9% | 10.0% | 28923 | 78.7% | 9.1% | 43866 | 82.5% | 9.4% |
+| +1..+5% | 11430 | 86.2% | 6.9% | 23522 | 74.9% | 6.3% | 34952 | 78.6% | 6.5% |
+| in line (±1%) | 8994 | 67.2% | 6.7% | 21413 | 52.8% | 6.0% | 30407 | 57.0% | 6.2% |
+| < -1% | 32732 | 36.2% | 7.4% | 76565 | 27.8% | 6.9% | 109297 | 30.3% | 7.1% |
+
+**By the report's groups: gap from the median, then share of similar homes assessed lower (all years)**
+
+| group | pro se n | win | avg cut | attorney n | win | avg cut | all n | win | avg cut |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| <3 comps | 34 | 44.1% | 6.9% | 152 | 23.0% | 11.1% | 186 | 26.9% | 9.8% |
+| >= +1%, >= 3/4 lower | 13393 | 92.3% | 9.6% | 26204 | 82.3% | 8.6% | 39597 | 85.7% | 9.0% |
+| >= +1%, < 3/4 lower | 12980 | 84.2% | 7.6% | 26241 | 71.6% | 6.9% | 39221 | 75.8% | 7.2% |
+| in line (±1%) | 8994 | 67.2% | 6.7% | 21413 | 52.8% | 6.0% | 30407 | 57.0% | 6.2% |
+| < -1%, >= 1/4 lower | 14160 | 51.9% | 7.2% | 32652 | 40.3% | 6.7% | 46812 | 43.8% | 6.9% |
+| < -1%, < 1/4 lower | 18572 | 24.2% | 7.7% | 43913 | 18.5% | 7.3% | 62485 | 20.2% | 7.4% |
+
+**How well each score separates reductions from no change (AUC, 3+ comps)**
+
+Rank = the percentile among the comps, the gap breaking ties (docs/dev/2026-11-26-tune.md).
+
+| filer | n | AUC of the gap | AUC of the rank |
+|---|--:|--:|--:|
+| pro se | 68099 | 0.8065 | 0.8188 |
+| attorney | 150423 | 0.7650 | 0.7800 |
+| all | 218522 | 0.7765 | 0.7904 |

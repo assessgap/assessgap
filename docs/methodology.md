@@ -27,7 +27,7 @@ Classes 202–210, 234, 278 and 295 (single-family homes and townhomes). Condos 
 | Lower-assessed homes | The most similar homes (up to 6) whose building AV per sq ft is below the subject's. These are highlighted, and each gets a factual "differences from your home" line. |
 | Data checks | Building square footage far from similar neighbors, more bedrooms than rooms, zero full baths, a year built that is missing, before 1800 or after the report's tax year, a land rate more than 1% from the similar homes' median, and (since 2026-11-30) baths, a finished basement or central air recorded where most similar homes have less: shown as "Please verify" in [What the Assessor has on file](#what-the-assessor-has-on-file). |
 
-The weights, the number of homes kept and the tiers below were chosen on 2026-11-26 with an honest time split: rules were tuned on Board of Review appeals from tax years 2023 and 2024 only, and the chosen rule was then checked once on tax year 2025, which the search never saw. See [docs/dev/2026-11-26-tune.md](dev/2026-11-26-tune.md) and [Backtest](#backtest) below.
+The weights, the number of homes kept and the tiers below were chosen on 2026-11-26 with an honest time split: rules were tuned on Board of Review appeals from tax years 2023 and 2024 only, and the chosen rule was then checked once on tax year 2025, which the search never saw. A second search on 2026-12-02, with recent sales and other signals, found nothing that beat it on 2025. See [docs/dev/2026-11-26-tune.md](dev/2026-11-26-tune.md), [docs/dev/2026-12-02-tune2.md](dev/2026-12-02-tune2.md) and [Backtest](#backtest) below.
 
 ## The evidence grid
 For the subject and each similar home the report shows: address and PIN, distance, class, stories, construction (exterior wall), building sq ft, year built, bedrooms and baths, basement and finish, central air, fireplaces, garage, land sq ft, building AV, land AV, total AV and building AV per sq ft. Characteristics are the Assessor's published words, reworded plainly ("Formal Rec Room" → "finished"); a bare numeric code is never shown.
@@ -70,52 +70,57 @@ Each report quotes the backtest rate for its group. The gap comes first, because
 ## Backtest
 We run the method on in-scope Board of Review appeals that ended in a decrease or no change, using the certified value the Board started from (the value at the stage appealed), and compare with the actual outcome. Win = any reduction.
 
-**How the method was chosen (2026-11-26).** About 50 candidate rules (for example, distance and size weights, the number of homes kept, size and age bands, required matches, and how the subject is compared with the group) were scored on tax years 2023 and 2024 only (368,881 PIN-years). A rule had to do better in both years and across groups of townships. The chosen rule was then scored once on tax year 2025 (219,816 PIN-years), which the search never saw. All 2025 figures below are from that check.
+**How the method was chosen (2026-11-26).** About 50 candidate rules (for example, distance and size weights, the number of homes kept, size and age bands, required matches, and how the subject is compared with the group) were scored on tax years 2023 and 2024 only (368,881 PIN-years). A rule had to do better in both years and across groups of townships. The chosen rule was then scored once on tax year 2025 (219,816 PIN-years), which the search never saw.
 
-| Tax year 2025, self-filed (68,092 appeals with 3+ similar homes) | AUC |
-|---|--:|
-| Previous method: gap from the median, 20 homes, distance 1 per mile | 0.789 |
-| This method: rank among 30 homes, nearness weighted most | **0.817** |
+**Each year on its own records (since 2026-12-02).** Every figure below scores each tax year on that year's characteristic records (square footage, rooms and so on). Until 2026-12-02 every year was scored on today's (2026) records, which include corrections made after the appeals were decided. A retest that changed nothing else found that today's records made the method look slightly worse, not better ([docs/dev/2026-12-02-tune2.md](dev/2026-12-02-tune2.md)).
 
-The gain is +0.028 (95% interval +0.025 to +0.030, from resampling neighborhoods). For attorney filings it is 0.751 → 0.777. On the tuning years the gain was +0.031, so nearly all of it held on unseen data. AUC is the chance that a randomly chosen appeal that got a reduction ranked higher than one that didn't (0.5 = chance).
+| Tax year 2025 (appeals with 3+ similar homes) | AUC on 2025 records [95% interval] | On today's records, as published before |
+|---|--:|--:|
+| Self-filed (68,092 appeals) | **0.819** [0.813, 0.824] | 0.817 |
+| Attorney (150,400) | **0.780** [0.773, 0.786] | 0.777 |
 
-By the report's groups, tax year 2025 ([backtest-2025.txt](dev/tune-2026-11-26/backtest-2025.txt)):
+AUC is the chance that a randomly chosen appeal that got a reduction ranked higher than one that didn't (0.5 = chance). Intervals come from resampling neighborhoods ([holdout.md](dev/tune-2026-12-02/holdout/holdout.md)).
+
+Against the method used before 2026-11-26 (gap from the median, 20 homes, distance 1 per mile), both on today's records: self-filed 0.789 → 0.817, a gain of +0.028 (95% interval +0.025 to +0.030); attorney 0.751 → 0.777. On the tuning years that gain was +0.031, so nearly all of it held on unseen data ([2026-11-26 holdout](dev/tune-2026-11-26/holdout.md)). On the tuning years, each on its own records, the method scores 0.834 (self-filed, 112,030 appeals).
+
+By the report's groups, tax year 2025 ([backtest-2025.txt](dev/tune-2026-12-02/backtest-2025.txt)):
 
 | Building AV/sq ft vs similar homes | Self-filed: share of appeals | Got a reduction | Attorney: share | Got a reduction | Self-filed, 2023–24 |
 |---|--:|--:|--:|--:|--:|
-| at least 1% above the median, higher than at least ¾ of them | 19.7% | 92.2% | 17.4% | 82.1% | 93.0% |
-| at least 1% above the median, higher than fewer than ¾ | 19.0% | 84.2% | 17.5% | 71.5% | 82.5% |
-| within 1% of the median | 13.2% | 67.0% | 14.1% | 52.8% | 64.2% |
-| more than 1% below, higher than at least ¼ | 20.8% | 51.7% | 21.7% | 40.1% | 47.4% |
-| more than 1% below, higher than fewer than ¼ | 27.3% | 24.6% | 29.3% | 18.9% | 20.4% |
+| at least 1% above the median, higher than at least ¾ of them | 19.7% | 92.3% | 17.4% | 82.3% | 93.0% |
+| at least 1% above the median, higher than fewer than ¾ | 19.1% | 84.2% | 17.4% | 71.6% | 82.8% |
+| within 1% of the median | 13.2% | 67.2% | 14.2% | 52.8% | 64.5% |
+| more than 1% below, higher than at least ¼ | 20.8% | 51.9% | 21.7% | 40.3% | 47.5% |
+| more than 1% below, higher than fewer than ¼ | 27.3% | 24.2% | 29.2% | 18.5% | 19.5% |
 
-The 2023–24 column is the same rule on the tuning years ([backtest-2023-24.txt](dev/tune-2026-11-26/backtest-2023-24.txt)); 2025 ran a few points higher below the median. The evidence report is offered for 38.7% of 2025 self-filed appeals (36.8% with the previous method), and those in the top tier got a reduction 92.2% of the time (89.2% before).
+The 2023–24 column is the same rule on the tuning years, each on its own records ([backtest-2023-24.txt](dev/tune-2026-12-02/backtest-2023-24.txt)); 2025 ran a few points higher below the median. The evidence report is offered for 38.7% of 2025 self-filed appeals (36.8% with the previous method), and those in the top tier got a reduction 92.3% of the time (89.2% with the previous method).
 
 By the gap from the median, 2025, self-filed (the same comparison):
 
 | Building AV/sq ft vs similar homes' median | Self-filed n | Got a reduction | Avg cut |
 |---|--:|--:|--:|
-| below −10% | 9,897 | 22.4% | 8.8% |
-| −10% to −5% | 10,018 | 32.0% | 7.4% |
-| −5% to 0% | 16,989 | 54.1% | 6.9% |
-| 0% to 5% | 16,252 | 81.0% | 6.9% |
-| 5% to 10% | 7,259 | 91.0% | 7.9% |
-| 10% to 20% | 4,747 | 90.4% | 9.8% |
-| 20% to 30% | 1,320 | 88.3% | 12.6% |
-| 30% or more | 1,610 | 84.3% | 18.8% |
+| below −10% | 9,744 | 21.6% | 8.8% |
+| −10% to −5% | 10,071 | 31.9% | 7.5% |
+| −5% to 0% | 17,076 | 54.2% | 6.8% |
+| 0% to 5% | 16,265 | 81.1% | 6.9% |
+| 5% to 10% | 7,271 | 91.0% | 7.9% |
+| 10% to 20% | 4,725 | 90.4% | 9.8% |
+| 20% to 30% | 1,327 | 89.0% | 12.5% |
+| 30% or more | 1,620 | 84.4% | 18.9% |
 
 What it shows: homes assessed higher than most of their nearest similar homes got reductions far more often, in every year and for both kinds of filer. A bigger gap mostly means a bigger cut.
 
 Caveats:
 - These are outcomes for people who chose to appeal, who usually had a reason to. They are not a prediction for any one home.
-- Characteristics and locations are the latest on record, not those of the appeal year. A characteristic corrected after an appeal therefore shows up in the earlier years too, which likely raises every method's AUC a little, most in the oldest year.
+- Characteristics are the appeal year's records; locations are the latest on record. The county can still revise a year's record after the appeal, and we can't see when it did. The please-verify lifts below were measured on today's records.
+- For 18 of the 2025 appeals (all reductions, 6 self-filed), the county's published 2025 "certified" value already equals the Board's result. Leaving them out changes every AUC above by less than 0.0001.
 - A Board decrease can come from reasons other than uniformity (vacancy, sales, errors); we don't split by reason.
 - Reports mostly use mailed 2026 values; the backtest used certified values.
 - The previous method's distance weight was chosen on 2024–2025 data, so in the 2025 check it had a small head start.
 
 The website's [/methodology](https://assessgap.com/methodology) page shows these results, and the measured lift of each please-verify check ([2023–24](dev/onfile-2026-11-30/tune-2023-24.md), [2025](dev/onfile-2026-11-30/holdout-2025.md)), from `internal/web/methodology.json`. That file is generated from the committed outputs by `go run ./tools/methodfigs`, and a test fails if it goes stale.
 
-Reproduce with `go run ./cmd/assessgap backtest -years 2025` against a full database (`-tsv` writes one line per appeal). The comparison with the previous method, with its confidence intervals, is `go run ./tools/tune prep` and then `go run ./tools/tune holdout -out <empty dir>` (see the dev log).
+Reproduce with `go run ./cmd/assessgap backtest -years 2025` against a full database built since 2026-12-02 (`-tsv` writes one line per appeal; `-records latest` scores on today's records, as before). It needs the build's `res_char_year` table, which keeps every year's records from 2023. The intervals come from `docs/dev/tune-2026-12-02/holdout.sh` (see the dev log).
 
 ## Exemptions on your tax bills
 Every report, for any residential PIN (condos and other properties we can't compare included), has a section on the homeowner exemption. It doesn't depend on the comparison.

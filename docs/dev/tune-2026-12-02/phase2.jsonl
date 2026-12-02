@@ -1,0 +1,10 @@
+# Phase 2: combinations of what helped in phase 1 (first10 +0.0017, age 0.5 +0.0007, hard ½ mile +0.0004), sizes of the sold-first set, and reassessment-year rules. 2025 records; Δ vs the shipped rule on 2025 records.
+{"name":"sold_first5","base":"1126","records":2025,"stat":"pctile_gap","sold":"first5"}
+{"name":"sold_first15","base":"1126","records":2025,"stat":"pctile_gap","sold":"first15"}
+{"name":"age0.25","base":"1126","records":2025,"stat":"pctile_gap","params":{"WAge":0.25}}
+{"name":"first10_age0.5","base":"1126","records":2025,"stat":"pctile_gap","sold":"first10","params":{"WAge":0.5}}
+{"name":"age0.5_maxmiles0.5","base":"1126","records":2025,"stat":"pctile_gap","params":{"WAge":0.5,"MaxMiles":0.5}}
+{"name":"first10_age0.5_maxmiles0.5","base":"1126","records":2025,"stat":"pctile_gap","sold":"first10","params":{"WAge":0.5,"MaxMiles":0.5}}
+{"name":"reassess_age0.5","base":"1126","records":2025,"stat":"pctile_gap","reassess":{"WAge":0.5}}
+{"name":"reassess_k20","base":"1126","records":2025,"stat":"pctile_gap","reassess":{"MaxComps":20}}
+{"name":"reassess_miles8","base":"1126","records":2025,"stat":"pctile_gap","reassess":{"WMiles":8}}

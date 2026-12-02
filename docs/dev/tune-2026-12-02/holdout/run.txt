@@ -1,0 +1,6 @@
+mode: real, held-out year: 2025
+commit: 9548a67164c3b2ccc28a0cdbcfe7d80efddf76c4
+uncommitted changes: 0 files
+started: 2026-12-02T05:14:13Z
+dca309cbc7345aa5d895cdf98239fb4e3cd8fdc592c6e00e6f40d9539c410fcc  finalists.json
+finished: 2026-12-02T05:40:47Z

@@ -82,42 +82,71 @@ func loadAppeals(ctx context.Context, db *sql.DB, years []string) ([]appeal, err
 	return appeals, rows.Err()
 }
 
-func evalBacktest(ctx context.Context, w io.Writer, logf func(string, ...any), db *sql.DB, e *comps.Engine, yearList string, perAppeal io.Writer) error {
+func evalBacktest(ctx context.Context, w io.Writer, logf func(string, ...any), db *sql.DB, engines backtestEngines, yearList string, perAppeal io.Writer) error {
 	ys := strings.Split(yearList, ",")
+	byRecords := map[int][]int{} // record year (0: latest) → tax years
+	var recordOrder []int
 	for _, y := range ys {
-		if _, err := strconv.Atoi(y); err != nil {
+		yr, err := strconv.Atoi(y)
+		if err != nil {
 			return &exitError{2, fmt.Sprintf("-years: %q is not a year", y)}
 		}
+		ry := engines.recordYear(yr)
+		if byRecords[ry] == nil {
+			recordOrder = append(recordOrder, ry)
+		}
+		byRecords[ry] = append(byRecords[ry], yr)
 	}
 	appeals, err := loadAppeals(ctx, db, ys)
 	if err != nil {
 		return err
 	}
 	fmt.Fprintf(w, "in-scope BOR appeals (PIN-years) %s: %d\n", yearList, len(appeals))
+	for _, ry := range recordOrder {
+		if ry == 0 {
+			fmt.Fprintf(w, "characteristics: the latest records (res_char) for tax years %s\n", joinInts(byRecords[ry]))
+		} else {
+			fmt.Fprintf(w, "characteristics: %d records for tax years %s\n", ry, joinInts(byRecords[ry]))
+		}
+	}
 
 	t := newBacktestTally()
 	if perAppeal != nil {
 		fmt.Fprintln(perAppeal, "pin\tyear\tpro_se\twon\tnum_comps\tgap\tverdict\tcomps_lower\tpercentile")
 	}
 	start := time.Now()
-	for i, a := range appeals {
-		if i > 0 && i%20000 == 0 {
-			logf("  %d/%d (%s)", i, len(appeals), time.Since(start).Round(time.Second))
-		}
-		r, err := e.Report(ctx, a.pin, a.year)
+	done := 0
+	for _, ry := range recordOrder {
+		e, closeEngine, err := engines.open(ry)
 		if err != nil {
-			t.reportErrors++
-			continue
+			return err
 		}
-		if r.Unsupported != "" {
-			t.skipped[firstSentence(r.Unsupported)]++
-			continue
+		for _, a := range appeals {
+			if engines.recordYear(a.year) != ry {
+				continue
+			}
+			if done > 0 && done%20000 == 0 {
+				logf("  %d/%d (%s)", done, len(appeals), time.Since(start).Round(time.Second))
+			}
+			done++
+			r, err := e.Report(ctx, a.pin, a.year)
+			if err != nil {
+				t.reportErrors++
+				continue
+			}
+			if r.Unsupported != "" {
+				t.skipped[firstSentence(r.Unsupported)]++
+				continue
+			}
+			t.add(a, r)
+			if perAppeal != nil {
+				st := r.Stats
+				fmt.Fprintf(perAppeal, "%s\t%d\t%t\t%t\t%d\t%.4f\t%s\t%d\t%.1f\n", a.pin, a.year, a.pro, a.won, st.NumComps, st.PctAboveMedian, r.Verdict,
+					st.CompsLower, st.SubjectPercentile)
+			}
 		}
-		t.add(a, r)
-		if perAppeal != nil {
-			st := r.Stats
-			fmt.Fprintf(perAppeal, "%s\t%d\t%t\t%t\t%d\t%.4f\t%s\t%d\t%.1f\n", a.pin, a.year, a.pro, a.won, st.NumComps, st.PctAboveMedian, r.Verdict,
-				st.CompsLower, st.SubjectPercentile)
+		if err := closeEngine(); err != nil {
+			return err
 		}
 	}
 	fmt.Fprintf(w, "scored in %s; errors %d; skipped (unsupported) %d\n",
@@ -239,6 +268,14 @@ func printOutcomeHeader(w io.Writer, first string) {
 func printOutcomeRow(w io.Writer, label string, pro, att outcome) {
 	all := outcome{n: pro.n + att.n, wins: pro.wins + att.wins, cutSum: pro.cutSum + att.cutSum}
 	fmt.Fprintf(w, "| %s | %s | %s | %s |\n", label, pro, att, all)
+}
+
+func joinInts(xs []int) string {
+	s := make([]string, len(xs))
+	for i, x := range xs {
+		s[i] = strconv.Itoa(x)
+	}
+	return strings.Join(s, ", ")
 }
 
 func deref(o *outcome) outcome {
