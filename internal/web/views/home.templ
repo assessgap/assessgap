@@ -16,11 +16,11 @@ templ Home(s Site) {
 						{ " " }
 						@gapWord("higher")
 						{ " " }
-						than similar homes nearby?
+						per square foot than similar homes nearby?
 					</h1>
 					<p class="mt-5 text-slate-700 text-pretty sm:text-lg">
-						Look up your home to see how its assessment per square foot compares with similar homes in your
-						neighborhood, using the county's own data.
+						We compare your building's assessed value per square foot with similar homes in your neighborhood, using the county's own data.
+						Land isn't part of it: the Assessor values land at one rate for the whole neighborhood.
 					</p>
 					<div class="mt-7 text-left">
 						@SearchBox("", true)
@@ -34,7 +34,7 @@ templ Home(s Site) {
 		</section>
 		<section class="mx-auto max-w-5xl px-5 py-12 sm:py-16" aria-label="Board of Review facts">
 			<div class="grid overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200 sm:grid-cols-3 divide-y divide-stone-200 sm:divide-x sm:divide-y-0">
-				@stat(s.WinRate(), "of homeowners who appealed on their own at the Board of Review got a reduction", s.Years())
+				@stat(s.WinRate(), "of homeowners who appealed on their own at the Board of Review got a reduction in assessed value, of any size", "Board of Review decisions on houses, not condos, "+s.Years()+", from Cook County's open data")
 				@stat(s.AppealsShort(), "homeowner appeals in our data, filed without a lawyer", "Board of Review, "+s.Years())
 				@stat("Free", "to file at the Board of Review. No lawyer needed.", "")
 			</div>
@@ -59,6 +59,28 @@ templ Home(s Site) {
 					<a href="/how-it-works" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">How the comparison works →</a>
 					<a href="/how-it-works#faq" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">Common questions →</a>
 				</p>
+			</div>
+		</section>
+		<section class="mx-auto max-w-5xl px-5 py-12 sm:py-16" aria-labelledby="questions">
+			<h2 id="questions" class="sr-only">Two common questions</h2>
+			<div class="grid gap-10 sm:grid-cols-2">
+				<div>
+					<h3 class="font-display text-lg font-semibold text-ink">Why not use Cook Viewer, or let the Board pick comparables?</h3>
+					<p class="mt-2 text-slate-600">
+						Cook Viewer and the Assessor's site show one home at a time. The Board's analysts do pick their own comparables, but you don't
+						see them before you decide to file. We find the similar homes and show you which ones are assessed lower. You see them before
+						you file, and you can bring them with you.
+					</p>
+				</div>
+				<div>
+					<h3 class="font-display text-lg font-semibold text-ink">Why is it free?</h3>
+					<p class="mt-2 text-slate-600">
+						The county's data is public, and a tool built on public data should be free and open source too. It's a side project by
+						one developer: the site costs little to run, and building it is a good way to learn. There's no fee, no ads and no cut of
+						any reduction, and we don't sell your data.
+						<a href="/about" class="font-medium text-ink underline underline-offset-4">About AssessGap</a>
+					</p>
+				</div>
 			</div>
 		</section>
 	}
