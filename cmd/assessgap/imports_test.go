@@ -57,7 +57,7 @@ var allowedImports = map[string][]string{
 	"tools/ogimage":    nil,
 	"tools/prcheck":    nil,
 	"tools/prloc":      nil,
-	"tools/tune":       {"internal/comps", "internal/store"},
+	"tools/tune":       {"internal/comps", "internal/ingest", "internal/store"}, // ingest: build.sql's res_char, rerun on 2025 records
 }
 
 // TestImports fails when a package imports one of this module's packages that

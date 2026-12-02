@@ -1,0 +1,20 @@
+# Phase 1: one change at a time on the shipped rule (rule1126, rank), 2025 records. Δ vs the shipped rule on 2025 records.
+{"name":"miles2","base":"1126","records":2025,"stat":"pctile_gap","params":{"WMiles":2}}
+{"name":"miles8","base":"1126","records":2025,"stat":"pctile_gap","params":{"WMiles":8}}
+{"name":"sf0.5","base":"1126","records":2025,"stat":"pctile_gap","params":{"WSF":0.5}}
+{"name":"sf2","base":"1126","records":2025,"stat":"pctile_gap","params":{"WSF":2}}
+{"name":"k20","base":"1126","records":2025,"stat":"pctile_gap","params":{"MaxComps":20}}
+{"name":"k40","base":"1126","records":2025,"stat":"pctile_gap","params":{"MaxComps":40}}
+{"name":"age0.5","base":"1126","records":2025,"stat":"pctile_gap","params":{"WAge":0.5}}
+{"name":"age2","base":"1126","records":2025,"stat":"pctile_gap","params":{"WAge":2}}
+{"name":"bath0","base":"1126","records":2025,"stat":"pctile_gap","params":{"WBath":0}}
+{"name":"land0","base":"1126","records":2025,"stat":"pctile_gap","params":{"WLand":0}}
+{"name":"wall0","base":"1126","records":2025,"stat":"pctile_gap","params":{"WExtWall":0}}
+{"name":"type0","base":"1126","records":2025,"stat":"pctile_gap","params":{"WTypeResd":0}}
+{"name":"class0","base":"1126","records":2025,"stat":"pctile_gap","params":{"WClass":0}}
+{"name":"maxmiles0.5","base":"1126","records":2025,"stat":"pctile_gap","params":{"MaxMiles":0.5}}
+{"name":"cap0.5","base":"1126","records":2025,"stat":"pctile_gap","params":{"CapMiles":0.5}}
+{"name":"sftol0.2","base":"1126","records":2025,"stat":"pctile_gap","sf_tols":[0.2,0.2,0.35,0.5]}
+{"name":"sold_only","base":"1126","records":2025,"stat":"pctile_gap","sold":"only"}
+{"name":"sold_first10","base":"1126","records":2025,"stat":"pctile_gap","sold":"first10"}
+{"name":"sold_weight2","base":"1126","records":2025,"stat":"pctile_gap","sold":"weight2"}

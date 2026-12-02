@@ -24,15 +24,17 @@ import (
 type Sources struct {
 	HoldoutBacktest string `json:"holdout_backtest"` // assessgap backtest -years 2025
 	TuningBacktest  string `json:"tuning_backtest"`  // assessgap backtest -years 2023,2024
-	HoldoutAUC      string `json:"holdout_auc"`      // tools/tune holdout
+	HoldoutAUC      string `json:"holdout_auc"`      // tools/tune holdout: today's rule on the holdout year's records and on today's
+	PreviousAUC     string `json:"previous_auc"`     // tools/tune holdout of 2026-11-26: today's rule against the one before
 	FlagsTuning     string `json:"flags_tuning"`     // tools/tune onfile
 	FlagsHoldout    string `json:"flags_holdout"`    // tools/tune onfile -holdout
 }
 
 var sources = Sources{
-	HoldoutBacktest: "docs/dev/tune-2026-11-26/backtest-2025.txt",
-	TuningBacktest:  "docs/dev/tune-2026-11-26/backtest-2023-24.txt",
-	HoldoutAUC:      "docs/dev/tune-2026-11-26/holdout.md",
+	HoldoutBacktest: "docs/dev/tune-2026-12-02/backtest-2025.txt",
+	TuningBacktest:  "docs/dev/tune-2026-12-02/backtest-2023-24.txt",
+	HoldoutAUC:      "docs/dev/tune-2026-12-02/holdout/holdout.md",
+	PreviousAUC:     "docs/dev/tune-2026-11-26/holdout.md",
 	FlagsTuning:     "docs/dev/onfile-2026-11-30/tune-2023-24.md",
 	FlagsHoldout:    "docs/dev/onfile-2026-11-30/holdout-2025.md",
 }
@@ -89,13 +91,19 @@ type Figures struct {
 	Flags       []Flag     `json:"flags"`
 }
 
-// AUC is one filer type's AUC: the holdout year for the method used before
-// 2026-11-26 and the current one, with the 95% interval of the gain, and the
-// current one on the tuning years.
+// AUC is one filer type's AUC for today's rule. Rank is the holdout year
+// scored on that year's characteristic records, with its 95% interval: the
+// figure the site states. Latest is the same appeals scored on today's
+// records, as published before 2026-12-02. Previous and the gain's interval
+// are the 2026-11-26 comparison with the method used before (on today's
+// records). TuningRank is the tuning years, each on its own records.
 type AUC struct {
 	Filer      string  `json:"filer"` // "pro se" or "attorney"
 	N          int     `json:"n"`
 	Rank       float64 `json:"rank"`
+	RankLow    float64 `json:"rank_ci_low"`
+	RankHigh   float64 `json:"rank_ci_high"`
+	Latest     float64 `json:"latest_records"`
 	Previous   float64 `json:"previous"`
 	GainLow    float64 `json:"gain_ci_low"`
 	GainHigh   float64 `json:"gain_ci_high"`
@@ -178,6 +186,8 @@ func load(root string, src Sources) (Figures, error) {
 	fail(src.TuningBacktest, err)
 	auc, err := read(src.HoldoutAUC)
 	fail(src.HoldoutAUC, err)
+	prev, err := read(src.PreviousAUC)
+	fail(src.PreviousAUC, err)
 	ft, err := read(src.FlagsTuning)
 	fail(src.FlagsTuning, err)
 	fh, err := read(src.FlagsHoldout)
@@ -201,8 +211,8 @@ func load(root string, src Sources) (Figures, error) {
 	fail(src.HoldoutBacktest+", "+src.TuningBacktest, err)
 	f.Offered, err = offered(hold, f.HoldoutYear)
 	fail(src.HoldoutBacktest, err)
-	f.AUC, err = aucs(hold, tune, auc)
-	fail(src.HoldoutAUC, err)
+	f.AUC, err = aucs(hold, tune, auc, prev)
+	fail(src.HoldoutAUC+", "+src.PreviousAUC, err)
 
 	var tr, hr map[string]FlagResult
 	f.FlagBase[0], tr, err = flagTable(ft)
@@ -400,10 +410,18 @@ func offered(hold string, year int) (Offered, error) {
 	return o, nil
 }
 
-// aucs reads the rank AUC from both backtests, and the previous method and
-// the gain's interval from the holdout comparison, which must agree with the
-// backtest on the current method's AUC.
-func aucs(hold, tune, holdout string) ([]AUC, error) {
+// The holdout comparison's rows for today's rule (docs/dev/tune-2026-12-02).
+const (
+	rowYearRecords   = "shipped rule, 2025 records (honest baseline)"
+	rowLatestRecords = "shipped rule, 2026 records (as in 2026-11-26)"
+)
+
+// aucs reads the rank AUC from both backtests and the holdout comparison,
+// which must agree: the backtest on the holdout year's records gives the same
+// AUC as the comparison's row for those records, and the comparison's row for
+// today's records is the AUC 2026-11-26 measured for the rule it chose.
+// That run's comparison gives the previous method and the gain's interval.
+func aucs(hold, tune, holdout, previous string) ([]AUC, error) {
 	const aucHeading = "**How well each score separates"
 	h, err := table(hold, aucHeading)
 	if err != nil {
@@ -416,27 +434,50 @@ func aucs(hold, tune, holdout string) ([]AUC, error) {
 	var out []AUC
 	for _, filer := range []string{"pro se", "attorney"} {
 		a := AUC{Filer: filer}
-		var tuningN int
+		var backtest float64
+		var backtestN int
 		for _, r := range h {
 			if r[0] == filer {
-				if err := cells(r, "-d-f", &a.N, &a.Rank); err != nil {
+				if err := cells(r, "-d-f", &backtestN, &backtest); err != nil {
 					return nil, err
 				}
 			}
 		}
 		for _, r := range t {
 			if r[0] == filer {
-				if err := cells(r, "-d-f", &tuningN, &a.TuningRank); err != nil {
+				if err := cells(r, "-d-f", &a.TuningN, &a.TuningRank); err != nil {
 					return nil, err
 				}
 			}
 		}
-		a.TuningN = tuningN
-		rows, err := table(holdout, "**AUC, "+filer+" (n ")
+		heading := "## AUC, " + filer + " (n "
+		rows, err := table(holdout, heading)
 		if err != nil {
 			return nil, err
 		}
-		var f1 float64
+		if a.N, err = headingN(holdout, heading); err != nil {
+			return nil, err
+		}
+		for _, r := range rows {
+			switch r[0] {
+			case rowYearRecords:
+				if err := cells(r, "--f", &a.Rank); err != nil {
+					return nil, err
+				}
+				if a.RankLow, a.RankHigh, err = interval(r[3]); err != nil {
+					return nil, err
+				}
+			case rowLatestRecords:
+				if err := cells(r, "--f", &a.Latest); err != nil {
+					return nil, err
+				}
+			}
+		}
+		rows, err = table(previous, "**AUC, "+filer+" (n ")
+		if err != nil {
+			return nil, err
+		}
+		var chosen float64
 		for _, r := range rows {
 			switch {
 			case r[0] == "current":
@@ -444,30 +485,49 @@ func aucs(hold, tune, holdout string) ([]AUC, error) {
 					return nil, err
 				}
 			case strings.HasPrefix(r[0], "F1_"):
-				if err := cells(r, "-f", &f1); err != nil {
+				if err := cells(r, "-f", &chosen); err != nil {
 					return nil, err
 				}
-				lo, hi, ok := strings.Cut(r[4], " – ")
-				if !ok {
-					return nil, fmt.Errorf("interval %q", r[4])
-				}
-				if a.GainLow, err = strconv.ParseFloat(lo, 64); err != nil {
-					return nil, err
-				}
-				if a.GainHigh, err = strconv.ParseFloat(hi, 64); err != nil {
+				if a.GainLow, a.GainHigh, err = interval(r[4]); err != nil {
 					return nil, err
 				}
 			}
 		}
 		switch {
-		case a.N == 0 || a.TuningN == 0 || a.Previous == 0:
+		case a.N == 0 || a.Rank == 0 || a.Latest == 0 || a.TuningN == 0 || a.Previous == 0 || chosen == 0 || backtestN == 0:
 			return nil, fmt.Errorf("%s: AUC rows missing", filer)
-		case f1 != a.Rank:
-			return nil, fmt.Errorf("%s: the holdout's chosen rule has AUC %.4f, the backtest %.4f", filer, f1, a.Rank)
+		case backtest != a.Rank:
+			return nil, fmt.Errorf("%s: the holdout comparison has AUC %.4f on the year's records, the backtest %.4f", filer, a.Rank, backtest)
+		case chosen != a.Latest:
+			return nil, fmt.Errorf("%s: 2026-11-26 measured %.4f for today's rule, the holdout comparison %.4f on today's records", filer, chosen, a.Latest)
 		}
 		out = append(out, a)
 	}
 	return out, nil
+}
+
+// interval reads a cell like "0.8134 – 0.8243".
+func interval(c string) (float64, float64, error) {
+	lo, hi, ok := strings.Cut(c, " – ")
+	if !ok {
+		return 0, 0, fmt.Errorf("interval %q", c)
+	}
+	l, err := strconv.ParseFloat(lo, 64)
+	if err != nil {
+		return 0, 0, err
+	}
+	h, err := strconv.ParseFloat(hi, 64)
+	return l, h, err
+}
+
+// headingN reads n from a heading line like "## AUC, pro se (n 68092)".
+func headingN(s, heading string) (int, error) {
+	for _, l := range strings.Split(s, "\n") {
+		if rest, ok := strings.CutPrefix(l, heading); ok {
+			return strconv.Atoi(strings.TrimSuffix(rest, ")"))
+		}
+	}
+	return 0, fmt.Errorf("heading %q not found", heading)
 }
 
 // flagTable reads the self-filed table of a flag backtest: the base rate and

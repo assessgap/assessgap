@@ -1,0 +1,6 @@
+time_utc	commit	exit	event
+2026-12-02T05:12:01Z	366451fc0b1ceeb22f9dca90dd00085c7b278d8f	2	run 1 (frozen commit): stopped by holdout.sh's empty-<outdir> check, because the launcher's log was already in <outdir>; nothing built, opened or scored, no AUC printed (holdout/first-run-holdout.log, local path redacted)
+2026-12-02T05:14:13Z	9548a67164c3b2ccc28a0cdbcfe7d80efddf76c4	0	run 2, the last: 9548a67 changes only holdout.sh (the directory check and the tool log's name); tools/tune, finalists.json, metrics and gate as at 366451f; finished 05:40:47Z (holdout/)
+2026-12-02T05:18:38Z	9548a67164c3b2ccc28a0cdbcfe7d80efddf76c4	-	F1_first10_age0.25_miles2: opened 2025 holdout
+2026-12-02T05:18:38Z	9548a67164c3b2ccc28a0cdbcfe7d80efddf76c4	-	F2_groups_landflag_first10_age0.5_miles2: opened 2025 holdout
+2026-12-02T05:18:38Z	9548a67164c3b2ccc28a0cdbcfe7d80efddf76c4	-	F3_logistic_rank_all_sales_district: opened 2025 holdout

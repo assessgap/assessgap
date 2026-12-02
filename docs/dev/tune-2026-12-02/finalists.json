@@ -1,0 +1,20 @@
+[
+  {
+    "name": "F1_first10_age0.25_miles2",
+    "type": "a",
+    "why": "Plan rule F1: the robust comparison rule with the highest pooled 2023-24 pro se AUC (trials.tsv id 58: 0.8359, +0.0034 vs the shipped rule on 2025 records; +0.0043 in 2023, +0.0024 in 2024; 5/5 township groups; attorney +0.0026). Up to 10 similar homes that sold in the three years before the lien date come first, then the nearest others; age weight 0.25; 2 per mile.",
+    "trial": {"name": "first10_age0.25_miles2", "base": "1126", "records": 2025, "stat": "pctile_gap", "sold": "first10", "params": {"WAge": 0.25, "WMiles": 2}}
+  },
+  {
+    "name": "F2_groups_landflag_first10_age0.5_miles2",
+    "type": "b",
+    "why": "Plan rule F2: the robust grouping with the highest pooled 2023-24 pro se AUC (trials.tsv id 60: 0.8391, +0.0065; +0.0080 in 2023, +0.0049 in 2024; 5/5 township groups; attorney +0.0055). The report's five groups, each split by whether the report flags the land assessment, ordered by 2023-24 rates; comps as in first10_age0.5_miles2.",
+    "trial": {"name": "groups_landflag_first10_age0.5_miles2", "base": "1126", "records": 2025, "stat": "pctile_gap", "groups": "landflag", "sold": "first10", "params": {"WAge": 0.5, "WMiles": 2}}
+  },
+  {
+    "name": "F3_logistic_rank_all_sales_district",
+    "type": "measurement",
+    "why": "Plan rule F3, measurement only, never shipped or chosen: the logistic model with the highest cross-validated AUC (trials.tsv id 18, signal model rank+all+sales+district: CV 0.8428, +0.0075 over the rank model; 5/5 folds; 2023 to 2024 +0.0067). Fitted on all 2023-24 pro se appeals, applied unchanged.",
+    "model": "rank+all+sales+district"
+  }
+]

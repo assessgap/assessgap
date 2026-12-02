@@ -35,6 +35,7 @@ type methodFigures struct {
 		HoldoutBacktest string `json:"holdout_backtest"`
 		TuningBacktest  string `json:"tuning_backtest"`
 		HoldoutAUC      string `json:"holdout_auc"`
+		PreviousAUC     string `json:"previous_auc"`
 		FlagsTuning     string `json:"flags_tuning"`
 		FlagsHoldout    string `json:"flags_holdout"`
 	} `json:"sources"`
@@ -46,6 +47,9 @@ type methodFigures struct {
 		Filer      string  `json:"filer"`
 		N          int     `json:"n"`
 		Rank       float64 `json:"rank"`
+		RankLow    float64 `json:"rank_ci_low"`
+		RankHigh   float64 `json:"rank_ci_high"`
+		Latest     float64 `json:"latest_records"`
 		Previous   float64 `json:"previous"`
 		GainLow    float64 `json:"gain_ci_low"`
 		GainHigh   float64 `json:"gain_ci_high"`
@@ -156,7 +160,8 @@ func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Met
 	for _, a := range f.AUC {
 		v := views.MethodAUC{
 			N: format.Num(float64(a.N)), Rank: fmt.Sprintf("%.3f", a.Rank), Per100: fmt.Sprintf("%.0f", 100*a.Rank),
-			Previous: fmt.Sprintf("%.3f", a.Previous), Gain: fmt.Sprintf("%+.3f", a.Rank-a.Previous),
+			RankLow: fmt.Sprintf("%.3f", a.RankLow), RankHigh: fmt.Sprintf("%.3f", a.RankHigh), Latest: fmt.Sprintf("%.3f", a.Latest),
+			Previous: fmt.Sprintf("%.3f", a.Previous), Gain: fmt.Sprintf("%+.3f", a.Latest-a.Previous),
 			GainLow: fmt.Sprintf("%+.3f", a.GainLow), GainHigh: fmt.Sprintf("%+.3f", a.GainHigh),
 			TuningN: format.Num(float64(a.TuningN)), TuningRank: fmt.Sprintf("%.3f", a.TuningRank),
 		}
@@ -244,7 +249,8 @@ func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Met
 	m.Sources = []views.MethodSource{
 		{Path: s.HoldoutBacktest, What: fmt.Sprintf("Tax year %d: reduction rates by group, AUC, how often the evidence report is offered", f.HoldoutYear)},
 		{Path: s.TuningBacktest, What: "Tax years " + m.TuningYears + " (the tuning years): the same tables"},
-		{Path: s.HoldoutAUC, What: fmt.Sprintf("Tax year %d: the current method against the previous one, with intervals", f.HoldoutYear)},
+		{Path: s.HoldoutAUC, What: fmt.Sprintf("Tax year %d: the AUC on that year's building records and on today's, with intervals", f.HoldoutYear)},
+		{Path: s.PreviousAUC, What: fmt.Sprintf("Tax year %d: the current method against the previous one, on today's records", f.HoldoutYear)},
 		{Path: s.FlagsTuning, What: "Please-verify checks, tax years " + m.TuningYears},
 		{Path: s.FlagsHoldout, What: fmt.Sprintf("Please-verify checks, tax year %d", f.HoldoutYear)},
 	}

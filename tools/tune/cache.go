@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/gob"
+	"errors"
 	"fmt"
 	"log"
 	"math"
@@ -11,9 +12,9 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/store"
 )
 
 // Tuning years and the held-out year. The holdout's appeals and pools are
@@ -35,7 +36,10 @@ type Appeal struct {
 	Won  bool   // label: any Board reduction
 	Cut  float64
 
-	Subj int // index of the subject in its pool, -1 if a report would be unsupported
+	Subj   int // index of the subject in its pool (latest records), -1 if a report would be unsupported
+	Subj25 int // the same in the pool built from 2025 records
+
+	District string // Board of Review district (the parcel universe's, today's map)
 
 	// Context, all known before the Board decides tax year Year.
 	Mailed, Certified float64 // the Assessor's values for Year: the Board starts from Certified
@@ -50,12 +54,33 @@ type Appeal struct {
 type Dataset struct {
 	Years   []int
 	Appeals []Appeal
-	Pools   map[string][]comps.Home // key poolKey(nbhd, year)
+	Pools   map[string][]comps.Home // key poolKey(nbhd, year); latest characteristic records
+	Pools25 map[string][]comps.Home // the same pools from 2025 records
+	// Sales of homes in the pools, per tax year: arm's-length sales (the
+	// build's filters) dated on or after January 1 of Year-3 and before
+	// January 1 of Year, the lien date. Newest first.
+	Sales map[int]map[string][]SaleRec
+
+	levelsOnce sync.Once // saleLevels, computed on first use (not cached on disk)
+	levels     map[int]map[string]homeSale
+}
+
+// SaleRec is one recorded sale.
+type SaleRec struct {
+	Date  string // YYYY-MM-DD
+	Price float64
 }
 
 func poolKey(nbhd string, year int) string { return fmt.Sprintf("%s/%d", nbhd, year) }
 
-func (d *Dataset) pool(a Appeal) []comps.Home { return d.Pools[poolKey(a.Nbhd, a.Year)] }
+// pool returns the appeal's pool from the given records and the subject's
+// index in it (-1: unsupported).
+func (d *Dataset) pool(a Appeal, records int) ([]comps.Home, int) {
+	if records == records2025 {
+		return d.Pools25[poolKey(a.Nbhd, a.Year)], a.Subj25
+	}
+	return d.Pools[poolKey(a.Nbhd, a.Year)], a.Subj
+}
 
 // appealsSQL mirrors the backtest's (internal/cli/eval.go backtestSQL): one row
 // per PIN and tax year, any decrease is a win, pro se if any filing was.
@@ -98,15 +123,60 @@ GROUP BY a.nbhd`
 
 const triadSQL = `SELECT DISTINCT township_code, triad_code FROM raw_parcel_universe`
 
-func prep(ctx context.Context, dbPath, dir string) error {
-	db, err := store.OpenReadOnly(dbPath)
+const districtSQL = `SELECT pin, COALESCE(cook_board_of_review_district_num, '') FROM raw_parcel_universe`
+
+// salesWindowSQL reads the sales a tax year may use: dated on or after
+// January 1 of Y-3 and strictly before January 1 of Y, the lien date. It is
+// the only query in the tool that reads sales; nothing reads raw_sales.
+const salesWindowSQL = `
+SELECT pin, sale_date, price FROM sale
+WHERE sale_date >= ? AND sale_date < ?
+ORDER BY pin, sale_date DESC, price`
+
+// saleWindow is the first date a tax year may use and the first it may not.
+func saleWindow(y int) (from, until string) {
+	return fmt.Sprintf("%04d-01-01", y-3), fmt.Sprintf("%04d-01-01", y)
+}
+
+// prep writes the tuning cache (2023–2024) and the held-out year's cache.
+// holdoutYear is 2025, or a tuning year for a dry run of the holdout command.
+// A database without the held-out year's appeals (the blinded copy) gets no
+// holdout file, and that is not an error.
+func prep(ctx context.Context, dbPath, dir string, holdoutYear int) error {
+	for _, y := range tuneYears {
+		for _, h := range holdoutYears {
+			if y == h {
+				return fmt.Errorf("tuning years include the held-out year %d", h)
+			}
+		}
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	db, err := openRecords(ctx, dbPath, recordsLatest)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
-	e := comps.New(db)
-	e.CachePools = false
+	db25, err := openRecords(ctx, dbPath, records2025)
+	if err != nil {
+		return err
+	}
+	defer db25.Close()
+	e, e25 := comps.New(db), comps.New(db25)
+	e.CachePools, e25.CachePools = false, false
 
+	districts := map[string]string{}
+	if err := eachRow(ctx, db, districtSQL, nil, func(rows *sql.Rows) error {
+		var pin, dist string
+		if err := rows.Scan(&pin, &dist); err != nil {
+			return err
+		}
+		districts[pin] = dist
+		return nil
+	}); err != nil {
+		return err
+	}
 	triads := map[string]string{}
 	if err := eachRow(ctx, db, triadSQL, nil, func(rows *sql.Rows) error {
 		var t, c sql.NullString
@@ -122,8 +192,9 @@ func prep(ctx context.Context, dbPath, dir string) error {
 	for _, set := range []struct {
 		file  string
 		years []int
-	}{{"tune.gob", tuneYears}, {"holdout.gob", holdoutYears}} {
-		d := &Dataset{Years: set.years, Pools: map[string][]comps.Home{}}
+	}{{"tune.gob", tuneYears}, {"holdout.gob", []int{holdoutYear}}} {
+		d := &Dataset{Years: set.years, Pools: map[string][]comps.Home{}, Pools25: map[string][]comps.Home{},
+			Sales: map[int]map[string][]SaleRec{}}
 		for _, y := range set.years {
 			as, err := loadYear(ctx, db, y)
 			if err != nil {
@@ -131,32 +202,88 @@ func prep(ctx context.Context, dbPath, dir string) error {
 			}
 			for i := range as {
 				as[i].Triad = triads[as[i].Town]
+				as[i].District = districts[as[i].PIN]
 			}
 			d.Appeals = append(d.Appeals, as...)
+		}
+		path := filepath.Join(dir, set.file)
+		if len(d.Appeals) == 0 {
+			// The blinded database has no 2025 appeals: say so, write nothing.
+			log.Printf("%s: no appeals for %v in this database; not written", set.file, set.years)
+			if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+				return err
+			}
+			continue
 		}
 		// Pools: one query per neighborhood-year, through the engine's own loader.
 		for i := range d.Appeals {
 			a := &d.Appeals[i]
-			a.Subj = -1
+			a.Subj, a.Subj25 = -1, -1
 			if a.Nbhd == "" {
 				continue
 			}
 			k := poolKey(a.Nbhd, a.Year)
-			p, ok := d.Pools[k]
-			if !ok {
-				if p, err = e.Pool(ctx, a.Nbhd, a.Year); err != nil {
+			if _, ok := d.Pools[k]; !ok {
+				if d.Pools[k], err = e.Pool(ctx, a.Nbhd, a.Year); err != nil {
 					return err
 				}
-				d.Pools[k] = p
+				if d.Pools25[k], err = e25.Pool(ctx, a.Nbhd, a.Year); err != nil {
+					return err
+				}
 			}
-			a.Subj = subjectIndex(p, a.PIN)
+			a.Subj = subjectIndex(d.Pools[k], a.PIN)
+			a.Subj25 = subjectIndex(d.Pools25[k], a.PIN)
 		}
-		if err := save(filepath.Join(dir, set.file), d); err != nil {
+		nSales := 0
+		for _, y := range set.years {
+			if d.Sales[y], err = loadSales(ctx, db, d, y); err != nil {
+				return err
+			}
+			nSales += len(d.Sales[y])
+		}
+		if err := save(path, d); err != nil {
 			return err
 		}
-		log.Printf("%s: %d appeals, %d pools", set.file, len(d.Appeals), len(d.Pools))
+		log.Printf("%s: %d appeals, %d pools, %d pool homes with a sale in the window", set.file, len(d.Appeals), len(d.Pools), nSales)
 	}
 	return nil
+}
+
+// loadSales returns, for tax year y, the sales in its window of every home
+// in that year's pools (either records).
+func loadSales(ctx context.Context, db *sql.DB, d *Dataset, y int) (map[string][]SaleRec, error) {
+	inPool := map[string]bool{}
+	suffix := fmt.Sprintf("/%d", y)
+	for k, p := range d.Pools {
+		if !strings.HasSuffix(k, suffix) {
+			continue
+		}
+		for _, h := range p {
+			inPool[h.PIN] = true
+		}
+		for _, h := range d.Pools25[k] {
+			inPool[h.PIN] = true
+		}
+	}
+	from, until := saleWindow(y)
+	out := map[string][]SaleRec{}
+	err := eachRow(ctx, db, salesWindowSQL, []any{from, until}, func(rows *sql.Rows) error {
+		var pin string
+		var s SaleRec
+		if err := rows.Scan(&pin, &s.Date, &s.Price); err != nil {
+			return err
+		}
+		// The query bounds the dates; this repeats the check in Go so a
+		// malformed date can't let a later sale in through string order.
+		if len(s.Date) != 10 || s.Date < from || s.Date >= until {
+			return fmt.Errorf("sale %s on %q is outside %s..%s", pin, s.Date, from, until)
+		}
+		if inPool[pin] {
+			out[pin] = append(out[pin], s)
+		}
+		return nil
+	})
+	return out, err
 }
 
 // subjectIndex finds a supported subject in its pool. The pool holds every

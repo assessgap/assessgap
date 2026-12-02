@@ -112,16 +112,21 @@ templ MethodologyPage(s Site, m Methodology) {
 			<ul class="text-sm">
 				<li>
 					Self-filed, { strconv.Itoa(m.HoldoutYear) } ({ m.ProSe.N } appeals with { strconv.Itoa(m.MinComparable) }+ similar homes):
-					{ m.ProSe.Rank }, against { m.ProSe.Previous } with the method used before. The gain is { m.ProSe.Gain } (95% interval
-					{ m.ProSe.GainLow } to { m.ProSe.GainHigh }, resampling neighborhoods).
+					{ m.ProSe.Rank } (95% interval { m.ProSe.RankLow } to { m.ProSe.RankHigh }, resampling neighborhoods). Filed by an
+					attorney ({ m.Attorney.N } appeals): { m.Attorney.Rank } ({ m.Attorney.RankLow } to { m.Attorney.RankHigh }).
 				</li>
 				<li>
-					Filed by an attorney ({ m.Attorney.N } appeals): { m.Attorney.Rank }, against { m.Attorney.Previous } (gain
-					{ m.Attorney.Gain }, interval { m.Attorney.GainLow } to { m.Attorney.GainHigh }).
+					Each home is scored on its { strconv.Itoa(m.HoldoutYear) } building record. Until December 2026 we scored every year on
+					today's records and showed { m.ProSe.Latest } (self-filed) and { m.Attorney.Latest } (attorney).
 				</li>
 				<li>
-					On the tuning years, self-filed ({ m.ProSe.TuningN } appeals): { m.ProSe.TuningRank }. Most of the gain held on the year
-					the choice never saw.
+					Against the method used before November 2026, on today's records: { m.ProSe.Latest } against { m.ProSe.Previous }
+					self-filed, a gain of { m.ProSe.Gain } (95% interval { m.ProSe.GainLow } to { m.ProSe.GainHigh }); attorney
+					{ m.Attorney.Latest } against { m.Attorney.Previous } ({ m.Attorney.Gain }, interval { m.Attorney.GainLow } to
+					{ m.Attorney.GainHigh }).
+				</li>
+				<li>
+					On the tuning years, self-filed ({ m.ProSe.TuningN } appeals, each year on its own records): { m.ProSe.TuningRank }.
 				</li>
 			</ul>
 		</details>
@@ -231,9 +236,9 @@ templ MethodologyPage(s Site, m Methodology) {
 		<h2 id="limits">Limits</h2>
 		<ul>
 			<li>
-				Characteristics are the latest on record. The county publishes only recent building records, so every year's test uses
-				today's square footage, rooms and so on. A record corrected after an appeal shows the corrected value in earlier
-				years too, which probably makes every method look a little better than it was, most in the oldest year.
+				Each year's test uses that year's building records (square footage, rooms and so on). The county can still revise a
+				year's record later, so a correction made after an appeal may show up in it. The please-verify checks above were
+				measured on today's records.
 			</li>
 			<li>
 				The test used the certified values the Board started from. Reports mostly use the values
@@ -270,7 +275,8 @@ go run ./tools/tune onfile -holdout</code></pre>
 		<p>
 			The county keeps updating its records, so a fresh download can differ slightly from the committed results. How the rules were
 			chosen, every rule we tried and the ones that didn't work are in
-			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-26-tune.md") } rel="noopener">the tuning log</a> and
+			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-26-tune.md") } rel="noopener">the tuning log</a>,
+			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-12-02-tune2.md") } rel="noopener">the retest on each year's records</a> and
 			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-30-onfile.md") } rel="noopener">the please-verify log</a>.
 		</p>
 		<p class="flex flex-wrap gap-x-6 pt-4">
