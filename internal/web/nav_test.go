@@ -134,8 +134,8 @@ func TestInPageAnchors(t *testing.T) {
 		path  string
 		wants []string // anchors that must be linked from this page
 	}{
-		{"/check/13331030130000", []string{"summary", "numbers", "lower", "appeals", "options", "homes"}}, // evidence to list
-		{"/check/13331020180000", []string{"summary", "numbers", "appeals", "options", "homes"}},          // lowest tier
+		{"/check/13331030130000", []string{"numbers", "lower", "appeals", "options", "homes"}}, // evidence to list
+		{"/check/13331020180000", []string{"numbers", "appeals", "options", "homes"}},          // lowest tier
 		{"/how-it-works", []string{"compare", "tested", "dont", "faq"}},
 		{"/methodology", []string{"compare", "similar", "accuracy", "checks", "limits", "reproduce"}},
 		{"/townships", nil},

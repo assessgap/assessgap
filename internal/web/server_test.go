@@ -112,11 +112,12 @@ func TestReportPageOffersPDF(t *testing.T) {
 }
 
 // TestSecurityHeaders checks the headers every response carries, and that
-// only a dev server asks search engines not to index it.
+// search engines are asked not to index a dev server or, in production, a
+// report or its PDF (they name the home and its neighbors).
 func TestSecurityHeaders(t *testing.T) {
 	for _, dev := range []bool{false, true} {
 		_, ts := newSite(t, dev)
-		for _, path := range []string{"/", "/check/13331030130000", "/nope"} {
+		for _, path := range []string{"/", "/check/13331030130000", "/check/13331030130000/report.pdf", "/nope"} {
 			_, h, _ := get(t, ts.URL+path)
 			want := map[string]string{
 				"Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; " +
@@ -124,16 +125,18 @@ func TestSecurityHeaders(t *testing.T) {
 				"X-Content-Type-Options": "nosniff",
 				"Referrer-Policy":        "strict-origin-when-cross-origin",
 			}
-			if dev {
+			switch {
+			case dev:
 				want["X-Robots-Tag"] = "noindex, nofollow"
+			case strings.HasPrefix(path, "/check/"):
+				want["X-Robots-Tag"] = "noindex"
+			default:
+				want["X-Robots-Tag"] = ""
 			}
 			for k, v := range want {
 				if h.Get(k) != v {
 					t.Errorf("dev=%v %s: %s = %q, want %q", dev, path, k, h.Get(k), v)
 				}
-			}
-			if !dev && h.Get("X-Robots-Tag") != "" {
-				t.Errorf("production %s: X-Robots-Tag %q", path, h.Get("X-Robots-Tag"))
 			}
 		}
 	}
@@ -254,18 +257,22 @@ func TestNotifyRepeat(t *testing.T) {
 	}
 }
 
-// TestNotifySecondTownship: a second township page with the same email stores
-// nothing (the key is email and PIN, and township pages send no PIN), so the
-// reply must not confirm a signup that didn't happen.
+// TestNotifySecondTownship: the same email can sign up from two township
+// pages (they send no PIN), and repeating one township stores nothing and
+// says so.
 func TestNotifySecondTownship(t *testing.T) {
 	site, ts := newSite(t, false)
 	postNotify(t, ts, url.Values{"email": {"gu@example.com"}, "township": {"worth"}}, nil)
 	_, body := postNotify(t, ts, url.Values{"email": {"gu@example.com"}, "township": {"lake"}}, nil)
-	var stored string
-	if err := site.App.QueryRow(`SELECT township FROM signup WHERE email = 'gu@example.com'`).Scan(&stored); err != nil || stored != "Worth" {
-		t.Errorf("stored township %q (%v), want Worth", stored, err)
+	if !strings.Contains(body, "on the list") || strings.Contains(body, "already") {
+		t.Errorf("second township signup reply doesn't confirm it:\n%s", body)
 	}
+	_, body = postNotify(t, ts, url.Values{"email": {"gu@example.com"}, "township": {"lake"}}, nil)
 	if !strings.Contains(body, "already on our list") {
-		t.Errorf("second township signup reply doesn't say it was already on the list:\n%s", body)
+		t.Errorf("repeat township signup reply doesn't say it was already on the list:\n%s", body)
+	}
+	var got string
+	if err := site.App.QueryRow(`SELECT group_concat(township, ',') FROM (SELECT township FROM signup WHERE email = 'gu@example.com' ORDER BY township)`).Scan(&got); err != nil || got != "Lake,Worth" {
+		t.Errorf("stored townships %q (%v), want Lake,Worth", got, err)
 	}
 }

@@ -206,7 +206,7 @@ func searchForm(q string, autofocus bool, label string) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, " placeholder=\"e.g. 1234 W Main St\" aria-describedby=\"q-help\" aria-controls=\"results\" class=\"min-w-0 flex-1 bg-transparent px-4 sm:px-5 py-4 text-lg outline-hidden placeholder:text-slate-500\" hx-get=\"/search\" hx-trigger=\"input changed delay:200ms, search\" hx-target=\"#results\" hx-sync=\"this:replace\"> <button type=\"submit\" class=\"m-1.5 min-w-11 rounded-xl bg-ink px-5 font-medium text-white hover:bg-ink-soft\">Check</button></div><div id=\"results\" aria-live=\"polite\" class=\"absolute inset-x-0 top-full z-20 mt-1.5\"></div></div><p id=\"q-help\" class=\"mt-2 text-sm text-slate-600\">Any Cook County home. A 14-digit PIN from your tax bill works too.</p></form>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, " placeholder=\"e.g. 1234 W Main St\" aria-describedby=\"q-help\" aria-controls=\"results\" class=\"min-w-0 flex-1 bg-transparent px-4 sm:px-5 py-4 text-lg outline-hidden placeholder:text-slate-500\" hx-get=\"/search\" hx-trigger=\"input changed delay:200ms, search\" hx-target=\"#results\" hx-sync=\"this:replace\"> <button type=\"submit\" class=\"m-1.5 min-w-11 rounded-xl bg-ink px-5 font-medium text-white hover:bg-ink-soft\">Check</button></div><div id=\"results\" aria-live=\"polite\" class=\"absolute inset-x-0 top-full z-20 mt-1.5\"></div></div><p id=\"q-help\" class=\"mt-2 text-sm text-slate-600\">Houses and townhomes in Cook County. Condos and 2–6 flats aren't covered yet. A 14-digit PIN from your tax bill works too.</p></form>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

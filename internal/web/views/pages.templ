@@ -34,7 +34,7 @@ templ NotifyFormFor(pin, township, reason, errMsg string) {
 		if errMsg != "" {
 			<p id="email-error" role="alert" class="text-sm font-semibold"><span aria-hidden="true">⚠ </span>{ errMsg }</p>
 		}
-		<p class="text-xs opacity-80">One or two emails about your appeal window. No spam, and you can unsubscribe anytime.</p>
+		<p class="text-xs opacity-80">At most two emails about your appeal window. Reply to either one and we'll take you off the list.</p>
 	</form>
 }
 
@@ -167,10 +167,36 @@ templ faq(q string) {
 	</details>
 }
 
+templ About(s Site) {
+	@prose(s, "About", "Who runs AssessGap, why it's free, and how to reach us.") {
+		<h1>About</h1>
+		<p>
+			We compare a Cook County home's assessment with similar homes nearby, using the county's public data, and build the evidence
+			report for a Board of Review appeal. AssessGap LLC runs the site. It's built by one independent developer.
+		</p>
+		<h2>Why it's free</h2>
+		<p>
+			Filing an appeal with the Board of Review costs nothing, and you don't need a lawyer. Paid services charge for this comparison,
+			either a set price or a percentage. We think it should be free. There's no paid tier and no ads, and we don't
+			sell anything you give us.
+		</p>
+		<h2>How to check our work</h2>
+		<p>
+			The <a href="/methodology">methodology page</a> has the rules we use to pick similar homes and how we tested them against past
+			appeals. The code is <a href="https://github.com/assessgap/assessgap">open source on GitHub</a>.
+		</p>
+		<h2>Contact</h2>
+		<p>
+			Email <a href="mailto:support@assessgap.com">support@assessgap.com</a>. If a number on your report looks wrong, include the PIN
+			and we'll check it against the county's data.
+		</p>
+	}
+}
+
 templ Terms(s Site) {
 	@prose(s, "Terms of use", "AssessGap terms of use.") {
 		<h1>Terms of use</h1>
-		<p class="text-sm text-slate-500">Draft, last updated November 24, 2026.</p>
+		<p class="text-sm text-slate-500">Last updated December 2, 2026.</p>
 		<p>By using AssessGap you agree to these terms.</p>
 		<h2>What AssessGap is</h2>
 		<p>
@@ -198,7 +224,7 @@ templ Terms(s Site) {
 templ Privacy(s Site) {
 	@prose(s, "Privacy", "What AssessGap collects and why.") {
 		<h1>Privacy</h1>
-		<p class="text-sm text-slate-500">Draft, last updated November 24, 2026.</p>
+		<p class="text-sm text-slate-500">Last updated December 2, 2026.</p>
 		<h2>What we collect</h2>
 		<ul>
 			<li><strong>Searches and pages you view.</strong> Our server logs record the pages requested, including PINs, for troubleshooting and
@@ -208,7 +234,7 @@ templ Privacy(s Site) {
 		</ul>
 		<p>We don't use advertising trackers or third-party analytics, and we don't set tracking cookies.</p>
 		<h2>What we do with it</h2>
-		<p>We use your email only for the notices you asked for. We don't sell or share it, except with the service that sends our email.</p>
+		<p>We use your email only for the notices you asked for. We don't sell it or share it. If we start using an outside service to send those emails, we'll name it on this page first.</p>
 		<h2>Deleting your data</h2>
 		<p>Email <a href="mailto:support@assessgap.com">support@assessgap.com</a> and we'll delete your email and anything tied to it.</p>
 	}

@@ -2,6 +2,7 @@ package views
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 )
 
@@ -25,17 +26,22 @@ templ Report(s Site, r ReportData) {
 					<a href="/how-it-works" class="whitespace-nowrap text-ink underline underline-offset-4">How it works →</a>
 				</p>
 			</header>
-			if r.Window.Text != "" {
-				@windowBanner(r.Window)
-			}
 			if r.Unsupported != "" {
+				if r.Window.Text != "" {
+					@windowBanner(r.Window)
+				}
 				@unsupported(r)
 				if r.Exemptions != nil {
 					@exemptions(r.Exemptions)
 				}
 			} else {
-				@onThisPage(r)
+				// The result comes first: on a phone, the dates banner and the
+				// section links put it more than a screen down.
 				@verdictCard(r)
+				if r.Window.Text != "" {
+					@windowBanner(r.Window)
+				}
+				@onThisPage(r)
 				@numbers(r)
 				@evidenceList(r)
 				@onFile(r)
@@ -49,9 +55,20 @@ templ Report(s Site, r ReportData) {
 					@sales(r)
 				}
 			}
+			@reportProblem(r.PINFmt)
 			<p class="text-xs text-slate-600">{ r.Disclaimer } { r.StageLabel }</p>
 		</div>
 	}
+}
+
+// reportProblem asks readers to tell us when a figure looks wrong. The PIN
+// goes in the subject so we can find the parcel; it only reaches our inbox.
+templ reportProblem(pinFmt string) {
+	<p class="text-sm text-slate-700">
+		Something here look wrong?
+		<a href={ templ.SafeURL("mailto:support@assessgap.com?subject=" + url.PathEscape("Problem with the report for PIN "+pinFmt)) } class="text-ink underline underline-offset-4">Email us</a>
+		with what you see, and we'll check it against the county's data.
+	</p>
 }
 
 // reportName is the report's last breadcrumb: the address, or the PIN for a
@@ -69,7 +86,6 @@ templ onThisPage(r ReportData) {
 	<nav aria-labelledby="otp" class="rounded-2xl bg-white px-4 py-3 ring-1 ring-stone-200">
 		<h2 id="otp" class="text-sm font-medium text-slate-600">On this page</h2>
 		<ul class="mt-1 flex flex-wrap items-center gap-x-1 text-sm">
-			@otpLink("#summary", "Summary")
 			@otpLink("#numbers", "Your numbers")
 			if len(r.Evidence) > 0 {
 				@otpLink("#lower", "Homes assessed lower")
@@ -180,7 +196,7 @@ templ numbers(r ReportData) {
 			<div class="grid gap-4 sm:grid-cols-3">
 				@numberCard("Your assessed value", r.SubjectAV, fmt.Sprint(r.Year)+": building "+r.SubjectBldgAV+" + land "+r.SubjectLandAV+".")
 				@numberCard("At similar homes' median rate", r.UniformityAV, "The median per sq ft for similar homes, times your square footage, plus your land.")
-				@gapCard("Difference", r.Reduction, "How much higher your assessed value is.")
+				@gapCard("Difference in assessed value", r.Reduction, "How much higher your assessed value is. This isn't your tax bill: a lower assessed value lowers the bill by a smaller amount.")
 			</div>
 		} else {
 			<div class="grid gap-4 sm:grid-cols-3">
