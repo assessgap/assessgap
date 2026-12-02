@@ -1,0 +1,6 @@
+column	type	method	config
+m0	baseline	shipped rule, 2025 records (honest baseline)	{"name":"shipped rule, 2025 records (honest baseline)","base":"1126","records":2025,"stat":"pctile_gap"}
+m1	baseline	shipped rule, 2026 records (as in 2026-11-26)	{"name":"shipped rule, 2026 records (as in 2026-11-26)","base":"1126","records":2026,"stat":"pctile_gap"}
+m2	a	F1_first10_age0.25_miles2	{"name":"first10_age0.25_miles2","base":"1126","records":2025,"stat":"pctile_gap","params":{"WAge":0.25,"WMiles":2},"sold":"first10"}
+m3	b	F2_groups_landflag_first10_age0.5_miles2	{"name":"groups_landflag_first10_age0.5_miles2","base":"1126","records":2025,"stat":"pctile_gap","params":{"WAge":0.5,"WMiles":2},"sold":"first10","groups":"landflag"}
+m4	measurement	F3_logistic_rank_all_sales_district	-
