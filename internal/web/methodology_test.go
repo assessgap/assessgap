@@ -57,7 +57,8 @@ func TestMethodologyPageShowsResults(t *testing.T) {
 	want := []string{format.Num(float64(f.HoldoutPINs)), format.Num(float64(f.TuningPINs)),
 		format.Num(float64(f.Offered.OfferedN)) + " of " + format.Num(float64(f.Offered.ProSeN))}
 	for _, a := range f.AUC {
-		want = append(want, fmt.Sprintf("%.3f", a.Rank), fmt.Sprintf("%.3f", a.Previous), format.Num(float64(a.N)))
+		want = append(want, fmt.Sprintf("%.3f", a.Rank), fmt.Sprintf("%.3f", a.RankLow), fmt.Sprintf("%.3f", a.RankHigh),
+			fmt.Sprintf("%.3f", a.Latest), fmt.Sprintf("%.3f", a.Previous), format.Num(float64(a.N)))
 	}
 	// Each table row's cells, in order, so a figure typed into one table
 	// can't hide behind the same figure in the other.

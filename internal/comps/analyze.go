@@ -270,8 +270,10 @@ var groupWords = [5]string{
 }
 
 // groupRates: pro se reduction rates by Group, tax year 2025, which the
-// tuning never saw (docs/dev/tune-2026-11-26/backtest-2025.txt).
-var groupRates = [5]int{92, 84, 67, 52, 25}
+// tuning never saw, each home on its 2025 characteristic records
+// (docs/dev/tune-2026-12-02/backtest-2025.txt). On today's records the last
+// was 24.6%; on 2025's it is 24.2%.
+var groupRates = [5]int{92, 84, 67, 52, 24}
 
 // InLine reports whether a gap is within ±1% of the median. Every surface
 // describes such a home as in line with (or about equal to) similar homes.

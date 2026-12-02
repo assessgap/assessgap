@@ -71,10 +71,13 @@ type MethodTerm struct{ What, Points string }
 // MethodAUC is one filer type's measured separation.
 type MethodAUC struct {
 	N          string // appeals scored
-	Rank       string // "0.817"
+	Rank       string // "0.819", the holdout year on its own records
+	RankLow    string // its 95% interval
+	RankHigh   string
 	Per100     string // "82": the same, as times out of 100
-	Previous   string // the method used before 2026-11-26
-	Gain       string // "+0.028"
+	Latest     string // the same appeals on today's records, as published before 2026-12-02
+	Previous   string // the method used before 2026-11-26, on today's records
+	Gain       string // "+0.028": Latest − Previous
 	GainLow    string
 	GainHigh   string
 	TuningN    string
