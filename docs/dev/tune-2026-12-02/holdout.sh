@@ -8,9 +8,10 @@
 # It builds the tool and both caches, scores the shipped rule on 2026 and on
 # 2025 records and each finalist in finalists.json on 2025, applies the ship
 # gate and the choice rule, and writes holdout.md, gate.json, a per-appeal
-# TSV and logs. Everything it writes, the Go build cache and SQLite's temp
-# files included, goes inside <outdir>, which must be empty or absent. The
-# database is opened read-only.
+# TSV and logs (prep.log, tune-holdout.log). Everything it writes, the Go
+# build cache and SQLite's temp files included, goes inside <outdir>, which
+# must be empty or absent, or hold only the caller's capture, holdout.log.
+# The database is opened read-only.
 set -euo pipefail
 
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then
@@ -29,7 +30,12 @@ fi
 db="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 mkdir -p "$2"
 out="$(cd "$2" && pwd)"
-if [ -n "$(ls -A "$out")" ]; then
+# A caller may capture this script's output in <outdir>/holdout.log (the
+# 2026-12-02 launcher did, and the first run stopped here with exit 2 before
+# anything was built or scored). That one file is allowed; anything else means
+# the directory isn't fresh. The tool's own log is tune-holdout.log, so the
+# two never write the same file.
+if [ -n "$(ls -A "$out" | grep -vx 'holdout.log')" ]; then
 	echo "$out is not empty" >&2
 	exit 2
 fi
@@ -56,6 +62,6 @@ fi
 
 (cd "$repo" && go build -o "$out/tune" ./tools/tune)
 "$out/tune" prep -db "$db" -cache "$out/cache" -holdout-year "$year" 2>&1 | tee "$out/prep.log"
-"$out/tune" holdout -cache "$out/cache" -finalists "$here/finalists.json" -out "$out" ${dry[@]+"${dry[@]}"} 2>&1 | tee "$out/holdout.log"
+"$out/tune" holdout -cache "$out/cache" -finalists "$here/finalists.json" -out "$out" ${dry[@]+"${dry[@]}"} 2>&1 | tee "$out/tune-holdout.log"
 
 echo "finished: $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee -a "$out/run.txt"
