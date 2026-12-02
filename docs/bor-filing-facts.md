@@ -1,6 +1,6 @@
 # Cook County Board of Review: pro se residential filing facts
 
-All facts checked **2026-11-24** (section 9: **2026-11-30**) against official pages only (cookcountyboardofreview.com, its PDFs, apps.cookcountyil.gov, cookcountyassessoril.gov, ptab.illinois.gov). "Not confirmed" means no official page I could reach states it.
+All facts checked **2026-11-24** (section 1's schedule: **2026-12-02**; section 9: **2026-11-30**) against official pages only (cookcountyboardofreview.com, its PDFs, apps.cookcountyil.gov, cookcountyassessoril.gov, ptab.illinois.gov). "Not confirmed" means no official page I could reach states it.
 
 **Access limits:** The BOR appeals portal (`appeals.cookcountyboardofreview.com`, every page) shows a bot-check CAPTCHA to automated fetches. I did not try to get past it. The BOR "Portal Guide" pages (`/portal-guide-property-owners`, `/portal-guide-attorney`) return 403 Access Denied. So I could not see the screens inside the portal: the field labels, upload widget and dropdown options.
 
@@ -26,7 +26,7 @@ Short names for sources used below:
 - FAQ: "The Board of Review opens townships for appeals after the Assessor has assessed each property in the township. Townships have particular filing dates which vary annually. Unfortunately, they are not set in advance." It also says "All townships are opened a minimum of 30 days."
 - Pre-registration: "you can pre-register before your township opens for its 30 day appeal window… through the Board's online appeals page… or call (312) 603-5542. The required information is your township, name, address of property and P.I.N." (FAQ)
 
-**2026 session schedule as posted (TownPDF, fetched 2026-11-24)**
+**2026 session schedule as posted (TownPDF, fetched 2026-12-02; Group 5 first seen that day)**
 
 | Group | Townships | Open | Close | Evidence deadline | Re-review open/close |
 |---|---|---|---|---|---|
@@ -34,14 +34,17 @@ Short names for sources used below:
 | 2 | Berwyn, Cicero, Elk Grove, Lakeview, Maine, Palos | 8/31/2026 | 9/29/2026 | 10/9/2026 | (blank) |
 | 3 | Lyons, Northfield, Stickney, West Chicago | 10/8/2026 | 11/6/2026 | 11/16/2026 | (blank) |
 | 4 | Barrington, Bremen, Calumet, Lemont, Hyde Park | 11/9/2026 | 12/8/2026 | 12/18/2026 | (blank) |
+| 5 | Lake, Leyden, Proviso, Wheeling, Worth | 12/1/2026 | 12/30/2026 | 1/9/2027 | (blank) |
 
-The PDF also lists hearing dates: Group 1 on 10/5–10/7/2026, Group 2 on 11/2–11/5, Group 3 on 12/7–12/10 plus CBD on 12/16. It shows exemption installments 8/3–9/1 and 11/2–12/1/2026.
+The PDF also lists hearing dates: Group 1 on 10/5–10/7/2026, Group 2 on 11/2–11/5, Group 3 on 12/7–12/10 plus CBD on 12/16. Groups 4 and 5 have no hearing dates yet. It shows exemption installments 8/3–9/1 and 11/2–12/1/2026.
 
-**Townships with no BOR dates posted yet (16).** Each of these has a blank "Board of Review Appeal Dates" field on CCAO cal. Where the Assessor has certified its roll, the date is shown in brackets.
-- South/West: Rich, Bloom, Orland, Worth [cert. 11/10/2026], Proviso, Thornton
-- North/City: North Chicago, Niles, Hanover, South Chicago, **Jefferson**, Leyden [cert. 11/5], Wheeling [cert. 11/13], Lake [cert. 11/18], Palatine, Schaumburg
+**Group 5 against CCAO cal (fetched 2026-12-02, "Last updated: 12/1/2026").** CCAO cal does not list BOR appeal dates for any Group 5 township yet. It shows the Assessor's roll certified for Leyden (11/5/2026), Worth (11/10), Wheeling (11/13) and Lake (11/18). **Proviso's "Date A-Roll Certified" is blank** on CCAO cal although TownPDF opens it on 12/1/2026. The Board sets its own filing dates, so `bor.Schedule` follows TownPDF for all five; the inference in item 6 (certified before the BOR opens) is not visible for Proviso yet. 1/9/2027, Group 5's evidence deadline, is a Saturday; it is copied as printed.
 
-This matches the "~16 remaining" estimate. **Not confirmed:** that they will open Dec 2026–Feb 2027. No official page gives future open dates, and the FAQ says dates are "not set in advance."
+**Townships with no BOR dates posted yet (11, as of 2026-12-02).** Each of these is missing from TownPDF and has a blank "Board of Review Appeal Dates" field on CCAO cal. Where the Assessor has certified its roll, the date is shown in brackets.
+- South/West: Rich, Bloom, Orland, Thornton
+- North/City: North Chicago, Niles, Hanover, South Chicago, **Jefferson**, Palatine [cert. 12/1/2026], Schaumburg
+
+**Not confirmed:** when they will open. No official page gives future open dates, and the FAQ says dates are "not set in advance."
 
 **Jefferson: no BOR date is posted.** CCAO cal shows Jefferson with an Assessor reassessment notice on 9/29/2026 and an Assessor last file date of 11/12/2026. Its "Date A-Roll Certified" and BOR appeal dates are blank. Results26 lists Jefferson with no dates. For reference, in the 2025 session Jefferson's BOR decision date was 4/13/2026 (Results25).
 

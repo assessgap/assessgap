@@ -15,7 +15,7 @@ const (
 	PortalURL     = "https://appeals.cookcountyboardofreview.com/"
 	DatesURL      = "https://www.cookcountyboardofreview.com/dates-and-deadlines"
 	DecisionsURL  = "https://apps.cookcountyil.gov/BORDecisionSearch/"
-	ScheduleAsOf  = "2026-11-24"
+	ScheduleAsOf  = "2026-12-02"
 	SessionYear   = 2026
 	AppealType    = "Property Over-Assessed"
 	PTABDays      = 30
@@ -64,6 +64,8 @@ var Schedule = []Group{
 		d("2026-10-08"), d("2026-11-06"), d("2026-11-16")},
 	{"4", []string{"Barrington", "Bremen", "Calumet", "Lemont", "Hyde Park"},
 		d("2026-11-09"), d("2026-12-08"), d("2026-12-18")},
+	{"5", []string{"Lake", "Leyden", "Proviso", "Wheeling", "Worth"},
+		d("2026-12-01"), d("2026-12-30"), d("2027-01-09")},
 }
 
 // Townships are Cook County's 38 assessment townships, spelled as the
