@@ -196,7 +196,7 @@ templ numbers(r ReportData) {
 			<div class="grid gap-4 sm:grid-cols-3">
 				@numberCard("Your assessed value", r.SubjectAV, fmt.Sprint(r.Year)+": building "+r.SubjectBldgAV+" + land "+r.SubjectLandAV+".")
 				@numberCard("At similar homes' median rate", r.UniformityAV, "The median per sq ft for similar homes, times your square footage, plus your land.")
-				@gapCard("Difference in assessed value", r.Reduction, "How much higher your assessed value is. This isn't your tax bill: a lower assessed value lowers the bill by a smaller amount.")
+				@gapCard("Gap above the median rate", r.Reduction, "Your assessed value minus the value at similar homes' median rate. This is assessed value, not dollars of tax.")
 			</div>
 		} else {
 			<div class="grid gap-4 sm:grid-cols-3">

@@ -1413,7 +1413,7 @@ func numbers(r ReportData) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = gapCard("Difference in assessed value", r.Reduction, "How much higher your assessed value is. This isn't your tax bill: a lower assessed value lowers the bill by a smaller amount.").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = gapCard("Gap above the median rate", r.Reduction, "Your assessed value minus the value at similar homes' median rate. This is assessed value, not dollars of tax.").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
