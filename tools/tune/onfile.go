@@ -306,11 +306,11 @@ func runOnfile(cache string, holdout bool, outPath string) error {
 			local := make([][2]flagCell, len(candidates))
 			for i := range idx {
 				a := d.Appeals[i]
-				if a.Subj < 0 {
+				pool, subj := d.pool(a, recordsLatest) // as in the 2026-11-30 run
+				if subj < 0 {
 					continue
 				}
-				pool := d.pool(a)
-				s := pool[a.Subj]
+				s := pool[subj]
 				cs, _ := p.SelectComps(s, pool)
 				h := onfileHome{s: s, layout: layoutPeers(s, pool), cs: cs, st: comps.ComputeStats(s, cs), year: a.Year, pool: pool}
 				g := 5

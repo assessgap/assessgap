@@ -7,6 +7,7 @@ import (
 	"os"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -89,28 +90,122 @@ var signals = []signal{
 	}},
 }
 
-// modelFeatures builds a row for the named model: "gap" alone, "gap+<signal>",
-// or "all" (the gap and every signal).
-func modelFeatures(model string, a Appeal, s Scored, np nbhdPrior) []float64 {
-	x := gapFeatures(s.Gap)
-	for _, sg := range signals {
-		if model == "all" || model == "gap+"+sg.name {
-			x = append(x, sg.feat(a, s, np)...)
+// Signals added on 2026-12-02. They are not part of "all", so the
+// 2026-11-26 model keeps its meaning; "sales" names the three sales signals.
+var signals1202 = []signal{
+	// The subject's own assessment level from its latest sale in the window
+	// (log, time-adjusted), with an indicator for having one.
+	{"sale_own", func(_ Appeal, s Scored, _ nbhdPrior) []float64 {
+		return levelFeatures(s.OwnLevel)
+	}},
+	// The same, price as sold.
+	{"sale_own_raw", func(_ Appeal, s Scored, _ nbhdPrior) []float64 {
+		return levelFeatures(s.OwnLevelRaw)
+	}},
+	// The subject's level relative to the median level of similar homes that sold.
+	{"sale_rel", func(_ Appeal, s Scored, _ nbhdPrior) []float64 {
+		return levelFeatures(s.OwnLevel - s.SoldLevel)
+	}},
+	// The median level of similar homes that sold: how assessments sit
+	// against sale prices near the home, with or without its own sale.
+	{"sold_level", func(_ Appeal, s Scored, _ nbhdPrior) []float64 {
+		return levelFeatures(s.SoldLevel)
+	}},
+	{"district", func(a Appeal, _ Scored, _ nbhdPrior) []float64 {
+		return []float64{b2f(a.District == "1"), b2f(a.District == "2")}
+	}},
+}
+
+var salesSignals = []string{"sale_own", "sale_rel", "sold_level"}
+
+// levelFeatures encodes a log level that may be missing (NaN): whether it
+// is there, and a clipped linear spline with a knot at 0 (a level of 1).
+func levelFeatures(l float64) []float64 {
+	if math.IsNaN(l) {
+		return []float64{0, 0, 0}
+	}
+	l = math.Max(-1, math.Min(1, l))
+	return []float64{1, l, math.Max(0, l)}
+}
+
+// rankFeatures is a spline of the shipped score, the percentile among the
+// comps (knots at 25, 50, 75), with the gap spline beside it, as the shipped
+// groups use both.
+func rankFeatures(s Scored) []float64 {
+	p := s.Pct / 100
+	return append([]float64{p, math.Max(0, p-0.25), math.Max(0, p-0.5), math.Max(0, p-0.75)}, gapFeatures(s.Gap)...)
+}
+
+func signalByName(name string) (signal, bool) {
+	for _, sg := range append(append([]signal(nil), signals...), signals1202...) {
+		if sg.name == name {
+			return sg, true
 		}
+	}
+	return signal{}, false
+}
+
+// parseModel splits a model name: a base ("gap" or "rank") and the signals
+// added to it, joined by "+". "all" adds the 2026-11-26 signals and "sales"
+// the three sales signals; the bare name "all" is that run's "gap+all".
+func parseModel(model string) (base string, sigs []signal, err error) {
+	if model == "all" {
+		model = "gap+all"
+	}
+	parts := strings.Split(model, "+")
+	base = parts[0]
+	if base != "gap" && base != "rank" {
+		return "", nil, fmt.Errorf("model %q: base must be gap or rank", model)
+	}
+	seen := map[string]bool{}
+	add := func(name string) error {
+		sg, ok := signalByName(name)
+		if !ok {
+			return fmt.Errorf("model %q: unknown signal %q", model, name)
+		}
+		if !seen[name] {
+			seen[name] = true
+			sigs = append(sigs, sg)
+		}
+		return nil
+	}
+	for _, p := range parts[1:] {
+		switch p {
+		case "all":
+			for _, sg := range signals {
+				_ = add(sg.name)
+			}
+		case "sales":
+			for _, n := range salesSignals {
+				_ = add(n)
+			}
+		default:
+			if err := add(p); err != nil {
+				return "", nil, err
+			}
+		}
+	}
+	return base, sigs, nil
+}
+
+// modelFeatures builds a row for a model parseModel accepts.
+func modelFeatures(model string, a Appeal, s Scored, np nbhdPrior) []float64 {
+	base, sigs, _ := parseModel(model) // validated by the caller
+	var x []float64
+	if base == "rank" {
+		x = rankFeatures(s)
+	} else {
+		x = gapFeatures(s.Gap)
+	}
+	for _, sg := range sigs {
+		x = append(x, sg.feat(a, s, np)...)
 	}
 	return x
 }
 
 func isSignalModel(m string) bool {
-	if m == "gap" {
-		return true
-	}
-	for _, s := range signals {
-		if m == "gap+"+s.name {
-			return true
-		}
-	}
-	return false
+	_, _, err := parseModel(m)
+	return err == nil
 }
 
 func globalPrior(d *Dataset) nbhdPrior {
@@ -317,70 +412,120 @@ func crossValidate(d *Dataset, base []Scored, pop []int, model string, np nbhdPr
 	return res
 }
 
-func proPopulation(d *Dataset, base []Scored) []int {
-	var pop []int
-	for _, i := range population(base) {
+// proPopulation is the pro se part of a population.
+func proPopulation(d *Dataset, pop []int) []int {
+	var out []int
+	for _, i := range pop {
 		if d.Appeals[i].Pro {
-			pop = append(pop, i)
+			out = append(out, i)
 		}
 	}
-	return pop
+	return out
 }
 
-func runSignals(cache, logPath string) error {
+// signalBase is the trial whose comps and statistics the signal models use:
+// the shipped rule on the given records, with flags and sales.
+func signalBase(d *Dataset, records int) (Trial, []Scored, error) {
+	t := shippedTrial("shipped", records)
+	sc, err := score(d, t, scoreOpts{flags: true, sales: true})
+	return t, sc, err
+}
+
+// runSignals fits each model by township 5-fold CV and 2023→2024 on the
+// fixed population's pro se appeals. The first model is the reference the
+// others' Δ is against. Models default to the 2026-11-26 set on the shipped
+// rule's rank.
+func runSignals(cache, logPath string, records int, modelList string) error {
+	models := []string{"rank"}
+	for _, s := range signals {
+		models = append(models, "rank+"+s.name)
+	}
+	models = append(models, "rank+all")
+	if modelList != "" {
+		models = strings.Split(modelList, ",")
+	}
+	for _, m := range models {
+		if _, _, err := parseModel(m); err != nil {
+			return err
+		}
+	}
 	d, err := loadTuning(cache)
 	if err != nil {
 		return err
 	}
 	start := time.Now()
-	base, err := score(d, Trial{Name: "current"}, true)
+	fixed, err := fixedPopulation(d)
 	if err != nil {
 		return err
 	}
-	pop := proPopulation(d, base)
+	bt, base, err := signalBase(d, records)
+	if err != nil {
+		return err
+	}
+	pop := proPopulation(d, fixed)
 	np := globalPrior(d)
 	w := os.Stdout
-	fmt.Fprintf(w, "pro se appeals, 2023–2024, current rule, 3+ comps: %d (scored in %s); neighborhood rates shrink to %.3f with k=%d\n\n",
-		len(pop), time.Since(start).Round(time.Second), np.rate, shrinkK)
-
-	models := []string{"gap"}
-	for _, s := range signals {
-		models = append(models, "gap+"+s.name)
+	var raw []obs
+	for _, i := range pop {
+		raw = append(raw, obs{value(bt, base[i]), d.Appeals[i].Won, 1})
 	}
-	models = append(models, "all")
-	var gapRes cvResult
-	fmt.Fprintln(w, "| model | CV AUC (township folds) | Δ vs gap | folds up | 2023→2024 AUC | Δ vs gap |")
+	fmt.Fprintf(w, "pro se appeals, 2023–2024, fixed population: %d; shipped rule on %d records, rank AUC %.4f (scored in %s); neighborhood rates shrink to %.3f with k=%d\n\n",
+		len(pop), records, auc(raw), time.Since(start).Round(time.Second), np.rate, shrinkK)
+
+	var ref cvResult
+	fmt.Fprintf(w, "| model | CV AUC (township folds) | Δ vs %s | folds up | 2023→2024 AUC | Δ vs %s |\n", models[0], models[0])
 	fmt.Fprintln(w, "|---|--:|--:|--:|--:|--:|")
-	for _, model := range models {
+	for mi, model := range models {
 		t0 := time.Now()
 		r := crossValidate(d, base, pop, model, np)
-		if model == "gap" {
-			gapRes = r
+		if mi == 0 {
+			ref = r
 		}
 		up := 0
 		for f := range r.foldAUC {
-			if r.foldAUC[f] > gapRes.foldAUC[f] {
+			if r.foldAUC[f] > ref.foldAUC[f] {
 				up++
 			}
 		}
-		fmt.Fprintf(w, "| %s | %.4f | %+.4f | %d/5 | %.4f | %+.4f |\n", model, r.cv, r.cv-gapRes.cv, up, r.yearSplit, r.yearSplit-gapRes.yearSplit)
+		fmt.Fprintf(w, "| %s | %.4f | %+.4f | %d/5 | %.4f | %+.4f |\n", model, r.cv, r.cv-ref.cv, up, r.yearSplit, r.yearSplit-ref.yearSplit)
 		secs := time.Since(t0).Seconds()
 		if err := appendLog(logPath, func(id int) []string {
-			row := []string{strconv.Itoa(id), "signal", model, `{"model":"` + model + `","fit":"logistic, township 5-fold CV and 2023→2024"}`,
-				strconv.Itoa(len(pop)), "-", f3(r.cv), "-", f3(r.yearSplit), f3(r.cv - gapRes.cv), "-", f3(r.yearSplit - gapRes.yearSplit),
+			cfg := fmt.Sprintf(`{"model":%q,"reference":%q,"records":%d,"fit":"logistic, township 5-fold CV and 2023→2024"}`, model, models[0], records)
+			row := []string{strconv.Itoa(id), "signal", model, cfg,
+				strconv.Itoa(len(pop)), "-", f3(r.cv), "-", f3(r.yearSplit), f3(r.cv - ref.cv), "-", f3(r.yearSplit - ref.yearSplit),
 				fmt.Sprintf("%d/5", up), "-", "-", "-", "-", "-", "-", "-", "-", "-"}
-			return append(row, fmt.Sprintf("%.0f", secs))
+			return append(row, fmt.Sprintf("%.0f", secs), "-", "-", "-", "-", models[0])
 		}); err != nil {
 			return err
 		}
 	}
 	fmt.Fprintln(w)
-	describeSignals(w, d, base, pop)
+	if modelList == "" {
+		describeSignals(w, d, base, pop)
+	}
 	return nil
 }
 
+// levelBand names a band of a log level (NaN: no usable sale).
+func levelBand(l float64) string {
+	switch {
+	case math.IsNaN(l):
+		return "z: none"
+	case l < math.Log(0.8):
+		return "a: under 0.8"
+	case l < math.Log(0.95):
+		return "b: 0.8–0.95"
+	case l < math.Log(1.05):
+		return "c: 0.95–1.05"
+	case l < math.Log(1.2):
+		return "d: 1.05–1.2"
+	default:
+		return "e: 1.2 or more"
+	}
+}
+
 // describeSignals prints plain win rates, with shares, for each signal's
-// groups, overall and within the report's gap tiers.
+// groups, overall and within the report's five groups.
 func describeSignals(w io.Writer, d *Dataset, base []Scored, pop []int) {
 	groups := []struct {
 		name string
@@ -436,19 +581,29 @@ func describeSignals(w io.Writer, d *Dataset, base []Scored, pop []int) {
 			}
 		}},
 		{"search widened", func(_ Appeal, s Scored) string { return "level " + strconv.Itoa(s.Level) }},
+		{"Board of Review district", func(a Appeal, _ Scored) string { return "district " + a.District }},
+		{"own sale: assessment level (AV ÷ 10% of the time-adjusted price)", func(_ Appeal, s Scored) string {
+			return levelBand(s.OwnLevel)
+		}},
+		{"own sale, relative to similar homes that sold (subject level ÷ their median)", func(_ Appeal, s Scored) string {
+			return levelBand(s.OwnLevel - s.SoldLevel)
+		}},
+		{"similar homes that sold: their median level", func(_ Appeal, s Scored) string {
+			return levelBand(s.SoldLevel)
+		}},
 	}
 	for _, g := range groups {
 		type cell struct{ n, wins int }
 		tot := map[string]*cell{}
-		byTier := map[string]*[4]cell{}
+		byTier := map[string]*[5]cell{}
 		for _, i := range pop {
 			a, s := d.Appeals[i], base[i]
 			k := g.of(a, s)
 			if tot[k] == nil {
 				tot[k] = &cell{}
-				byTier[k] = &[4]cell{}
+				byTier[k] = &[5]cell{}
 			}
-			t := tierOf(s.Gap)
+			t := s.Group
 			tot[k].n++
 			byTier[k][t].n++
 			if a.Won {
@@ -461,13 +616,13 @@ func describeSignals(w io.Writer, d *Dataset, base []Scored, pop []int) {
 			keys = append(keys, k)
 		}
 		sort.Strings(keys)
-		fmt.Fprintf(w, "**%s** (pro se, share of appeals / reduction rate; then by gap tier)\n\n", g.name)
-		fmt.Fprintln(w, "| group | share | won | ≥+5% | +1..+5% | in line | < −1% |")
-		fmt.Fprintln(w, "|---|--:|--:|--:|--:|--:|--:|")
+		fmt.Fprintf(w, "**%s** (pro se, share of appeals / reduction rate; then in the report's five groups)\n\n", g.name)
+		fmt.Fprintln(w, "| group | share | won | ≥+1%, ≥¾ lower | ≥+1%, <¾ | within ±1% | <−1%, ≥¼ | <−1%, <¼ |")
+		fmt.Fprintln(w, "|---|--:|--:|--:|--:|--:|--:|--:|")
 		for _, k := range keys {
 			c := tot[k]
 			fmt.Fprintf(w, "| %s | %.1f%% (%d) | %.1f%% |", k, 100*float64(c.n)/float64(len(pop)), c.n, 100*float64(c.wins)/float64(c.n))
-			for t := 0; t < 4; t++ {
+			for t := 0; t < 5; t++ {
 				tc := byTier[k][t]
 				if tc.n == 0 {
 					fmt.Fprint(w, " - |")
