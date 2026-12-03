@@ -855,7 +855,6 @@ Exemptions.Years = "2022–2025"
 GapLabel = "3% above"
 Headline = "Per square foot, your building is assessed 3% above similar homes nearby."
 IsCondo = false
-LandNote = "We compare buildings only. The Assessor values land separately, at one rate per square foot for the whole neighborhood."
 Location = "Oak Park · Oak Park Township"
 Mailed = false
 MedianBldgAVPerSF = "$25.55/sq ft"

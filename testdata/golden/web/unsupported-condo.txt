@@ -51,7 +51,6 @@ Exemptions.Years = "2022–2025"
 GapLabel = ""
 Headline = ""
 IsCondo = true
-LandNote = ""
 Location = "Chicago · Jefferson Township"
 Mailed = true
 MedianBldgAVPerSF = ""

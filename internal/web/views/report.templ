@@ -191,19 +191,14 @@ templ chartSVG(c Chart) {
 }
 
 templ numbers(r ReportData) {
-	<section id="numbers" aria-label="Your numbers" class="space-y-3">
-		if r.Reduction != "" {
-			<div class="grid gap-4 sm:grid-cols-3">
-				@numberCard("Your assessed value", r.SubjectAV, fmt.Sprint(r.Year)+": building "+r.SubjectBldgAV+" + land "+r.SubjectLandAV+".")
-				@numberCard("At similar homes' median rate", r.UniformityAV, "The median per sq ft for similar homes, times your square footage, plus your land.")
-				@gapCard("Gap above the median rate", r.Reduction, "Your assessed value minus the value at similar homes' median rate. This is assessed value, not dollars of tax.")
-			</div>
-		} else {
-			<div class="grid gap-4 sm:grid-cols-3">
-				@numberCard("Your assessed value", r.SubjectAV, fmt.Sprint(r.Year)+": building "+r.SubjectBldgAV+" + land "+r.SubjectLandAV+".")
-			</div>
-		}
-		<p class="text-sm text-slate-600">{ r.LandNote }</p>
+	<section id="numbers" aria-label="Your numbers">
+		<div class="grid gap-4 sm:grid-cols-3">
+			@numberCard("Your assessed value", r.SubjectAV, "Building "+r.SubjectBldgAV+" + land "+r.SubjectLandAV+", "+fmt.Sprint(r.Year)+".")
+			if r.Reduction != "" {
+				@numberCard("At similar homes' rate", r.UniformityAV, "Your building at their median per sq ft, plus your land as is.")
+				@gapCard("The gap", r.Reduction, "Assessed value, not your tax bill.")
+			}
+		</div>
 	</section>
 }
 

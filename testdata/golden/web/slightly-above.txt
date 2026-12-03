@@ -855,7 +855,6 @@ Exemptions.Years = "2022–2025"
 GapLabel = "5% above"
 Headline = "Per square foot, your building is assessed 5% above similar homes nearby."
 IsCondo = false
-LandNote = "We compare buildings only. The Assessor values land separately, at one rate per square foot for the whole neighborhood."
 Location = "Chicago · Jefferson Township"
 Mailed = true
 MedianBldgAVPerSF = "$11.57/sq ft"
