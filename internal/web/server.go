@@ -97,6 +97,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /{$}", s.page(func(r *http.Request) templ.Component { return views.Home(s.site) }))
 	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.method) }))
 	mux.HandleFunc("GET /methodology", s.page(func(r *http.Request) templ.Component { return views.MethodologyPage(s.site, s.method) }))
+	mux.HandleFunc("GET /about", s.page(func(r *http.Request) templ.Component { return views.About(s.site) }))
 	mux.HandleFunc("GET /terms", s.page(func(r *http.Request) templ.Component { return views.Terms(s.site) }))
 	mux.HandleFunc("GET /privacy", s.page(func(r *http.Request) templ.Component { return views.Privacy(s.site) }))
 	heavy := newBusy(4)
@@ -222,13 +223,13 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := s.App.ExecContext(r.Context(),
 		`INSERT INTO signup (email, pin, township, reason) VALUES (?, ?, ?, ?)
-		 ON CONFLICT (email, pin) DO NOTHING`, strings.ToLower(email), pin, township, reason)
+		 ON CONFLICT (email, pin, township) DO NOTHING`, strings.ToLower(email), pin, township, reason)
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	// Signups are unique on (email, pin), and township pages send no PIN, so a
-	// second township with the same email isn't stored: say so, not "thanks".
+	// Signups are unique on (email, pin, township): the same email can sign up
+	// for several townships, but a repeat of the same one isn't stored.
 	if n, err := res.RowsAffected(); err == nil && n == 0 {
 		s.render(w, r, s.notifyResult(r, views.NotifyAlready()))
 		return
@@ -246,8 +247,15 @@ func (s *Server) headers(next http.Handler) http.Handler {
 			"form-action 'self'; frame-ancestors 'none'; base-uri 'self'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
-		if s.Dev {
+		switch {
+		case s.Dev:
 			h.Set("X-Robots-Tag", "noindex, nofollow")
+		case strings.HasPrefix(r.URL.Path, "/check/"):
+			// A report names its address and about 30 neighbors'. Keep shared
+			// links out of search results. This is a header, not a robots.txt
+			// Disallow, because a crawler that may not fetch the page never
+			// sees the noindex and can still list the bare URL.
+			h.Set("X-Robots-Tag", "noindex")
 		}
 		next.ServeHTTP(w, r)
 	})

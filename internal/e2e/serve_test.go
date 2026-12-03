@@ -66,6 +66,7 @@ func TestServe(t *testing.T) {
 	}{
 		{"home", "/", 200, html, ""},
 		{"how it works", "/how-it-works", 200, html, ""},
+		{"about", "/about", 200, html, ""},
 		{"terms", "/terms", 200, html, ""},
 		{"privacy", "/privacy", 200, html, ""},
 		{"townships index", "/townships", 200, html, ""},
@@ -113,15 +114,20 @@ func TestServe(t *testing.T) {
 				t.Errorf("GET %s: Content-Type %q, want %q", rt.path, got, rt.ctype)
 			}
 			// Every response carries the same-origin-only policy (no third
-			// parties may see a PIN), and production pages are indexable.
+			// parties may see a PIN). Production pages are indexable, except
+			// reports and their PDFs, which name the home and its neighbors.
 			if csp := r.header.Get("Content-Security-Policy"); !strings.HasPrefix(csp, "default-src 'self';") {
 				t.Errorf("GET %s: Content-Security-Policy %q", rt.path, csp)
 			}
 			if r.header.Get("X-Content-Type-Options") != "nosniff" {
 				t.Errorf("GET %s: no X-Content-Type-Options: nosniff", rt.path)
 			}
-			if xr := r.header.Get("X-Robots-Tag"); xr != "" {
-				t.Errorf("GET %s: X-Robots-Tag %q in production mode", rt.path, xr)
+			want := ""
+			if strings.HasPrefix(rt.path, "/check/") {
+				want = "noindex"
+			}
+			if xr := r.header.Get("X-Robots-Tag"); xr != want {
+				t.Errorf("GET %s: X-Robots-Tag %q in production mode, want %q", rt.path, xr, want)
 			}
 		})
 	}

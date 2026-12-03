@@ -49,7 +49,7 @@ func toView(r *comps.Report) views.ReportData {
 		v.SearchDesc = r.Search.Description
 	}
 	v.SubjectAV, v.UniformityAV = format.Money(s.AV), format.Money(st.UniformityAV)
-	v.SubjectBldgAV, v.SubjectLandAV, v.LandNote = format.Money(s.BldgAV), format.Money(s.LandAV), comps.LandNote
+	v.SubjectBldgAV, v.SubjectLandAV = format.Money(s.BldgAV), format.Money(s.LandAV)
 	// Shown only when the reasons state it too (1% or more above the median).
 	if st.StatesReduction() {
 		v.Reduction = format.Money(st.PotentialAVReduction)

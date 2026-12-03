@@ -855,7 +855,6 @@ Exemptions.Years = "2022–2025"
 GapLabel = "19% above"
 Headline = "Per square foot, your building is assessed 19% above similar homes nearby."
 IsCondo = false
-LandNote = "We compare buildings only. The Assessor values land separately, at one rate per square foot for the whole neighborhood."
 Location = "Palos Heights · Worth Township"
 Mailed = false
 MedianBldgAVPerSF = "$18.23/sq ft"

@@ -46,7 +46,6 @@ type ReportData struct {
 	SearchDesc                            string
 	SubjectAV, UniformityAV               string
 	SubjectBldgAV, SubjectLandAV          string
-	LandNote                              string
 	Reduction                             string // "" when there is none
 	Subject                               HomeRow
 	Evidence                              []HomeRow
