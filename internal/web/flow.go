@@ -158,6 +158,13 @@ func (f flow) head(screen, back string) views.FlowHead {
 	if i := slices.Index(ss, screen); i >= 0 {
 		h.Step, h.Total = i+1, len(ss)
 	}
+	for _, sc := range ss {
+		l := screenLabels[sc]
+		if f.path != pathAbove && sc == screenPacket {
+			l = "What you can do"
+		}
+		h.Steps = append(h.Steps, l)
+	}
 	return h
 }
 

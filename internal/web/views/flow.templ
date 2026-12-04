@@ -19,11 +19,14 @@ templ flowPage(s Site, h FlowHead, title string) {
 // column on every screen so it doesn't jump between steps.
 templ flowShell(s Site, h FlowHead, title string, wide bool) {
 	@Layout(s, title+" · "+h.Name+" · AssessGap", "") {
-		<div class={ "mx-auto px-5 pt-2 pb-10 sm:pt-8", templ.KV("max-w-xl", !wide), templ.KV("max-w-5xl", wide) }>
-			<div class="mx-auto max-w-xl">
-				@flowTop(h)
+		// On a desktop the step fills the window below the header, so the
+		// footer starts below the fold, and the step sits in the space under
+		// the step bar instead of against the footer.
+		<div class="mx-auto max-w-xl px-5 pt-2 pb-10 sm:pt-8 lg:flex lg:min-h-[calc(100dvh-3.5rem-1px)] lg:max-w-5xl lg:flex-col lg:pt-10 lg:pb-20">
+			@flowTop(h)
+			<div class={ "w-full lg:my-auto lg:py-10", templ.KV("mx-auto max-w-xl", !wide) }>
+				{ children... }
 			</div>
-			{ children... }
 		</div>
 		@detailsPanel(h)
 		<script src="/static/flow.js" defer></script>
@@ -54,31 +57,79 @@ templ detailsPanel(h FlowHead) {
 }
 
 // flowTop is the Back link, the home it's about, and "Step 2 of 5" with a
-// bar. The bar is decoration: the line says the same in words.
+// bar on a phone. On a desktop it's the home and a labeled step bar, and Back
+// moves down next to the main button, where desktop forms keep it.
 templ flowTop(h FlowHead) {
-	<div class="flex items-center justify-between gap-4 text-sm">
-		if h.Back != "" {
-			<a href={ templ.SafeURL(h.Back) } class="-ml-1 inline-flex min-h-11 shrink-0 items-center gap-1 px-1 font-medium text-ink underline-offset-4 hover:underline">
-				<span aria-hidden="true">‹</span> Back
-			</a>
-		}
-		<span class="min-w-0 truncate text-slate-600">{ h.Name }</span>
-	</div>
-	if p := h.Progress(); p != "" {
-		<div class="mt-1">
-			<p class="text-sm font-medium text-slate-800">{ p }<span class="font-normal text-slate-600">: { h.Label }</span></p>
-			<div class="mt-2 flex gap-1" aria-hidden="true">
-				for i := 1; i <= h.Total; i++ {
-					<span class={ "h-1.5 flex-1 rounded-full", templ.KV("bg-ink", i <= h.Step), templ.KV("bg-stone-300", i > h.Step) }></span>
-				}
-			</div>
+	<div class="lg:hidden">
+		<div class="flex items-center justify-between gap-4 text-sm">
+			if h.Back != "" {
+				<a href={ templ.SafeURL(h.Back) } class="-ml-1 inline-flex min-h-11 shrink-0 items-center gap-1 px-1 font-medium text-ink underline-offset-4 hover:underline">
+					<span aria-hidden="true">‹</span> Back
+				</a>
+			}
+			<span class="min-w-0 truncate text-slate-600">{ h.Name }</span>
 		</div>
-	}
+		if p := h.Progress(); p != "" {
+			<div class="mt-1">
+				<p class="text-sm font-medium text-slate-800">{ p }<span class="font-normal text-slate-600">: { h.Label }</span></p>
+				<div class="mt-2 flex gap-1" aria-hidden="true">
+					for i := 1; i <= h.Total; i++ {
+						<span class={ "h-1.5 flex-1 rounded-full", templ.KV("bg-ink", i <= h.Step), templ.KV("bg-stone-300", i > h.Step) }></span>
+					}
+				</div>
+			</div>
+		}
+	</div>
+	<div class="hidden lg:block">
+		<p class="text-sm text-slate-600">{ h.Name }</p>
+		if h.Step > 0 {
+			<nav aria-label="Progress" class="mt-4">
+				<ol class="flex items-center gap-3">
+					for i, l := range h.Steps {
+						<li class={ "flex items-center gap-3", templ.KV("flex-1", i < len(h.Steps)-1) } { currentStep(i+1 == h.Step)... }>
+							<span class={ "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+								templ.KV("bg-ink text-white", i+1 <= h.Step), templ.KV("ring-4 ring-ink/15", i+1 == h.Step),
+								templ.KV("bg-white text-slate-500 ring-1 ring-stone-300", i+1 > h.Step) }>
+								if i+1 < h.Step {
+									<span aria-hidden="true">✓</span>
+								} else {
+									{ fmt.Sprint(i + 1) }
+								}
+							</span>
+							<span class={ "whitespace-nowrap text-sm", templ.KV("font-semibold text-ink", i+1 == h.Step),
+								templ.KV("text-slate-700", i+1 < h.Step), templ.KV("text-slate-500", i+1 > h.Step) }>
+								<span class="sr-only">
+									Step { fmt.Sprint(i + 1) } of { fmt.Sprint(len(h.Steps)) }:
+									if i+1 < h.Step {
+										done,
+									}
+								</span>
+								{ l }
+							</span>
+							if i < len(h.Steps)-1 {
+								<span aria-hidden="true" class={ "h-px min-w-6 flex-1", templ.KV("bg-ink", i+1 < h.Step), templ.KV("bg-stone-300", i+1 >= h.Step) }></span>
+							}
+						</li>
+					}
+				</ol>
+			</nav>
+		}
+	</div>
 }
 
-// flowNext is the screen's main action: one big button.
-templ flowNext(href, text string) {
-	<a href={ templ.SafeURL(href) } class="mt-6 flex min-h-14 w-full items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{ text } <span aria-hidden="true" class="ml-2">→</span></a>
+// flowNext is the screen's main action: one big button, with Back beside it
+// on a desktop (on a phone Back is at the top).
+templ flowNext(back, href, text string) {
+	<div class="mt-6 flex gap-3">
+		@deskBack(back)
+		<a href={ templ.SafeURL(href) } class="flex min-h-14 w-full flex-1 items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{ text } <span aria-hidden="true" class="ml-2">→</span></a>
+	</div>
+}
+
+templ deskBack(back string) {
+	if back != "" {
+		<a href={ templ.SafeURL(back) } class="hidden min-h-14 shrink-0 items-center gap-1 rounded-xl bg-white px-5 font-semibold text-ink ring-1 ring-stone-300 hover:bg-stone-100 lg:inline-flex"><span aria-hidden="true">‹</span> Back</a>
+	}
 }
 
 templ detailsLink(href string) {
@@ -93,7 +144,7 @@ templ StandPage(s Site, v Stand) {
 	@flowShell(s, v.FlowHead, "Where you stand", true) {
 		// On a phone: the sentence, the chart, then the way onward. On a wide
 		// screen the chart moves to its own column beside the words.
-		<div class="lg:mt-8 lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-x-14">
+		<div class="lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-x-14">
 			<div class="lg:col-start-1">
 				<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-3xl lg:mt-0 lg:text-4xl">
 					{ v.Pre }
@@ -118,7 +169,7 @@ templ StandPage(s Site, v Stand) {
 				if v.Rate != "" {
 					<p class="mt-4 text-sm text-slate-700">{ v.Rate } Past results, not a prediction for any one home.</p>
 				}
-				@flowNext(v.Next, v.NextText)
+				@flowNext(v.Back, v.Next, v.NextText)
 				@detailsLink(v.Details)
 			</div>
 		</div>
@@ -193,7 +244,10 @@ templ ChecksPage(s Site, v Checks) {
 					<a href={ templ.SafeURL(v.OthersURL) } rel="noopener" class="font-medium text-ink underline underline-offset-4">The Assessor lists them</a>.
 				</p>
 			}
-			<button type="submit" class="flex min-h-14 w-full items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Continue <span aria-hidden="true" class="ml-2">→</span></button>
+			<div class="flex gap-3">
+				@deskBack(v.Back)
+				<button type="submit" class="flex min-h-14 w-full flex-1 items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Continue <span aria-hidden="true" class="ml-2">→</span></button>
+			</div>
 		</form>
 	}
 }
@@ -250,7 +304,7 @@ templ PacketPage(s Site, v Packet) {
 			</section>
 		}
 		if v.Next != "" {
-			@flowNext(v.Next, v.NextText)
+			@flowNext(v.Back, v.Next, v.NextText)
 		}
 		@detailsLink(v.Details)
 	}
@@ -359,7 +413,7 @@ templ FilePage(s Site, v File) {
 			<p class="mt-3">
 				<a href={ templ.SafeURL(v.PortalURL) } rel="noopener" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{ v.PortalText } ↗</a>
 			</p>
-			@flowNext(v.Next, v.NextText)
+			@flowNext(v.Back, v.Next, v.NextText)
 		}
 	}
 }
@@ -379,7 +433,7 @@ templ AfterPage(s Site, v After) {
 				</li>
 			}
 		</ul>
-		@flowNext(v.Details, "See all the details")
+		@flowNext(v.Back, v.Details, "See all the details")
 		<p class="mt-2 text-center">
 			<a href="/" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">Check another home</a>
 		</p>

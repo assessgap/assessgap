@@ -1,6 +1,10 @@
 package views
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/a-h/templ"
+)
 
 // The guided check: one short screen per step, for a homeowner on a phone.
 // Package web builds each screen's data from the report, the township's
@@ -12,9 +16,10 @@ type FlowHead struct {
 	Name    string // the address, or "PIN 13-…" when there's none
 	Step    int    // this screen's number; 0 for a screen off the numbered path
 	Total   int
-	Label   string // this screen's name, for the progress line
-	Back    string // the previous screen, with the answers
-	Details string // the full report
+	Label   string   // this screen's name, for the progress line
+	Back    string   // the previous screen, with the answers
+	Details string   // the full report
+	Steps   []string // every numbered screen's name, in order, for the desktop step bar
 }
 
 // Progress is "Step 2 of 5", or "" off the numbered path.
@@ -123,4 +128,12 @@ type FileStep struct {
 type After struct {
 	FlowHead
 	Lines []Todo
+}
+
+// currentStep marks the current screen in the desktop step bar.
+func currentStep(on bool) templ.Attributes {
+	if on {
+		return templ.Attributes{"aria-current": "step"}
+	}
+	return templ.Attributes{}
 }
