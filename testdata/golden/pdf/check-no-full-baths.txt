@@ -676,8 +676,8 @@ Decide whether you want a hearing. It is optional, held by phone for homeowners,
 says you are not penalized for skipping it. You choose this when you file.
 7.
 Enter comparable properties if you like (optional: the Board's analysts also pull their own). The
-evidence comparables on page 2 are similar homes in your Assessor neighborhood whose building
-is assessed lower per square foot than yours; the other homes listed there are not.
+evidence comparables on page 2 are the most similar homes in your Assessor neighborhood whose
+building is assessed lower per square foot than yours.
 8.
 Review, initial, confirm and submit before the deadline. Save your complaint number.
 9.
