@@ -64,7 +64,11 @@ templ searchForm(q string, autofocus bool, label string) {
 			// text and whatever follows, like any search dropdown.
 			<div id="results" aria-live="polite" class="absolute inset-x-0 top-full z-20 mt-1.5"></div>
 		</div>
-		<p id="q-help" class="mt-2 text-sm text-slate-600">Houses and townhomes in Cook County. Condos and 2–6 flats aren't covered yet. A 14-digit PIN from your tax bill works too.</p>
+		<p id="q-help" class="mt-2 text-sm text-slate-600">
+			Houses and townhomes in Cook County.
+			<strong class="font-medium text-slate-800">Condos and 2–6 flats aren't covered yet.</strong>
+			A 14-digit PIN from your tax bill works too.
+		</p>
 	</form>
 }
 

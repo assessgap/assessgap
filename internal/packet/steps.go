@@ -30,9 +30,11 @@ func (p *pager) steps(now time.Time) {
 			"you are a Board of Review attorney, answer No. Choose your appellant type (owner).",
 		"Decide whether you want a hearing. It is optional, held by phone for homeowners, and the Board says you are " +
 			"not penalized for skipping it. You choose this when you file.",
+		// Not "the other homes are not [lower]": when every similar home is
+		// assessed lower, the evidence comparables are only the closest of them.
 		"Enter comparable properties if you like (optional: the Board's analysts also pull their own). The evidence " +
-			"comparables on page 2 are similar homes in your Assessor neighborhood whose building is assessed lower per " +
-			"square foot than yours; the other homes listed there are not.",
+			"comparables on page 2 are the most similar homes in your Assessor neighborhood whose building is assessed " +
+			"lower per square foot than yours.",
 		"Review, initial, confirm and submit before the deadline. Save your complaint number.",
 		"Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the " +
 			"evidence deadline for your township.",
