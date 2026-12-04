@@ -24,11 +24,19 @@ templ NotifyFormFor(pin, township, reason, errMsg string) {
 			}
 		</label>
 		<div class="flex gap-2">
-			<input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"
+			<input
+				id="email"
+				name="email"
+				type="email"
+				required
+				autocomplete="email"
+				placeholder="you@example.com"
 				if errMsg != "" {
-					aria-invalid="true" aria-describedby="email-error"
+					aria-invalid="true"
+					aria-describedby="email-error"
 				}
-				class="min-h-11 min-w-0 flex-1 rounded-xl bg-white px-4 py-2.5 text-slate-900 ring-1 ring-stone-300 outline-hidden focus:outline-2 focus:outline-offset-2 focus:outline-stone-400"/>
+				class="min-h-11 min-w-0 flex-1 rounded-xl bg-white px-4 py-2.5 text-slate-900 ring-1 ring-stone-300 outline-hidden focus:outline-2 focus:outline-offset-2 focus:outline-stone-400"
+			/>
 			<button type="submit" class="min-h-11 rounded-lg bg-white px-4 font-medium text-ink ring-1 ring-stone-300 hover:bg-stone-200">Notify me</button>
 		</div>
 		if errMsg != "" {
@@ -225,10 +233,14 @@ templ Privacy(s Site) {
 		<p class="text-sm text-slate-500">Last updated December 2, 2026.</p>
 		<h2>What we collect</h2>
 		<ul>
-			<li><strong>Searches and pages you view.</strong> Our server logs record the pages requested, including PINs, along with your IP address and browser type, for
-				troubleshooting, blocking abuse and counting usage. Older logs are deleted automatically. The property data itself is public county record.</li>
-			<li><strong>Your email, if you give it to us</strong>, along with the PIN and township you asked about, so we can tell you when your
-				appeal window opens.</li>
+			<li>
+				<strong>Searches and pages you view.</strong> Our server logs record the pages requested, including PINs, along with your IP address and browser type, for
+				troubleshooting, blocking abuse and counting usage. Older logs are deleted automatically. The property data itself is public county record.
+			</li>
+			<li>
+				<strong>Your email, if you give it to us</strong>, along with the PIN and township you asked about, so we can tell you when your
+				appeal window opens.
+			</li>
 			<li><strong>Emails you send us</strong>, so we can answer them.</li>
 		</ul>
 		<p>We don't use advertising trackers or third-party analytics, and we don't set tracking cookies.</p>

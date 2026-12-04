@@ -24,7 +24,7 @@ templ flowShell(s Site, h FlowHead, title string, wide bool) {
 		// the step bar instead of against the footer.
 		<div class="mx-auto max-w-xl px-5 pt-2 pb-10 sm:pt-8 lg:flex lg:min-h-[calc(100dvh-3.5rem-1px)] lg:max-w-5xl lg:flex-col lg:pt-10 lg:pb-20">
 			@flowTop(h)
-			<div class={ "w-full lg:my-auto lg:py-10", templ.KV("mx-auto max-w-xl", !wide) }>
+			<div class={ "w-full lg:my-auto lg:py-10", templ.KV("mx-auto max-w-xl lg:max-w-none", !wide) }>
 				{ children... }
 			</div>
 		</div>
@@ -87,17 +87,21 @@ templ flowTop(h FlowHead) {
 				<ol class="flex items-center gap-3">
 					for i, l := range h.Steps {
 						<li class={ "flex items-center gap-3", templ.KV("flex-1", i < len(h.Steps)-1) } { currentStep(i+1 == h.Step)... }>
-							<span class={ "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+							<span
+								class={ "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
 								templ.KV("bg-ink text-white", i+1 <= h.Step), templ.KV("ring-4 ring-ink/15", i+1 == h.Step),
-								templ.KV("bg-white text-slate-500 ring-1 ring-stone-300", i+1 > h.Step) }>
+								templ.KV("bg-white text-slate-500 ring-1 ring-stone-300", i+1 > h.Step) }
+							>
 								if i+1 < h.Step {
 									<span aria-hidden="true">✓</span>
 								} else {
 									{ fmt.Sprint(i + 1) }
 								}
 							</span>
-							<span class={ "whitespace-nowrap text-sm", templ.KV("font-semibold text-ink", i+1 == h.Step),
-								templ.KV("text-slate-700", i+1 < h.Step), templ.KV("text-slate-500", i+1 > h.Step) }>
+							<span
+								class={ "whitespace-nowrap text-sm", templ.KV("font-semibold text-ink", i+1 == h.Step),
+								templ.KV("text-slate-700", i+1 < h.Step), templ.KV("text-slate-500", i+1 > h.Step) }
+							>
 								<span class="sr-only">
 									Step { fmt.Sprint(i + 1) } of { fmt.Sprint(len(h.Steps)) }:
 									if i+1 < h.Step {
@@ -120,9 +124,9 @@ templ flowTop(h FlowHead) {
 // flowNext is the screen's main action: one big button, with Back beside it
 // on a desktop (on a phone Back is at the top).
 templ flowNext(back, href, text string) {
-	<div class="mt-6 flex gap-3">
+	<div class="mt-6 flex gap-3 lg:mt-10">
 		@deskBack(back)
-		<a href={ templ.SafeURL(href) } class="flex min-h-14 w-full flex-1 items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{ text } <span aria-hidden="true" class="ml-2">→</span></a>
+		<a href={ templ.SafeURL(href) } class={ "flex min-h-14 w-full flex-1 items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink", navMain }>{ text } <span aria-hidden="true" class="ml-2">→</span></a>
 	</div>
 }
 
@@ -133,7 +137,7 @@ templ deskBack(back string) {
 }
 
 templ detailsLink(href string) {
-	<p class="mt-2 text-center">
+	<p class="mt-2 text-center lg:text-right">
 		<a href={ templ.SafeURL(href) } data-panel class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">See all the details</a>
 	</p>
 }
@@ -144,7 +148,7 @@ templ StandPage(s Site, v Stand) {
 	@flowShell(s, v.FlowHead, "Where you stand", true) {
 		// On a phone: the sentence, the chart, then the way onward. On a wide
 		// screen the chart moves to its own column beside the words.
-		<div class="lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-x-14">
+		<div class={ templ.KV("lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-x-14", v.HasChart), templ.KV("mx-auto max-w-xl", !v.HasChart) }>
 			<div class="lg:col-start-1">
 				<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-3xl lg:mt-0 lg:text-4xl">
 					{ v.Pre }
@@ -200,55 +204,59 @@ templ flowChart(c Chart) {
 // still counts).
 templ ChecksPage(s Site, v Checks) {
 	@flowPage(s, v.FlowHead, "Quick checks") {
-		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink">A few quick checks</h1>
-		<p class="mt-1 text-slate-700">A wrong detail or a missing exemption can raise a tax bill.</p>
-		<form method="get" action={ templ.SafeURL(v.Action) } class="mt-4 space-y-4">
-			if v.Record != "" {
-				<fieldset class="group rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-					<legend class="float-left w-full font-medium text-slate-900">{ v.Record } Does that look right?</legend>
-					if v.Flagged != "" {
-						<p class="clear-left pt-1 text-sm text-slate-600">{ v.Flagged }</p>
-					}
-					<div class="clear-left grid grid-cols-2 gap-2 pt-3">
-						@choice("rec", "yes", "Yes", v.RecordYes, true)
-						@choice("rec", "no", "No", v.RecordNo, false)
-					</div>
-					<fieldset class="mt-3 hidden group-has-[#rec-no:checked]:block">
-						<legend class="text-sm font-medium text-slate-800">Which ones look wrong? You can skip this.</legend>
-						<div class="mt-2 grid grid-cols-2 gap-2">
-							for _, d := range v.Details {
-								<label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm ring-1 ring-stone-300 has-[:checked]:ring-2 has-[:checked]:ring-ink">
-									<input type="checkbox" name="wrong" value={ d.Key } checked?={ d.Checked } class="size-4 accent-ink"/>
-									<span>{ d.Name } <span class="text-slate-600">({ d.Value })</span></span>
-								</label>
-							}
+		<div class="lg:grid lg:grid-cols-[2fr_3fr] lg:gap-14">
+			<div>
+				<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink lg:mt-0 lg:text-4xl">A few quick checks</h1>
+				<p class="mt-1 text-slate-700 lg:mt-3 lg:text-lg">A wrong detail or a missing exemption can raise a tax bill.</p>
+			</div>
+			<form method="get" action={ templ.SafeURL(v.Action) } class="mt-4 space-y-4 lg:mt-0">
+				if v.Record != "" {
+					<fieldset class="group rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+						<legend class="float-left w-full font-medium text-slate-900">{ v.Record } Does that look right?</legend>
+						if v.Flagged != "" {
+							<p class="clear-left pt-1 text-sm text-slate-600">{ v.Flagged }</p>
+						}
+						<div class="clear-left grid grid-cols-2 gap-2 pt-3">
+							@choice("rec", "yes", "Yes", v.RecordYes, true)
+							@choice("rec", "no", "No", v.RecordNo, false)
+						</div>
+						<fieldset class="mt-3 hidden group-has-[#rec-no:checked]:block">
+							<legend class="text-sm font-medium text-slate-800">Which ones look wrong? You can skip this.</legend>
+							<div class="mt-2 grid grid-cols-2 gap-2">
+								for _, d := range v.Details {
+									<label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm ring-1 ring-stone-300 has-[:checked]:ring-2 has-[:checked]:ring-ink">
+										<input type="checkbox" name="wrong" value={ d.Key } checked?={ d.Checked } class="size-4 accent-ink"/>
+										<span>{ d.Name } <span class="text-slate-600">({ d.Value })</span></span>
+									</label>
+								}
+							</div>
+						</fieldset>
+					</fieldset>
+				}
+				if v.ExemptQ != "" {
+					<fieldset class="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+						<legend class="float-left w-full font-medium text-slate-900">{ v.ExemptLead } { v.ExemptQ }</legend>
+						<div class="clear-left grid grid-cols-2 gap-2 pt-3">
+							@choice("home", "yes", "Yes", v.HomeYes, true)
+							@choice("home", "no", "No", v.HomeNo, false)
 						</div>
 					</fieldset>
-				</fieldset>
-			}
-			if v.ExemptQ != "" {
-				<fieldset class="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-					<legend class="float-left w-full font-medium text-slate-900">{ v.ExemptLead } { v.ExemptQ }</legend>
-					<div class="clear-left grid grid-cols-2 gap-2 pt-3">
-						@choice("home", "yes", "Yes", v.HomeYes, true)
-						@choice("home", "no", "No", v.HomeNo, false)
-					</div>
-				</fieldset>
-			}
-			if v.ExemptOK != "" {
-				<p class="flex gap-2 text-slate-700"><span aria-hidden="true" class="font-bold text-ink">✓</span>{ v.ExemptOK }</p>
-			}
-			if v.OthersURL != "" {
-				<p class="text-sm text-slate-600">
-					Senior, disability and veterans exemptions aren't checked here.
-					<a href={ templ.SafeURL(v.OthersURL) } rel="noopener" class="font-medium text-ink underline underline-offset-4">The Assessor lists them</a>.
-				</p>
-			}
-			<div class="flex gap-3">
-				@deskBack(v.Back)
-				<button type="submit" class="flex min-h-14 w-full flex-1 items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Continue <span aria-hidden="true" class="ml-2">→</span></button>
-			</div>
-		</form>
+				}
+				if v.ExemptOK != "" {
+					<p class="flex gap-2 text-slate-700"><span aria-hidden="true" class="font-bold text-ink">✓</span>{ v.ExemptOK }</p>
+				}
+				if v.OthersURL != "" {
+					<p class="text-sm text-slate-600">
+						Senior, disability and veterans exemptions aren't checked here.
+						<a href={ templ.SafeURL(v.OthersURL) } rel="noopener" class="font-medium text-ink underline underline-offset-4">The Assessor lists them</a>.
+					</p>
+				}
+				<div class="flex gap-3 lg:pt-4">
+					@deskBack(v.Back)
+					<button type="submit" class={ "flex min-h-14 w-full flex-1 items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink", navMain }>Continue <span aria-hidden="true" class="ml-2">→</span></button>
+				</div>
+			</form>
+		</div>
 	}
 }
 
@@ -266,7 +274,7 @@ templ choice(name, value, text string, checked, required bool) {
 // to. The ticks aren't saved anywhere.
 templ PacketPage(s Site, v Packet) {
 	@flowPage(s, v.FlowHead, v.Label) {
-		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink">
+		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink lg:mt-0 lg:text-4xl">
 			if v.Above {
 				Your appeal packet
 			} else {
@@ -274,7 +282,7 @@ templ PacketPage(s Site, v Packet) {
 			}
 		</h1>
 		if v.Intro != "" {
-			<p class="mt-1 text-slate-700">{ v.Intro }</p>
+			<p class="mt-1 text-slate-700 lg:mt-3 lg:text-lg">{ v.Intro }</p>
 		}
 		@todoList(v.Todos, "todo")
 		if len(v.Also) > 0 {
@@ -287,24 +295,29 @@ templ PacketPage(s Site, v Packet) {
 		if v.Note != "" {
 			<p class="mt-3 text-sm text-slate-600">{ v.Note }</p>
 		}
-		if v.FileURL != "" {
-			<section aria-labelledby="decide-h" class="mt-5 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
-				<h2 id="decide-h" class="font-semibold text-slate-900">If you decide to appeal</h2>
-				if v.Window != "" {
-					<p class="mt-1 text-slate-800">{ v.Window }</p>
-				}
-				<p class="mt-1 text-sm text-slate-700">{ v.FileText }</p>
-				<a href={ templ.SafeURL(v.FileURL) } class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">How to file →</a>
-			</section>
-		}
-		if v.Notify != "" {
-			<section aria-labelledby="notify-h" class="mt-4 rounded-2xl bg-ink p-4 text-stone-200">
-				<h2 id="notify-h" class="mb-2 font-semibold text-white">{ v.NotifyTitle }</h2>
-				@NotifyForm(v.PIN, v.Notify, "")
-			</section>
-		}
+		<div class={ "lg:mt-6 lg:grid lg:items-start lg:gap-4", templ.KV("lg:grid-cols-2", v.FileURL != "" && v.Notify != "") }>
+			if v.FileURL != "" {
+				<section aria-labelledby="decide-h" class="mt-5 rounded-2xl lg:mt-0 bg-white p-4 ring-1 ring-stone-200">
+					<h2 id="decide-h" class="font-semibold text-slate-900">If you decide to appeal</h2>
+					if v.Window != "" {
+						<p class="mt-1 text-slate-800">{ v.Window }</p>
+					}
+					<p class="mt-1 text-sm text-slate-700">{ v.FileText }</p>
+					<a href={ templ.SafeURL(v.FileURL) } class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">How to file →</a>
+				</section>
+			}
+			if v.Notify != "" {
+				<section aria-labelledby="notify-h" class="mt-4 rounded-2xl bg-ink p-4 text-stone-200 lg:mt-0">
+					<h2 id="notify-h" class="mb-2 font-semibold text-white">{ v.NotifyTitle }</h2>
+					@NotifyForm(v.PIN, v.Notify, "")
+				</section>
+			}
+		</div>
+		// The last screen of a short path still gets Back and a way out.
 		if v.Next != "" {
 			@flowNext(v.Back, v.Next, v.NextText)
+		} else {
+			@flowNext(v.Back, "/", "Check another home")
 		}
 		@detailsLink(v.Details)
 	}
@@ -314,9 +327,9 @@ templ PacketPage(s Site, v Packet) {
 // id prefixes keep two lists on one page apart.
 templ todoList(todos []Todo, prefix string) {
 	if len(todos) > 0 {
-		<ul class="mt-3 space-y-3">
+		<ul class={ "mt-3 space-y-3 lg:mt-6 lg:grid lg:gap-4 lg:space-y-0", todoCols(len(todos)) }>
 			for i, t := range todos {
-				<li class="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+				<li class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 lg:p-5">
 					<label class="flex cursor-pointer gap-3">
 						<input type="checkbox" class="mt-0.5 size-5 shrink-0 accent-ink" aria-describedby={ fmt.Sprintf("%s-%d", prefix, i) }/>
 						<span class="font-semibold text-slate-900">{ t.Title }</span>
@@ -337,7 +350,7 @@ templ todoList(todos []Todo, prefix string) {
 }
 
 templ todoLink(t Todo) {
-	switch {
+	switch  {
 		case t.Download:
 			<a href={ templ.SafeURL(t.LinkURL) } download class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-ink px-4 font-medium text-white hover:bg-ink-soft">
 				<span aria-hidden="true" class="mr-2">↓</span>{ t.LinkText }
@@ -353,62 +366,69 @@ templ todoLink(t Todo) {
 // township's dates in one line.
 templ FilePage(s Site, v File) {
 	@flowPage(s, v.FlowHead, "File it") {
-		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink">File at the Board of Review</h1>
-		<p class="mt-2 font-semibold text-slate-900">{ v.Window }</p>
-		if v.Due != "" {
-			<p class="font-semibold text-slate-900">{ v.Due }</p>
-		}
-		if v.Open {
-			<a href={ templ.SafeURL(v.PortalURL) } rel="noopener" class="mt-4 flex min-h-14 w-full items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft">{ v.PortalText } <span aria-hidden="true" class="ml-2">↗</span></a>
-		}
-		if v.Wait != "" {
-			<p class="mt-1 text-slate-700">{ v.Wait }</p>
-		}
-		if v.Notify {
-			<div class="mt-3 rounded-2xl bg-ink p-4 text-stone-200">
-				@NotifyForm(v.PIN, "township-opens", "")
-			</div>
-		}
-		<h2 class="mt-5 font-semibold text-slate-900">{ v.StepsLead }</h2>
-		<ol class="mt-2 divide-y divide-stone-100 rounded-2xl bg-white ring-1 ring-stone-200">
-			for i, st := range v.Steps {
-				<li class="flex gap-3 px-4 py-2.5">
-					<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-500">{ fmt.Sprint(i + 1) }</span>
-					<div class="min-w-0">
-						<p class="text-slate-800">
-							{ st.Text }
-							if st.Value != "" {
-								{ " " }
-								<strong class="font-semibold text-ink">{ st.Value }</strong>
-							}
-							if st.Copy {
-								<button type="button" hidden data-copy={ v.CopyPIN } class="ml-2 inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-ink ring-1 ring-stone-300 hover:bg-stone-100">Copy</button>
-							}
-						</p>
-						if st.After != "" {
-							<p class="text-sm text-slate-600">{ st.After }</p>
-						}
-						if len(st.PINs) > 0 {
-							<details class="mt-1">
-								<summary class="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-ink underline underline-offset-4">Show the { fmt.Sprint(len(st.PINs)) } PINs</summary>
-								<ul class="space-y-1 pb-1">
-									for _, p := range st.PINs {
-										<li class="flex items-center gap-2 text-sm tabular-nums text-slate-800">
-											{ p }
-											<button type="button" hidden data-copy={ strings.ReplaceAll(p, "-", "") } class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-ink ring-1 ring-stone-300 hover:bg-stone-100">Copy<span class="sr-only">{ " " }{ p }</span></button>
-										</li>
-									}
-								</ul>
-							</details>
-						}
+		<div class="lg:grid lg:grid-cols-[2fr_3fr] lg:gap-14">
+			<div>
+				<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink lg:mt-0 lg:text-4xl">File at the Board of Review</h1>
+				<p class="mt-2 font-semibold text-slate-900">{ v.Window }</p>
+				if v.Due != "" {
+					<p class="font-semibold text-slate-900">{ v.Due }</p>
+				}
+				if v.Open {
+					<a href={ templ.SafeURL(v.PortalURL) } rel="noopener" class="mt-4 flex min-h-14 w-full items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft">{ v.PortalText } <span aria-hidden="true" class="ml-2">↗</span></a>
+				}
+				if v.Wait != "" {
+					<p class="mt-1 text-slate-700">{ v.Wait }</p>
+				}
+				if v.Notify {
+					<div class="mt-3 rounded-2xl bg-ink p-4 text-stone-200">
+						@NotifyForm(v.PIN, "township-opens", "")
 					</div>
-				</li>
-			}
-		</ol>
+				}
+			</div>
+			<div>
+				<h2 class="mt-5 font-semibold text-slate-900 lg:mt-0">{ v.StepsLead }</h2>
+				<ol class="mt-2 divide-y divide-stone-100 rounded-2xl bg-white ring-1 ring-stone-200">
+					for i, st := range v.Steps {
+						<li class="flex gap-3 px-4 py-2.5">
+							<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-500">{ fmt.Sprint(i + 1) }</span>
+							<div class="min-w-0">
+								<p class="text-slate-800">
+									{ st.Text }
+									if st.Value != "" {
+										{ " " }
+										<strong class="font-semibold text-ink">{ st.Value }</strong>
+									}
+									if st.Copy {
+										<button type="button" hidden data-copy={ v.CopyPIN } class="ml-2 inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-ink ring-1 ring-stone-300 hover:bg-stone-100">Copy</button>
+									}
+								</p>
+								if st.After != "" {
+									<p class="text-sm text-slate-600">{ st.After }</p>
+								}
+								if len(st.PINs) > 0 {
+									<details class="mt-1">
+										<summary class="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-ink underline underline-offset-4">Show the { fmt.Sprint(len(st.PINs)) } PINs</summary>
+										<ul class="space-y-1 pb-1">
+											for _, p := range st.PINs {
+												<li class="flex items-center gap-2 text-sm tabular-nums text-slate-800">
+													{ p }
+													<button type="button" hidden data-copy={ strings.ReplaceAll(p, "-", "") } class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-ink ring-1 ring-stone-300 hover:bg-stone-100">Copy<span class="sr-only">{ " " }{ p }</span></button>
+												</li>
+											}
+										</ul>
+									</details>
+								}
+							</div>
+						</li>
+					}
+				</ol>
+			</div>
+		</div>
 		if v.Open {
-			<p class="mt-3 text-center">
+			<div class="mt-3 flex items-center justify-center gap-3 lg:mt-10 lg:justify-between">
+				@deskBack(v.Back)
 				<a href={ templ.SafeURL(v.Next) } class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{ v.NextText } →</a>
-			</p>
+			</div>
 		} else {
 			<p class="mt-3">
 				<a href={ templ.SafeURL(v.PortalURL) } rel="noopener" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{ v.PortalText } ↗</a>
@@ -421,10 +441,10 @@ templ FilePage(s Site, v File) {
 // AfterPage is what happens once the appeal is in, in three lines.
 templ AfterPage(s Site, v After) {
 	@flowPage(s, v.FlowHead, "After you file") {
-		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink">After you file</h1>
-		<ul class="mt-4 space-y-3">
+		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink lg:mt-0 lg:text-4xl">After you file</h1>
+		<ul class={ "mt-4 space-y-3 lg:mt-8 lg:grid lg:gap-4 lg:space-y-0", todoCols(len(v.Lines)) }>
 			for _, l := range v.Lines {
-				<li class="rounded-2xl bg-white p-4 text-slate-800 ring-1 ring-stone-200">
+				<li class="rounded-2xl bg-white p-4 text-slate-800 ring-1 ring-stone-200 lg:p-5">
 					{ l.Text }
 					if l.LinkText != "" {
 						<br/>
@@ -433,9 +453,7 @@ templ AfterPage(s Site, v After) {
 				</li>
 			}
 		</ul>
-		@flowNext(v.Back, v.Details, "See all the details")
-		<p class="mt-2 text-center">
-			<a href="/" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">Check another home</a>
-		</p>
+		@flowNext(v.Back, "/", "Check another home")
+		@detailsLink(v.Details)
 	}
 }

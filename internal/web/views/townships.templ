@@ -119,9 +119,12 @@ templ Township(s Site, t TownshipData) {
 
 templ townshipWindow(t TownshipData) {
 	{{ w := t.Window }}
-	<section aria-labelledby="window" class={ "rounded-2xl p-6 ring-1",
+	<section
+		aria-labelledby="window"
+		class={ "rounded-2xl p-6 ring-1",
 		templ.KV("bg-ink ring-ink text-white", w.State != "closed"),
-		templ.KV("bg-stone-100 ring-stone-200 text-slate-800", w.State == "closed") }>
+		templ.KV("bg-stone-100 ring-stone-200 text-slate-800", w.State == "closed") }
+	>
 		<h2 id="window" class="text-sm font-medium">Board of Review filing window, { fmt.Sprint(bor.SessionYear) } session</h2>
 		<p class="mt-1 font-display text-2xl font-bold tracking-tight">
 			{ w.Label }
