@@ -27,7 +27,11 @@ templ Report(s Site, r ReportData, g Guide) {
 			} else {
 				@resultCard(r)
 				@guideSection(r, g)
-				@compare(r)
+				// Too few homes: no chart and nothing else to compare; the result
+				// card already says so.
+				if !tooFew(r) {
+					@compare(r)
+				}
 				@onFile(r)
 				if r.Exemptions != nil {
 					@exemptions(r.Exemptions)
@@ -141,9 +145,7 @@ templ compare(r ReportData) {
 			Building assessment per square foot, from the county's public data. Land isn't part of it.
 			<a href="/how-it-works" class="whitespace-nowrap text-ink underline underline-offset-4">How it works →</a>
 		</p>
-		if !tooFew(r) {
-			@chart(r.Chart, r.ChartNarrow, len(r.Evidence) > 0)
-		}
+		@chart(r.Chart, r.ChartNarrow, len(r.Evidence) > 0)
 		if more := moreReasons(r); len(more) > 0 {
 			<ul class="mt-5 space-y-2 text-slate-700">
 				for _, why := range more {
@@ -243,7 +245,7 @@ templ nbhd(r ReportData) {
 		<h3 class="mt-4 font-semibold text-slate-900">Your neighborhood</h3>
 		if r.ProSe != nil {
 			<p class="mt-1 text-slate-700">
-				Of homeowners here who appealed to the Board of Review on their own, <strong class="font-semibold">{ r.ProSe.WinRate }</strong> got a reduction
+				Of homeowners here who appealed to the Board of Review on their own, { r.ProSe.WinRate } got a reduction
 				({ fmt.Sprint(r.ProSe.Appeals) } appeals, { r.ProSe.Years }). The average cut was { r.ProSe.AvgCut } of assessed value.
 			</p>
 		} else {
@@ -298,7 +300,7 @@ func gridCaption(r ReportData) string {
 templ homesGrid(r ReportData) {
 	<details id="homes" class="group rounded-2xl bg-white ring-1 ring-stone-200 overflow-hidden">
 		<summary class="flex min-h-11 cursor-pointer items-center justify-between gap-3 p-5 sm:p-6">
-			<h2 id="homes-h" class="font-display text-lg font-semibold text-ink">All { fmt.Sprint(len(r.Comps)) } similar homes, with every detail</h2>
+			<h2 id="homes-h" class="font-display text-lg font-semibold text-ink">{ allHomes(len(r.Comps)) }</h2>
 			<span aria-hidden="true" class="text-ink transition-transform group-open:rotate-180">▾</span>
 		</summary>
 		<p class="-mt-2 px-5 pb-3 text-sm text-slate-600 sm:px-6">{ gridCaption(r) }</p>
@@ -582,4 +584,12 @@ func chartLabel(c Chart) string {
 		l += "; the gap: " + c.GapLbl
 	}
 	return l
+}
+
+// allHomes is the folded table's heading.
+func allHomes(n int) string {
+	if n == 1 {
+		return "The 1 similar home, with every detail"
+	}
+	return fmt.Sprintf("All %d similar homes, with every detail", n)
 }

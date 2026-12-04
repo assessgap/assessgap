@@ -2,6 +2,7 @@ package web
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/assessgap/assessgap/internal/bor"
@@ -48,6 +49,7 @@ func guide(v views.ReportData, tooFew bool, st bor.Status) views.Guide {
 		}
 		g.Steps = append(g.Steps, views.Step{
 			Title: "If you decide to file",
+			// Rule 1 (bor-filing-facts §3).
 			Text: "You can appeal to the Board of Review for a home in your own name (Board Rule 1). " +
 				"Listing comparable properties is optional: the Board's analysts prepare their own for every appeal.",
 			LinkText: linkIf(steps, "How to file in "+town), LinkURL: steps,
@@ -61,25 +63,32 @@ func guide(v views.ReportData, tooFew bool, st bor.Status) views.Guide {
 
 	case v.Verdict == "weak":
 		g.Heading = "What you can check"
-		g.Steps = append(g.Steps, record)
-		if hasExempt {
-			g.Steps = append(g.Steps, exempt)
-		}
-		file := views.Step{
-			Title: "If you decide to file",
-			Text: "Listing comparable homes is optional when you appeal: the Board's analysts prepare their own " +
-				"for every appeal.",
-			LinkText: linkIf(steps, "How to file in "+town), LinkURL: steps,
-		}
-		if st.State == bor.Unscheduled || st.State == bor.Closed {
-			file.Notify = "township-opens"
-		}
-		g.Steps = append(g.Steps, file)
-		if tooFew {
-			g.Note = "We offer the evidence report only when we find enough similar homes to compare."
+		// A bill missing the exemption is a fact about money already paid, so
+		// it comes before the general record check (the usability re-run).
+		if hasExempt && v.Exemptions.Missing > 0 {
+			g.Steps = append(g.Steps, exempt, record)
 		} else {
-			g.Note = "We offer the evidence report when a building is assessed at least 1% above the median " +
-				"of similar homes and enough of them are assessed lower."
+			g.Steps = append(g.Steps, record)
+			if hasExempt {
+				g.Steps = append(g.Steps, exempt)
+			}
+		}
+		// No email form here: for a home that isn't above similar homes, a
+		// signup read as a nudge to file. The township page has the dates.
+		g.Steps = append(g.Steps, views.Step{
+			Title: "If you decide to file",
+			Text: "You don't need a list of other homes to appeal. The Board's analysts prepare their own " +
+				"for every appeal.",
+			LinkText: linkIf(steps, "Dates and steps for "+town), LinkURL: steps,
+		})
+		switch {
+		case tooFew:
+			g.Note = "There's no evidence report for this home. We offer one only when we find enough similar homes to compare."
+		case strings.HasSuffix(v.GapLabel, " above"):
+			g.Note = "There's no evidence report for this home. We offer one when enough similar homes are assessed lower than yours."
+		default:
+			g.Note = "There's no evidence report for this home. We offer one when a building is assessed at least 1% " +
+				"above the median of similar homes."
 		}
 		return g
 	}
@@ -121,7 +130,8 @@ func windowSteps(st bor.Status, pinFmt, steps string) []views.Step {
 			Title: "File at the Board of Review by " + format.LongDate(st.Group.Close),
 			Text: "On the Board's portal, choose “Submit an Appeal”, then the appeal type “" + bor.AppealType +
 				"”, and enter your PIN, " + pinFmt + ". You can file with an account or as a guest. " +
-				"Guests get the decision by mail only.",
+				"Guests get the decision by mail only. You'll also choose whether to ask for a hearing: it's optional, " +
+				"by phone, and the Board says skipping it isn't held against you.",
 			LinkText: "Go to the Board's portal", LinkURL: bor.PortalURL, External: true, Primary: true,
 		}, {
 			Title: "Upload your evidence by " + format.LongDate(st.Group.EvidenceDue),

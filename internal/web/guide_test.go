@@ -73,4 +73,12 @@ func TestGuide(t *testing.T) {
 			}
 		})
 	}
+
+	// A bill missing the homeowner exemption leads the steps of a home
+	// without an evidence report.
+	below.Exemptions = &views.Exemptions{Years: "2022–2025", Missing: 2}
+	g := guide(below, false, bor.StatusOf("Jefferson", at(time.November, 24)))
+	if first := g.Steps[0]; first.LinkURL != "#exemptions" || !strings.Contains(first.Text, "2 tax bills") {
+		t.Errorf("first step = %q (%s), want the 2 missing exemptions", first.Title, first.LinkURL)
+	}
 }
