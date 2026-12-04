@@ -277,3 +277,30 @@ func TestNotifySecondTownship(t *testing.T) {
 		t.Errorf("stored townships %q (%v), want Lake,Worth", got, err)
 	}
 }
+
+// TestBackTo: the details page's "Back to your appeal" returns only to this
+// home's own guided-check screens, never off the site or to another home.
+func TestBackTo(t *testing.T) {
+	const pin = "13331030130000"
+	for _, c := range []struct {
+		from, want string
+		flow       bool
+	}{
+		{"/check/" + pin, "/check/" + pin, true},
+		{"/check/" + pin + "?rec=no&wrong=sf", "/check/" + pin + "?rec=no&wrong=sf", true},
+		{"/check/" + pin + "/packet?rec=yes", "/check/" + pin + "/packet?rec=yes", true},
+		{"", "/check/" + pin, false},
+		{"https://evil.example/", "/check/" + pin, false},
+		{"//evil.example/check/" + pin, "/check/" + pin, false},
+		{"/check/" + pin + "//evil.example", "/check/" + pin, false},
+		{"/check/" + pin + "/\\evil.example", "/check/" + pin, false},
+		{"/check/13331020180000", "/check/" + pin, false},
+		{"/check/" + pin + "0", "/check/" + pin, false},
+		{"/check/" + pin + "/details?from=x", "/check/" + pin, false},
+	} {
+		got, flow := backTo(pin, c.from)
+		if got != c.want || flow != c.flow {
+			t.Errorf("backTo(%q) = %q, %v; want %q, %v", c.from, got, flow, c.want, c.flow)
+		}
+	}
+}

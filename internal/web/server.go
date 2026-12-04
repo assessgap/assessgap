@@ -173,6 +173,7 @@ func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
 		if t, ok := bor.LookupTownship(rep.Township); ok {
 			v.Window.TownshipName, v.Window.TownshipURL = t, townshipPath(t)
 		}
+		v.BackTo, v.FromFlow = backTo(rep.PIN, r.URL.Query().Get("from"))
 		s.render(w, r, views.Report(s.site, v))
 	}
 }
@@ -302,4 +303,18 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 			s.Log.Info("http", "method", r.Method, "path", r.URL.Path, "status", sw.status, "dur", time.Since(start).Round(time.Millisecond))
 		}
 	})
+}
+
+// backTo is where the details page's "Back" goes: the guided-check screen the
+// reader came from (carried in ?from=, with their answers), or the check's
+// first screen. Only this home's own /check/ paths are accepted, so the
+// parameter can't send anyone off the site.
+func backTo(pin, from string) (string, bool) {
+	start := "/check/" + pin
+	if from == start || strings.HasPrefix(from, start+"/") || strings.HasPrefix(from, start+"?") {
+		if !strings.ContainsAny(from, "\\\r\n") && !strings.Contains(from, "//") && !strings.HasPrefix(from, start+"/details") {
+			return from, true
+		}
+	}
+	return start, false
 }

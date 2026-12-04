@@ -9,13 +9,48 @@ import (
 // and one main action, narrow enough to read on a phone and laid out to fit
 // one phone screen where the content allows.
 templ flowPage(s Site, h FlowHead, title string) {
+	@flowShell(s, h, title, false) {
+		{ children... }
+	}
+}
+
+// flowShell is a screen's frame. A wide screen (the first) uses the desktop's
+// width for a two-column layout; the progress line stays the same narrow
+// column on every screen so it doesn't jump between steps.
+templ flowShell(s Site, h FlowHead, title string, wide bool) {
 	@Layout(s, title+" · "+h.Name+" · AssessGap", "") {
-		<div class="mx-auto max-w-xl px-5 pt-2 pb-10 sm:pt-8">
-			@flowTop(h)
+		<div class={ "mx-auto px-5 pt-2 pb-10 sm:pt-8", templ.KV("max-w-xl", !wide), templ.KV("max-w-5xl", wide) }>
+			<div class="mx-auto max-w-xl">
+				@flowTop(h)
+			</div>
 			{ children... }
 		</div>
+		@detailsPanel(h)
 		<script src="/static/flow.js" defer></script>
 	}
+}
+
+// detailsPanel holds the full report over the current screen when JavaScript
+// is on: a sheet that slides in from the right on wide screens and covers the
+// screen on a phone. flow.js fills it from the details page and keeps the
+// browser's Back button in step (Back closes it). Without JavaScript the
+// "See all the details" link is an ordinary link to that page, which has its
+// own "Back to your appeal".
+templ detailsPanel(h FlowHead) {
+	<dialog id="details-panel" aria-labelledby="details-panel-h" class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto border-0 bg-stone-50 p-0 text-slate-800 shadow-2xl backdrop:bg-slate-900/40 sm:left-auto sm:w-[min(52rem,94vw)] translate-y-full open:translate-y-0 starting:open:translate-y-full sm:translate-y-0 sm:translate-x-full sm:open:translate-x-0 sm:starting:open:translate-x-full transition-[translate,display,overlay] transition-discrete duration-300 ease-out motion-reduce:transition-none">
+		<div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-stone-200 bg-white/95 px-5 py-1 backdrop-blur">
+			<button type="button" data-panel-close class="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 font-medium text-ink hover:underline underline-offset-4">
+				<span aria-hidden="true">‹</span>
+				if h.Step > 0 {
+					Back to step { fmt.Sprint(h.Step) }
+				} else {
+					Back
+				}
+			</button>
+			<h2 id="details-panel-h" class="text-sm font-semibold text-slate-600">All the details</h2>
+		</div>
+		<div data-panel-body></div>
+	</dialog>
 }
 
 // flowTop is the Back link, the home it's about, and "Step 2 of 5" with a
@@ -48,35 +83,45 @@ templ flowNext(href, text string) {
 
 templ detailsLink(href string) {
 	<p class="mt-2 text-center">
-		<a href={ templ.SafeURL(href) } class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">See all the details</a>
+		<a href={ templ.SafeURL(href) } data-panel class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">See all the details</a>
 	</p>
 }
 
 // StandPage is where the home stands: one sentence, the chart from the home
 // page with this home's dot, and one way onward.
 templ StandPage(s Site, v Stand) {
-	@flowPage(s, v.FlowHead, "Where you stand") {
-		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-3xl">
-			{ v.Pre }
-			if v.Gap != "" {
-				@gapWord(v.Gap)
+	@flowShell(s, v.FlowHead, "Where you stand", true) {
+		// On a phone: the sentence, the chart, then the way onward. On a wide
+		// screen the chart moves to its own column beside the words.
+		<div class="lg:mt-8 lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-x-14">
+			<div class="lg:col-start-1">
+				<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-3xl lg:mt-0 lg:text-4xl">
+					{ v.Pre }
+					if v.Gap != "" {
+						@gapWord(v.Gap)
+					}
+					{ v.Post }
+				</h1>
+				if v.Fact != "" {
+					<p class="mt-3 text-slate-700 lg:text-lg">{ v.Fact }</p>
+				}
+				if v.Detail != "" {
+					<p class="mt-3 text-slate-700 lg:text-lg">{ v.Detail }</p>
+				}
+			</div>
+			if v.HasChart {
+				<div class="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+					@flowChart(v.Chart)
+				</div>
 			}
-			{ v.Post }
-		</h1>
-		if v.Fact != "" {
-			<p class="mt-3 text-slate-700">{ v.Fact }</p>
-		}
-		if v.Detail != "" {
-			<p class="mt-3 text-slate-700">{ v.Detail }</p>
-		}
-		if v.HasChart {
-			@flowChart(v.Chart)
-		}
-		if v.Rate != "" {
-			<p class="mt-4 text-sm text-slate-700">{ v.Rate } Past results, not a prediction for any one home.</p>
-		}
-		@flowNext(v.Next, v.NextText)
-		@detailsLink(v.Details)
+			<div class="lg:col-start-1">
+				if v.Rate != "" {
+					<p class="mt-4 text-sm text-slate-700">{ v.Rate } Past results, not a prediction for any one home.</p>
+				}
+				@flowNext(v.Next, v.NextText)
+				@detailsLink(v.Details)
+			</div>
+		</div>
 	}
 }
 

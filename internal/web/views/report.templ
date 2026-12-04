@@ -13,19 +13,24 @@ templ Report(s Site, r ReportData) {
 	@Layout(s, r.Address+" · AssessGap", "How "+r.Address+"'s assessment compares with similar homes.") {
 		<div class="mx-auto max-w-5xl px-5 py-5 sm:py-10 space-y-6 sm:space-y-8">
 			<header>
+				if r.FromFlow {
+					<p data-flow-back class="-mt-1 mb-2 text-sm">
+						<a href={ templ.SafeURL(r.BackTo) } class="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 font-medium text-ink underline-offset-4 hover:underline"><span aria-hidden="true">‹</span> Back to your appeal</a>
+					</p>
+				}
 				@breadcrumbs([]Crumb{{Name: "Home", Path: "/"}, {Name: reportName(r), Path: "/check/" + r.PIN}, {Name: "All the details", Path: "/check/" + r.PIN + "/details"}}, false)
 				<h1 class="mt-2 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-4xl">{ r.Address }</h1>
 				<p class="mt-1 text-sm text-slate-600 sm:text-base">{ r.Location } · PIN { r.PINFmt } · Tax year { fmt.Sprint(r.Year) }</p>
 			</header>
 			if r.Unsupported != "" {
 				@unsupported(r)
-				@backToSteps(r.PIN)
+				@backToSteps(r.BackTo)
 				if r.Exemptions != nil {
 					@exemptions(r.Exemptions)
 				}
 			} else {
 				@resultCard(r)
-				@backToSteps(r.PIN)
+				@backToSteps(r.BackTo)
 				// Too few homes: no chart and nothing else to compare; the result
 				// card already says so.
 				if !tooFew(r) {
@@ -86,13 +91,13 @@ templ resultCard(r ReportData) {
 
 // backToSteps points from the reference back to the guided check, which has
 // the filing dates and steps.
-templ backToSteps(pin string) {
-	<section aria-labelledby="next-h" class="flex flex-col gap-3 rounded-2xl bg-ink p-5 text-stone-200 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+templ backToSteps(href string) {
+	<section data-flow-back aria-labelledby="next-h" class="flex flex-col gap-3 rounded-2xl bg-ink p-5 text-stone-200 sm:flex-row sm:items-center sm:justify-between sm:p-6">
 		<div>
 			<h2 id="next-h" class="font-display text-lg font-semibold text-white">What to do next</h2>
 			<p class="mt-1">Your township's dates and the filing steps, one screen at a time.</p>
 		</div>
-		<a href={ templ.SafeURL("/check/" + pin) } class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200">Go to the steps →</a>
+		<a href={ templ.SafeURL(href) } class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200">Go to the steps →</a>
 	</section>
 }
 

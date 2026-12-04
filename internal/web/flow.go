@@ -147,7 +147,7 @@ func (f flow) url(screen string) string {
 
 func (f flow) head(screen, back string) views.FlowHead {
 	h := views.FlowHead{PIN: f.r.PIN, Name: format.TitleCase(f.r.Address), Back: back,
-		Details: "/check/" + f.r.PIN + "/details", Label: screenLabels[screen]}
+		Details: "/check/" + f.r.PIN + "/details?from=" + url.QueryEscape(f.url(screen)), Label: screenLabels[screen]}
 	if h.Name == "" {
 		h.Name = "PIN " + format.PIN(f.r.PIN)
 	}

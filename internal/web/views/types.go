@@ -30,6 +30,8 @@ type Match struct {
 
 // ReportData is everything the report page shows.
 type ReportData struct {
+	BackTo                         string // the guided-check screen to return to
+	FromFlow                       bool   // the reader came from a guided-check screen
 	PIN, PINFmt, Address, Location string
 	Year                           int
 	Unsupported                    string
