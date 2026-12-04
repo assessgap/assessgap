@@ -1,19 +1,28 @@
 #!/bin/bash
 # Read-only check of a running AssessGap site after a deploy: the key routes,
-# their status codes and content types, and one public golden home's figures.
+# their status codes and content types, the guided check end to end, and one
+# public golden home's figures.
 #
 #   scripts/smoke.sh [base-url]        # default https://assessgap.com
 #   scripts/smoke.sh http://127.0.0.1:8121
 #
-# About 12 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
+# About 26 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
 # every check passes, 1 otherwise, printing one line per check.
 #
-# Figures: the report page for PIN 13331030130000 (public in testdata/golden)
-# must show the building AV per sq ft for the home and the median. Against a
-# local server on the frozen fixture they must equal the golden exactly.
-# Against any other site they are compared with the golden too, but a
-# difference is a warning unless SMOKE_STRICT=1, because a live site's
-# database is rebuilt from current county data and the golden is frozen.
+# Guided check: for PIN 13331030130000 (public in testdata/golden) it walks
+# the five steps by the links and the form each page gives, answering "the
+# size on record is wrong" on step 2, and checks that the answer reaches the
+# packet and the PDF. It then opens the details page from the packet (Back
+# to your appeal) and with a hostile ?from=, and walks a condo and a home
+# below the median to the end of their shorter paths.
+#
+# Figures: step 1 and the details page for PIN 13331030130000 must show the
+# building AV per sq ft for the home and the median. Against a local server
+# on the frozen fixture they must equal the golden exactly. Against any other
+# site they are compared with the golden too, but a difference is a warning
+# unless SMOKE_STRICT=1, because a live site's database is rebuilt from
+# current county data and the golden is frozen. The same goes for which kind
+# of result the condo and the below-median home get.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,6 +30,8 @@ base=${1:-https://assessgap.com}
 base=${base%/}
 pin=13331030130000
 golden=testdata/golden/web/well-above-mailed.txt
+condo=13331120411001 # testdata/golden/web/unsupported-condo.txt
+below=13331020180000 # testdata/golden/web/below-none-lower.txt
 
 strict=${SMOKE_STRICT:-0}
 case "$base" in
@@ -30,6 +41,7 @@ esac
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 failed=0
+gets=0
 
 ok() { echo "ok    $*"; }
 bad() { echo "FAIL  $*"; failed=1; }
@@ -38,6 +50,7 @@ warn() { echo "warn  $*"; }
 # get PATH: fetch base+PATH without following redirects into $tmp/body and
 # $tmp/headers; sets status, ctype and location.
 get() {
+  gets=$((gets + 1))
   : >"$tmp/headers"
   status=$(curl -sS --compressed --max-time 30 -A 'assessgap-smoke' \
     -o "$tmp/body" -D "$tmp/headers" -w '%{http_code}' "$base$1") || status=000
@@ -68,6 +81,134 @@ expect() {
     "$3"*) ok "$1: $status $ctype" ;;
     *) bad "$1: Content-Type \"$ctype\", want $3"; return 1 ;;
   esac
+}
+
+# has LABEL ERE: the last body matches the extended regex; FAIL otherwise.
+has() {
+  if grep -Eq -- "$2" "$tmp/body"; then
+    return 0
+  fi
+  bad "$1: no match for /$2/"
+  return 1
+}
+
+# href PREFIX: the first link or form action in the last body whose path
+# starts with PREFIX (then ? or the closing quote), as a browser would use it
+# (&amp; unescaped); empty if none.
+href() {
+  grep -Eo "(href|action)=\"$1(\?[^\"]*)?\"" "$tmp/body" | head -1 | sed -e 's/^[a-z]*="//' -e 's/"$//' -e 's/&amp;/\&/g' || true
+}
+
+# urldecode S: percent-decoding, enough for a path and query.
+urldecode() {
+  local s=${1//+/ }
+  printf '%b' "${s//%/\\x}"
+}
+
+# step PATH N LABEL HEADING: the last get was a guided-check screen: 200 HTML,
+# the progress line "Step N of M: LABEL", and an h1 starting with HEADING.
+step() {
+  if [ "$status" != 200 ]; then
+    bad "$1: status $status, want 200"
+    return 1
+  fi
+  case "$ctype" in
+    text/html*) ;;
+    *) bad "$1: Content-Type \"$ctype\", want text/html"; return 1 ;;
+  esac
+  has "$1" "Step $2 of [0-9]+<span[^>]*>: $3<" || return 1
+  has "$1" "<h1[^>]*>$4" || return 1
+  ok "$1: 200, Step $2: $3"
+}
+
+# figures PATH: the chart's label in the last body starts with the golden's
+# two figures; a gap note may follow ("; the gap: …").
+figures() {
+  local label got want
+  label=$(grep -o 'aria-label="Your home \$[0-9.,]*/sq ft; Median \$[0-9.,]*/sq ft[";]' "$tmp/body" | head -1 || true)
+  if [ -z "$label" ]; then
+    bad "$1: no \"Your home \$X/sq ft; Median \$Y/sq ft\" figures"
+    return
+  fi
+  got=${label#aria-label=\"}
+  got=${got%[\";]}
+  want="$(sed -n 's/^ChartLabels.Subject = "\(.*\)"$/\1/p' "$golden"); $(sed -n 's/^ChartLabels.Median = "\(.*\)"$/\1/p' "$golden")"
+  if [ "$got" = "$want" ]; then
+    ok "$1: $got (matches $golden)"
+  elif [ "$strict" = 1 ]; then
+    bad "$1: \"$got\", golden \"$want\""
+  else
+    warn "$1: \"$got\", golden \"$want\" (county data may have changed since the fixture)"
+  fi
+}
+
+# whole_pdf PATH: the last body is a whole PDF; sets pdf_bytes.
+whole_pdf() {
+  pdf_bytes=$(wc -c <"$tmp/body" | tr -d ' ')
+  if [ "$(head -c 7 "$tmp/body")" = "%PDF-1." ] && tail -c 32 "$tmp/body" | grep -q '%%EOF'; then
+    ok "$1: $pdf_bytes bytes, whole PDF"
+  else
+    bad "$1: not a whole PDF"
+    return 1
+  fi
+}
+
+# walk PIN KIND STEP1-HEADING: a home off the evidence path, from step 1 by
+# each screen's onward link or form (no answers) to the last numbered step,
+# which links to "Check another home". Only the structure must hold on any
+# site; STEP1-HEADING (the kind of result the fixture gives) is checked like
+# the figures: exact on the fixture, a warning elsewhere.
+walk() {
+  local p=/check/$1 path n total next i
+  path=$p
+  for i in 1 2 3 4 5; do
+    get "$path"
+    if [ "$status" = 303 ]; then # a screen with nothing to ask sends you on
+      case "$location" in
+        "$p"/*) path=$location; get "$path" ;;
+      esac
+    fi
+    if [ "$status" != 200 ]; then
+      bad "$path ($2): status $status, want 200"
+      return 1
+    fi
+    n=$(grep -Eo 'Step [0-9]+ of [0-9]+<span' "$tmp/body" | head -1 | sed -E 's/Step ([0-9]+) of ([0-9]+).*/\1 \2/' || true)
+    if [ -z "$n" ] || [ "${n% *}" != "$i" ]; then
+      bad "$path ($2): progress \"Step ${n% *} of ${n#* }\", want step $i"
+      return 1
+    fi
+    total=${n#* }
+    if [ "$i" = 1 ] && ! grep -Eq "<h1[^>]*>$3" "$tmp/body"; then
+      if [ "$strict" = 1 ]; then
+        bad "$path ($2): step 1 heading isn't \"$3\""
+      else
+        warn "$path ($2): step 1 heading isn't \"$3\" (county data may have changed since the fixture)"
+      fi
+    fi
+    if [ "$i" = "$total" ]; then
+      if grep -q 'href="/"[^>]*>Check another home' "$tmp/body"; then
+        ok "$p ($2): $total steps to $path, ends with Check another home"
+      else
+        bad "$path ($2): last step has no Check another home link"
+      fi
+      return 0
+    fi
+    # Onward: from step 1 to the checks (or the packet when there's nothing
+    # to ask), the checks' form to the packet, then File it and After (a live
+    # home may have moved onto the five-step path).
+    case "$path" in
+      "$p") next=$(href "$p/checks"); [ -n "$next" ] || next=$(href "$p/packet") ;;
+      "$p/checks"*) next=$(href "$p/packet") ;;
+      "$p/file"*) next=$(href "$p/after") ;;
+      *) next=$(href "$p/file") ;;
+    esac
+    if [ -z "$next" ]; then
+      bad "$path ($2): step $i of $total links nowhere onward"
+      return 1
+    fi
+    path=$next
+  done
+  bad "$p ($2): no last step after 5 screens"
 }
 
 # expect_redirect PATH STATUS LOCATION
@@ -118,37 +259,142 @@ if expect /sitemap.xml 200 application/xml; then
   [ "$n" -gt 0 ] && ok "/sitemap.xml: $n URLs" || bad "/sitemap.xml: no <loc> entries"
 fi
 
-if expect "/check/$pin" 200 text/html; then
-  # The chart's label starts with the two figures; a gap note may follow ("; the gap: …").
-  label=$(grep -o 'aria-label="Your home \$[0-9.,]*/sq ft; Median \$[0-9.,]*/sq ft[";]' "$tmp/body" | head -1 || true)
-  if [ -z "$label" ]; then
-    bad "/check/$pin: no \"Your home \$X/sq ft; Median \$Y/sq ft\" figures"
+# The guided check for the golden home, by the links each screen gives.
+p=/check/$pin
+checks= packet= file= after= pdf= details= flowjs=
+get "$p"
+[ "$status" != 200 ] || figures "$p"
+if step "$p" 1 "Where you stand" ""; then
+  checks=$(href "$p/checks")
+  if grep -Eq "href=\"$p/checks\"[^>]*>(Build my appeal|See what you can check)" "$tmp/body"; then
+    ok "$p: main button to $checks"
   else
-    got=${label#aria-label=\"}
-    got=${got%[\";]}
-    want="$(sed -n 's/^ChartLabels.Subject = "\(.*\)"$/\1/p' "$golden"); $(sed -n 's/^ChartLabels.Median = "\(.*\)"$/\1/p' "$golden")"
-    if [ "$got" = "$want" ]; then
-      ok "/check/$pin: $got (matches $golden)"
-    elif [ "$strict" = 1 ]; then
-      bad "/check/$pin: \"$got\", golden \"$want\""
+    bad "$p: no main button to $p/checks"
+  fi
+  d=$(href "$p/details")
+  case "$d" in
+    "$p/details?from=%2Fcheck%2F$pin") ok "$p: details link $d" ;;
+    *) bad "$p: details link \"$d\", want $p/details?from=%2Fcheck%2F$pin" ;;
+  esac
+  flowjs=$(grep -Eo 'src="/static/flow\.js[^"]*"' "$tmp/body" | head -1 | sed -e 's/^src="//' -e 's/"$//' || true)
+  [ -n "$flowjs" ] || bad "$p: no /static/flow.js script"
+fi
+
+if [ -n "$checks" ]; then
+  get "$checks"
+  if step "$checks" 2 "Quick checks" "A few quick checks"; then
+    action=$(href "$p/packet")
+    if [ "$action" = "$p/packet" ] && has "$checks" 'name="rec" value="no"' && has "$checks" 'name="wrong" value="sqft"'; then
+      packet="$action?rec=no&wrong=sqft" # what the browser submits for No, Size
+      ok "$checks: form to $action asks rec, wrong=sqft"
     else
-      warn "/check/$pin: \"$got\", golden \"$want\" (county data may have changed since the fixture)"
+      bad "$checks: no GET form to $p/packet with rec and wrong=sqft (action \"$action\")"
     fi
   fi
 fi
 
-if expect "/check/$pin/report.pdf" 200 application/pdf; then
-  if [ "$(head -c 7 "$tmp/body")" = "%PDF-1." ] && tail -c 32 "$tmp/body" | grep -q '%%EOF'; then
-    ok "/check/$pin/report.pdf: $(wc -c <"$tmp/body" | tr -d ' ') bytes, whole PDF"
-  else
-    bad "/check/$pin/report.pdf: not a whole PDF"
+if [ -n "$packet" ]; then
+  get "$packet"
+  if step "$packet" 3 "Your packet" "Your appeal packet"; then
+    has "$packet" "Ask the Assessor to fix the size on record" && ok "$packet: has the record item for the size"
+    pdf=$(href "$p/report.pdf")
+    file=$(href "$p/file")
+    details=$(href "$p/details")
+    [ "$pdf" = "$p/report.pdf?rec=no&wrong=sqft" ] || { bad "$packet: PDF link \"$pdf\", want the answers"; pdf=; }
+    case "$file" in
+      "$p/file?rec=no&wrong=sqft") ok "$packet: next $file" ;;
+      *) bad "$packet: next \"$file\", want $p/file with the answers"; file= ;;
+    esac
   fi
 fi
+
+if [ -n "$file" ]; then
+  get "$file"
+  if step "$file" 4 "File it" "File at the Board of Review"; then
+    after=$(href "$p/after")
+    case "$after" in
+      "$p/after?rec=no&wrong=sqft") ok "$file: next $after" ;;
+      *) bad "$file: next \"$after\", want $p/after with the answers"; after= ;;
+    esac
+  fi
+fi
+
+if [ -n "$after" ]; then
+  get "$after"
+  if step "$after" 5 "After you file" "After you file"; then
+    if grep -q 'href="/"[^>]*>Check another home' "$tmp/body"; then
+      ok "$after: last step, Check another home"
+    else
+      bad "$after: no Check another home link"
+    fi
+  fi
+fi
+
+# The PDF: without answers, then with them (one more sentence, so bigger).
+plain_bytes=0
+if expect "$p/report.pdf" 200 application/pdf && whole_pdf "$p/report.pdf"; then
+  plain_bytes=$pdf_bytes
+fi
+if [ -n "$pdf" ] && expect "$pdf" 200 application/pdf && whole_pdf "$pdf"; then
+  if [ "$pdf_bytes" -gt "$plain_bytes" ]; then
+    ok "$pdf: larger than without answers ($pdf_bytes > $plain_bytes bytes)"
+  else
+    bad "$pdf: $pdf_bytes bytes, not larger than without answers ($plain_bytes)"
+  fi
+fi
+
+# The full report, opened from the packet: Back to your appeal goes to the
+# from path. A hostile from falls back to step 1.
+if [ -n "$details" ]; then
+  from=$(urldecode "${details#*from=}")
+  get "$details"
+  if [ "$status" = 200 ]; then
+    figures "$p/details"
+    back=$(grep -Eo '<p data-flow-back[^>]*><a href="[^"]*"[^>]*>.{0,60}Back to your appeal' "$tmp/body" | head -1 |
+      sed -e 's/.*<a href="//' -e 's/".*//' -e 's/&amp;/\&/g' || true)
+    if [ "$back" = "$from" ]; then
+      ok "$details: Back to your appeal -> $back"
+    else
+      bad "$details: Back to your appeal \"$back\", want $from"
+    fi
+  else
+    bad "$details: status $status, want 200"
+  fi
+else
+  bad "$p: no details link to follow from the packet"
+fi
+hostile="$p/details?from=%2F%2Fevil.example"
+get "$hostile"
+if [ "$status" != 200 ]; then
+  bad "$hostile: status $status, want 200"
+elif grep -q 'evil\.example' "$tmp/body"; then
+  bad "$hostile: the page links to evil.example"
+elif grep -q 'Back to your appeal' "$tmp/body"; then
+  bad "$hostile: shows Back to your appeal"
+elif grep -Eq "href=\"$p\"[^>]*>Go to the steps" "$tmp/body"; then
+  ok "$hostile: falls back to $p"
+else
+  bad "$hostile: no Go to the steps link to $p"
+fi
+
+# The script that opens the details panel and copies PINs.
+if [ -n "$flowjs" ] && get "$flowjs" && [ "$status" = 200 ]; then
+  case "$ctype" in
+    text/javascript* | application/javascript*) ok "$flowjs: 200 $ctype" ;;
+    *) bad "$flowjs: Content-Type \"$ctype\", want JavaScript" ;;
+  esac
+elif [ -n "$flowjs" ]; then
+  bad "$flowjs: status $status, want 200"
+fi
+
+# Homes off the evidence path: a condo and a home below the median.
+walk "$condo" condo "We can&#39;t compare condos yet" || true
+walk "$below" "below median" "Your home is assessed [0-9]+% lower" || true
 
 expect /no-such-page 404 text/html || true
 
 if [ "$failed" -ne 0 ]; then
-  echo "smoke: FAILED"
+  echo "smoke: FAILED ($gets GETs)"
   exit 1
 fi
-echo "smoke: ok"
+echo "smoke: ok ($gets GETs)"
