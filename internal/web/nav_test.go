@@ -73,7 +73,7 @@ func TestBreadcrumbs(t *testing.T) {
 	}{
 		{"/townships", []string{"Home", "Townships"}, []string{"/"}, true},
 		{"/townships/hyde-park", []string{"Home", "Townships", "Hyde Park"}, []string{"/", "/townships"}, true},
-		{"/check/13331030130000", []string{"Home", "Check", "2329 N Lockwood Ave"}, []string{"/", "/search"}, false},
+		{"/check/13331030130000/details", []string{"Home", "2329 N Lockwood Ave", "All the details"}, []string{"/", "/check/13331030130000"}, false},
 	}
 	for _, tt := range tests {
 		_, _, body := get(t, ts.URL+tt.path)
@@ -124,8 +124,8 @@ func TestBreadcrumbs(t *testing.T) {
 	}
 }
 
-// TestInPageAnchors checks that every in-page link ("On this page", the
-// township status jumps, the filing-steps link) lands on an element that
+// TestInPageAnchors checks that every in-page link (the report's next steps,
+// the township status jumps, the filing-steps link) lands on an element that
 // exists, for report shapes with and without the optional sections.
 func TestInPageAnchors(t *testing.T) {
 	ts := newTestServer(t)
@@ -134,8 +134,7 @@ func TestInPageAnchors(t *testing.T) {
 		path  string
 		wants []string // anchors that must be linked from this page
 	}{
-		{"/check/13331030130000", []string{"numbers", "lower", "appeals", "options", "homes"}}, // evidence to list
-		{"/check/13331020180000", []string{"numbers", "appeals", "options", "homes"}},          // lowest tier
+		{"/check/13331030130000/details", nil},
 		{"/how-it-works", []string{"compare", "tested", "dont", "faq"}},
 		{"/methodology", []string{"compare", "similar", "accuracy", "checks", "limits", "reproduce"}},
 		{"/townships", nil},

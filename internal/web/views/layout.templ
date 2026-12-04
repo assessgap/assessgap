@@ -19,7 +19,7 @@ templ Layout(s Site, title, desc string) {
 			<link rel="stylesheet" href={ s.CSS }/>
 			<script src="/static/htmx.min.js" defer></script>
 		</head>
-		<body class="min-h-full flex flex-col bg-stone-50 text-slate-800 antialiased">
+		<body class="min-h-full flex flex-col bg-stone-50 text-slate-800 antialiased has-[dialog[open]]:overflow-hidden">
 			<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-medium focus:text-slate-900 focus:ring-2 focus:ring-ink">Skip to content</a>
 			@siteHeader(shareFrom(ctx).Path)
 			<main id="main" tabindex="-1" class="flex-1 outline-hidden">
@@ -64,7 +64,11 @@ templ searchForm(q string, autofocus bool, label string) {
 			// text and whatever follows, like any search dropdown.
 			<div id="results" aria-live="polite" class="absolute inset-x-0 top-full z-20 mt-1.5"></div>
 		</div>
-		<p id="q-help" class="mt-2 text-sm text-slate-600">Houses and townhomes in Cook County. Condos and 2–6 flats aren't covered yet. A 14-digit PIN from your tax bill works too.</p>
+		<p id="q-help" class="mt-2 text-sm text-slate-600">
+			Houses and townhomes in Cook County.
+			<strong class="font-medium text-slate-800">Condos and 2–6 flats aren't covered yet.</strong>
+			A 14-digit PIN from your tax bill works too.
+		</p>
 	</form>
 }
 

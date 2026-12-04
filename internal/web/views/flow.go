@@ -1,0 +1,154 @@
+package views
+
+import (
+	"fmt"
+
+	"github.com/a-h/templ"
+)
+
+// The guided check: one short screen per step, for a homeowner on a phone.
+// Package web builds each screen's data from the report, the township's
+// window today and the answers carried in the URL.
+
+// FlowHead is what every screen of the guided check shares.
+type FlowHead struct {
+	PIN     string
+	Name    string // the address, or "PIN 13-…" when there's none
+	Step    int    // this screen's number; 0 for a screen off the numbered path
+	Total   int
+	Label   string   // this screen's name, for the progress line
+	Back    string   // the previous screen, with the answers
+	Details string   // the full report
+	Steps   []string // every numbered screen's name, in order, for the desktop step bar
+}
+
+// Progress is "Step 2 of 5", or "" off the numbered path.
+func (h FlowHead) Progress() string {
+	if h.Step == 0 {
+		return ""
+	}
+	return fmt.Sprintf("Step %d of %d", h.Step, h.Total)
+}
+
+// Stand is the first screen: where the home stands, in one sentence and the
+// chart, and one way onward.
+type Stand struct {
+	FlowHead
+	// The headline is Pre + Gap + Post; Gap ("45% higher") is drawn in the
+	// gap color, and is "" when the home isn't above similar homes.
+	Pre, Gap, Post string
+	Fact           string // "30 of 30 similar homes nearby are assessed lower per sq ft."
+	Detail         string // a second sentence: why there's no comparison, for instance
+	HasChart       bool
+	Chart          Chart  // the phone-scale layout
+	Rate           string // past appeals for homes in this spot; "" for none
+	Next, NextText string
+}
+
+// Checks is the quick checks: yes/no questions about public facts, with the
+// county's answer shown.
+type Checks struct {
+	FlowHead
+	Action     string // the next screen; the form is a GET
+	Record     string // "We have your home as …"; "" when not asked
+	Flagged    string // a recorded detail that stands out from similar homes
+	Details    []CheckDetail
+	RecordYes  bool // the answer so far; neither is preselected
+	RecordNo   bool
+	OthersURL  string // the Assessor's page for senior, disability and veterans exemptions
+	ExemptQ    string // the exemption question; "" when not asked
+	ExemptLead string // the fact behind it
+	HomeYes    bool
+	HomeNo     bool
+	ExemptOK   string // every bill shows the exemption; "" otherwise
+}
+
+// CheckDetail is one recorded detail the owner can mark as wrong.
+type CheckDetail struct {
+	Key, Name, Value string
+	Checked          bool
+}
+
+// Todo is one item on a checklist: what to do and the one link to do it.
+type Todo struct {
+	Title, Text       string
+	Notes             []string // smaller lines under the text
+	LinkText, LinkURL string
+	Download          bool // the link is the PDF
+	External          bool
+}
+
+// Packet is the third screen: what's in the appeal packet as a checklist, or,
+// for a home without an evidence report, what the checks turned up.
+type Packet struct {
+	FlowHead
+	Above          bool // the home has an evidence report
+	Intro          string
+	Todos          []Todo
+	Also           []Todo // separate from the appeal: what the checks turned up
+	Nothing        string // said when the checks turned up nothing to do
+	Note           string
+	Window         string // the township's dates, for "If you decide to appeal"
+	FileText       string
+	FileURL        string
+	Notify         string // the email form's reason; "" for none
+	NotifyTitle    string
+	Next, NextText string
+}
+
+// File is the Board of Review's filing steps, with the values to type.
+type File struct {
+	FlowHead
+	Window      string
+	Due         string // the evidence date, when it's posted
+	Open        bool
+	Wait        string // what to do while the window isn't open
+	Notify      bool
+	StepsLead   string
+	Steps       []FileStep
+	PortalText  string
+	PortalURL   string
+	Next        string
+	NextText    string
+	PINFmt      string
+	CopyPIN     string
+	HasEvidence bool
+}
+
+// FileStep is one thing to do on the Board's portal. Value, when set, is what
+// to choose or type, drawn so it stands out.
+type FileStep struct {
+	Text, Value string
+	Copy        bool // the value gets a copy button
+	After       string
+	PINs        []string // other homes' PINs to copy, folded under the step
+}
+
+// After is what happens once the appeal is filed.
+type After struct {
+	FlowHead
+	Lines []Todo
+}
+
+// currentStep marks the current screen in the desktop step bar.
+func currentStep(on bool) templ.Attributes {
+	if on {
+		return templ.Attributes{"aria-current": "step"}
+	}
+	return templ.Attributes{}
+}
+
+// navMain sizes a step's main button: full width on a phone, its own width at
+// the right on a desktop, with Back at the left.
+const navMain = "lg:ml-auto lg:w-auto lg:flex-none lg:px-10"
+
+// todoCols lays a short list of cards side by side on a desktop.
+func todoCols(n int) string {
+	switch {
+	case n >= 3:
+		return "lg:grid-cols-3"
+	case n == 2:
+		return "lg:grid-cols-2"
+	}
+	return ""
+}

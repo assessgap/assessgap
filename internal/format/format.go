@@ -92,3 +92,12 @@ func PIN(p string) string {
 	}
 	return p[0:2] + "-" + p[2:4] + "-" + p[4:7] + "-" + p[7:10] + "-" + p[10:14]
 }
+
+// List joins items as "a", "a and b" or "a, b and c", with conj in place of
+// "and" ("or" for a choice).
+func List(items []string, conj string) string {
+	if n := len(items); n > 1 {
+		return strings.Join(items[:n-1], ", ") + " " + conj + " " + items[n-1]
+	}
+	return strings.Join(items, "")
+}

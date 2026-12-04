@@ -2,7 +2,10 @@
 // pre-formatted data; package web does the formatting.
 package views
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // Site is shared by every page.
 type Site struct {
@@ -27,6 +30,8 @@ type Match struct {
 
 // ReportData is everything the report page shows.
 type ReportData struct {
+	BackTo                         string // the guided-check screen to return to
+	FromFlow                       bool   // the reader came from a guided-check screen
 	PIN, PINFmt, Address, Location string
 	Year                           int
 	Unsupported                    string
@@ -161,6 +166,48 @@ func (s Site) AppealsShort() string {
 	}
 	return fmt.Sprintf("%dk", s.ProSeAppeals/1000)
 }
+
+// TooFewBadge is the badge of a report with too few similar homes to
+// compare: it has no chart, and its reasons are its whole result.
+const TooFewBadge = "Too few similar homes"
+
+func tooFew(r ReportData) bool { return r.Badge == TooFewBadge }
+
+// moreReasons are the report's reasons that the result card doesn't already
+// state. The card gives the value at the median rate when there is one (the
+// engine's "Assessed at the median rate" reason, comps.decide), and otherwise
+// the building's rate against the median (its first reason); the rest (a
+// widened search, a thin match, past appeals) are left for the detail.
+func moreReasons(r ReportData) []string {
+	if tooFew(r) || len(r.Reasons) == 0 {
+		return nil
+	}
+	rs := r.Reasons
+	if r.Reduction == "" {
+		rs = rs[1:]
+	}
+	var out []string
+	for _, s := range rs {
+		if !strings.HasPrefix(s, "Assessed at the median rate") && !isRate(s) {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// rateReasons are the reasons that quote a past reduction rate, which the
+// page shows under past appeals. Each carries its own caveat (comps.decide).
+func rateReasons(r ReportData) []string {
+	var out []string
+	for _, s := range r.Reasons {
+		if isRate(s) {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func isRate(s string) bool { return strings.Contains(s, "got a reduction") }
 
 // Window is the township's Board of Review filing window.
 type Window struct {

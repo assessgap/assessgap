@@ -87,8 +87,9 @@ func TestReportPDF(t *testing.T) {
 	}
 }
 
-// TestReportPageOffersPDF checks that the evidence report is offered only
-// when the report lists lower-assessed homes (any tier but the lowest).
+// TestReportPageOffersPDF checks that the guided check's packet screen
+// offers the evidence report only when the report lists lower-assessed homes
+// (any tier but the lowest).
 func TestReportPageOffersPDF(t *testing.T) {
 	ts := newTestServer(t)
 	tests := []struct {
@@ -100,7 +101,7 @@ func TestReportPageOffersPDF(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			status, _, body := get(t, ts.URL+"/check/"+tt.pin)
+			status, _, body := get(t, ts.URL+"/check/"+tt.pin+"/packet")
 			if status != 200 {
 				t.Fatalf("status %d", status)
 			}
@@ -274,5 +275,32 @@ func TestNotifySecondTownship(t *testing.T) {
 	var got string
 	if err := site.App.QueryRow(`SELECT group_concat(township, ',') FROM (SELECT township FROM signup WHERE email = 'gu@example.com' ORDER BY township)`).Scan(&got); err != nil || got != "Lake,Worth" {
 		t.Errorf("stored townships %q (%v), want Lake,Worth", got, err)
+	}
+}
+
+// TestBackTo: the details page's "Back to your appeal" returns only to this
+// home's own guided-check screens, never off the site or to another home.
+func TestBackTo(t *testing.T) {
+	const pin = "13331030130000"
+	for _, c := range []struct {
+		from, want string
+		flow       bool
+	}{
+		{"/check/" + pin, "/check/" + pin, true},
+		{"/check/" + pin + "?rec=no&wrong=sf", "/check/" + pin + "?rec=no&wrong=sf", true},
+		{"/check/" + pin + "/packet?rec=yes", "/check/" + pin + "/packet?rec=yes", true},
+		{"", "/check/" + pin, false},
+		{"https://evil.example/", "/check/" + pin, false},
+		{"//evil.example/check/" + pin, "/check/" + pin, false},
+		{"/check/" + pin + "//evil.example", "/check/" + pin, false},
+		{"/check/" + pin + "/\\evil.example", "/check/" + pin, false},
+		{"/check/13331020180000", "/check/" + pin, false},
+		{"/check/" + pin + "0", "/check/" + pin, false},
+		{"/check/" + pin + "/details?from=x", "/check/" + pin, false},
+	} {
+		got, flow := backTo(pin, c.from)
+		if got != c.want || flow != c.flow {
+			t.Errorf("backTo(%q) = %q, %v; want %q, %v", c.from, got, flow, c.want, c.flow)
+		}
 	}
 }

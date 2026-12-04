@@ -80,6 +80,10 @@ func Group(st Stats) int {
 	}
 }
 
+// GroupRate is the 2025 reduction rate, in percent, that the reasons quote
+// for st's Group, for surfaces that word the group their own way.
+func GroupRate(st Stats) int { return groupRates[Group(st)] }
+
 // RankScore orders homes by their percentile among their comps, the gap
 // breaking ties (it moves the score by under one percentile step). It is the
 // score the 2026-11-26 tuning validated, for the backtest's AUC.

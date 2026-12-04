@@ -17,7 +17,7 @@ typed tables: parcel, assessment, res_char, sale, bor_appeal, nbhd_bor_stats,
               backtest only and isn't shipped to the server)
    │  comps.Engine.Report(pin, year): pool → widening search → similarity → stats → reasons
    ▼
-comps.Report  ──►  web (report page, via web/views)
+comps.Report  ──►  web (the guided check and the full report, via web/views)
               ──►  packet (evidence report PDF)
               ──►  cli (check text, check -json)
 ```
@@ -34,9 +34,9 @@ comps.Report  ──►  web (report page, via web/views)
 |---|---|---|
 | Entry | `cmd/assessgap` | `main`: calls `cli.Main` |
 | | `internal/cli` | Subcommands, flags, database paths, CLI text output, the evaluation commands (flags in `eval.go`; `backtest.go`, `sample.go`, `liveeval.go`, and the backtest's buckets in `buckets.go`) |
-| Presentation | `internal/web` | HTTP server, routes, limits, the report page's view model, the chart, township pages, signups |
+| Presentation | `internal/web` | HTTP server, routes, limits, the guided check (`flow.go`: `/check/{pin}` and its screens, answers carried in the URL), the full report's view model (`/check/{pin}/details`), the chart, township pages, signups |
 | | `internal/web/views` | templ templates and the view structs they render (`types.go`) |
-| | `internal/packet` | The evidence report PDF: one file per page (`summary.go`, `grid.go`, `steps.go`), with its own minimal PDF writer (`pdf.go`) |
+| | `internal/packet` | The evidence report PDF: one file per page (`summary.go`, `grid.go`, `steps.go`), the homeowner's answers as added sentences (`owner.go`), with its own minimal PDF writer (`pdf.go`) |
 | Engine and facts | `internal/comps` | The comparison: types (`types.go`), loading (`load.go`), selection (`select.go`), statistics and reasons (`analyze.go`), wording of differences (`describe.go`), scope (`scope.go`) |
 | | `internal/bor` | Board of Review calendar and filing facts, township names, Chicago time |
 | | `internal/search` | PIN parsing, address lookup |

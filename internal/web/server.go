@@ -102,7 +102,13 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /privacy", s.page(func(r *http.Request) templ.Component { return views.Privacy(s.site) }))
 	heavy := newBusy(4)
 	mux.HandleFunc("GET /search", heavy.limit(s.handleSearch))
-	mux.HandleFunc("GET /check/{pin}", heavy.limit(s.handleCheck))
+	// The guided check, one screen per step, then the full report.
+	mux.HandleFunc("GET /check/{pin}", heavy.limit(s.handleStand))
+	mux.HandleFunc("GET /check/{pin}/checks", heavy.limit(s.handleChecks))
+	mux.HandleFunc("GET /check/{pin}/packet", heavy.limit(s.handlePacket))
+	mux.HandleFunc("GET /check/{pin}/file", heavy.limit(s.handleFile))
+	mux.HandleFunc("GET /check/{pin}/after", heavy.limit(s.handleAfter))
+	mux.HandleFunc("GET /check/{pin}/details", heavy.limit(s.handleDetails))
 	mux.HandleFunc("GET /check/{pin}/report.pdf", heavy.limit(s.handleReportPDF))
 	mux.HandleFunc("POST /notify", newPerIP(10, 10*time.Minute).limit(s.handleNotify))
 	mux.HandleFunc("/", s.notFound)
@@ -159,25 +165,30 @@ func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, views.NotFound(s.site))
 }
 
-func (s *Server) handleCheck(w http.ResponseWriter, r *http.Request) {
+// handleDetails is the full report: every figure, the chart, the record, the
+// exemptions, past appeals and every similar home, for the few who want it.
+func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
 	if rep := s.loadReport(w, r); rep != nil {
 		v := toView(rep)
 		if t, ok := bor.LookupTownship(rep.Township); ok {
 			v.Window.TownshipName, v.Window.TownshipURL = t, townshipPath(t)
 		}
+		v.BackTo, v.FromFlow = backTo(rep.PIN, r.URL.Query().Get("from"))
 		s.render(w, r, views.Report(s.site, v))
 	}
 }
 
-// handleReportPDF serves the free evidence report as a download. Unsupported
-// properties have no comparison to print, so they get 404 like unknown PINs.
+// handleReportPDF serves the free evidence report as a download, with the
+// answers from the guided check (in the query) added as sentences.
+// Unsupported properties have no comparison to print, so they get 404 like
+// unknown PINs.
 func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
 	rep := s.loadReport(w, r)
 	if rep == nil {
 		return
 	}
 	var buf bytes.Buffer // render fully first so an error never sends half a PDF
-	err := packet.Render(&buf, rep, time.Now())
+	err := packet.RenderFor(&buf, rep, time.Now(), parseAnswers(r.URL.Query()).owner())
 	if errors.Is(err, packet.ErrUnsupported) {
 		s.notFound(w, r)
 		return
@@ -292,4 +303,18 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 			s.Log.Info("http", "method", r.Method, "path", r.URL.Path, "status", sw.status, "dur", time.Since(start).Round(time.Millisecond))
 		}
 	})
+}
+
+// backTo is where the details page's "Back" goes: the guided-check screen the
+// reader came from (carried in ?from=, with their answers), or the check's
+// first screen. Only this home's own /check/ paths are accepted, so the
+// parameter can't send anyone off the site.
+func backTo(pin, from string) (string, bool) {
+	start := "/check/" + pin
+	if from == start || strings.HasPrefix(from, start+"/") || strings.HasPrefix(from, start+"?") {
+		if !strings.ContainsAny(from, "\\\r\n") && !strings.Contains(from, "//") && !strings.HasPrefix(from, start+"/details") {
+			return from, true
+		}
+	}
+	return start, false
 }

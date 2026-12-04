@@ -76,6 +76,20 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\boverstat(e|es|ed|ing)\b`),
 	regexp.MustCompile(`(?i)\bcorrect(ing|ion|ed)?\b[^.]{0,60}\b(will|would|should) (lower|reduce|cut)\b`),
 	regexp.MustCompile(`(?i)\b(you|homeowners?) (should|must|need to) (correct|fix|change|update) (the|your|this) (record|characteristics?)\b`),
+	// The report's next steps (2026-12-03): the steps are the published
+	// procedure, framed "if you decide to appeal". Never a call on whether an
+	// appeal would help, or a saving, which the usability study's agents asked for.
+	regexp.MustCompile(`(?i)\b(un)?likely to (help|succeed|work|lower)\b`),
+	regexp.MustCompile(`(?i)\b(an |your )?appeal (is|looks|seems) (un)?likely\b`),
+	regexp.MustCompile(`(?i)\byou(['’]ll| will| would| could| can| may| might) save\b`),
+	regexp.MustCompile(`(?i)\b(no|little|nothing) (point|reason) (in|to) (appeal|filing)`),
+	// The guided check (2026-12-04): its personas asked for a verdict on a
+	// home's value, a refund figure for a missed exemption, and "money you may
+	// be owed". The check states the bills and the published route instead.
+	regexp.MustCompile(`(?i)\b(you|homeowners?)(['’]re| are)? (may|might|could|probably|likely) (be )?owed\b`),
+	regexp.MustCompile(`(?i)\b(fairly|correctly|properly|accurately) assessed\b`),
+	regexp.MustCompile(`(?i)\b(your|the|this) (assessment|value) (is|looks|seems) (fair|right|correct|too high|too low)\b`),
+	regexp.MustCompile(`(?i)\bget (about |roughly )?\$[\d,]+ back\b`),
 	// Lowercase "worth" (the capitalized Worth Township and city are fine).
 	regexp.MustCompile(`\bworth\b`),
 }
@@ -251,7 +265,9 @@ func TestCompliancePacket(t *testing.T) {
 		if err != nil {
 			continue // unknown PINs: covered by the goldens
 		}
-		txt, err := packet.Text(r, generated)
+		// With every answer from the guided check, so the sentences they add
+		// are scanned too.
+		txt, err := packet.TextFor(r, generated, packet.Owner{RecordWrong: true, Mismatched: []string{"sqft", "year", "beds", "baths"}, LivedHere: true})
 		if errors.Is(err, packet.ErrUnsupported) {
 			continue
 		}
@@ -299,7 +315,12 @@ func TestComplianceWebsite(t *testing.T) {
 		t.Fatalf("no pages in the sitemap:\n%s", sitemap)
 	}
 	for _, c := range golden.Cases {
-		paths = append(paths, "/check/"+c.Args[0])
+		// The guided check's screens, with the answers that add the most text,
+		// and the full report.
+		base := "/check/" + c.Args[0]
+		const no = "?rec=no&wrong=sqft&wrong=year&home=yes"
+		paths = append(paths, base, base+"/checks"+no, base+"/packet", base+"/packet"+no,
+			base+"/file"+no, base+"/after"+no, base+"/details")
 	}
 	tags := regexp.MustCompile(`(?s)<script.*?</script>|<style.*?</style>|<[^>]*>`)
 	// Attribute text a person can see or hear: meta descriptions, tooltips, alt text, labels.

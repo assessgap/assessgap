@@ -43,6 +43,9 @@ func (p *pager) steps(now time.Time) {
 			"you can appeal to the state Property Tax Appeal Board within %d days, and you can appeal again next year.",
 			bor.DecisionWeeks, bor.DecisionsURL, bor.ReReviewDays, bor.PTABDays),
 	}
+	if s := p.owner.exemptionStep(r.Exemptions); s != "" {
+		steps = append(steps, s)
+	}
 	for i, s := range steps {
 		p.checkItem(i+1, s)
 	}
