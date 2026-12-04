@@ -161,7 +161,7 @@ func headline(r *comps.Report) string {
 // badge is the short fact shown above the headline.
 func badge(r *comps.Report) string {
 	if r.Stats == nil || r.Stats.TooFewToCompare() {
-		return "Too few similar homes"
+		return views.TooFewBadge
 	}
 	return fmt.Sprintf("%d of %d similar homes are assessed lower per sq ft",
 		comps.CountBelow(*r.Subject, r.Comps), r.Stats.NumComps)

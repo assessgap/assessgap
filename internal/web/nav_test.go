@@ -124,8 +124,8 @@ func TestBreadcrumbs(t *testing.T) {
 	}
 }
 
-// TestInPageAnchors checks that every in-page link ("On this page", the
-// township status jumps, the filing-steps link) lands on an element that
+// TestInPageAnchors checks that every in-page link (the report's next steps,
+// the township status jumps, the filing-steps link) lands on an element that
 // exists, for report shapes with and without the optional sections.
 func TestInPageAnchors(t *testing.T) {
 	ts := newTestServer(t)
@@ -134,8 +134,8 @@ func TestInPageAnchors(t *testing.T) {
 		path  string
 		wants []string // anchors that must be linked from this page
 	}{
-		{"/check/13331030130000", []string{"numbers", "lower", "appeals", "options", "homes"}}, // evidence to list
-		{"/check/13331020180000", []string{"numbers", "appeals", "options", "homes"}},          // lowest tier
+		{"/check/13331030130000", []string{"on-file"}},               // evidence to list
+		{"/check/13331020180000", []string{"on-file", "exemptions"}}, // lowest tier
 		{"/how-it-works", []string{"compare", "tested", "dont", "faq"}},
 		{"/methodology", []string{"compare", "similar", "accuracy", "checks", "limits", "reproduce"}},
 		{"/townships", nil},

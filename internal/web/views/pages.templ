@@ -34,7 +34,11 @@ templ NotifyFormFor(pin, township, reason, errMsg string) {
 		if errMsg != "" {
 			<p id="email-error" role="alert" class="text-sm font-semibold"><span aria-hidden="true">⚠ </span>{ errMsg }</p>
 		}
-		<p class="text-xs opacity-80">At most two emails about your appeal window. Reply to either one and we'll take you off the list.</p>
+		if reason == "township-opens" {
+			<p class="text-xs opacity-80">At most two emails about your appeal window. Reply to either one and we'll take you off the list.</p>
+		} else {
+			<p class="text-xs opacity-80">At most two emails. Reply to either one and we'll take you off the list.</p>
+		}
 	</form>
 }
 

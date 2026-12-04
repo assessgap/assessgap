@@ -162,10 +162,13 @@ func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleCheck(w http.ResponseWriter, r *http.Request) {
 	if rep := s.loadReport(w, r); rep != nil {
 		v := toView(rep)
+		town := ""
 		if t, ok := bor.LookupTownship(rep.Township); ok {
+			town = t
 			v.Window.TownshipName, v.Window.TownshipURL = t, townshipPath(t)
 		}
-		s.render(w, r, views.Report(s.site, v))
+		tooFew := rep.Stats != nil && rep.Stats.TooFewToCompare()
+		s.render(w, r, views.Report(s.site, v, guide(v, tooFew, bor.StatusOf(town, time.Now()))))
 	}
 }
 

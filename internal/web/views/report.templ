@@ -6,50 +6,33 @@ import (
 	"strings"
 )
 
-templ Report(s Site, r ReportData) {
+// Report is the report page. On a phone the first screen answers three
+// things: where the home stands (the result card), what that means (its
+// second paragraph) and what to do next, by when (the steps, which open with
+// the township's dates). The detail follows, the longest parts folded.
+templ Report(s Site, r ReportData, g Guide) {
 	@Layout(s, r.Address+" · AssessGap", "How "+r.Address+"'s assessment compares with similar homes.") {
-		<div class="mx-auto max-w-5xl px-5 py-6 sm:py-10 space-y-8">
+		<div class="mx-auto max-w-5xl px-5 py-5 sm:py-10 space-y-6 sm:space-y-8">
 			<header>
 				@breadcrumbs([]Crumb{{Name: "Home", Path: "/"}, {Name: "Check", Path: "/search"}, {Name: reportName(r), Path: "/check/" + r.PIN}}, false)
-				<h1 class="mt-2 font-display text-3xl font-bold tracking-tight text-ink text-balance sm:text-4xl">{ r.Address }</h1>
-				<p class="mt-1 text-slate-600">
-					{ r.Location } · PIN { r.PINFmt } · Tax year { fmt.Sprint(r.Year) }
-					{ " " }
-					if r.Mailed {
-						<span class="ml-1 whitespace-nowrap rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-slate-800">Mailed value</span>
-					} else {
-						<span class="ml-1 whitespace-nowrap rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-slate-800">Certified value</span>
-					}
-				</p>
-				<p class="mt-3 max-w-3xl text-sm text-slate-600">
-					How this home's assessment compares with similar homes nearby, from the county's public data.
-					<a href="/how-it-works" class="whitespace-nowrap text-ink underline underline-offset-4">How it works →</a>
-				</p>
+				<h1 class="mt-2 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-4xl">{ r.Address }</h1>
+				<p class="mt-1 text-sm text-slate-600 sm:text-base">{ r.Location } · PIN { r.PINFmt } · Tax year { fmt.Sprint(r.Year) }</p>
 			</header>
 			if r.Unsupported != "" {
-				if r.Window.Text != "" {
-					@windowBanner(r.Window)
-				}
 				@unsupported(r)
+				@guideSection(r, g)
 				if r.Exemptions != nil {
 					@exemptions(r.Exemptions)
 				}
 			} else {
-				// The result comes first: on a phone, the dates banner and the
-				// section links put it more than a screen down.
-				@verdictCard(r)
-				if r.Window.Text != "" {
-					@windowBanner(r.Window)
-				}
-				@onThisPage(r)
-				@numbers(r)
-				@evidenceList(r)
+				@resultCard(r)
+				@guideSection(r, g)
+				@compare(r)
 				@onFile(r)
 				if r.Exemptions != nil {
 					@exemptions(r.Exemptions)
 				}
 				@nbhd(r)
-				@nextSteps(r)
 				@homesGrid(r)
 				if len(r.Sales) > 0 {
 					@sales(r)
@@ -59,6 +42,117 @@ templ Report(s Site, r ReportData) {
 			<p class="text-xs text-slate-600">{ r.Disclaimer } { r.StageLabel }</p>
 		</div>
 	}
+}
+
+// resultCard is where the home stands and what that means, in the fewest
+// words that are still true. The comparison's detail is in compare, below
+// the steps.
+templ resultCard(r ReportData) {
+	<section id="summary" aria-labelledby="summary-h" class="rounded-3xl bg-white p-5 ring-1 ring-stone-200 sm:p-8">
+		<h2 id="summary-h" class="font-display text-xl font-bold tracking-tight text-ink text-balance sm:text-3xl">
+			if pre, gap, post, ok := splitGap(r.Headline, r.GapLabel); ok {
+				{ pre }
+				@gapWord(gap)
+				{ post }
+			} else {
+				{ r.Headline }
+			}
+		</h2>
+		if r.Badge != "" && !tooFew(r) {
+			<p class="mt-3 font-medium text-slate-800">{ r.Badge }.</p>
+		}
+		<div class="mt-3 max-w-3xl space-y-2 text-slate-700">
+			if tooFew(r) {
+				for _, why := range r.Reasons {
+					<p>{ why }</p>
+				}
+			} else {
+				if r.Reduction == "" {
+					<p>Your building: { r.SubjectBldgAVPerSF }. The median (the middle) of { fmt.Sprint(r.NumComps) } similar homes nearby: { r.MedianBldgAVPerSF }.</p>
+				} else {
+					<p>
+						At their median rate, your home's assessed value would be { r.UniformityAV }, not { r.SubjectAV }:
+						<strong class="font-semibold text-slate-900">{ r.Reduction } less</strong>.
+						Your property tax is figured from assessed value, but this isn't your tax bill.
+					</p>
+				}
+			}
+		</div>
+	</section>
+}
+
+// guideSection is the numbered next steps. Each step has one link or form;
+// the step's main action is a button.
+templ guideSection(r ReportData, g Guide) {
+	<section id="next" aria-labelledby="next-h" class="rounded-3xl bg-ink p-5 text-stone-200 sm:p-8">
+		<h2 id="next-h" class="font-display text-xl font-semibold text-white">{ g.Heading }</h2>
+		if g.Window != "" {
+			<p class="mt-2 font-medium text-white">{ g.Window }</p>
+		}
+		if g.Intro != "" {
+			<p class="mt-1">{ g.Intro }</p>
+		}
+		<ol class="mt-5 space-y-5">
+			for i, st := range g.Steps {
+				<li class="flex gap-3">
+					<span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-sm font-semibold text-ink" aria-hidden="true">{ fmt.Sprint(i + 1) }</span>
+					<div class="min-w-0 flex-1">
+						<h3 class="font-semibold text-white"><span class="sr-only">Step { fmt.Sprint(i + 1) }: </span>{ st.Title }</h3>
+						if st.Text != "" {
+							<p class="mt-1">{ st.Text }</p>
+						}
+						if st.LinkText != "" {
+							@stepLink(st)
+						}
+						if st.Notify != "" {
+							<div class="mt-3 max-w-lg">
+								@NotifyForm(r.PIN, st.Notify, "")
+							</div>
+						}
+					</div>
+				</li>
+			}
+		</ol>
+		if g.Note != "" {
+			<p class="mt-6 border-t border-white/20 pt-4 text-sm">{ g.Note }</p>
+		}
+	</section>
+}
+
+templ stepLink(st Step) {
+	switch {
+		case st.Download:
+			<a href={ templ.SafeURL(st.LinkURL) } download class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200">{ st.LinkText }</a>
+		case st.Primary:
+			<a href={ templ.SafeURL(st.LinkURL) } rel="noopener" class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200">{ st.LinkText } →</a>
+		case st.External:
+			<a href={ templ.SafeURL(st.LinkURL) } rel="noopener" class="inline-flex min-h-11 items-center font-medium text-white underline underline-offset-4">{ st.LinkText } →</a>
+		default:
+			<a href={ templ.SafeURL(st.LinkURL) } class="inline-flex min-h-11 items-center font-medium text-white underline underline-offset-4">{ st.LinkText } →</a>
+	}
+}
+
+// compare is the comparison's detail: the chart, the engine's explanation
+// and the closest homes assessed lower.
+templ compare(r ReportData) {
+	<section id="compare" aria-labelledby="compare-h" class="rounded-2xl bg-white p-5 ring-1 ring-stone-200 sm:p-6">
+		<h2 id="compare-h" class="font-display text-lg font-semibold text-ink">How your home compares</h2>
+		<p class="mt-1 text-sm text-slate-600">
+			Building assessment per square foot, from the county's public data. Land isn't part of it.
+			<a href="/how-it-works" class="whitespace-nowrap text-ink underline underline-offset-4">How it works →</a>
+		</p>
+		if !tooFew(r) {
+			@chart(r.Chart, r.ChartNarrow, len(r.Evidence) > 0)
+		}
+		if more := moreReasons(r); len(more) > 0 {
+			<ul class="mt-5 space-y-2 text-slate-700">
+				for _, why := range more {
+					<li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-slate-400"></span><span>{ why }</span></li>
+				}
+			</ul>
+		}
+		@evidenceList(r)
+	</section>
 }
 
 // reportProblem asks readers to tell us when a figure looks wrong. The PIN
@@ -80,72 +174,10 @@ func reportName(r ReportData) string {
 	return "PIN " + r.PINFmt
 }
 
-// onThisPage links each section of the report, so a phone reaches any of
-// them in one tap, and offers the PDF up front when there is one.
-templ onThisPage(r ReportData) {
-	<nav aria-labelledby="otp" class="rounded-2xl bg-white px-4 py-3 ring-1 ring-stone-200">
-		<h2 id="otp" class="text-sm font-medium text-slate-600">On this page</h2>
-		<ul class="mt-1 flex flex-wrap items-center gap-x-1 text-sm">
-			@otpLink("#numbers", "Your numbers")
-			if len(r.Evidence) > 0 {
-				@otpLink("#lower", "Homes assessed lower")
-			}
-			@otpLink("#on-file", "On file")
-			if r.Exemptions != nil {
-				@otpLink("#exemptions", "Exemptions")
-			}
-			@otpLink("#appeals", "Past appeals")
-			@otpLink("#options", "How to file")
-			@otpLink("#homes", "All similar homes")
-			if len(r.Sales) > 0 {
-				@otpLink("#sales", "Sales")
-			}
-			if r.Verdict != "weak" {
-				<li class="ml-auto">
-					<a href={ templ.SafeURL("/check/" + r.PIN + "/report.pdf") } download class="my-1 inline-flex min-h-11 items-center rounded-lg bg-ink px-4 font-medium text-white hover:bg-ink-soft">Download the PDF</a>
-				</li>
-			}
-		</ul>
-	</nav>
-}
-
-templ otpLink(href, label string) {
-	<li><a href={ templ.SafeURL(href) } class="inline-flex min-h-11 items-center rounded-lg px-2 text-ink underline underline-offset-4 hover:bg-stone-100">{ label }</a></li>
-}
-
-func verdictStyle(v string) (ring, badge string) {
-	switch v {
-	case "strong", "possible":
-		return "ring-stone-200 bg-white", "bg-ink text-white"
-	default:
-		return "ring-stone-200 bg-white", "bg-stone-200 text-slate-800"
-	}
-}
-
-templ verdictCard(r ReportData) {
-	{{ ring, badge := verdictStyle(r.Verdict) }}
-	<section id="summary" class={ "rounded-3xl p-6 sm:p-8 ring-1", ring }>
-		<span class={ "inline-block rounded-md px-2.5 py-1 text-sm font-semibold", badge }>{ r.Badge }</span>
-		<h2 class="mt-4 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-3xl">
-			if pre, gap, post, ok := splitGap(r.Headline, r.GapLabel); ok {
-				{ pre }
-				@gapWord(gap)
-				{ post }
-			} else {
-				{ r.Headline }
-			}
-		</h2>
-		@chart(r.Chart, r.ChartNarrow)
-		<ul class="mt-6 space-y-2 text-slate-700">
-			for _, why := range r.Reasons {
-				<li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-slate-400"></span><span>{ why }</span></li>
-			}
-		</ul>
-	</section>
-}
-
-templ chart(wide, narrow Chart) {
-	<figure class="mt-6">
+// chart draws the strip chart. The legend lists the homes assessed lower only
+// when there are some, so it never points to a list that isn't there.
+templ chart(wide, narrow Chart, evidence bool) {
+	<figure class="mt-5">
 		<div class="hidden sm:block">
 			@chartSVG(wide)
 		</div>
@@ -154,8 +186,12 @@ templ chart(wide, narrow Chart) {
 		</div>
 		<figcaption class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
 			<span class="flex items-center gap-1.5"><span class="size-3 rounded-full bg-ink ring-2 ring-white outline-2 outline-ink"></span>{ wide.SubjectLbl }</span>
-			<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-slate-600"></span>Most similar homes assessed lower (listed below)</span>
-			<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-slate-300"></span>Other similar homes</span>
+			if evidence {
+				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-slate-600"></span>Closest homes assessed lower (listed below)</span>
+				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>Other similar homes</span>
+			} else {
+				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>Similar homes</span>
+			}
 			if wide.Gap {
 				<span class="flex items-center gap-1.5"><span class="h-0.5 w-3.5 bg-gap"></span>The gap</span>
 			}
@@ -173,7 +209,9 @@ templ chartSVG(c Chart) {
 		<line x1={ px(c.MedianX) } x2={ px(c.MedianX) } y1={ px(c.L.Top) } y2={ px(c.L.Base) } class="stroke-slate-500" stroke-width="1.5" stroke-dasharray="4 4"></line>
 		<text x={ px(c.MedLblX) } y={ px(c.MedLblY) } text-anchor={ c.MedAnchor } class="fill-slate-600">{ c.MedLbl }</text>
 		for _, d := range c.Dots {
-			<circle cx={ px(d.X) } cy={ px(d.Y) } r={ px(c.L.DotR) } class={ templ.KV("fill-slate-600", d.Evidence), templ.KV("fill-slate-300", !d.Evidence) }>
+			// Other homes are rings, not pale dots: a pale fill fell below 3:1
+			// against white, and filled against hollow reads without color.
+			<circle cx={ px(d.X) } cy={ px(d.Y) } r={ px(c.L.DotR) } class={ templ.KV("fill-slate-600", d.Evidence), templ.KV("fill-white stroke-slate-500", !d.Evidence) } stroke-width={ px(c.L.DotR * 0.3) }>
 				<title>{ d.Title }</title>
 			</circle>
 		}
@@ -188,35 +226,6 @@ templ chartSVG(c Chart) {
 		<circle cx={ px(c.SubjectX) } cy={ px(c.L.Base) } r={ px(c.L.DotR * 1.9) } class="fill-white stroke-ink" stroke-width="2"></circle>
 		<circle cx={ px(c.SubjectX) } cy={ px(c.L.Base) } r={ px(c.L.DotR * 1.2) } class="fill-ink"></circle>
 	</svg>
-}
-
-templ numbers(r ReportData) {
-	<section id="numbers" aria-label="Your numbers">
-		<div class="grid gap-4 sm:grid-cols-3">
-			@numberCard("Your assessed value", r.SubjectAV, "Building "+r.SubjectBldgAV+" + land "+r.SubjectLandAV+", "+fmt.Sprint(r.Year)+".")
-			if r.Reduction != "" {
-				@numberCard("At similar homes' rate", r.UniformityAV, "Your building at their median per sq ft, plus your land as is.")
-				@gapCard("The gap", r.Reduction, "Assessed value, not your tax bill.")
-			}
-		</div>
-	</section>
-}
-
-templ numberCard(label, value, note string) {
-	<div class="rounded-2xl bg-white p-5 ring-1 ring-stone-200">
-		<p class="text-sm text-slate-600">{ label }</p>
-		<p class="mt-1 font-display text-3xl font-bold tracking-tight text-ink">{ value }</p>
-		<p class="mt-2 text-sm text-slate-600">{ note }</p>
-	</div>
-}
-
-// gapCard is the number that is the gap itself, on the gap tint.
-templ gapCard(label, value, note string) {
-	<div class="rounded-2xl bg-gap-tint p-5 ring-1 ring-gap/30">
-		<p class="text-sm font-medium text-gap-tint-text">{ label }</p>
-		<p class="mt-1 font-display text-3xl font-bold tracking-tight text-gap">{ value }</p>
-		<p class="mt-2 text-sm text-slate-700">{ note }</p>
-	</div>
 }
 
 templ nbhd(r ReportData) {
@@ -242,8 +251,8 @@ templ nbhd(r ReportData) {
 
 templ evidenceList(r ReportData) {
 	if len(r.Evidence) > 0 {
-		<section id="lower" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-			<h2 class="font-display text-lg font-semibold text-ink">Similar homes assessed lower</h2>
+		<div id="lower" class="mt-6 border-t border-stone-200 pt-5">
+			<h3 class="font-display font-semibold text-ink">The closest homes assessed lower</h3>
 			<p class="mt-1 text-sm text-slate-600">The closest matches with a building assessed below your { r.Subject.PerSF } per sq ft, and how each differs from your home.</p>
 			<ol class="mt-4 divide-y divide-stone-100">
 				for _, c := range r.Evidence {
@@ -256,7 +265,7 @@ templ evidenceList(r ReportData) {
 					</li>
 				}
 			</ol>
-		</section>
+		</div>
 	}
 }
 
@@ -504,49 +513,6 @@ templ exemptions(x *Exemptions) {
 	</section>
 }
 
-templ nextSteps(r ReportData) {
-	<section id="options" class="rounded-3xl bg-ink p-6 sm:p-8 text-stone-100">
-		<h2 class="font-display text-xl font-semibold text-white">What you can do</h2>
-		<ul class="mt-4 space-y-3 text-stone-300">
-			<li>
-				<strong class="font-semibold text-white">File it yourself, for free.</strong>
-				When your township is open, you can appeal to the Board of Review on your own. If the Board says no, you can go to the state
-				Property Tax Appeal Board, and you can appeal again next year.
-				if r.Window.TownshipURL != "" {
-					<span class="mt-1 block">
-						<a href={ templ.SafeURL(r.Window.TownshipURL + "#file") } class="inline-flex min-h-11 items-center font-medium text-white underline underline-offset-4">How to file in { r.Window.TownshipName } Township →</a>
-					</span>
-				}
-			</li>
-			if r.Verdict != "weak" {
-				<li>
-					<strong class="font-semibold text-white">Download the evidence report (free PDF).</strong>
-					The similar homes assessed lower, with their PINs and details, plus step-by-step instructions for filing with the Board of Review.
-					You file and sign it yourself.
-					<span class="mt-3 block">
-						<a href={ templ.SafeURL("/check/" + r.PIN + "/report.pdf") } download class="inline-flex min-h-11 items-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200">
-							Download the PDF
-						</a>
-					</span>
-				</li>
-			} else {
-				<li>
-					<strong class="font-semibold text-white">Check your home's details.</strong>
-					If the Assessor has your square footage or bathrooms wrong, you can ask for a correction (see "What the Assessor has on file").
-					We offer the evidence report only when enough similar homes are assessed lower than yours.
-				</li>
-			}
-			<li>
-				<strong class="font-semibold text-white">Hire an attorney or tax firm.</strong>
-				They file for you. Many take a share of what you save.
-			</li>
-		</ul>
-		<div class="mt-6 max-w-lg">
-			@NotifyForm(r.PIN, "township-opens", "")
-		</div>
-	</section>
-}
-
 templ sales(r ReportData) {
 	<section id="sales" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
 		<h2 class="font-display text-lg font-semibold text-ink">Recorded sales of this property</h2>
@@ -559,32 +525,23 @@ templ sales(r ReportData) {
 	</section>
 }
 
+// unsupported says first that there's no comparison for this property;
+// what the owner can still do is in the steps below it.
 templ unsupported(r ReportData) {
-	<section class="rounded-3xl bg-white p-6 sm:p-8 ring-1 ring-stone-200">
-		<h2 class="font-display text-xl font-semibold text-ink">We can't check this property yet</h2>
-		<p class="mt-2 text-slate-700">{ r.Unsupported }</p>
-		<div class="mt-6 max-w-lg">
+	<section id="summary" aria-labelledby="summary-h" class="rounded-3xl bg-white p-5 ring-1 ring-stone-200 sm:p-8">
+		<h2 id="summary-h" class="font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
 			if r.IsCondo {
-				<p class="mb-3 text-slate-600">Condo support is next on our list. Want to hear when it's ready?</p>
-				@NotifyForm(r.PIN, "condo-support", "")
+				We can't compare condos yet
 			} else {
-				@NotifyForm(r.PIN, "unsupported", "")
+				We can't check this property yet
 			}
-		</div>
-	</section>
-}
-
-templ windowBanner(w Window) {
-	<section aria-label="Filing window" class={ "rounded-2xl px-5 py-4 ring-1 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
-		templ.KV("bg-ink ring-ink text-white", w.State != "closed"),
-		templ.KV("bg-stone-100 ring-stone-200 text-slate-800", w.State == "closed") }>
-		<p class="font-medium">{ w.Text }</p>
-		<span class="flex shrink-0 flex-wrap gap-x-5">
-			if w.TownshipURL != "" {
-				<a href={ templ.SafeURL(w.TownshipURL) } class="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{ w.TownshipName } Township dates and steps →</a>
+		</h2>
+		<p class="mt-2 text-slate-700">
+			{ r.Unsupported }
+			if r.IsCondo {
+				{ " " }Condo support is next on our list.
 			}
-			<a href={ templ.SafeURL(w.LinkURL) } rel="noopener" class="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{ w.LinkText } →</a>
-		</span>
+		</p>
 	</section>
 }
 

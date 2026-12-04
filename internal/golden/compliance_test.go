@@ -76,6 +76,13 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\boverstat(e|es|ed|ing)\b`),
 	regexp.MustCompile(`(?i)\bcorrect(ing|ion|ed)?\b[^.]{0,60}\b(will|would|should) (lower|reduce|cut)\b`),
 	regexp.MustCompile(`(?i)\b(you|homeowners?) (should|must|need to) (correct|fix|change|update) (the|your|this) (record|characteristics?)\b`),
+	// The report's next steps (2026-12-03): the steps are the published
+	// procedure, framed "if you decide to appeal". Never a call on whether an
+	// appeal would help, or a saving, which the usability study's agents asked for.
+	regexp.MustCompile(`(?i)\b(un)?likely to (help|succeed|work|lower)\b`),
+	regexp.MustCompile(`(?i)\b(an |your )?appeal (is|looks|seems) (un)?likely\b`),
+	regexp.MustCompile(`(?i)\byou(['’]ll| will| would| could| can| may| might) save\b`),
+	regexp.MustCompile(`(?i)\b(no|little|nothing) (point|reason) (in|to) (appeal|filing)`),
 	// Lowercase "worth" (the capitalized Worth Township and city are fine).
 	regexp.MustCompile(`\bworth\b`),
 }

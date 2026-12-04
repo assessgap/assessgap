@@ -2,7 +2,10 @@
 // pre-formatted data; package web does the formatting.
 package views
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // Site is shared by every page.
 type Site struct {
@@ -160,6 +163,54 @@ func (s Site) AppealsShort() string {
 		return fmt.Sprint(s.ProSeAppeals)
 	}
 	return fmt.Sprintf("%dk", s.ProSeAppeals/1000)
+}
+
+// TooFewBadge is the badge of a report with too few similar homes to
+// compare: it has no chart, and its reasons are its whole result.
+const TooFewBadge = "Too few similar homes"
+
+func tooFew(r ReportData) bool { return r.Badge == TooFewBadge }
+
+// moreReasons are the report's reasons that the result card doesn't already
+// state. The card gives the value at the median rate when there is one (the
+// engine's "Assessed at the median rate" reason, comps.decide), and otherwise
+// the building's rate against the median (its first reason); the rest (a
+// widened search, a thin match, past appeals) are left for the detail.
+func moreReasons(r ReportData) []string {
+	if tooFew(r) || len(r.Reasons) == 0 {
+		return nil
+	}
+	rs := r.Reasons
+	if r.Reduction == "" {
+		rs = rs[1:]
+	}
+	var out []string
+	for _, s := range rs {
+		if !strings.HasPrefix(s, "Assessed at the median rate") {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// Guide is the report's numbered next steps, fitted to the home and to its
+// township's filing window today.
+type Guide struct {
+	Heading string // "How to appeal on your own", "What you can check", …
+	Window  string // the township's window, with its dates; "" when unknown
+	Intro   string
+	Steps   []Step
+	Note    string // after the steps
+}
+
+// Step is one numbered step: what to do, and one link or form to do it with.
+type Step struct {
+	Title, Text       string
+	LinkText, LinkURL string // "" for no link
+	Download          bool   // the link is the PDF
+	External          bool   // the link leaves the site
+	Primary           bool   // the link is the step's main action: drawn as a button
+	Notify            string // the email form's reason, "" for none
 }
 
 // Window is the township's Board of Review filing window.
