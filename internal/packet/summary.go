@@ -49,6 +49,10 @@ func (p *pager) summary(generated time.Time) {
 			p.bullet(f.Message)
 		}
 	}
+	if note := p.owner.recordNote(*s); note != "" {
+		p.heading("Reported by the homeowner")
+		p.body(note)
+	}
 
 	p.y += 6
 	p.boxed(r.Disclaimer + " " + NotAffiliated)

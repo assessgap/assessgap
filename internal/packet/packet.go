@@ -43,14 +43,20 @@ const (
 
 // Render writes the packet for r. generated is printed as the preparation date.
 func Render(w io.Writer, r *comps.Report, generated time.Time) error {
-	d, err := build(r, generated)
+	return RenderFor(w, r, generated, Owner{})
+}
+
+// RenderFor is Render with the homeowner's answers from the website's guided
+// check, each added as a sentence.
+func RenderFor(w io.Writer, r *comps.Report, generated time.Time, o Owner) error {
+	d, err := build(r, generated, o)
 	if err != nil {
 		return err
 	}
 	return d.writeTo(w)
 }
 
-func build(r *comps.Report, generated time.Time) (*doc, error) {
+func build(r *comps.Report, generated time.Time, o Owner) (*doc, error) {
 	if r == nil || r.Subject == nil || r.Stats == nil {
 		reason := "no subject"
 		if r != nil && r.Unsupported != "" {
@@ -64,7 +70,7 @@ func build(r *comps.Report, generated time.Time) (*doc, error) {
 	if r.Stats.TooFewToCompare() {
 		return nil, fmt.Errorf("%w: %s", ErrUnsupported, TooFewReason)
 	}
-	p := &pager{doc: newDoc(fmt.Sprintf("Assessment comparison, PIN %s, tax year %d", format.PIN(r.PIN), r.Year)), r: r}
+	p := &pager{doc: newDoc(fmt.Sprintf("Assessment comparison, PIN %s, tax year %d", format.PIN(r.PIN), r.Year)), r: r, owner: o}
 	for _, page := range []func(){func() { p.summary(generated) }, p.grid, func() { p.steps(generated) }} {
 		page()
 		if p.y > p.bottom() {
@@ -81,7 +87,12 @@ func (p *pager) bottom() float64 { return p.cur.h - p.m - 12 }
 // Text returns every string drawn in the packet, in order, one per line.
 // It is meant for checks such as banned-word tests.
 func Text(r *comps.Report, generated time.Time) (string, error) {
-	d, err := build(r, generated)
+	return TextFor(r, generated, Owner{})
+}
+
+// TextFor is Text with the homeowner's answers.
+func TextFor(r *comps.Report, generated time.Time, o Owner) (string, error) {
+	d, err := build(r, generated, o)
 	if err != nil {
 		return "", err
 	}
@@ -91,11 +102,12 @@ func Text(r *comps.Report, generated time.Time) (string, error) {
 // pager tracks the write position on the current page.
 type pager struct {
 	*doc
-	r    *comps.Report
-	y    float64
-	page int
-	m    float64 // the current page's margin
-	rowH float64 // grid row height (page 2)
+	r     *comps.Report
+	owner Owner
+	y     float64
+	page  int
+	m     float64 // the current page's margin
+	rowH  float64 // grid row height (page 2)
 }
 
 // newPage starts a portrait page with the standard margin.

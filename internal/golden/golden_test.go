@@ -3,6 +3,8 @@ package golden_test
 import (
 	"bytes"
 	"context"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -59,6 +61,9 @@ func TestGoldenNoOrphans(t *testing.T) {
 	for _, c := range golden.PacketPINs {
 		want["pdf/"+c.Name+".txt"] = true
 	}
+	for _, c := range answerCases {
+		want["pdf/"+c.name+".txt"] = true
+	}
 	for _, dir := range []string{"check", "pdf"} {
 		files, err := os.ReadDir(filepath.Join(golden.Dir, dir))
 		if err != nil {
@@ -92,5 +97,59 @@ func TestGoldenPacket(t *testing.T) {
 			header := "Evidence report text for PIN " + c.Args[0] + ", prepared " + generated.Format("2006-01-02") + "\n" + regenerate
 			golden.CheckLines(t, "pdf/"+c.Name+".txt", c.Name+" ("+c.Args[0]+")", header, strings.Split(txt, "\n"))
 		})
+	}
+}
+
+// answerCases are evidence reports with the homeowner's answers from the
+// website's guided check, in testdata/golden/pdf/<name>.txt. Answers add
+// sentences; every figure matches the PIN's report without answers.
+var answerCases = []struct {
+	name, pin string
+	owner     packet.Owner
+}{
+	// Two details named, and two bills without the homeowner exemption.
+	{"answers-well-above-mailed", "13331030130000", packet.Owner{RecordWrong: true, Mismatched: []string{"year", "sqft"}, LivedHere: true}},
+	// A "please verify" item already on page 1, and no detail named.
+	{"answers-land-rate-differs", "13332060380000", packet.Owner{RecordWrong: true}},
+}
+
+// TestGoldenPacketAnswers compares the evidence report's text, with the
+// homeowner's answers, with testdata/golden/pdf.
+func TestGoldenPacketAnswers(t *testing.T) {
+	e := comps.New(fixture.Open(t))
+	for _, c := range answerCases {
+		t.Run(c.name, func(t *testing.T) {
+			r, err := e.Report(context.Background(), c.pin, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			txt, err := packet.TextFor(r, generated, c.owner)
+			if err != nil {
+				t.Fatal(err)
+			}
+			header := fmt.Sprintf("Evidence report text for PIN %s with the homeowner's answers %+v, prepared %s\n%s",
+				c.pin, c.owner, generated.Format("2006-01-02"), regenerate)
+			golden.CheckLines(t, "pdf/"+c.name+".txt", c.name+" ("+c.pin+")", header, strings.Split(txt, "\n"))
+		})
+	}
+}
+
+// TestPacketAnswersFit renders every golden case's evidence report with every
+// answer given: the added sentences must never push a page into its footer
+// (build fails then, and the website would answer 500).
+func TestPacketAnswersFit(t *testing.T) {
+	e := comps.New(fixture.Open(t))
+	all := packet.Owner{RecordWrong: true, LivedHere: true}
+	for _, d := range packet.RecordDetails {
+		all.Mismatched = append(all.Mismatched, d.Key)
+	}
+	for _, c := range golden.Cases {
+		r, err := e.Report(context.Background(), c.Args[0], 0)
+		if err != nil {
+			continue // unknown PINs and missing years: no report
+		}
+		if _, err := packet.TextFor(r, generated, all); err != nil && !errors.Is(err, packet.ErrUnsupported) {
+			t.Errorf("%s (%s): %v", c.Name, c.Args[0], err)
+		}
 	}
 }

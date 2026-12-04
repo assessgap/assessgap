@@ -1,0 +1,698 @@
+# Evidence report text for PIN 13331030130000 with the homeowner's answers {RecordWrong:true Mismatched:[year sqft] LivedHere:true}, prepared 2026-11-24
+# Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
+Assessment comparison: tax year 2026
+PIN 13-33-103-013-0000 · Tax year 2026
+Page 1 of 3
+AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+Prepared November 24, 2026 from public Cook County Assessor data. Figures are assessed values (AV) as published by the
+Assessor.
+Property
+Address
+2329 N Lockwood Ave, Chicago
+PIN
+13-33-103-013-0000
+Property class
+203
+Township
+Jefferson
+Tax year
+2026
+Assessed value
+$27,000 (building $20,706 + land $6,294)
+Value stage
+Mailed: the Assessor's initial value; not yet certified, and it may change
+Building
+1,080 sq ft, built 1908, 3 bedrooms, 1 bath
+Comparison with similar homes
+The property's building is assessed at $19.17 per square foot of building area (building AV $20,706 ÷ 1,080
+sq ft). The median of 30 similar homes in the same Assessor neighborhood is $13.26 per square foot, so the
+property is 45% above the median.
+The building part of the assessment is compared, per square foot, because the Assessor values land
+separately at a neighborhood rate per square foot of land.
+30 of the 30 comparable homes have a building assessed lower per square foot than the property. The
+property ranks at the 100th percentile of the comparable homes by building AV per square foot.
+How comparable homes were chosen: same neighborhood, class 203, building sqft within ±25%, built within
+±15 years (Assessor neighborhood 71280), excluding multi-building parcels and homes without recorded
+square footage or a building assessment. The 30 most similar by distance (weighted most), size, age, baths,
+lot, design and construction (the nearer home first when two are equally similar) are listed on page 2.
+Uniformity figure
+Applying the comparable homes' median building rate of $13.26 per square foot to the property's 1,080
+square feet, and adding the property's land AV of $6,294, gives an assessed value of $20,615. That is
+$6,385 less than the current assessed value of $27,000.
+Reported by the homeowner
+The homeowner reports that the Assessor's recorded building square footage (1,080 sq ft) and year built
+(1908) do not match the home.
+This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for. AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+Comparable property grid
+PIN 13-33-103-013-0000 · Tax year 2026
+Page 2 of 3
+AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+Tax year 2026 assessed values from the Cook County Assessor, mailed stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
+building square feet), because the Assessor values land separately at a neighborhood rate. Evidence comparables are the most similar homes whose building is assessed lower per square foot than the
+subject's. Away = straight-line distance from the subject.
+PIN
+Address
+Away
+Class
+Stories
+Construction
+Bldg
+sq ft
+Built
+Beds /
+baths
+Basement
+Central
+air
+Fire-
+places
+Garage
+Land
+sq ft
+Building
+AV
+Land
+AV
+Total
+AV
+Bldg AV
+/ sq ft
+Subject property
+13-33-103-013-0000
+2329 N Lockwood...
+–
+203
+1.5-story
+Frame
+1,080
+1908
+3 / 1
+Full, unfinished
+No
+0
+2-car
+3,402
+$20,706
+$6,294
+$27,000
+$19.17
+Evidence comparables (6): similar homes with the building assessed lower per sq ft
+13-33-103-014-0000
+2325 N Lockwood...
+<0.1 mi
+203
+1.5-story
+Frame
+1,080
+1908
+3 / 1
+Full, unfinished
+No
+0
+2-car
+3,402
+$15,706
+$6,294
+$22,000
+$14.54
+13-33-103-016-0000
+2319 N Lockwood...
+<0.1 mi
+203
+1.5-story
+Frame
+1,080
+1908
+3 / 1
+Full, finished
+No
+0
+2-car
+3,402
+$16,706
+$6,294
+$23,000
+$15.47
+13-33-103-015-0000
+2323 N Lockwood...
+<0.1 mi
+203
+1.5-story
+Frame
+1,080
+1908
+2 / 3.5
+Full, unfinished
+No
+0
+2-car
+3,402
+$18,706
+$6,294
+$25,000
+$17.32
+13-33-103-036-0000
+2308 N Latrobe Ave
+<0.1 mi
+203
+1.5-story
+Frame
+1,248
+1919
+2 / 1.5
+Full, unfinished
+No
+0
+1-car
+3,402
+$16,706
+$6,294
+$23,000
+$13.39
+13-33-106-012-0000
+2231 N Lorel Ave
+0.1 mi
+203
+1.5-story
+Frame
+1,291
+1898
+3 / 1
+Full, unfinished
+No
+0
+2-car
+3,150
+$18,173
+$5,828
+$24,001
+$14.08
+13-33-207-035-0000
+2220 N Leamingto...
+0.2 mi
+203
+1.5-story
+Frame
+1,101
+1916
+2 / 1
+Full, unfinished
+No
+0
+2-car
+3,780
+$14,467
+$6,993
+$21,460
+$13.14
+Other comparable homes (24)
+13-33-215-010-0000
+2137 N Laramie Ave
+0.3 mi
+203
+1.5-story
+Frame
+1,170
+1913
+3 / 1
+Slab
+No
+0
+2-car
+3,150
+$16,173
+$5,828
+$22,001
+$13.82
+13-33-215-027-0000
+2146 N Leamingto...
+0.3 mi
+203
+1.5-story
+Frame
+1,024
+1914
+2 / 1
+Full, unfinished
+No
+0
+2-car
+3,525
+$15,479
+$6,521
+$22,000
+$15.12
+13-33-209-010-0000
+2231 N Leclaire Ave
+0.3 mi
+203
+1.5-story
+Frame
+1,200
+1913
+3 / 1
+Full, unfinished
+No
+0
+1-car
+3,780
+$13,007
+$6,993
+$20,000
+$10.84
+13-33-209-009-0000
+2233 N Leclaire Ave
+0.3 mi
+203
+1.5-story
+Frame
+1,254
+1913
+2 / 1
+Full, unfinished
+No
+0
+2-car
+3,780
+$15,007
+$6,993
+$22,000
+$11.97
+13-33-110-048-0000
+2114 N Lockwood...
+0.3 mi
+203
+1.5-story
+Frame
+1,280
+1903
+3 / 1
+Full, unfinished
+No
+0
+1.5-car
+3,150
+$18,173
+$5,828
+$24,001
+$14.20
+13-33-109-007-0000
+2143 N Long Ave
+0.3 mi
+203
+1-story
+Frame
+1,071
+1905
+2 / 1
+Slab
+No
+0
+1-car
+3,150
+$13,173
+$5,828
+$19,001
+$12.30
+13-33-209-017-0000
+2209 N Leclaire Ave
+0.3 mi
+203
+1.5-story
+Frame
+1,283
+1913
+3 / 1
+Full, unfinished
+No
+0
+2-car
+3,780
+$15,007
+$6,993
+$22,000
+$11.70
+13-33-216-016-0000
+2115 N Leamingto...
+0.3 mi
+203
+1.5-story
+Frame
+1,184
+1913
+3 / 1
+Partial, finished
+Yes
+0
+1-car
+3,525
+$13,479
+$6,521
+$20,000
+$11.38
+13-33-105-044-0000
+2208 N Lorel Ave
+0.2 mi
+203
+1.5-story
+Frame
+1,086
+1893
+3 / 1
+Full, unfinished
+No
+0
+None
+3,150
+$14,173
+$5,828
+$20,001
+$13.05
+13-33-216-025-0000
+2148 N Leclaire Ave
+0.3 mi
+203
+1.5-story
+Frame
+1,320
+1913
+3 / 1
+Full, unfinished
+Yes
+0
+1-car
+3,780
+$15,007
+$6,993
+$22,000
+$11.37
+13-33-209-013-0000
+2221 N Leclaire Ave
+0.3 mi
+203
+1.5-story
+Frame
+1,338
+1914
+3 / 1
+Full, unfinished
+No
+0
+1-car
+3,780
+$15,007
+$6,993
+$22,000
+$11.22
+13-33-209-035-0000
+2206 N Lawler Ave
+0.3 mi
+203
+1.5-story
+Frame
+1,254
+1913
+3 / 1
+Full, unfinished
+No
+0
+1-car
+3,780
+$13,007
+$6,993
+$20,000
+$10.37
+13-33-106-018-0000
+2217 N Lorel Ave
+0.2 mi
+203
+1.5-story
+Frame
+1,291
+1893
+3 / 1
+Full, unfinished
+No
+0
+2-car
+3,150
+$22,373
+$5,828
+$28,201
+$17.33
+13-33-109-035-0000
+2146 N Lorel Ave
+0.2 mi
+203
+1.5-story
+Frame
+1,344
+1914
+3 / 1.5
+Full, unfinished
+No
+0
+2-car
+3,150
+$18,173
+$5,828
+$24,001
+$13.52
+13-33-217-003-0000
+2151 N Leclaire Av...
+0.3 mi
+203
+1.5-story
+Frame
+1,341
+1912
+3 / 1
+Full, finished
+Yes
+1
+2-car
+3,906
+$22,774
+$7,226
+$30,000
+$16.98
+13-33-210-006-0000
+2243 N Lawler Ave
+0.3 mi
+203
+1-story
+Frame
+1,020
+1908
+2 / 1
+Full, unfinished
+No
+0
+1-car
+3,150
+$16,173
+$5,828
+$22,001
+$15.86
+13-33-209-015-0000
+2217 N Leclaire Ave
+0.3 mi
+203
+1.5-story
+Frame
+1,254
+1913
+3 / 1
+Full, unfinished
+No
+0
+2-car
+5,355
+$12,891
+$9,907
+$22,798
+$10.28
+13-33-216-034-0000
+2122 N Leclaire Ave
+0.3 mi
+203
+1.5-story
+Frame
+1,320
+1913
+4 / 1
+Full, unfinished
+No
+0
+None
+3,780
+$15,007
+$6,993
+$22,000
+$11.37
+13-33-216-035-0000
+2118 N Leclaire Ave
+0.3 mi
+203
+1.5-story
+Frame
+1,320
+1913
+2 / 1
+Full, unfinished
+No
+0
+1.5-car
+3,780
+$13,007
+$6,993
+$20,000
+$9.85
+13-33-201-002-0000
+515 W Medill Ave
+0.1 mi
+203
+1.5-story
+Masonry
+1,251
+1915
+4 / 1.5
+Full, unfinished
+No
+0
+2-car
+4,325
+$15,999
+$8,001
+$24,000
+$12.79
+13-33-106-004-0000
+2251 N Lorel Ave
+0.1 mi
+203
+1.5-story
+Frame
+1,230
+1894
+3 / 2
+Full, finished
+No
+0
+1.5-car
+3,150
+$23,173
+$5,828
+$29,001
+$18.84
+13-33-205-005-0000
+4943 W Medill Ave
+0.4 mi
+203
+1.5-story
+Frame
+1,350
+1908
+3 / 1
+Full, unfinished
+No
+0
+2-car
+4,725
+$13,259
+$8,741
+$22,000
+$9.82
+13-33-208-002-0000
+2255 N Leamingto...
+0.2 mi
+203
+1.5-story
+Frame
+1,152
+1921
+3 / 1.5
+Full, unfinished
+No
+0
+1.5-car
+3,780
+$21,007
+$6,993
+$28,000
+$18.24
+13-33-215-033-0000
+2128 N Leamingto...
+0.3 mi
+203
+1-story
+Frame
+1,032
+1913
+2 / 1
+Slab
+No
+0
+1-car
+3,525
+$19,479
+$6,521
+$26,000
+$18.88
+Median building AV / sq ft of the 30 comparable homes: $13.26. Subject: $19.17 (45% above the median).
+Differences of each evidence comparable from the subject (theirs vs the subject's):
+1. 2325 N Lockwood Ave: under 0.1 mi away
+2. 2319 N Lockwood Ave: under 0.1 mi away · finished basement vs unfinished
+3. 2323 N Lockwood Ave: under 0.1 mi away · 2 more full baths · 1 more half bath
+4. 2308 N Latrobe Ave: under 0.1 mi away · 16% larger · built 11 years later · 1 more half bath · 1-car garage vs 2-car
+5. 2231 N Lorel Ave: 0.1 mi away · 20% larger · built 10 years earlier
+6. 2220 N Leamington Ave: 0.2 mi away
+Filing steps: Cook County Board of Review
+PIN 13-33-103-013-0000 · Tax year 2026
+Page 3 of 3
+AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked
+2026-12-02). Rules and dates change; the Board's website is the final word. This is general information, not legal
+advice. You file, sign and present your own appeal.
+1.
+Check when Jefferson Township opens. The Board hasn't posted its dates yet; each township is
+open about 30 days. You can pre-register on the Board's portal now. Dates:
+https://www.cookcountyboardofreview.com/dates-and-deadlines
+2.
+Take a color photo of the front of your home. The Board's Rule 14 requires one, taken within the last
+12 months, in the brief you upload. Mark the date it was taken. Photos of the comparable homes are
+encouraged.
+3.
+Check the details on page 2 (square feet, year built, bedrooms, baths) against your home. If the
+Assessor has something wrong, say so in your brief.
+4.
+Go to https://appeals.cookcountyboardofreview.com/ and choose Submit an Appeal. You can create
+an account or continue as a guest (guests get the decision by mail only; account holders also get it
+by email).
+5.
+Choose "Property Over-Assessed" as the type of appeal and enter PIN 13-33-103-013-0000. When
+asked if you are a Board of Review attorney, answer No. Choose your appellant type (owner).
+6.
+Decide whether you want a hearing. It is optional, held by phone for homeowners, and the Board
+says you are not penalized for skipping it. You choose this when you file.
+7.
+Enter comparable properties if you like (optional: the Board's analysts also pull their own). The
+evidence comparables on page 2 are the most similar homes in your Assessor neighborhood whose
+building is assessed lower per square foot than yours.
+8.
+Review, initial, confirm and submit before the deadline. Save your complaint number.
+9.
+Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the
+evidence deadline for your township.
+10.
+Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
+https://apps.cookcountyil.gov/BORDecisionSearch/. A re-review must be requested within 3 days of
+the decision letter. If you disagree with the decision, you can appeal to the state Property Tax
+Appeal Board within 30 days, and you can appeal again next year.
+11.
+Separately from this appeal: the homeowner reports this was their main home on January 1 of 2022
+or 2023, and the 2022 and 2023 tax bills show no homeowner exemption. The Assessor's Certificate
+of Error process covers a missing exemption for these years:
+https://www.cookcountyassessoril.gov/certificates-error
+AssessGap is not affiliated with Cook County. You file and sign your own appeal. This compares assessed values (AV)
+from public Assessor data. It isn't an appraisal, and it doesn't estimate what any home would sell for.
