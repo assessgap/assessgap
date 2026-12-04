@@ -130,6 +130,14 @@ func TestFlowAnswers(t *testing.T) {
 	if !slices.Equal(links, want) {
 		t.Errorf("checklist links = %q, want %q", links, want)
 	}
+	// The routes are separate from the appeal's own checklist.
+	if len(p.Todos) != 3 || len(p.Also) != 2 {
+		t.Errorf("packet has %d appeal items and %d separate ones, want 3 and 2", len(p.Todos), len(p.Also))
+	}
+	// Before any answer, nothing is preselected: a skim can't confirm the record.
+	if c := newFlow(r, time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC), answers{}).checks(); c.RecordYes || c.RecordNo || c.HomeYes || c.HomeNo {
+		t.Errorf("an answer is preselected: %+v", c)
+	}
 	// Back on each screen keeps the answers.
 	if got := f.file().Back; got != "/check/1/packet?home=yes&rec=no&wrong=sqft&wrong=baths" {
 		t.Errorf("file screen's Back = %q", got)
