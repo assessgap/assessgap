@@ -117,12 +117,12 @@ func TestFlowAnswers(t *testing.T) {
 		Stats: &comps.Stats{NumComps: 30, PctAboveMedian: 0.2}, Exemptions: x}
 	f := newFlow(r, time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC), a)
 	c := f.checks()
-	if c.ExemptQ != "Did you live here as your main home on January 1 of 2024?" || !c.HomeYes || !c.RecordNo {
+	if c.ExemptLead != "Your 2024 tax bill shows no homeowner exemption." || !c.HomeYes || !c.RecordNo || c.RecordYes {
 		t.Errorf("checks = %+v", c)
 	}
 	p := f.packet()
 	var links []string
-	for _, td := range p.Todos {
+	for _, td := range append(p.Todos, p.Also...) {
 		links = append(links, td.LinkURL)
 	}
 	want := []string{"/check/1/report.pdf?home=yes&rec=no&wrong=sqft&wrong=baths", "", "",

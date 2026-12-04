@@ -48,7 +48,9 @@ type Checks struct {
 	Record     string // "We have your home as …"; "" when not asked
 	Flagged    string // a recorded detail that stands out from similar homes
 	Details    []CheckDetail
-	RecordNo   bool   // the answer so far is No
+	RecordYes  bool // the answer so far; neither is preselected
+	RecordNo   bool
+	OthersURL  string // the Assessor's page for senior, disability and veterans exemptions
 	ExemptQ    string // the exemption question; "" when not asked
 	ExemptLead string // the fact behind it
 	HomeYes    bool
@@ -65,6 +67,7 @@ type CheckDetail struct {
 // Todo is one item on a checklist: what to do and the one link to do it.
 type Todo struct {
 	Title, Text       string
+	Notes             []string // smaller lines under the text
 	LinkText, LinkURL string
 	Download          bool // the link is the PDF
 	External          bool
@@ -77,6 +80,7 @@ type Packet struct {
 	Above          bool // the home has an evidence report
 	Intro          string
 	Todos          []Todo
+	Also           []Todo // separate from the appeal: what the checks turned up
 	Nothing        string // said when the checks turned up nothing to do
 	Note           string
 	Window         string // the township's dates, for "If you decide to appeal"
@@ -91,6 +95,7 @@ type Packet struct {
 type File struct {
 	FlowHead
 	Window      string
+	Due         string // the evidence date, when it's posted
 	Open        bool
 	Wait        string // what to do while the window isn't open
 	Notify      bool
