@@ -83,6 +83,13 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\b(an |your )?appeal (is|looks|seems) (un)?likely\b`),
 	regexp.MustCompile(`(?i)\byou(['’]ll| will| would| could| can| may| might) save\b`),
 	regexp.MustCompile(`(?i)\b(no|little|nothing) (point|reason) (in|to) (appeal|filing)`),
+	// The guided check (2026-12-04): its personas asked for a verdict on a
+	// home's value, a refund figure for a missed exemption, and "money you may
+	// be owed". The check states the bills and the published route instead.
+	regexp.MustCompile(`(?i)\b(you|homeowners?)(['’]re| are)? (may|might|could|probably|likely) (be )?owed\b`),
+	regexp.MustCompile(`(?i)\b(fairly|correctly|properly|accurately) assessed\b`),
+	regexp.MustCompile(`(?i)\b(your|the|this) (assessment|value) (is|looks|seems) (fair|right|correct|too high|too low)\b`),
+	regexp.MustCompile(`(?i)\bget (about |roughly )?\$[\d,]+ back\b`),
 	// Lowercase "worth" (the capitalized Worth Township and city are fine).
 	regexp.MustCompile(`\bworth\b`),
 }

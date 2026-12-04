@@ -116,6 +116,7 @@ type FileStep struct {
 	Text, Value string
 	Copy        bool // the value gets a copy button
 	After       string
+	PINs        []string // other homes' PINs to copy, folded under the step
 }
 
 // After is what happens once the appeal is filed.

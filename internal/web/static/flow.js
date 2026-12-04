@@ -6,9 +6,10 @@
     b.hidden = false;
     b.addEventListener("click", () => {
       navigator.clipboard.writeText(b.dataset.copy).then(() => {
-        const was = b.textContent;
+        // The label may hold a screen-reader-only part; put it back as it was.
+        const was = Array.from(b.childNodes);
         b.textContent = "Copied";
-        setTimeout(() => (b.textContent = was), 1500);
+        setTimeout(() => b.replaceChildren(...was), 1500);
       });
     });
   });

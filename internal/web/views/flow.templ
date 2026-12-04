@@ -1,6 +1,9 @@
 package views
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // flowPage is one screen of the guided check: a Back link, the progress line
 // and one main action, narrow enough to read on a phone and laid out to fit
@@ -288,6 +291,19 @@ templ FilePage(s Site, v File) {
 						</p>
 						if st.After != "" {
 							<p class="text-sm text-slate-600">{ st.After }</p>
+						}
+						if len(st.PINs) > 0 {
+							<details class="mt-1">
+								<summary class="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-ink underline underline-offset-4">Show the { fmt.Sprint(len(st.PINs)) } PINs</summary>
+								<ul class="space-y-1 pb-1">
+									for _, p := range st.PINs {
+										<li class="flex items-center gap-2 text-sm tabular-nums text-slate-800">
+											{ p }
+											<button type="button" hidden data-copy={ strings.ReplaceAll(p, "-", "") } class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-ink ring-1 ring-stone-300 hover:bg-stone-100">Copy<span class="sr-only">{ " " }{ p }</span></button>
+										</li>
+									}
+								</ul>
+							</details>
 						}
 					</div>
 				</li>

@@ -353,7 +353,7 @@ func (f flow) fixes() []views.Todo {
 	if f.a.home == "yes" && len(f.missing) > 0 {
 		out = append(out, views.Todo{Title: "Ask for the missing exemption",
 			Text: fmt.Sprintf("The Assessor's Certificate of Error covers a missing homeowner exemption on your %s %s. "+
-				"It's separate from an appeal, and applications can be denied.", format.List(f.missing, "and"), billsWord(len(f.missing))),
+				"Applications can be denied.", format.List(f.missing, "and"), billsWord(len(f.missing))),
 			Notes: f.taxNotes(), LinkText: "The Assessor's Certificate of Error page", LinkURL: f.r.Exemptions.URL, External: true})
 	}
 	return out
@@ -384,7 +384,7 @@ func (f flow) packet() views.Packet {
 	fixes := f.fixes()
 	if f.path == pathAbove {
 		v.Above = true
-		v.Intro = "Three things for your appeal. Tick each one off as you go."
+		v.Intro = "Get these ready for your appeal. Tick each one off as you go."
 		pdf := views.Todo{Title: "Download your evidence report",
 			Text:     fmt.Sprintf("A PDF listing the %s assessed lower, with the Board's filing steps.", closest(len(r.Evidence))),
 			LinkText: "Download the PDF", LinkURL: "/check/" + r.PIN + "/report.pdf" + f.a.query(), Download: true}
@@ -395,8 +395,8 @@ func (f flow) packet() views.Packet {
 			{Title: "Take a photo of the front of your home",
 				Text: "In color, taken in the last 12 months. The Board requires one, with the date it was taken marked."},
 			{Title: "Write a short statement and put the photo in it",
-				Text: "The Board calls this a brief and requires one. It has no form for it and sets no length. " +
-					"Write the photo's date next to it. You upload both after you file."},
+				Text: "Put the date the photo was taken under it. The Board calls this statement a brief and requires " +
+					"one. It has no form for it and sets no length. You upload it after you file."},
 		}
 		// Round 2: a missed exemption in the same list read as a fourth
 		// appeal task. It's a separate filing with the Assessor.
@@ -470,12 +470,16 @@ func (f flow) file() views.File {
 		v.Notify = st.Township != ""
 	}
 	comparables := "The Board's analysts pull their own for every appeal."
+	var pins []string
 	// Rule 14: a brief with a color photo of the front, from the last 12
 	// months. Homes off the path haven't seen the packet screen that says so.
 	upload := "Upload your evidence " + evidence + ": a short written statement (the Board calls it a brief) with a color " +
 		"photo of the front of your home from the last 12 months. The Board doesn't accept late evidence."
 	if v.HasEvidence {
-		comparables = "Their PINs are on page 2 of your PDF. The Board's analysts pull their own either way."
+		comparables = "The Board's analysts pull their own either way. If you enter some, these are the homes in your PDF:"
+		for _, c := range f.r.Evidence {
+			pins = append(pins, format.PIN(c.PIN))
+		}
 		upload = "Upload your statement with the photo " + evidence + ", and the PDF if you want to use it. " +
 			"The Board doesn't accept late evidence."
 	}
@@ -487,7 +491,7 @@ func (f flow) file() views.File {
 		{Text: "Are you a Board of Review attorney?", Value: "No"},
 		{Text: "Appellant type:", Value: "Owner", After: "It also asks the year you bought the home, and whether you want a hearing. " +
 			"A hearing is optional and by phone, and the Board says skipping it isn't held against you."},
-		{Text: "Comparable properties:", Value: "Optional", After: comparables},
+		{Text: "Comparable properties:", Value: "Optional", After: comparables, PINs: pins},
 		{Text: "Review it, add your initials, tick the confirmation box and submit.", After: "Write down your complaint number."},
 		{Text: upload},
 	}
