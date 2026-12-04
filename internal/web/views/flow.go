@@ -35,7 +35,7 @@ type Stand struct {
 	Fact           string // "30 of 30 similar homes nearby are assessed lower per sq ft."
 	Detail         string // a second sentence: why there's no comparison, for instance
 	HasChart       bool
-	Chart, Narrow  Chart
+	Chart          Chart  // the phone-scale layout
 	Rate           string // past appeals for homes in this spot; "" for none
 	Next, NextText string
 }

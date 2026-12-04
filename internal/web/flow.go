@@ -224,8 +224,7 @@ func (f flow) stand() views.Stand {
 	// The gap color marks only a gap above similar homes, as on the report.
 	gap := !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
 	v.HasChart = true
-	v.Chart = newChart(*r.Subject, r.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, wideChart)
-	v.Narrow = newChart(*r.Subject, r.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
+	v.Chart = newChart(*r.Subject, r.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
 	v.Rate = fmt.Sprintf("Of homeowners who appealed on their own in 2025 with a home %s, as yours is, about %d%% got a reduction.",
 		groupPlain[comps.Group(*st)], comps.GroupRate(*st))
 	return v

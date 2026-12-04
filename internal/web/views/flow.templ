@@ -70,7 +70,7 @@ templ StandPage(s Site, v Stand) {
 			<p class="mt-3 text-slate-700">{ v.Detail }</p>
 		}
 		if v.HasChart {
-			@flowChart(v.Chart, v.Narrow)
+			@flowChart(v.Chart)
 		}
 		if v.Rate != "" {
 			<p class="mt-4 text-sm text-slate-700">{ v.Rate } Past results, not a prediction for any one home.</p>
@@ -82,19 +82,16 @@ templ StandPage(s Site, v Stand) {
 
 // flowChart is the strip chart with every similar home drawn alike: the
 // guided check doesn't list homes, so none is singled out.
-templ flowChart(wide, narrow Chart) {
+templ flowChart(c Chart) {
 	<figure class="mt-4 rounded-2xl bg-white p-3 ring-1 ring-stone-200 sm:p-5">
 		<figcaption class="text-sm font-semibold text-ink">Building assessment per sq ft</figcaption>
-		<div class="hidden sm:block">
-			@chartSVG(wide)
-		</div>
-		<div class="sm:hidden">
-			@chartSVG(narrow)
-		</div>
+		// The flow's column is phone width on every screen, so the phone-scale
+		// layout is the one whose labels stay legible.
+		@chartSVG(c)
 		<p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600" aria-hidden="true">
 			<span class="flex items-center gap-1.5"><span class="size-3 rounded-full bg-ink ring-2 ring-white outline-2 outline-ink"></span>Your home</span>
 			<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>Similar homes nearby</span>
-			if wide.Gap {
+			if c.Gap {
 				<span class="flex items-center gap-1.5"><span class="h-0.5 w-3.5 bg-gap"></span>The gap</span>
 			}
 		</p>
