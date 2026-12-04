@@ -87,8 +87,9 @@ func TestReportPDF(t *testing.T) {
 	}
 }
 
-// TestReportPageOffersPDF checks that the evidence report is offered only
-// when the report lists lower-assessed homes (any tier but the lowest).
+// TestReportPageOffersPDF checks that the guided check's packet screen
+// offers the evidence report only when the report lists lower-assessed homes
+// (any tier but the lowest).
 func TestReportPageOffersPDF(t *testing.T) {
 	ts := newTestServer(t)
 	tests := []struct {
@@ -100,7 +101,7 @@ func TestReportPageOffersPDF(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			status, _, body := get(t, ts.URL+"/check/"+tt.pin)
+			status, _, body := get(t, ts.URL+"/check/"+tt.pin+"/packet")
 			if status != 200 {
 				t.Fatalf("status %d", status)
 			}

@@ -1,0 +1,305 @@
+package views
+
+import "fmt"
+
+// flowPage is one screen of the guided check: a Back link, the progress line
+// and one main action, narrow enough to read on a phone and laid out to fit
+// one phone screen where the content allows.
+templ flowPage(s Site, h FlowHead, title string) {
+	@Layout(s, title+" · "+h.Name+" · AssessGap", "") {
+		<div class="mx-auto max-w-xl px-5 pt-2 pb-10 sm:pt-8">
+			@flowTop(h)
+			{ children... }
+		</div>
+		<script src="/static/flow.js" defer></script>
+	}
+}
+
+// flowTop is the Back link, the home it's about, and "Step 2 of 5" with a
+// bar. The bar is decoration: the line says the same in words.
+templ flowTop(h FlowHead) {
+	<div class="flex items-center justify-between gap-4 text-sm">
+		if h.Back != "" {
+			<a href={ templ.SafeURL(h.Back) } class="-ml-1 inline-flex min-h-11 shrink-0 items-center gap-1 px-1 font-medium text-ink underline-offset-4 hover:underline">
+				<span aria-hidden="true">‹</span> Back
+			</a>
+		}
+		<span class="min-w-0 truncate text-slate-600">{ h.Name }</span>
+	</div>
+	if p := h.Progress(); p != "" {
+		<div class="mt-1">
+			<p class="text-sm font-medium text-slate-800">{ p }<span class="font-normal text-slate-600">: { h.Label }</span></p>
+			<div class="mt-2 flex gap-1" aria-hidden="true">
+				for i := 1; i <= h.Total; i++ {
+					<span class={ "h-1.5 flex-1 rounded-full", templ.KV("bg-ink", i <= h.Step), templ.KV("bg-stone-300", i > h.Step) }></span>
+				}
+			</div>
+		</div>
+	}
+}
+
+// flowNext is the screen's main action: one big button.
+templ flowNext(href, text string) {
+	<a href={ templ.SafeURL(href) } class="mt-6 flex min-h-14 w-full items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">{ text } <span aria-hidden="true" class="ml-2">→</span></a>
+}
+
+templ detailsLink(href string) {
+	<p class="mt-2 text-center">
+		<a href={ templ.SafeURL(href) } class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">See all the details</a>
+	</p>
+}
+
+// StandPage is where the home stands: one sentence, the chart from the home
+// page with this home's dot, and one way onward.
+templ StandPage(s Site, v Stand) {
+	@flowPage(s, v.FlowHead, "Where you stand") {
+		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-3xl">
+			{ v.Pre }
+			if v.Gap != "" {
+				@gapWord(v.Gap)
+			}
+			{ v.Post }
+		</h1>
+		if v.Fact != "" {
+			<p class="mt-3 text-slate-700">{ v.Fact }</p>
+		}
+		if v.Detail != "" {
+			<p class="mt-3 text-slate-700">{ v.Detail }</p>
+		}
+		if v.HasChart {
+			@flowChart(v.Chart, v.Narrow)
+		}
+		if v.Rate != "" {
+			<p class="mt-4 text-sm text-slate-700">{ v.Rate } Past results, not a prediction for any one home.</p>
+		}
+		@flowNext(v.Next, v.NextText)
+		@detailsLink(v.Details)
+	}
+}
+
+// flowChart is the strip chart with every similar home drawn alike: the
+// guided check doesn't list homes, so none is singled out.
+templ flowChart(wide, narrow Chart) {
+	<figure class="mt-4 rounded-2xl bg-white p-3 ring-1 ring-stone-200 sm:p-5">
+		<figcaption class="text-sm font-semibold text-ink">Building assessment per sq ft</figcaption>
+		<div class="hidden sm:block">
+			@chartSVG(wide)
+		</div>
+		<div class="sm:hidden">
+			@chartSVG(narrow)
+		</div>
+		<p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600" aria-hidden="true">
+			<span class="flex items-center gap-1.5"><span class="size-3 rounded-full bg-ink ring-2 ring-white outline-2 outline-ink"></span>Your home</span>
+			<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>Similar homes nearby</span>
+			if wide.Gap {
+				<span class="flex items-center gap-1.5"><span class="h-0.5 w-3.5 bg-gap"></span>The gap</span>
+			}
+		</p>
+	</figure>
+}
+
+// ChecksPage asks the quick checks. Each is a yes/no question with the
+// county's answer shown; "No" on the record reveals which details (with CSS
+// only: the list stays hidden where :has isn't supported, and the answer
+// still counts).
+templ ChecksPage(s Site, v Checks) {
+	@flowPage(s, v.FlowHead, "Quick checks") {
+		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink">A few quick checks</h1>
+		<p class="mt-1 text-slate-700">A wrong detail or a missing exemption can raise a tax bill.</p>
+		<form method="get" action={ templ.SafeURL(v.Action) } class="mt-4 space-y-4">
+			if v.Record != "" {
+				<fieldset class="group rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+					<legend class="float-left w-full font-medium text-slate-900">{ v.Record } Does that look right?</legend>
+					if v.Flagged != "" {
+						<p class="clear-left pt-1 text-sm text-slate-600">{ v.Flagged }</p>
+					}
+					<div class="clear-left grid grid-cols-2 gap-2 pt-3">
+						@choice("rec", "yes", "Yes", !v.RecordNo, false)
+						@choice("rec", "no", "No", v.RecordNo, false)
+					</div>
+					<fieldset class="mt-3 hidden group-has-[#rec-no:checked]:block">
+						<legend class="text-sm font-medium text-slate-800">Which ones look wrong? You can skip this.</legend>
+						<div class="mt-2 grid grid-cols-2 gap-2">
+							for _, d := range v.Details {
+								<label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm ring-1 ring-stone-300 has-[:checked]:ring-2 has-[:checked]:ring-ink">
+									<input type="checkbox" name="wrong" value={ d.Key } checked?={ d.Checked } class="size-4 accent-ink"/>
+									<span>{ d.Name } <span class="text-slate-600">({ d.Value })</span></span>
+								</label>
+							}
+						</div>
+					</fieldset>
+				</fieldset>
+			}
+			if v.ExemptQ != "" {
+				<fieldset class="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+					<legend class="float-left w-full font-medium text-slate-900">{ v.ExemptLead } { v.ExemptQ }</legend>
+					<div class="clear-left grid grid-cols-2 gap-2 pt-3">
+						@choice("home", "yes", "Yes", v.HomeYes, true)
+						@choice("home", "no", "No", v.HomeNo, false)
+					</div>
+				</fieldset>
+			}
+			if v.ExemptOK != "" {
+				<p class="flex gap-2 text-slate-700"><span aria-hidden="true" class="font-bold text-ink">✓</span>{ v.ExemptOK }</p>
+			}
+			<button type="submit" class="flex min-h-14 w-full items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">Continue <span aria-hidden="true" class="ml-2">→</span></button>
+		</form>
+	}
+}
+
+// choice is one big yes/no answer. The radio stays visible: it shows the
+// state without color and works without :has.
+templ choice(name, value, text string, checked, required bool) {
+	<label class="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white font-medium text-slate-900 ring-1 ring-stone-300 has-[:checked]:ring-2 has-[:checked]:ring-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
+		<input type="radio" id={ name + "-" + value } name={ name } value={ value } checked?={ checked } required?={ required } class="size-4 accent-ink"/>
+		{ text }
+	</label>
+}
+
+// PacketPage is the appeal packet as a checklist, or for a home without an
+// evidence report, what the checks turned up and how to file if they decide
+// to. The ticks aren't saved anywhere.
+templ PacketPage(s Site, v Packet) {
+	@flowPage(s, v.FlowHead, v.Label) {
+		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink">
+			if v.Above {
+				Your appeal packet
+			} else {
+				What you can do
+			}
+		</h1>
+		if v.Intro != "" {
+			<p class="mt-1 text-slate-700">{ v.Intro }</p>
+		}
+		if len(v.Todos) > 0 {
+			<ul class="mt-4 space-y-3">
+				for i, t := range v.Todos {
+					<li class="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+						<label class="flex cursor-pointer gap-3">
+							<input type="checkbox" class="mt-0.5 size-5 shrink-0 accent-ink" aria-describedby={ fmt.Sprintf("todo-%d", i) }/>
+							<span class="font-semibold text-slate-900">{ t.Title }</span>
+						</label>
+						<p id={ fmt.Sprintf("todo-%d", i) } class="mt-1 pl-8 text-sm text-slate-700">{ t.Text }</p>
+						if t.LinkText != "" {
+							<div class="pl-8">
+								@todoLink(t)
+							</div>
+						}
+					</li>
+				}
+			</ul>
+		}
+		if v.Nothing != "" {
+			<p class="mt-4 flex gap-2 text-slate-800"><span aria-hidden="true" class="font-bold text-ink">✓</span>{ v.Nothing }</p>
+		}
+		if v.Note != "" {
+			<p class="mt-3 text-sm text-slate-600">{ v.Note }</p>
+		}
+		if v.FileURL != "" {
+			<section aria-labelledby="decide-h" class="mt-5 rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+				<h2 id="decide-h" class="font-semibold text-slate-900">If you decide to appeal</h2>
+				if v.Window != "" {
+					<p class="mt-1 text-slate-800">{ v.Window }</p>
+				}
+				<p class="mt-1 text-sm text-slate-700">{ v.FileText }</p>
+				<a href={ templ.SafeURL(v.FileURL) } class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">How to file →</a>
+			</section>
+		}
+		if v.Notify != "" {
+			<section aria-labelledby="notify-h" class="mt-4 rounded-2xl bg-ink p-4 text-stone-200">
+				<h2 id="notify-h" class="mb-2 font-semibold text-white">{ v.NotifyTitle }</h2>
+				@NotifyForm(v.PIN, v.Notify, "")
+			</section>
+		}
+		if v.Next != "" {
+			@flowNext(v.Next, v.NextText)
+		}
+		@detailsLink(v.Details)
+	}
+}
+
+templ todoLink(t Todo) {
+	switch {
+		case t.Download:
+			<a href={ templ.SafeURL(t.LinkURL) } download class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-ink px-4 font-medium text-white hover:bg-ink-soft">
+				<span aria-hidden="true" class="mr-2">↓</span>{ t.LinkText }
+			</a>
+		case t.External:
+			<a href={ templ.SafeURL(t.LinkURL) } rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">{ t.LinkText } →</a>
+		default:
+			<a href={ templ.SafeURL(t.LinkURL) } class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">{ t.LinkText } →</a>
+	}
+}
+
+// FilePage is the Board's filing steps with the values to type, and the
+// township's dates in one line.
+templ FilePage(s Site, v File) {
+	@flowPage(s, v.FlowHead, "File it") {
+		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink">File at the Board of Review</h1>
+		<p class="mt-2 font-semibold text-slate-900">{ v.Window }</p>
+		if v.Wait != "" {
+			<p class="mt-1 text-slate-700">{ v.Wait }</p>
+		}
+		if v.Notify {
+			<div class="mt-3 rounded-2xl bg-ink p-4 text-stone-200">
+				@NotifyForm(v.PIN, "township-opens", "")
+			</div>
+		}
+		<h2 class="mt-5 font-semibold text-slate-900">{ v.StepsLead }</h2>
+		<ol class="mt-2 divide-y divide-stone-100 rounded-2xl bg-white ring-1 ring-stone-200">
+			for i, st := range v.Steps {
+				<li class="flex gap-3 px-4 py-2.5">
+					<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-500">{ fmt.Sprint(i + 1) }</span>
+					<div class="min-w-0">
+						<p class="text-slate-800">
+							{ st.Text }
+							if st.Value != "" {
+								{ " " }
+								<strong class="font-semibold text-ink">{ st.Value }</strong>
+							}
+							if st.Copy {
+								<button type="button" hidden data-copy={ v.CopyPIN } class="ml-2 inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-ink ring-1 ring-stone-300 hover:bg-stone-100">Copy</button>
+							}
+						</p>
+						if st.After != "" {
+							<p class="text-sm text-slate-600">{ st.After }</p>
+						}
+					</div>
+				</li>
+			}
+		</ol>
+		if v.Open {
+			<a href={ templ.SafeURL(v.PortalURL) } rel="noopener" class="mt-5 flex min-h-14 w-full items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft">{ v.PortalText } <span aria-hidden="true" class="ml-2">↗</span></a>
+			<p class="mt-2 text-center">
+				<a href={ templ.SafeURL(v.Next) } class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{ v.NextText }</a>
+			</p>
+		} else {
+			<p class="mt-3">
+				<a href={ templ.SafeURL(v.PortalURL) } rel="noopener" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{ v.PortalText } ↗</a>
+			</p>
+			@flowNext(v.Next, v.NextText)
+		}
+	}
+}
+
+// AfterPage is what happens once the appeal is in, in three lines.
+templ AfterPage(s Site, v After) {
+	@flowPage(s, v.FlowHead, "After you file") {
+		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink">After you file</h1>
+		<ul class="mt-4 space-y-3">
+			for _, l := range v.Lines {
+				<li class="rounded-2xl bg-white p-4 text-slate-800 ring-1 ring-stone-200">
+					{ l.Text }
+					if l.LinkText != "" {
+						<br/>
+						@todoLink(l)
+					}
+				</li>
+			}
+		</ul>
+		@flowNext(v.Details, "See all the details")
+		<p class="mt-2 text-center">
+			<a href="/" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">Check another home</a>
+		</p>
+	}
+}

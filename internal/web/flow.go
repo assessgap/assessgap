@@ -1,0 +1,511 @@
+package web
+
+import (
+	"fmt"
+	"net/http"
+	"net/url"
+	"slices"
+	"time"
+
+	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/packet"
+	"github.com/assessgap/assessgap/internal/web/views"
+)
+
+// The guided check walks a homeowner from the result to a filed appeal, one
+// short screen at a time. Every screen is the published procedure plus facts
+// about the home, never a verdict: a home above similar homes gets the path
+// to a packet and the filing steps; any other home gets the checks that can
+// lower a bill whatever the comparison says, and the filing steps only if
+// they choose to look.
+
+// answers are the guided check's yes/no answers, carried in the URL from
+// screen to screen. Nothing is stored, and the request log records the path
+// without the query.
+type answers struct {
+	rec   string   // the recorded details look right: "yes", "no" or "" (not asked)
+	wrong []string // which details don't, as packet.RecordDetails keys
+	home  string   // lived here on January 1 of a year whose bill shows no homeowner exemption
+}
+
+func parseAnswers(q url.Values) answers {
+	var a answers
+	yesNo := func(v string) string {
+		if v == "yes" || v == "no" {
+			return v
+		}
+		return ""
+	}
+	a.rec, a.home = yesNo(q.Get("rec")), yesNo(q.Get("home"))
+	if a.rec == "no" {
+		for _, d := range packet.RecordDetails {
+			if slices.Contains(q["wrong"], d.Key) {
+				a.wrong = append(a.wrong, d.Key)
+			}
+		}
+	}
+	return a
+}
+
+// query is the answers as a query string, "" for none.
+func (a answers) query() string {
+	v := url.Values{}
+	if a.rec != "" {
+		v.Set("rec", a.rec)
+	}
+	for _, w := range a.wrong {
+		v.Add("wrong", w)
+	}
+	if a.home != "" {
+		v.Set("home", a.home)
+	}
+	if len(v) == 0 {
+		return ""
+	}
+	return "?" + v.Encode()
+}
+
+func (a answers) owner() packet.Owner {
+	return packet.Owner{RecordWrong: a.rec == "no", Mismatched: a.wrong, LivedHere: a.home == "yes"}
+}
+
+// What kind of path a home gets.
+const (
+	pathAbove       = iota // an evidence report is offered: the full path to filing
+	pathOther              // in line, below, too few, or above without enough homes assessed lower
+	pathUnsupported        // condos, 2–6 flats and other properties we can't compare
+)
+
+// Screens, by the last segment of their path ("" is /check/{pin}).
+const (
+	screenStand  = ""
+	screenChecks = "checks"
+	screenPacket = "packet"
+	screenFile   = "file"
+	screenAfter  = "after"
+)
+
+var screenLabels = map[string]string{
+	screenStand: "Where you stand", screenChecks: "Quick checks", screenPacket: "Your packet",
+	screenFile: "File it", screenAfter: "After you file",
+}
+
+type flow struct {
+	r       *comps.Report
+	st      bor.Status
+	a       answers
+	path    int
+	missing []string // tax years whose bill shows no homeowner exemption
+}
+
+func newFlow(r *comps.Report, now time.Time, a answers) flow {
+	town := ""
+	if t, ok := bor.LookupTownship(r.Township); ok {
+		town = t
+	}
+	f := flow{r: r, st: bor.StatusOf(town, now), a: a, missing: packet.MissingYears(r.Exemptions)}
+	switch {
+	case r.Unsupported != "" || r.Subject == nil || r.Stats == nil:
+		f.path = pathUnsupported
+	case r.Verdict != comps.Weak && !r.Stats.TooFewToCompare():
+		f.path = pathAbove
+	default:
+		f.path = pathOther
+	}
+	return f
+}
+
+// screens are the numbered screens of this home's path. File and After are
+// on the path only for a home with an evidence report; the others reach them
+// from "If you decide to appeal".
+func (f flow) screens() []string {
+	switch {
+	case f.path == pathAbove:
+		return []string{screenStand, screenChecks, screenPacket, screenFile, screenAfter}
+	case f.hasChecks():
+		return []string{screenStand, screenChecks, screenPacket}
+	default:
+		return []string{screenStand, screenPacket}
+	}
+}
+
+// hasChecks: there's a question to ask. A supported home always has its
+// record to confirm; any home may have a bill without the exemption.
+func (f flow) hasChecks() bool { return f.path != pathUnsupported || len(f.missing) > 0 }
+
+// url is a screen's path with the answers.
+func (f flow) url(screen string) string {
+	p := "/check/" + f.r.PIN
+	if screen != "" {
+		p += "/" + screen
+	}
+	return p + f.a.query()
+}
+
+func (f flow) head(screen, back string) views.FlowHead {
+	h := views.FlowHead{PIN: f.r.PIN, Name: format.TitleCase(f.r.Address), Back: back,
+		Details: "/check/" + f.r.PIN + "/details", Label: screenLabels[screen]}
+	if h.Name == "" {
+		h.Name = "PIN " + format.PIN(f.r.PIN)
+	}
+	if f.path != pathAbove && screen == screenPacket {
+		h.Label = "What you can do"
+	}
+	ss := f.screens()
+	if i := slices.Index(ss, screen); i >= 0 {
+		h.Step, h.Total = i+1, len(ss)
+	}
+	return h
+}
+
+// next is the screen after this one on the path.
+func (f flow) next(screen string) string {
+	ss := f.screens()
+	if i := slices.Index(ss, screen); i >= 0 && i+1 < len(ss) {
+		return f.url(ss[i+1])
+	}
+	return ""
+}
+
+// back is the screen before this one: on the path, or for File and After
+// off it, the screen that links to them.
+func (f flow) back(screen string) string {
+	ss := f.screens()
+	if i := slices.Index(ss, screen); i > 0 {
+		return f.url(ss[i-1])
+	}
+	switch screen {
+	case screenFile:
+		return f.url(screenPacket)
+	case screenAfter:
+		return f.url(screenFile)
+	}
+	return ""
+}
+
+func (f flow) stand() views.Stand {
+	r := f.r
+	v := views.Stand{FlowHead: f.head(screenStand, "/")}
+	v.Next = f.next(screenStand)
+	v.NextText = "See what you can check"
+	switch f.path {
+	case pathUnsupported:
+		v.Pre = "We can't check this property yet"
+		v.Detail = r.Unsupported
+		if r.Class == "299" {
+			v.Pre = "We can't compare condos yet"
+			v.Detail += " Condo support is next on our list."
+		}
+		v.NextText = "See what you can still do"
+		return v
+	case pathAbove:
+		v.NextText = "Build my appeal"
+	}
+	st := r.Stats
+	if st.TooFewToCompare() {
+		v.Pre = "We found too few similar homes nearby to compare."
+		if len(r.Reasons) > 0 {
+			v.Detail = r.Reasons[0]
+		}
+		return v
+	}
+	switch pct := st.PctAboveMedian; {
+	case comps.InLine(pct):
+		v.Pre = "Your home is assessed about the same per square foot as similar homes nearby."
+	case pct > 0:
+		v.Pre, v.Gap, v.Post = "Your home is assessed ", format.Pct(pct)+" higher", " per square foot than similar homes nearby."
+	default:
+		v.Pre = "Your home is assessed " + format.Pct(-pct) + " lower per square foot than similar homes nearby."
+	}
+	v.Fact = badge(r) + "."
+	// The gap color marks only a gap above similar homes, as on the report.
+	gap := !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
+	v.HasChart = true
+	v.Chart = newChart(*r.Subject, r.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, wideChart)
+	v.Narrow = newChart(*r.Subject, r.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
+	v.Rate = fmt.Sprintf("In 2025, about %d%% of homeowners who appealed on their own got a reduction when their home was %s.",
+		comps.GroupRate(*st), groupPlain[comps.Group(*st)])
+	return v
+}
+
+// groupPlain is each comps.Group in plain words: the engine's groupWords,
+// with "the middle" for the median. Within 1% of it is "about the same".
+var groupPlain = [5]string{
+	"above the middle of similar homes and higher than at least 3 in 4 of them",
+	"above the middle of similar homes but higher than fewer than 3 in 4 of them",
+	"about the same as similar homes",
+	"below the middle of similar homes but higher than at least 1 in 4 of them",
+	"below the middle of similar homes and higher than fewer than 1 in 4 of them",
+}
+
+// detailNames are the record question's checkbox labels.
+var detailNames = map[string]string{"sqft": "Size", "year": "Year built", "beds": "Bedrooms", "baths": "Bathrooms"}
+
+// flaggedNames are the engine's please-verify fields that the record
+// question covers, in its words.
+var flaggedNames = map[string]string{"bldg_sf": "size", "beds": "number of bedrooms", "fbath": "number of bathrooms"}
+
+func (f flow) checks() views.Checks {
+	v := views.Checks{FlowHead: f.head(screenChecks, f.back(screenChecks)), Action: "/check/" + f.r.PIN + "/" + screenPacket}
+	if f.path != pathUnsupported {
+		h := *f.r.Subject
+		v.Record = fmt.Sprintf("We have your home as %s sq ft, built in %s, with %s and %s.", format.Num(h.BldgSF),
+			yearText(h.YearBuilt), plural(h.Beds, "bedroom", "bedrooms"), bathsText(h.Baths()))
+		v.RecordNo = f.a.rec == "no"
+		for _, d := range packet.RecordDetails {
+			v.Details = append(v.Details, views.CheckDetail{Key: d.Key, Name: detailNames[d.Key], Value: d.Value(h),
+				Checked: slices.Contains(f.a.wrong, d.Key)})
+		}
+		for _, fl := range f.r.Flags {
+			if n, ok := flaggedNames[fl.Field]; ok {
+				v.Flagged = "The " + n + " on record stands out from similar homes, so it's worth a second look."
+				break
+			}
+		}
+	}
+	if len(f.missing) > 0 {
+		v.ExemptLead = fmt.Sprintf("Your %s %s no homeowner exemption.", format.List(f.missing, "and"), billsShow(len(f.missing)))
+		v.ExemptQ = "Did you live here as your main home on January 1 of " + format.List(f.missing, "or") + "?"
+		v.HomeYes, v.HomeNo = f.a.home == "yes", f.a.home == "no"
+	} else {
+		v.ExemptOK = exemptOK(f.r.Exemptions)
+	}
+	return v
+}
+
+func billsShow(n int) string {
+	if n == 1 {
+		return "tax bill shows"
+	}
+	return "tax bills show"
+}
+
+// exemptOK says every bill on record has the homeowner exemption; "" when
+// there's no bill on record or the data isn't loaded.
+func exemptOK(x *comps.Exemptions) string {
+	if x == nil {
+		return ""
+	}
+	for _, y := range x.Years {
+		if y.OnRecord {
+			return fmt.Sprintf("Every tax bill we have from %d to %d shows the homeowner exemption.", x.FirstYear, x.LastYear)
+		}
+	}
+	return ""
+}
+
+func yearText(y int) string {
+	if y <= 0 {
+		return "an unknown year"
+	}
+	return fmt.Sprint(y)
+}
+
+func bathsText(b float64) string {
+	if b == 1 {
+		return "1 bathroom"
+	}
+	return format.Baths(b) + " bathrooms"
+}
+
+// fixes are the checklist items the answers call for: the published route
+// for each "no".
+func (f flow) fixes() []views.Todo {
+	var out []views.Todo
+	if f.a.rec == "no" && f.path != pathUnsupported {
+		c := bor.CorrectionRoutes[0]
+		out = append(out, views.Todo{Title: "Ask the Assessor to fix your home's details", Text: c.Text,
+			LinkText: c.LinkText, LinkURL: c.URL, External: true})
+	}
+	if f.a.home == "yes" && len(f.missing) > 0 {
+		out = append(out, views.Todo{Title: "Ask for the missing exemption",
+			Text: fmt.Sprintf("The Assessor's Certificate of Error covers a missing homeowner exemption on your %s %s. "+
+				"It's separate from an appeal, and applications can be denied.", format.List(f.missing, "and"), billsWord(len(f.missing))),
+			LinkText: "The Assessor's Certificate of Error page", LinkURL: f.r.Exemptions.URL, External: true})
+	}
+	return out
+}
+
+func billsWord(n int) string {
+	if n == 1 {
+		return "tax bill"
+	}
+	return "tax bills"
+}
+
+func (f flow) packet() views.Packet {
+	r := f.r
+	v := views.Packet{FlowHead: f.head(screenPacket, f.back(screenPacket)), Next: f.next(screenPacket)}
+	fixes := f.fixes()
+	if f.path == pathAbove {
+		v.Above = true
+		v.Intro = "Your packet is the evidence report and a photo of your home. Tick each one off as you go."
+		pdf := views.Todo{Title: "Download your evidence report",
+			Text:     fmt.Sprintf("A PDF listing the %s assessed lower, and the Board's filing steps.", plural(len(r.Evidence), "similar home", "similar homes")),
+			LinkText: "Download the PDF", LinkURL: "/check/" + r.PIN + "/report.pdf" + f.a.query(), Download: true}
+		if f.a.rec == "no" || (f.a.home == "yes" && len(f.missing) > 0) {
+			pdf.Text += " It includes what you told us."
+		}
+		v.Todos = append([]views.Todo{pdf,
+			{Title: "Take a photo of the front of your home",
+				Text: "In color, taken in the last 12 months. Write the date on it. The Board requires one."},
+			{Title: "Put the photo in a short written statement",
+				Text: "The Board calls this a brief and requires one. You upload it, with the PDF, after you file."},
+		}, fixes...)
+		v.NextText = "Next: how to file"
+		return v
+	}
+	v.Todos = fixes
+	if len(fixes) == 0 {
+		switch {
+		case f.hasChecks():
+			v.Nothing = "Nothing to fix from these checks."
+		default:
+			v.Nothing = exemptOK(r.Exemptions)
+		}
+	}
+	v.Window = windowSentence(f.st)
+	v.FileURL = f.url(screenFile)
+	if f.path == pathUnsupported {
+		// Rule 1 (bor-filing-facts §3); comparables optional (§5).
+		v.FileText = "You can appeal to the Board of Review for a home in your own name. You don't need a list of " +
+			"other homes: the Board's analysts pull their own for every appeal."
+		v.Notify, v.NotifyTitle = "unsupported", "Hear when we can check this property"
+		if r.Class == "299" {
+			v.Notify, v.NotifyTitle = "condo-support", "Hear when we can check condos"
+		}
+		return v
+	}
+	v.FileText = "You don't need a list of other homes to appeal. The Board's analysts pull their own for every appeal."
+	v.Note = noPDFNote(r)
+	return v
+}
+
+// noPDFNote says why a supported home has no evidence report.
+func noPDFNote(r *comps.Report) string {
+	switch st := r.Stats; {
+	case st.TooFewToCompare():
+		return "There's no evidence report for this home. We offer one only when we find enough similar homes to compare."
+	case comps.AboveMedian(st.PctAboveMedian):
+		return "There's no evidence report for this home. We offer one when enough similar homes are assessed lower than yours."
+	default:
+		return "There's no evidence report for this home. We offer one when a home is assessed at least 1% above " +
+			"the middle of similar homes."
+	}
+}
+
+func (f flow) file() views.File {
+	st := f.st
+	v := views.File{FlowHead: f.head(screenFile, f.back(screenFile)), Window: windowSentence(st), Open: st.State == bor.Open,
+		PINFmt: format.PIN(f.r.PIN), CopyPIN: f.r.PIN, HasEvidence: f.path == pathAbove,
+		PortalText: "The Board's portal", PortalURL: bor.PortalURL, Next: f.url(screenAfter), NextText: "Next: after you file"}
+	if v.Window == "" {
+		v.Window = "Check your township's dates on the Board of Review's website."
+	}
+	evidence := "by your township's evidence deadline"
+	switch st.State {
+	case bor.Open:
+		v.StepsLead = "On the Board's portal"
+		v.PortalText = "Open the Board's portal"
+		evidence = "by " + format.LongDate(st.Group.EvidenceDue)
+	case bor.Upcoming:
+		v.StepsLead = "When it opens, on the Board's portal"
+		v.Notify = true
+		evidence = "by " + format.LongDate(st.Group.EvidenceDue)
+	case bor.Closed:
+		v.StepsLead = "When it opens again, on the Board's portal"
+		v.Wait = "The Board opens each township once a session, and doesn't set the dates in advance."
+		v.Notify = true
+	default:
+		v.StepsLead = "When it opens, on the Board's portal"
+		v.Wait = "The Board opens each township for at least 30 days once the Assessor finishes it. You can pre-register on its portal now."
+		v.PortalText = "Pre-register on the Board's portal"
+		v.Notify = st.Township != ""
+	}
+	comparables := "The Board's analysts pull their own for every appeal."
+	upload := "Upload your statement with the photo " + evidence + ". The Board doesn't accept late evidence."
+	if v.HasEvidence {
+		comparables = "Their PINs are on page 2 of your PDF. The Board's analysts pull their own either way."
+		upload = "Upload your statement with the photo, and the PDF, " + evidence + ". The Board doesn't accept late evidence."
+	}
+	// The Board's "How to File an Appeal Online", in order (bor-filing-facts §2, §5, §7).
+	v.Steps = []views.FileStep{
+		{Text: "Choose", Value: "Submit an Appeal", After: "Then sign in, make an account, or continue as a guest. Guests get the decision by mail only."},
+		{Text: "Type of appeal:", Value: bor.AppealType},
+		{Text: "PIN:", Value: v.PINFmt, Copy: true},
+		{Text: "Are you a Board of Review attorney?", Value: "No"},
+		{Text: "Appellant type:", Value: "Owner", After: "It also asks the year you bought the home, and whether you want a hearing. " +
+			"A hearing is optional and by phone, and the Board says skipping it isn't held against you."},
+		{Text: "Comparable properties:", Value: "Optional", After: comparables},
+		{Text: "Review, initial and submit.", After: "Write down your complaint number."},
+		{Text: upload},
+	}
+	return v
+}
+
+func (f flow) after() views.After {
+	v := views.After{FlowHead: f.head(screenAfter, f.back(screenAfter))}
+	when := "after your township closes"
+	if f.st.Group != nil {
+		when = fmt.Sprintf("after %s Township closes on %s", f.st.Township, format.LongDate(f.st.Group.Close))
+	}
+	v.Lines = []views.Todo{
+		{Text: fmt.Sprintf("The Board decides %s weeks %s. It mails the decision, and emails it too if you filed with an account.",
+			bor.DecisionWeeks, when),
+			LinkText: "Check the status", LinkURL: bor.DecisionsURL, External: true},
+		{Text: "A change shows up on the following year's tax bill."},
+		{Text: fmt.Sprintf("If you disagree, you can ask for a re-review within %d days of the decision letter, "+
+			"or appeal to the state Property Tax Appeal Board within %d days.", bor.ReReviewDays, bor.PTABDays)},
+	}
+	return v
+}
+
+// ---- handlers
+
+// loadFlow builds the guided check for the request's PIN and answers. On
+// failure it has written the response.
+func (s *Server) loadFlow(w http.ResponseWriter, r *http.Request) (flow, bool) {
+	rep := s.loadReport(w, r)
+	if rep == nil {
+		return flow{}, false
+	}
+	return newFlow(rep, time.Now(), parseAnswers(r.URL.Query())), true
+}
+
+func (s *Server) handleStand(w http.ResponseWriter, r *http.Request) {
+	if f, ok := s.loadFlow(w, r); ok {
+		s.render(w, r, views.StandPage(s.site, f.stand()))
+	}
+}
+
+func (s *Server) handleChecks(w http.ResponseWriter, r *http.Request) {
+	f, ok := s.loadFlow(w, r)
+	if !ok {
+		return
+	}
+	if !f.hasChecks() {
+		http.Redirect(w, r, f.url(screenPacket), http.StatusSeeOther)
+		return
+	}
+	s.render(w, r, views.ChecksPage(s.site, f.checks()))
+}
+
+func (s *Server) handlePacket(w http.ResponseWriter, r *http.Request) {
+	if f, ok := s.loadFlow(w, r); ok {
+		s.render(w, r, views.PacketPage(s.site, f.packet()))
+	}
+}
+
+func (s *Server) handleFile(w http.ResponseWriter, r *http.Request) {
+	if f, ok := s.loadFlow(w, r); ok {
+		s.render(w, r, views.FilePage(s.site, f.file()))
+	}
+}
+
+func (s *Server) handleAfter(w http.ResponseWriter, r *http.Request) {
+	if f, ok := s.loadFlow(w, r); ok {
+		s.render(w, r, views.AfterPage(s.site, f.after()))
+	}
+}

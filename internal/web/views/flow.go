@@ -1,0 +1,120 @@
+package views
+
+import "fmt"
+
+// The guided check: one short screen per step, for a homeowner on a phone.
+// Package web builds each screen's data from the report, the township's
+// window today and the answers carried in the URL.
+
+// FlowHead is what every screen of the guided check shares.
+type FlowHead struct {
+	PIN     string
+	Name    string // the address, or "PIN 13-…" when there's none
+	Step    int    // this screen's number; 0 for a screen off the numbered path
+	Total   int
+	Label   string // this screen's name, for the progress line
+	Back    string // the previous screen, with the answers
+	Details string // the full report
+}
+
+// Progress is "Step 2 of 5", or "" off the numbered path.
+func (h FlowHead) Progress() string {
+	if h.Step == 0 {
+		return ""
+	}
+	return fmt.Sprintf("Step %d of %d", h.Step, h.Total)
+}
+
+// Stand is the first screen: where the home stands, in one sentence and the
+// chart, and one way onward.
+type Stand struct {
+	FlowHead
+	// The headline is Pre + Gap + Post; Gap ("45% higher") is drawn in the
+	// gap color, and is "" when the home isn't above similar homes.
+	Pre, Gap, Post string
+	Fact           string // "30 of 30 similar homes nearby are assessed lower per sq ft."
+	Detail         string // a second sentence: why there's no comparison, for instance
+	HasChart       bool
+	Chart, Narrow  Chart
+	Rate           string // past appeals for homes in this spot; "" for none
+	Next, NextText string
+}
+
+// Checks is the quick checks: yes/no questions about public facts, with the
+// county's answer shown.
+type Checks struct {
+	FlowHead
+	Action     string // the next screen; the form is a GET
+	Record     string // "We have your home as …"; "" when not asked
+	Flagged    string // a recorded detail that stands out from similar homes
+	Details    []CheckDetail
+	RecordNo   bool   // the answer so far is No
+	ExemptQ    string // the exemption question; "" when not asked
+	ExemptLead string // the fact behind it
+	HomeYes    bool
+	HomeNo     bool
+	ExemptOK   string // every bill shows the exemption; "" otherwise
+}
+
+// CheckDetail is one recorded detail the owner can mark as wrong.
+type CheckDetail struct {
+	Key, Name, Value string
+	Checked          bool
+}
+
+// Todo is one item on a checklist: what to do and the one link to do it.
+type Todo struct {
+	Title, Text       string
+	LinkText, LinkURL string
+	Download          bool // the link is the PDF
+	External          bool
+}
+
+// Packet is the third screen: what's in the appeal packet as a checklist, or,
+// for a home without an evidence report, what the checks turned up.
+type Packet struct {
+	FlowHead
+	Above          bool // the home has an evidence report
+	Intro          string
+	Todos          []Todo
+	Nothing        string // said when the checks turned up nothing to do
+	Note           string
+	Window         string // the township's dates, for "If you decide to appeal"
+	FileText       string
+	FileURL        string
+	Notify         string // the email form's reason; "" for none
+	NotifyTitle    string
+	Next, NextText string
+}
+
+// File is the Board of Review's filing steps, with the values to type.
+type File struct {
+	FlowHead
+	Window      string
+	Open        bool
+	Wait        string // what to do while the window isn't open
+	Notify      bool
+	StepsLead   string
+	Steps       []FileStep
+	PortalText  string
+	PortalURL   string
+	Next        string
+	NextText    string
+	PINFmt      string
+	CopyPIN     string
+	HasEvidence bool
+}
+
+// FileStep is one thing to do on the Board's portal. Value, when set, is what
+// to choose or type, drawn so it stands out.
+type FileStep struct {
+	Text, Value string
+	Copy        bool // the value gets a copy button
+	After       string
+}
+
+// After is what happens once the appeal is filed.
+type After struct {
+	FlowHead
+	Lines []Todo
+}

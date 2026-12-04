@@ -1,0 +1,137 @@
+package web
+
+import (
+	"net/url"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/comps"
+)
+
+// TestFlow pins the guided check where a mistake would send a homeowner the
+// wrong way: which screens each kind of home gets, the date to file by and
+// the evidence date, the PDF only for homes that have one, and the email form
+// only while the township isn't open. Hyde Park's 2026 window is November 9 –
+// December 8, evidence due December 18; Jefferson's dates aren't posted.
+// Update with bor.Schedule.
+func TestFlow(t *testing.T) {
+	chicago, err := time.LoadLocation("America/Chicago")
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := func(m time.Month, d int) time.Time { return time.Date(2026, m, d, 15, 0, 0, 0, chicago) }
+	home := &comps.Home{PIN: "1", BldgSF: 1080, YearBuilt: 1908, Beds: 3, FullBaths: 1, HalfBaths: 1}
+	above := func(town string) *comps.Report {
+		return &comps.Report{PIN: "1", Township: town, Verdict: comps.Strong, Subject: home,
+			Stats: &comps.Stats{NumComps: 30, PctAboveMedian: 0.2, CompsLower: 28}, Evidence: make([]comps.Comp, 6)}
+	}
+	below := &comps.Report{PIN: "1", Township: "Hyde Park", Verdict: comps.Weak, Subject: home,
+		Stats: &comps.Stats{NumComps: 30, PctAboveMedian: -0.2}}
+	condo := &comps.Report{PIN: "2", Township: "Jefferson", Class: "299", Unsupported: "Condominium units (class 299) are not supported yet."}
+
+	tests := []struct {
+		name    string
+		r       *comps.Report
+		now     time.Time
+		screens []string
+		has     []string // in the packet and file screens' text and links
+		hasNot  []string
+		notify  bool // the file screen has the email form
+	}{
+		{"above, open: file by the close, evidence by its date", above("Hyde Park"), at(time.November, 24),
+			[]string{"", "checks", "packet", "file", "after"},
+			[]string{"until December 8", "by December 18, 2026", "/check/1/report.pdf", bor.PortalURL, bor.AppealType},
+			[]string{"pre-register"}, false},
+		{"above, upcoming: both dates", above("Hyde Park"), at(time.November, 8),
+			[]string{"", "checks", "packet", "file", "after"},
+			[]string{"November 9", "December 8", "by December 18, 2026", "/check/1/report.pdf"}, nil, true},
+		{"above, closed: no date to meet", above("Hyde Park"), at(time.December, 9),
+			[]string{"", "checks", "packet", "file", "after"},
+			[]string{"closed on December 8"}, []string{"December 18"}, true},
+		{"above, not posted: pre-register", above("Jefferson"), at(time.November, 24),
+			[]string{"", "checks", "packet", "file", "after"},
+			[]string{"pre-register", "/check/1/report.pdf"}, nil, true},
+		{"below, open: no PDF, filing off the path", below, at(time.November, 24),
+			[]string{"", "checks", "packet"},
+			[]string{"/check/1/file", "until December 8"}, []string{"report.pdf"}, false},
+		{"condo: no checks without a question, no PDF", condo, at(time.November, 24),
+			[]string{"", "packet"},
+			[]string{"in your own name", "condo-support"}, []string{"report.pdf"}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFlow(tt.r, tt.now, answers{})
+			if got := f.screens(); !slices.Equal(got, tt.screens) {
+				t.Errorf("screens = %q, want %q", got, tt.screens)
+			}
+			p, fl := f.packet(), f.file()
+			var b strings.Builder
+			for _, td := range p.Todos {
+				b.WriteString(td.Title + "\n" + td.Text + "\n" + td.LinkURL + "\n")
+			}
+			b.WriteString(p.Window + "\n" + p.FileText + "\n" + p.FileURL + "\n" + p.Notify + "\n")
+			b.WriteString(fl.Window + "\n" + fl.Wait + "\n" + fl.PortalText + "\n" + fl.PortalURL + "\n")
+			for _, s := range fl.Steps {
+				b.WriteString(s.Text + " " + s.Value + "\n" + s.After + "\n")
+			}
+			text := b.String()
+			for _, h := range tt.has {
+				if !strings.Contains(text, h) {
+					t.Errorf("lacks %q:\n%s", h, text)
+				}
+			}
+			for _, h := range tt.hasNot {
+				if strings.Contains(text, h) {
+					t.Errorf("has %q:\n%s", h, text)
+				}
+			}
+			if fl.Notify != tt.notify {
+				t.Errorf("file screen email form = %v, want %v", fl.Notify, tt.notify)
+			}
+			if tt.r.Verdict == comps.Weak && fl.Step != 0 {
+				t.Errorf("filing is step %d of %d for a home without an evidence report; want off the path", fl.Step, fl.Total)
+			}
+		})
+	}
+}
+
+// TestFlowAnswers: answers survive the trip through the URL, junk is
+// dropped, and each "no" (or "yes, I lived here") adds its one published
+// route to the checklist and reaches the PDF link.
+func TestFlowAnswers(t *testing.T) {
+	q, _ := url.ParseQuery("rec=no&wrong=sqft&wrong=garage&wrong=baths&home=yes&evil=1")
+	a := parseAnswers(q)
+	if got, want := a.query(), "?home=yes&rec=no&wrong=sqft&wrong=baths"; got != want {
+		t.Errorf("query = %q, want %q", got, want)
+	}
+	if a := parseAnswers(url.Values{"rec": {"yes"}, "wrong": {"sqft"}, "home": {"maybe"}}); a.query() != "?rec=yes" {
+		t.Errorf("details named under a yes, or a bad answer, were kept: %q", a.query())
+	}
+
+	x := &comps.Exemptions{FirstYear: 2022, LastYear: 2025, URL: "https://coe", Years: []comps.ExemptionYear{
+		{Year: 2024, OnRecord: true}, {Year: 2025, OnRecord: true, Homeowner: true}}}
+	r := &comps.Report{PIN: "1", Township: "Hyde Park", Verdict: comps.Strong, Subject: &comps.Home{BldgSF: 1080},
+		Stats: &comps.Stats{NumComps: 30, PctAboveMedian: 0.2}, Exemptions: x}
+	f := newFlow(r, time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC), a)
+	c := f.checks()
+	if c.ExemptQ != "Did you live here as your main home on January 1 of 2024?" || !c.HomeYes || !c.RecordNo {
+		t.Errorf("checks = %+v", c)
+	}
+	p := f.packet()
+	var links []string
+	for _, td := range p.Todos {
+		links = append(links, td.LinkURL)
+	}
+	want := []string{"/check/1/report.pdf?home=yes&rec=no&wrong=sqft&wrong=baths", "", "",
+		bor.CorrectionRoutes[0].URL, "https://coe"}
+	if !slices.Equal(links, want) {
+		t.Errorf("checklist links = %q, want %q", links, want)
+	}
+	// Back on each screen keeps the answers.
+	if got := f.file().Back; got != "/check/1/packet?home=yes&rec=no&wrong=sqft&wrong=baths" {
+		t.Errorf("file screen's Back = %q", got)
+	}
+}

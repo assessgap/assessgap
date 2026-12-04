@@ -6,27 +6,26 @@ import (
 	"strings"
 )
 
-// Report is the report page. On a phone the first screen answers three
-// things: where the home stands (the result card), what that means (its
-// second paragraph) and what to do next, by when (the steps, which open with
-// the township's dates). The detail follows, the longest parts folded.
-templ Report(s Site, r ReportData, g Guide) {
+// Report is the full report at /check/{pin}/details: every figure behind the
+// guided check, for the few who want it. What to do next is the guided
+// check's job, so the page links back to it instead of repeating the steps.
+templ Report(s Site, r ReportData) {
 	@Layout(s, r.Address+" · AssessGap", "How "+r.Address+"'s assessment compares with similar homes.") {
 		<div class="mx-auto max-w-5xl px-5 py-5 sm:py-10 space-y-6 sm:space-y-8">
 			<header>
-				@breadcrumbs([]Crumb{{Name: "Home", Path: "/"}, {Name: "Check", Path: "/search"}, {Name: reportName(r), Path: "/check/" + r.PIN}}, false)
+				@breadcrumbs([]Crumb{{Name: "Home", Path: "/"}, {Name: reportName(r), Path: "/check/" + r.PIN}, {Name: "All the details", Path: "/check/" + r.PIN + "/details"}}, false)
 				<h1 class="mt-2 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-4xl">{ r.Address }</h1>
 				<p class="mt-1 text-sm text-slate-600 sm:text-base">{ r.Location } · PIN { r.PINFmt } · Tax year { fmt.Sprint(r.Year) }</p>
 			</header>
 			if r.Unsupported != "" {
 				@unsupported(r)
-				@guideSection(r, g)
+				@backToSteps(r.PIN)
 				if r.Exemptions != nil {
 					@exemptions(r.Exemptions)
 				}
 			} else {
 				@resultCard(r)
-				@guideSection(r, g)
+				@backToSteps(r.PIN)
 				// Too few homes: no chart and nothing else to compare; the result
 				// card already says so.
 				if !tooFew(r) {
@@ -85,55 +84,16 @@ templ resultCard(r ReportData) {
 	</section>
 }
 
-// guideSection is the numbered next steps. Each step has one link or form;
-// the step's main action is a button.
-templ guideSection(r ReportData, g Guide) {
-	<section id="next" aria-labelledby="next-h" class="rounded-3xl bg-ink p-5 text-stone-200 sm:p-8">
-		<h2 id="next-h" class="font-display text-xl font-semibold text-white">{ g.Heading }</h2>
-		if g.Window != "" {
-			<p class="mt-2 font-medium text-white">{ g.Window }</p>
-		}
-		if g.Intro != "" {
-			<p class="mt-1">{ g.Intro }</p>
-		}
-		<ol class="mt-5 space-y-5">
-			for i, st := range g.Steps {
-				<li class="flex gap-3">
-					<span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-sm font-semibold text-ink" aria-hidden="true">{ fmt.Sprint(i + 1) }</span>
-					<div class="min-w-0 flex-1">
-						<h3 class="font-semibold text-white"><span class="sr-only">Step { fmt.Sprint(i + 1) }: </span>{ st.Title }</h3>
-						if st.Text != "" {
-							<p class="mt-1">{ st.Text }</p>
-						}
-						if st.LinkText != "" {
-							@stepLink(st)
-						}
-						if st.Notify != "" {
-							<div class="mt-3 max-w-lg">
-								@NotifyForm(r.PIN, st.Notify, "")
-							</div>
-						}
-					</div>
-				</li>
-			}
-		</ol>
-		if g.Note != "" {
-			<p class="mt-6 border-t border-white/20 pt-4 text-sm">{ g.Note }</p>
-		}
+// backToSteps points from the reference back to the guided check, which has
+// the filing dates and steps.
+templ backToSteps(pin string) {
+	<section aria-labelledby="next-h" class="flex flex-col gap-3 rounded-2xl bg-ink p-5 text-stone-200 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+		<div>
+			<h2 id="next-h" class="font-display text-lg font-semibold text-white">What to do next</h2>
+			<p class="mt-1">Your township's dates and the filing steps, one screen at a time.</p>
+		</div>
+		<a href={ templ.SafeURL("/check/" + pin) } class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200">Go to the steps →</a>
 	</section>
-}
-
-templ stepLink(st Step) {
-	switch {
-		case st.Download:
-			<a href={ templ.SafeURL(st.LinkURL) } download class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200">{ st.LinkText }</a>
-		case st.Primary:
-			<a href={ templ.SafeURL(st.LinkURL) } rel="noopener" class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200">{ st.LinkText } →</a>
-		case st.External:
-			<a href={ templ.SafeURL(st.LinkURL) } rel="noopener" class="inline-flex min-h-11 items-center font-medium text-white underline underline-offset-4">{ st.LinkText } →</a>
-		default:
-			<a href={ templ.SafeURL(st.LinkURL) } class="inline-flex min-h-11 items-center font-medium text-white underline underline-offset-4">{ st.LinkText } →</a>
-	}
 }
 
 // compare is the comparison's detail: the chart, the engine's explanation

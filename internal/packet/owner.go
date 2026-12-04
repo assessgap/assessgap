@@ -2,7 +2,6 @@ package packet
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/format"
@@ -60,21 +59,16 @@ func (o Owner) recordNote(h comps.Home) string {
 	if len(named) > 1 {
 		verb = "do"
 	}
-	return fmt.Sprintf("The homeowner reports that the Assessor's recorded %s %s not match the home.", list(named), verb)
+	return fmt.Sprintf("The homeowner reports that the Assessor's recorded %s %s not match the home.", format.List(named, "and"), verb)
 }
 
 // exemptionStep is page 3's extra item for a homeowner who says they lived
 // here in a year whose bill shows no homeowner exemption. It is a separate
 // filing with the Assessor, not part of the appeal.
 func (o Owner) exemptionStep(x *comps.Exemptions) string {
-	if !o.LivedHere || x == nil || x.Missing() == 0 {
+	years := MissingYears(x)
+	if !o.LivedHere || len(years) == 0 {
 		return ""
-	}
-	var years []string
-	for _, y := range x.Years {
-		if y.OnRecord && !y.Homeowner {
-			years = append(years, fmt.Sprint(y.Year))
-		}
 	}
 	bills := "tax bill shows"
 	if len(years) > 1 {
@@ -82,25 +76,20 @@ func (o Owner) exemptionStep(x *comps.Exemptions) string {
 	}
 	return fmt.Sprintf("Separately from this appeal: the homeowner reports this was their main home on January 1 of %s, "+
 		"and the %s %s no homeowner exemption. The Assessor's Certificate of Error process covers a missing exemption "+
-		"for these years: %s", orList(years), list(years), bills, x.URL)
+		"for these years: %s", format.List(years, "or"), format.List(years, "and"), bills, x.URL)
 }
 
-// list joins items as "a", "a and b" or "a, b and c".
-func list(items []string) string {
-	switch n := len(items); n {
-	case 0:
-		return ""
-	case 1:
-		return items[0]
-	default:
-		return strings.Join(items[:n-1], ", ") + " and " + items[n-1]
+// MissingYears are the tax years with a bill on record and no homeowner
+// exemption, oldest first.
+func MissingYears(x *comps.Exemptions) []string {
+	if x == nil {
+		return nil
 	}
-}
-
-// orList joins years as "2024", "2024 or 2025" or "2023, 2024 or 2025".
-func orList(items []string) string {
-	if n := len(items); n > 1 {
-		return strings.Join(items[:n-1], ", ") + " or " + items[n-1]
+	var years []string
+	for _, y := range x.Years {
+		if y.OnRecord && !y.Homeowner {
+			years = append(years, fmt.Sprint(y.Year))
+		}
 	}
-	return list(items)
+	return years
 }

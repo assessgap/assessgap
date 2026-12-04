@@ -258,7 +258,9 @@ func TestCompliancePacket(t *testing.T) {
 		if err != nil {
 			continue // unknown PINs: covered by the goldens
 		}
-		txt, err := packet.Text(r, generated)
+		// With every answer from the guided check, so the sentences they add
+		// are scanned too.
+		txt, err := packet.TextFor(r, generated, packet.Owner{RecordWrong: true, Mismatched: []string{"sqft", "year", "beds", "baths"}, LivedHere: true})
 		if errors.Is(err, packet.ErrUnsupported) {
 			continue
 		}
@@ -306,7 +308,12 @@ func TestComplianceWebsite(t *testing.T) {
 		t.Fatalf("no pages in the sitemap:\n%s", sitemap)
 	}
 	for _, c := range golden.Cases {
-		paths = append(paths, "/check/"+c.Args[0])
+		// The guided check's screens, with the answers that add the most text,
+		// and the full report.
+		base := "/check/" + c.Args[0]
+		const no = "?rec=no&wrong=sqft&wrong=year&home=yes"
+		paths = append(paths, base, base+"/checks"+no, base+"/packet", base+"/packet"+no,
+			base+"/file"+no, base+"/after"+no, base+"/details")
 	}
 	tags := regexp.MustCompile(`(?s)<script.*?</script>|<style.*?</style>|<[^>]*>`)
 	// Attribute text a person can see or hear: meta descriptions, tooltips, alt text, labels.

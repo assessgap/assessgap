@@ -207,26 +207,6 @@ func rateReasons(r ReportData) []string {
 
 func isRate(s string) bool { return strings.Contains(s, "got a reduction") }
 
-// Guide is the report's numbered next steps, fitted to the home and to its
-// township's filing window today.
-type Guide struct {
-	Heading string // "How to appeal on your own", "What you can check", …
-	Window  string // the township's window, with its dates; "" when unknown
-	Intro   string
-	Steps   []Step
-	Note    string // after the steps
-}
-
-// Step is one numbered step: what to do, and one link or form to do it with.
-type Step struct {
-	Title, Text       string
-	LinkText, LinkURL string // "" for no link
-	Download          bool   // the link is the PDF
-	External          bool   // the link leaves the site
-	Primary           bool   // the link is the step's main action: drawn as a button
-	Notify            string // the email form's reason, "" for none
-}
-
 // Window is the township's Board of Review filing window.
 type Window struct {
 	State    string // open | upcoming | closed | unscheduled
