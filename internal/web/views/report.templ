@@ -228,16 +228,26 @@ templ chartSVG(c Chart) {
 	</svg>
 }
 
+// nbhd is past appeals: the reduction rate for homes with a gap like this
+// one (the engine's reason) and for homeowners in this neighborhood, each
+// labeled for what it counts, so the two rates don't read as competing.
 templ nbhd(r ReportData) {
-	<section id="appeals" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-		<h2 class="font-display text-lg font-semibold text-ink">Past appeals in your neighborhood</h2>
+	<section id="appeals" aria-labelledby="appeals-h" class="rounded-2xl bg-white p-5 ring-1 ring-stone-200 sm:p-6">
+		<h2 id="appeals-h" class="font-display text-lg font-semibold text-ink">Past appeals</h2>
+		if rates := rateReasons(r); len(rates) > 0 {
+			<h3 class="mt-4 font-semibold text-slate-900">Homes with a gap like yours</h3>
+			for _, why := range rates {
+				<p class="mt-1 text-slate-700">{ why }</p>
+			}
+		}
+		<h3 class="mt-4 font-semibold text-slate-900">Your neighborhood</h3>
 		if r.ProSe != nil {
-			<p class="mt-3 text-slate-700">
+			<p class="mt-1 text-slate-700">
 				Of homeowners here who appealed to the Board of Review on their own, <strong class="font-semibold">{ r.ProSe.WinRate }</strong> got a reduction
 				({ fmt.Sprint(r.ProSe.Appeals) } appeals, { r.ProSe.Years }). The average cut was { r.ProSe.AvgCut } of assessed value.
 			</p>
 		} else {
-			<p class="mt-3 text-slate-700">We have no recent appeals filed by homeowners on their own in your neighborhood.</p>
+			<p class="mt-1 text-slate-700">We have no recent appeals filed by homeowners on their own in your neighborhood.</p>
 		}
 		if r.Attorney != nil {
 			<p class="mt-2 text-slate-600">Attorneys and tax firms: { r.Attorney.WinRate } got a reduction ({ fmt.Sprint(r.Attorney.Appeals) } appeals).</p>
@@ -283,12 +293,15 @@ func gridCaption(r ReportData) string {
 	return c + " Scroll sideways for more."
 }
 
+// homesGrid is every similar home with every detail. It folds: on a phone
+// it is three screens of a table that scrolls sideways.
 templ homesGrid(r ReportData) {
-	<section id="homes" class="rounded-2xl bg-white ring-1 ring-stone-200 overflow-hidden">
-		<div class="p-6 pb-3">
-			<h2 id="homes-h" class="font-display text-lg font-semibold text-ink">Similar homes</h2>
-			<p class="mt-1 text-sm text-slate-600">{ gridCaption(r) }</p>
-		</div>
+	<details id="homes" class="group rounded-2xl bg-white ring-1 ring-stone-200 overflow-hidden">
+		<summary class="flex min-h-11 cursor-pointer items-center justify-between gap-3 p-5 sm:p-6">
+			<h2 id="homes-h" class="font-display text-lg font-semibold text-ink">All { fmt.Sprint(len(r.Comps)) } similar homes, with every detail</h2>
+			<span aria-hidden="true" class="text-ink transition-transform group-open:rotate-180">▾</span>
+		</summary>
+		<p class="-mt-2 px-5 pb-3 text-sm text-slate-600 sm:px-6">{ gridCaption(r) }</p>
 		<div class="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink" tabindex="0" role="region" aria-labelledby="homes-h">
 			<table class="w-full text-sm whitespace-nowrap">
 				<thead class="bg-stone-50 text-left text-slate-600">
@@ -321,7 +334,7 @@ templ homesGrid(r ReportData) {
 				</tbody>
 			</table>
 		</div>
-	</section>
+	</details>
 }
 
 func rowBG(h HomeRow, subject bool) string {
@@ -442,9 +455,10 @@ templ onFile(r ReportData) {
 				</li>
 			}
 		</ul>
-		<h3 class="mt-6 font-display font-semibold text-ink">How to correct a record</h3>
-		<p class="mt-1 max-w-3xl text-sm text-slate-600">As each office describes it on its own website (checked { r.CorrectionsChecked }).</p>
-		<ul class="mt-3 space-y-4">
+		<details class="mt-5 rounded-xl bg-stone-50 px-4 ring-1 ring-stone-200">
+			<summary class="flex min-h-11 cursor-pointer items-center font-medium text-ink">How to correct a record</summary>
+			<p class="max-w-3xl text-sm text-slate-600">As each office describes it on its own website (checked { r.CorrectionsChecked }).</p>
+			<ul class="mt-3 space-y-4 pb-4">
 			for _, c := range r.Corrections {
 				<li class="max-w-3xl">
 					<p class="font-medium text-slate-900">{ c.Name }</p>
@@ -452,7 +466,8 @@ templ onFile(r ReportData) {
 					<a href={ templ.SafeURL(c.URL) } rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">{ c.LinkText } →</a>
 				</li>
 			}
-		</ul>
+			</ul>
+		</details>
 	</section>
 }
 
@@ -482,7 +497,11 @@ templ exemptions(x *Exemptions) {
 							templ.KV("bg-white text-slate-600 ring-1 ring-stone-300", y.State == "none") }>{ y.Label }</span>
 					</div>
 					<div class="text-slate-700">
-						<p>{ y.Note }</p>
+						// A year with the exemption is said by its badge; its note
+						// only restates it, in EAV terms.
+						if y.State != "on" {
+							<p>{ y.Note }</p>
+						}
 						if y.TaxNote != "" {
 							<p class="mt-1 text-sm text-slate-600">{ y.TaxNote }</p>
 						}

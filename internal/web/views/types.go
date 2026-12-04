@@ -186,12 +186,26 @@ func moreReasons(r ReportData) []string {
 	}
 	var out []string
 	for _, s := range rs {
-		if !strings.HasPrefix(s, "Assessed at the median rate") {
+		if !strings.HasPrefix(s, "Assessed at the median rate") && !isRate(s) {
 			out = append(out, s)
 		}
 	}
 	return out
 }
+
+// rateReasons are the reasons that quote a past reduction rate, which the
+// page shows under past appeals. Each carries its own caveat (comps.decide).
+func rateReasons(r ReportData) []string {
+	var out []string
+	for _, s := range r.Reasons {
+		if isRate(s) {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func isRate(s string) bool { return strings.Contains(s, "got a reduction") }
 
 // Guide is the report's numbered next steps, fitted to the home and to its
 // township's filing window today.
