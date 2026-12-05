@@ -9,7 +9,7 @@ templ Townships(s Site, x TownshipIndex) {
 	@Layout(s, "Cook County property tax appeal deadlines by township (Board of Review) · AssessGap",
 		"Board of Review appeal dates for all 38 Cook County townships: which are open now, which open soon, and where the Board hasn't posted dates yet.") {
 		@Page() {
-			@Reading("space-y-8") {
+			<div class="space-y-8">
 				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}}, true) {
 					@Heading(1, Title, "", "") {
 						Board of Review appeal dates by township
@@ -72,7 +72,7 @@ templ Townships(s Site, x TownshipIndex) {
 						</section>
 					}
 				}
-			}
+			</div>
 		}
 	}
 }
@@ -94,7 +94,7 @@ templ Township(s Site, t TownshipData) {
 	@Layout(s, t.Name+" Township property tax appeal deadline (Board of Review) · AssessGap",
 		t.Name+" Township, Cook County: Board of Review appeal dates and evidence deadline (when posted), recent appeal outcomes, and how to file on your own.") {
 		@Page() {
-			@Reading("space-y-8") {
+			<div class="space-y-8">
 				@PageHeader(TownshipCrumbs(t.Name, t.Slug), true) {
 					@Heading(1, Title, "", "") {
 						{ t.Name } Township property tax appeals
@@ -129,7 +129,7 @@ templ Township(s Site, t TownshipData) {
 						{ t.Next.Name }
 					}
 				</nav>
-			}
+			</div>
 		}
 	}
 }

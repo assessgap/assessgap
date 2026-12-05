@@ -7,25 +7,47 @@ import "fmt"
 
 // Page is every page's frame below the header (the home page's sections use
 // pageX, as their backgrounds run edge to edge): the header's width, so the
-// content lines up with the logo, and the same space above and below.
+// content lines up with the logo and the last nav item, and the same space
+// above and below. Blocks inside fill it; only running text is measured.
 templ Page() {
 	<div class={ pageX, pageY }>
 		{ children... }
 	</div>
 }
 
-// Reading limits long text to a readable measure, left-aligned in the page.
-templ Reading(class string) {
-	<div class={ readingWidth, class }>
+// Measure is running text inside a full-width block (a card's paragraphs, a
+// list of steps): the readable line length, left-aligned. tag is p, div, ul,
+// ol or li. Text only: never a card, grid, form, table or a whole page
+// (TestMeasureHoldsText).
+templ Measure(tag, class string) {
+	switch tag {
+		case "p":
+			<p class={ measureClass, class }>{ children... }</p>
+		case "ul":
+			<ul class={ measureClass, class }>{ children... }</ul>
+		case "ol":
+			<ol class={ measureClass, class }>{ children... }</ol>
+		case "li":
+			<li class={ measureClass, class }>{ children... }</li>
+		default:
+			<div class={ measureClass, class }>{ children... }</div>
+	}
+}
+
+// Columns is the one desktop grid (see ColumnsKind): two children side by
+// side from lg up, stacked below it. class adds spacing only.
+templ Columns(kind ColumnsKind, class string) {
+	<div class={ columnsClass(kind), class }>
 		{ children... }
 	</div>
 }
 
 // PageHeader is the top of a page: the breadcrumbs, if the page has any, and
 // then children (the title and its intro). From sm up the breadcrumb row is
-// kept even when empty, so every title starts at the same height.
+// kept even when empty, so every title starts at the same height. The title
+// runs the frame's width (balanced); intro paragraphs keep the measure.
 templ PageHeader(crumbs []Crumb, structured bool) {
-	<header class="mb-8 sm:mb-10">
+	<header class="mb-8 sm:mb-10 [&>p]:max-w-measure">
 		<div class={ "sm:mb-2 sm:min-h-8", templ.KV("mb-2", len(crumbs) > 0) }>
 			if len(crumbs) > 0 {
 				@Breadcrumbs(crumbs, structured)
@@ -271,10 +293,11 @@ templ CodeBlock() {
 	</pre>
 }
 
-// Prose is a page of long text (How it works, About, Terms): the reading
-// measure, and headings, links and lists styled like the components.
+// Prose is a page of long text (How it works, About, Terms): the page's
+// width, its paragraphs and lists at the measure, and headings, links and
+// lists styled like the components.
 templ Prose() {
-	<article class="max-w-reading space-y-4 leading-relaxed text-slate-700 [&_h2]:pt-4 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-ink [&_a]:text-ink [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 [&_a:hover]:decoration-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6">
+	<article class="space-y-4 [&_p]:max-w-measure [&_ul]:max-w-measure leading-relaxed text-slate-700 [&_h2]:pt-4 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-ink [&_a]:text-ink [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 [&_a:hover]:decoration-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6">
 		{ children... }
 	</article>
 }
@@ -384,14 +407,6 @@ templ StepNav(h FlowHead) {
 // step bar on every screen (not centered in the window).
 templ StepBody() {
 	<div class="mt-5 lg:mt-10">
-		{ children... }
-	</div>
-}
-
-// StepColumns lays a screen out in two equal columns on a desktop; on a
-// phone they stack.
-templ StepColumns(class string) {
-	<div class={ "lg:grid lg:grid-cols-2 lg:gap-x-14", class }>
 		{ children... }
 	</div>
 }

@@ -70,11 +70,9 @@ templ NotifyThanks() {
 templ prose(s Site, title, h1, desc string) {
 	@Layout(s, title+" · AssessGap", desc) {
 		@Page() {
-			@Reading("") {
-				@PageHeader(nil, false) {
-					@Heading(1, Title, "", "") {
-						{ h1 }
-					}
+			@PageHeader(nil, false) {
+				@Heading(1, Title, "", "") {
+					{ h1 }
 				}
 			}
 			@Prose() {

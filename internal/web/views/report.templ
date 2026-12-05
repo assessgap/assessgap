@@ -74,7 +74,7 @@ templ resultCard(r ReportData) {
 		if r.Badge != "" && !tooFew(r) {
 			<p class="mt-3 font-medium text-slate-800">{ r.Badge }.</p>
 		}
-		<div class={ readingWidth, "mt-3 space-y-2 text-slate-700" }>
+		@Measure("div", "mt-3 space-y-2 text-slate-700") {
 			if tooFew(r) {
 				for _, why := range r.Reasons {
 					<p>{ why }</p>
@@ -90,7 +90,7 @@ templ resultCard(r ReportData) {
 					</p>
 				}
 			}
-		</div>
+		}
 	}
 }
 
@@ -388,10 +388,10 @@ templ onFile(r ReportData) {
 		@Heading(2, CardHead, "on-file-h", "") {
 			What the Assessor has on file
 		}
-		<p class={ readingWidth, "mt-1 text-sm text-slate-600" }>
+		@Measure("p", "mt-1 text-sm text-slate-600") {
 			The Assessor values your home from these details, so check them against the real thing. Being different from similar
 			homes is normal. Being wrong isn't, and you can ask to have it corrected.
-		</p>
+		}
 		if r.Verify > 0 {
 			<p class="mt-3 font-medium text-slate-900">
 				{ plural(r.Verify, "detail stands", "details stand") } out from similar homes. Worth a second look.
@@ -460,16 +460,18 @@ templ onFile(r ReportData) {
 			}
 		</ul>
 		@Fold(FoldTile, Text("How to correct a record"), "mt-5", nil) {
-			<p class={ readingWidth, "text-sm text-slate-600" }>As each office describes it on its own website (checked { r.CorrectionsChecked }).</p>
+			@Measure("p", "text-sm text-slate-600") {
+				As each office describes it on its own website (checked { r.CorrectionsChecked }).
+			}
 			<ul class="mt-3 space-y-4">
 				for _, c := range r.Corrections {
-					<li class={ readingWidth }>
+					@Measure("li", "") {
 						<p class="font-medium text-slate-900">{ c.Name }</p>
 						<p class="mt-0.5 text-sm text-slate-700">{ c.Text }</p>
 						@ActionLink(c.URL, "↗", "text-sm", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 							{ c.LinkText }
 						}
-					</li>
+					}
 				}
 			</ul>
 		}

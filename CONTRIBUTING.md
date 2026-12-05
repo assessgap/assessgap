@@ -23,10 +23,21 @@ Bigger changes: open an issue first so we can agree on the approach.
 
 Every page is built from the shared components in `internal/web/views/ui.templ`, with their class sets in `ui.go` and the tokens (widths, radii, the popover shadow, the focus ring) in `internal/web/styles/input.css`. Pages add only spacing, layout and text color. `TestNoRawStyles` (`views/ui_test.go`) fails when a template outside `ui.templ`/`ui.go` writes its own width (`max-w-*`), corner radius, shadow, ring, outline or focus style or link underline, or a bare `<button>`, `<details>`, `<summary>` or `<h1>`. If a page needs a look the components don't have, add or extend a component; `allowedRaw` in the test is for real exceptions only (the charts' legends and the phone menu), each with a reason.
 
+### Widths: blocks fill the frame, text is measured
+
+There are two widths, and nothing else (`TestWidthTokens`):
+
+- **The page frame** (`max-w-page`, the header's width). Blocks fill it, so their left and right edges line up with the logo and the header's last nav item on every page at every desktop width: cards, card grids, the search box and its results, tables, charts, section headings and rules, the guided check's step content, the A–Z township grid and the township status lists. Never wrap a page, or a block, in a narrower width.
+- **The measure** (`max-w-measure`, 40 rem, about 70 characters). Only running text keeps it: body paragraphs and lists of sentences, left-aligned in their block. Where text sits in a full-width block (a card), the block is full width and the text inside it is measured. `PageHeader` measures its intro paragraphs, `Prose` its paragraphs and lists, and `Measure` anything else. Titles (h1) run the frame's width, balanced, and start at the same x and height on every page (`PageHeader`).
+- **Columns.** On a desktop a page that would otherwise be one long column of short items uses `Columns`, the one grid: `Halves` (two equal columns: a guided-check screen) or `Sidehead` (a section's heading in a third, its body in two thirds, which is about the measure: long-text pages, the township pages' sections). Both switch at `lg` with the same gap, everywhere. Don't write a page's own `grid-cols-*` for its layout; a grid of small items inside a block (the A–Z list, a card's facts) is fine.
+
+`TestMeasureHoldsText` fails when a `Measure` holds a block (a card, the search, a table, a form, a heading) or a whole page, or when a template uses the measure's class by name.
+
 | Component | Use it for |
 |---|---|
-| `Page` | Every page's frame below the header: the header's width (`max-w-page`), so content lines up with the logo, and the same space above and below. The home page's full-bleed sections use `pageX` for the same width. |
-| `Reading` | Long text and narrow pages (prose, search, 404s, townships): the reading measure (`max-w-reading`), left-aligned under the logo, never centered. |
+| `Page` | Every page's frame below the header: the header's width (`max-w-page`), so content lines up with the logo and the last nav item, and the same space above and below. Blocks inside fill it. The home page's full-bleed sections use `pageX` for the same width. |
+| `Measure` | Running text inside a full-width block: the measure (`max-w-measure`), left-aligned. Text only, never a block or a page. |
+| `Columns` | The one desktop grid, from `lg` up: `Halves` or `Sidehead` (see above). |
 | `PageHeader`, `Breadcrumbs` | The top of a page: breadcrumbs, then the title. Breadcrumbs are on pages inside a section (the townships and the details page) only; the guided check has its step bar instead. From `sm` up the crumb row is kept even when empty, so every title starts at the same height. |
 | `Heading` | Every heading: an outline level (1–3) and a visual rank: `Title` (a page's h1), `Display` (the home headline only), `Lead` (the details page's result), `Section`, `CardHead`/`CardHeadDark` (a card or a list of cards) and `Minor` (inside a card). |
 | `TextLink` | A link inside a sentence: underlined, at the text's weight. |
@@ -38,7 +49,7 @@ Every page is built from the shared components in `internal/web/views/ui.templ`,
 | `Fold` | Every `<details>`, with one marker (a chevron that turns when open): `FoldTile` inside a card, `FoldRow` for a list of questions, `FoldInline` in a line of text, `FoldCard` for a whole card. |
 | `Badge` | A short label beside a value ("Please verify"). Ink for attention, never the gap colors. |
 | `Choice`, `CheckOption`, `Input`, `SearchField` | Form controls. |
-| `StepNav`, `StepBody`, `StepColumns`, `StepActions`, `StepMain`, `StepSubmit` | The guided check: the progress bar, content a fixed distance under it, two equal columns on a desktop, and one action row (Back at the left, the main action at least 20 rem wide at the right) in the same place on every step. |
+| `StepNav`, `StepBody`, `StepActions`, `StepMain`, `StepSubmit` | The guided check: the progress bar, content a fixed distance under it (two equal columns on a desktop are `Columns` `Halves`), and one action row (Back at the left, the main action at least 20 rem wide at the right) in the same place on every step. |
 | `Sheet`, `Popover`, `Notice`, `Prose`, `OnThisPage`, `CodeBlock`, `ListDot`, `StepNumber`, `SkipLink` | The details panel, the search suggestions, a signup's result, long-text pages and their parts. |
 
 The focus ring is one base `:focus-visible` rule (ink, 2 px, outside the element). A list inside a clipped card draws it inside (`focus-inset`, which `Flush` cards and `FoldCard` set), and an ink surface draws it in white (`surface-dark`, which `Dark` cards and the footer set). Don't add `focus:` or `focus-visible:` classes to pages.
