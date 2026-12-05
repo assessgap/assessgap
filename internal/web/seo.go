@@ -27,7 +27,7 @@ var indexedPaths = func() []string {
 func (s *Server) share(r *http.Request) views.Share {
 	o := origin(r)
 	sh := views.Share{Origin: o, URL: o + "/", Image: o + s.ogImage, Private: true, Path: r.URL.Path}
-	if slices.Contains(indexedPaths, r.URL.Path) {
+	if slices.Contains(indexedPaths, r.URL.Path) || s.isNbhdPage(r.URL.Path) {
 		sh.URL, sh.Private = o+r.URL.Path, false
 		sh.Canonical = sh.URL
 	}
@@ -59,7 +59,7 @@ func (s *Server) handleSitemap(w http.ResponseWriter, r *http.Request) {
 	var b strings.Builder
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
 	b.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` + "\n")
-	for _, p := range indexedPaths {
+	for _, p := range append(slices.Clone(indexedPaths), s.nbhdPaths()...) {
 		fmt.Fprintf(&b, "  <url><loc>%s%s</loc></url>\n", o, p)
 	}
 	b.WriteString("</urlset>\n")

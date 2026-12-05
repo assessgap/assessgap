@@ -14,7 +14,7 @@ func TestExternalLinksNewTab(t *testing.T) {
 	ts := newTestServer(t)
 	link := regexp.MustCompile(`(?s)<a ([^>]*)>(.*?)</a>`)
 	href := regexp.MustCompile(`href="([^"]*)"`)
-	pages := []string{"/", "/townships", "/townships/worth", "/how-it-works", "/methodology", "/about", "/terms", "/privacy"}
+	pages := []string{"/", "/townships", "/townships/worth", "/townships/worth/39082", "/how-it-works", "/methodology", "/about", "/terms", "/privacy"}
 	pages = append(pages, guidePaths()...)
 	// Every screen of the guided check, for a home with the full path and
 	// every answer that adds a link, a home off it, and a condo.

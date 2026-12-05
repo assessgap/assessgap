@@ -232,5 +232,7 @@ func (s *Server) handleTownship(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, (&url.URL{Path: townshipPath(name)}).String(), http.StatusMovedPermanently)
 		return
 	}
-	s.render(w, r, views.Township(s.site, townshipView(name, s.towns[name], time.Now())))
+	v := townshipView(name, s.towns[name], time.Now())
+	v.Nbhds = s.nbhdLinks(name)
+	s.render(w, r, views.Township(s.site, v))
 }

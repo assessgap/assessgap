@@ -119,6 +119,7 @@ templ Township(s Site, t TownshipData) {
 				}
 				@fileSteps(t)
 				@townshipFacts(t)
+				@townshipNbhds(t)
 				if t.Window.State != "open" {
 					@NotifyCard("", t.Slug, "township-opens", notifyTitle(t), "We'll write when the Board of Review opens "+t.Name+" Township for appeals.", "", true)
 				}

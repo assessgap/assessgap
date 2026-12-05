@@ -24,6 +24,9 @@ type TownshipData struct {
 	Homes           string // supported homes in AssessGap's copy of the data
 	ProSe, Attorney *TownshipAppeals
 	Prev, Next      TownshipLink // the townships before and after it, A–Z (wrapping)
+	// Nbhds are its neighborhood pages. Not in the township goldens: the
+	// neighborhood pages have their own.
+	Nbhds []NbhdLink `json:"-"`
 }
 
 // TownshipLink is one township in the /townships list.
