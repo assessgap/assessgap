@@ -30,7 +30,7 @@ func TestFlow(t *testing.T) {
 	}
 	below := &comps.Report{PIN: "1", Township: "Hyde Park", Verdict: comps.Weak, Subject: home,
 		Stats: &comps.Stats{NumComps: 30, PctAboveMedian: -0.2}}
-	condo := &comps.Report{PIN: "2", Township: "Jefferson", Class: "299", Unsupported: "Condominium units (class 299) are not supported yet."}
+	condo := &comps.Report{PIN: "2", Township: "Jefferson", Class: "299", Unsupported: "We can't check condos yet."}
 
 	tests := []struct {
 		name    string
@@ -93,6 +93,10 @@ func TestFlow(t *testing.T) {
 			}
 			if tt.r.Verdict == comps.Weak && fl.Step != 0 {
 				t.Errorf("filing is step %d of %d for a home without an evidence report; want off the path", fl.Step, fl.Total)
+			}
+			// Off the path, File and After still say where they are (#56).
+			if off := fl.Step == 0; off && (fl.Progress() == "" || f.after().Progress() == "") {
+				t.Errorf("file or after screen off the path has no progress line")
 			}
 		})
 	}

@@ -30,5 +30,5 @@ exemptions.years[3].year = 2025
 nbhd = "71280"
 pin = "13331000020000"
 township = "Jefferson"
-unsupported = "Class EX is not residential; only homes (classes 202–210, 234, 278, 295) are supported."
+unsupported = "This property is tax-exempt, so there's nothing to compare."
 year = 2026

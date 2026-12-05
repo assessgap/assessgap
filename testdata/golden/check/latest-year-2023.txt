@@ -35,5 +35,5 @@ exemptions.years[3].on_record = false
 exemptions.years[3].year = 2025
 nbhd = "71280"
 pin = "13331120380000"
-unsupported = "Class 201 is not supported; only homes (classes 202–210, 234, 278, 295) are supported."
+unsupported = "We check single-family homes and townhomes, not this kind of property."
 year = 2023

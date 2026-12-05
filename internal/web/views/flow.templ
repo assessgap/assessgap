@@ -38,7 +38,7 @@ templ flowShell(s Site, h FlowHead, title string, wide bool) {
 // screen on a phone. flow.js fills it from the details page and keeps the
 // browser's Back button in step (Back closes it). Without JavaScript the
 // "See all the details" link is an ordinary link to that page, which has its
-// own "Back to your appeal".
+// own "Back to your steps".
 templ detailsPanel(h FlowHead) {
 	<dialog id="details-panel" aria-labelledby="details-panel-h" class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto border-0 bg-stone-50 p-0 text-slate-800 shadow-2xl backdrop:bg-slate-900/40 sm:left-auto sm:w-[min(52rem,94vw)] translate-y-full open:translate-y-0 starting:open:translate-y-full sm:translate-y-0 sm:translate-x-full sm:open:translate-x-0 sm:starting:open:translate-x-full sm:starting:open:translate-y-0 transition-[translate,display,overlay] transition-discrete duration-300 ease-out motion-reduce:transition-none">
 		<div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-stone-200 bg-white/95 px-5 py-1 backdrop-blur">
@@ -92,11 +92,9 @@ templ flowTop(h FlowHead) {
 								templ.KV("bg-ink text-white", i+1 <= h.Step), templ.KV("ring-4 ring-ink/15", i+1 == h.Step),
 								templ.KV("bg-white text-slate-500 ring-1 ring-stone-300", i+1 > h.Step) }
 							>
-								if i+1 < h.Step {
-									<span aria-hidden="true">✓</span>
-								} else {
-									{ fmt.Sprint(i + 1) }
-								}
+								// A number, not a tick: a screen that was only read isn't
+								// "done" (round 1). The words below say the number.
+								<span aria-hidden="true">{ fmt.Sprint(i + 1) }</span>
 							</span>
 							<span
 								class={ "whitespace-nowrap text-sm", templ.KV("font-semibold text-ink", i+1 == h.Step),
@@ -104,9 +102,6 @@ templ flowTop(h FlowHead) {
 							>
 								<span class="sr-only">
 									Step { fmt.Sprint(i + 1) } of { fmt.Sprint(len(h.Steps)) }:
-									if i+1 < h.Step {
-										done,
-									}
 								</span>
 								{ l }
 							</span>
@@ -117,6 +112,8 @@ templ flowTop(h FlowHead) {
 					}
 				</ol>
 			</nav>
+		} else if h.Optional != "" {
+			<p class="mt-4 text-sm font-medium text-slate-800">{ h.Optional }<span class="font-normal text-slate-600">: { h.Label }</span></p>
 		}
 	</div>
 }
@@ -171,7 +168,7 @@ templ StandPage(s Site, v Stand) {
 			}
 			<div class="lg:col-start-1">
 				if v.Rate != "" {
-					<p class="mt-4 text-sm text-slate-700">{ v.Rate } Past results, not a prediction for any one home.</p>
+					<p class="mt-4 text-sm text-slate-700">{ v.Rate } Past results for people who chose to appeal, not a prediction for any one home.</p>
 				}
 				@flowNext(v.Back, v.Next, v.NextText)
 				@detailsLink(v.Details)
@@ -218,7 +215,7 @@ templ ChecksPage(s Site, v Checks) {
 						}
 						<div class="clear-left grid grid-cols-2 gap-2 pt-3">
 							@choice("rec", "yes", "Yes", v.RecordYes, true)
-							@choice("rec", "no", "No", v.RecordNo, false)
+							@choice("rec", "no", "No", v.RecordNo, true)
 						</div>
 						<fieldset class="mt-3 hidden group-has-[#rec-no:checked]:block">
 							<legend class="text-sm font-medium text-slate-800">Which ones look wrong? You can skip this.</legend>
@@ -238,7 +235,7 @@ templ ChecksPage(s Site, v Checks) {
 						<legend class="float-left w-full font-medium text-slate-900">{ v.ExemptLead } { v.ExemptQ }</legend>
 						<div class="clear-left grid grid-cols-2 gap-2 pt-3">
 							@choice("home", "yes", "Yes", v.HomeYes, true)
-							@choice("home", "no", "No", v.HomeNo, false)
+							@choice("home", "no", "No", v.HomeNo, true)
 						</div>
 					</fieldset>
 				}
@@ -258,6 +255,7 @@ templ ChecksPage(s Site, v Checks) {
 					@deskBack(v.Back)
 					<button type="submit" class={ "flex min-h-14 w-full flex-1 items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink", navMain }>Continue <span aria-hidden="true" class="ml-2">→</span></button>
 				</div>
+				@detailsLink(v.FlowHead.Details)
 			</form>
 		</div>
 	}
@@ -419,7 +417,7 @@ templ FilePage(s Site, v File) {
 										<strong class="font-semibold text-ink">{ st.Value }</strong>
 									}
 									if st.Copy {
-										<button type="button" hidden data-copy={ v.CopyPIN } class="ml-2 inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-ink ring-1 ring-stone-300 hover:bg-stone-100">Copy</button>
+										<button type="button" hidden data-copy={ v.CopyPIN } class="ml-2 inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-ink ring-1 ring-stone-300 hover:bg-stone-100">Copy<span class="sr-only">{ " " }{ v.PINFmt }</span></button>
 									}
 								</p>
 								if st.After != "" {
@@ -460,6 +458,7 @@ templ FilePage(s Site, v File) {
 			</p>
 			@flowNext(v.Back, v.Next, v.NextText)
 		}
+		@detailsLink(v.Details)
 	}
 }
 

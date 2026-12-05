@@ -90,6 +90,13 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\b(fairly|correctly|properly|accurately) assessed\b`),
 	regexp.MustCompile(`(?i)\b(your|the|this) (assessment|value) (is|looks|seems) (fair|right|correct|too high|too low)\b`),
 	regexp.MustCompile(`(?i)\bget (about |roughly )?\$[\d,]+ back\b`),
+	// Flow UX (2026-12-04): "Build my appeal" read as the site preparing or
+	// filing it, and a wrong size as a sure win. The site never files, and a
+	// changed record only changes the comparison.
+	regexp.MustCompile(`(?i)\b(we|we['’]ll|AssessGap) (will )?(build|file|submit|prepare) (your|the) appeal\b`),
+	regexp.MustCompile(`(?i)\b(build|file|submit) my appeal\b`),
+	regexp.MustCompile(`(?i)\b(your|the) appeal is ready\b`),
+	regexp.MustCompile(`(?i)\b(fixing|correcting) (the|your) (size|record)\b[^.]{0,40}\b(will|would) (put|make) you (above|over)\b`),
 	// Lowercase "worth" (the capitalized Worth Township and city are fine).
 	regexp.MustCompile(`\bworth\b`),
 }

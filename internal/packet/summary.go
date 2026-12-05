@@ -78,8 +78,21 @@ func propertyRows(r *comps.Report) [][2]string {
 		{"Assessed value", fmt.Sprintf("%s (building %s + land %s)", format.Money(s.AV), format.Money(s.BldgAV), format.Money(s.LandAV))},
 		{"Value stage", stage},
 		{"Building", fmt.Sprintf("%s sq ft, built %s, %s, %s", format.Num(s.BldgSF), yearOr(s.YearBuilt),
-			plural(fmt.Sprint(s.Beds), "bedroom"), plural(format.Baths(s.Baths()), "bath"))},
+			plural(fmt.Sprint(s.Beds), "bedroom"), bathsWords(*s))},
 	}
+}
+
+// bathsWords counts bathrooms as a homeowner does, "2 full baths and 1 half
+// bath", not "2.5 baths", as the details page does (#60).
+func bathsWords(s comps.Home) string {
+	full := "no full bath"
+	if s.FullBaths > 0 {
+		full = plural(fmt.Sprint(s.FullBaths), "full bath")
+	}
+	if s.HalfBaths == 0 {
+		return full
+	}
+	return full + " and " + plural(fmt.Sprint(s.HalfBaths), "half bath")
 }
 
 // uniformityText applies the comps' median building rate to the property
