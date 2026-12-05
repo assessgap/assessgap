@@ -138,10 +138,6 @@ func currentStep(on bool) templ.Attributes {
 	return templ.Attributes{}
 }
 
-// navMain sizes a step's main button: full width on a phone, its own width at
-// the right on a desktop, with Back at the left.
-const navMain = "lg:ml-auto lg:w-auto lg:flex-none lg:px-10"
-
 // todoCols lays a short list of cards side by side on a desktop.
 func todoCols(n int) string {
 	switch {
