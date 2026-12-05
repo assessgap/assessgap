@@ -1,5 +1,7 @@
 package views
 
+import "github.com/a-h/templ"
+
 // The site's shared look. Every width, corner, shadow, focus ring, link and
 // button style lives here and in ui.templ; pages compose the components and
 // add only spacing and text color. TestNoRawStyles (ui_test.go) fails when a
@@ -178,3 +180,44 @@ func badgeClass(k BadgeKind) string {
 		return c + "bg-ink text-white"
 	}
 }
+
+// navItemClass is a header link: the current section is underlined.
+func navItemClass(current bool) string {
+	c := "inline-flex h-10 items-center rounded-control px-3 hover:bg-stone-100 hover:text-ink"
+	if current {
+		return c + " font-semibold text-ink underline decoration-ink decoration-2 underline-offset-8"
+	}
+	return c + " text-slate-600"
+}
+
+// menuItemClass is a link in the phone menu.
+func menuItemClass(current bool) string {
+	c := "focus-inset flex min-h-12 items-center justify-between text-base"
+	if current {
+		return c + " font-semibold text-ink underline decoration-2 underline-offset-4"
+	}
+	return c + " text-slate-800"
+}
+
+// The phone menu: its button, and the panel that opens under the header.
+const (
+	menuSummaryClass = "flex h-11 cursor-pointer list-none items-center gap-2 rounded-control px-3 text-sm font-medium text-slate-800 ring-1 ring-stone-300 [&::-webkit-details-marker]:hidden"
+	menuPanelClass   = "absolute inset-x-0 top-full border-b border-stone-200 bg-white shadow-popover"
+)
+
+// ariaCurrent is aria-current="cur", or nothing for "".
+func ariaCurrent(cur string) templ.Attributes {
+	if cur == "" {
+		return nil
+	}
+	return templ.Attributes{"aria-current": cur}
+}
+
+// footerLinkClass is a link in the footer, on ink.
+const footerLinkClass = "inline-flex min-h-11 items-center [overflow-wrap:anywhere] hover:text-white hover:underline sm:min-h-8"
+
+// brandLinkClass is the logo's link in the header and footer.
+const brandLinkClass = "-ml-1 inline-flex h-11 shrink-0 items-center gap-2 rounded-control px-1"
+
+// listRowClass is a link that fills a row of a Flush card's list.
+const listRowClass = "flex px-5 py-3 hover:bg-stone-100"

@@ -11,17 +11,21 @@ import (
 // check's job, so the page links back to it instead of repeating the steps.
 templ Report(s Site, r ReportData) {
 	@Layout(s, r.Address+" · AssessGap", "How "+r.Address+"'s assessment compares with similar homes.") {
-		<div class="mx-auto max-w-5xl px-5 py-5 sm:py-10 space-y-6 sm:space-y-8">
-			<header>
-				if r.FromFlow {
-					<p data-flow-back class="-mt-1 mb-2 text-sm">
-						<a href={ templ.SafeURL(r.BackTo) } class="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 font-medium text-ink underline-offset-4 hover:underline"><span aria-hidden="true">‹</span> Back to your appeal</a>
-					</p>
+		@Page() {
+			if r.FromFlow {
+				<p data-flow-back class="-mt-2 mb-2 text-sm">
+					@BackLink(r.BackTo, "", nil) {
+						Back to your appeal
+					}
+				</p>
+			}
+			@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: reportName(r), Path: "/check/" + r.PIN}, {Name: "All the details", Path: "/check/" + r.PIN + "/details"}}, false) {
+				@Heading(1, Title, "", "") {
+					{ r.Address }
 				}
-				@breadcrumbs([]Crumb{{Name: "Home", Path: "/"}, {Name: reportName(r), Path: "/check/" + r.PIN}, {Name: "All the details", Path: "/check/" + r.PIN + "/details"}}, false)
-				<h1 class="mt-2 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-4xl">{ r.Address }</h1>
 				<p class="mt-1 text-sm text-slate-600 sm:text-base">{ r.Location } · PIN { r.PINFmt } · Tax year { fmt.Sprint(r.Year) }</p>
-			</header>
+			}
+			<div class="space-y-6 sm:space-y-8">
 			if r.Unsupported != "" {
 				@unsupported(r)
 				@backToSteps(r.BackTo)
@@ -46,9 +50,10 @@ templ Report(s Site, r ReportData) {
 					@sales(r)
 				}
 			}
-			@reportProblem(r.PINFmt)
-			<p class="text-xs text-slate-600">{ r.Disclaimer } { r.StageLabel }</p>
-		</div>
+				@reportProblem(r.PINFmt)
+				<p class="text-xs text-slate-600">{ r.Disclaimer } { r.StageLabel }</p>
+			</div>
+		}
 	}
 }
 
@@ -56,8 +61,8 @@ templ Report(s Site, r ReportData) {
 // words that are still true. The comparison's detail is in compare, below
 // the steps.
 templ resultCard(r ReportData) {
-	<section id="summary" aria-labelledby="summary-h" class="rounded-3xl bg-white p-5 ring-1 ring-stone-200 sm:p-8">
-		<h2 id="summary-h" class="font-display text-xl font-bold tracking-tight text-ink text-balance sm:text-3xl">
+	@Card("section", Plain, "", templ.Attributes{"id": "summary", "aria-labelledby": "summary-h"}) {
+		@Heading(2, Lead, "summary-h", "") {
 			if pre, gap, post, ok := splitGap(r.Headline, r.GapLabel); ok {
 				{ pre }
 				@gapWord(gap)
@@ -65,11 +70,11 @@ templ resultCard(r ReportData) {
 			} else {
 				{ r.Headline }
 			}
-		</h2>
+		}
 		if r.Badge != "" && !tooFew(r) {
 			<p class="mt-3 font-medium text-slate-800">{ r.Badge }.</p>
 		}
-		<div class="mt-3 max-w-3xl space-y-2 text-slate-700">
+		<div class={ readingWidth, "mt-3 space-y-2 text-slate-700" }>
 			if tooFew(r) {
 				for _, why := range r.Reasons {
 					<p>{ why }</p>
@@ -86,49 +91,62 @@ templ resultCard(r ReportData) {
 				}
 			}
 		</div>
-	</section>
+	}
 }
 
 // backToSteps points from the reference back to the guided check, which has
 // the filing dates and steps.
 templ backToSteps(href string) {
-	<section data-flow-back aria-labelledby="next-h" class="flex flex-col gap-3 rounded-2xl bg-ink p-5 text-stone-200 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+	@Card("section", Dark, "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between", templ.Attributes{"data-flow-back": true, "aria-labelledby": "next-h"}) {
 		<div>
-			<h2 id="next-h" class="font-display text-lg font-semibold text-white">What to do next</h2>
+			@Heading(2, CardHeadDark, "next-h", "") {
+				What to do next
+			}
 			<p class="mt-1">Your township's dates and the filing steps, one screen at a time.</p>
 		</div>
-		<a href={ templ.SafeURL(href) } class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-white px-4 font-medium text-ink hover:bg-stone-200">Go to the steps →</a>
-	</section>
+		@LinkButton(href, OnDark, Regular, "", nil) {
+			Go to the steps <span aria-hidden="true">→</span>
+		}
+	}
 }
 
 // compare is the comparison's detail: the chart, the engine's explanation
 // and the closest homes assessed lower.
 templ compare(r ReportData) {
-	<section id="compare" aria-labelledby="compare-h" class="rounded-2xl bg-white p-5 ring-1 ring-stone-200 sm:p-6">
-		<h2 id="compare-h" class="font-display text-lg font-semibold text-ink">How your home compares</h2>
+	@Card("section", Plain, "", templ.Attributes{"id": "compare", "aria-labelledby": "compare-h"}) {
+		@Heading(2, CardHead, "compare-h", "") {
+			How your home compares
+		}
 		<p class="mt-1 text-sm text-slate-600">
-			Building assessment per square foot, from the county's public data. Land isn't part of it.
-			<a href="/how-it-works" class="whitespace-nowrap text-ink underline underline-offset-4">How it works →</a>
+			Building assessment per square foot, from the county's public data. Land isn't part of it.{ " " }
+			@TextLink("/how-it-works", "whitespace-nowrap", nil) {
+				How it works →
+			}
 		</p>
 		@chart(r.Chart, r.ChartNarrow, len(r.Evidence) > 0)
 		if more := moreReasons(r); len(more) > 0 {
 			<ul class="mt-5 space-y-2 text-slate-700">
 				for _, why := range more {
-					<li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-slate-400"></span><span>{ why }</span></li>
+					<li class="flex gap-3">
+						@ListDot()
+						<span>{ why }</span>
+					</li>
 				}
 			</ul>
 		}
 		@evidenceList(r)
-	</section>
+	}
 }
 
 // reportProblem asks readers to tell us when a figure looks wrong. The PIN
 // goes in the subject so we can find the parcel; it only reaches our inbox.
 templ reportProblem(pinFmt string) {
 	<p class="text-sm text-slate-700">
-		Something here look wrong?
-		<a href={ templ.SafeURL("mailto:support@assessgap.com?subject=" + url.PathEscape("Problem with the report for PIN "+pinFmt)) } class="text-ink underline underline-offset-4">Email us</a>
-		with what you see, and we'll check it against the county's data.
+		Something here look wrong?{ " " }
+		@TextLink("mailto:support@assessgap.com?subject="+url.PathEscape("Problem with the report for PIN "+pinFmt), "", nil) {
+			Email us
+		}
+		{ " " }with what you see, and we'll check it against the county's data.
 	</p>
 }
 
@@ -199,15 +217,21 @@ templ chartSVG(c Chart) {
 // one (the engine's reason) and for homeowners in this neighborhood, each
 // labeled for what it counts, so the two rates don't read as competing.
 templ nbhd(r ReportData) {
-	<section id="appeals" aria-labelledby="appeals-h" class="rounded-2xl bg-white p-5 ring-1 ring-stone-200 sm:p-6">
-		<h2 id="appeals-h" class="font-display text-lg font-semibold text-ink">Past appeals</h2>
+	@Card("section", Plain, "", templ.Attributes{"id": "appeals", "aria-labelledby": "appeals-h"}) {
+		@Heading(2, CardHead, "appeals-h", "") {
+			Past appeals
+		}
 		if rates := rateReasons(r); len(rates) > 0 {
-			<h3 class="mt-4 font-semibold text-slate-900">Homes with a gap like yours</h3>
+			@Heading(3, Minor, "", "mt-4") {
+				Homes with a gap like yours
+			}
 			for _, why := range rates {
 				<p class="mt-1 text-slate-700">{ why }</p>
 			}
 		}
-		<h3 class="mt-4 font-semibold text-slate-900">Your neighborhood</h3>
+		@Heading(3, Minor, "", "mt-4") {
+			Your neighborhood
+		}
 		if r.ProSe != nil {
 			<p class="mt-1 text-slate-700">
 				Of homeowners here who appealed to the Board of Review on their own, { r.ProSe.WinRate } got a reduction
@@ -223,13 +247,15 @@ templ nbhd(r ReportData) {
 			<p class="mt-3 text-sm font-medium text-slate-800">Fewer than 20 homeowners here appealed on their own, so treat these rates as rough.</p>
 		}
 		<p class="mt-3 text-sm text-slate-600">People who appeal usually have a reason to, so these are past results, not a prediction for any one home.</p>
-	</section>
+	}
 }
 
 templ evidenceList(r ReportData) {
 	if len(r.Evidence) > 0 {
 		<div id="lower" class="mt-6 border-t border-stone-200 pt-5">
-			<h3 class="font-display font-semibold text-ink">The closest homes assessed lower</h3>
+			@Heading(3, Minor, "", "") {
+				The closest homes assessed lower
+			}
 			<p class="mt-1 text-sm text-slate-600">The closest matches with a building assessed below your { r.Subject.PerSF } per sq ft, and how each differs from your home.</p>
 			<ol class="mt-4 divide-y divide-stone-100">
 				for _, c := range r.Evidence {
@@ -263,13 +289,9 @@ func gridCaption(r ReportData) string {
 // homesGrid is every similar home with every detail. It folds: on a phone
 // it is three screens of a table that scrolls sideways.
 templ homesGrid(r ReportData) {
-	<details id="homes" class="group rounded-2xl bg-white ring-1 ring-stone-200 overflow-hidden">
-		<summary class="flex min-h-11 cursor-pointer items-center justify-between gap-3 p-5 sm:p-6">
-			<h2 id="homes-h" class="font-display text-lg font-semibold text-ink">{ allHomes(len(r.Comps)) }</h2>
-			<span aria-hidden="true" class="text-ink transition-transform group-open:rotate-180">▾</span>
-		</summary>
+	@Fold(FoldCard, homesSummary(len(r.Comps)), "", templ.Attributes{"id": "homes"}) {
 		<p class="-mt-2 px-5 pb-3 text-sm text-slate-600 sm:px-6">{ gridCaption(r) }</p>
-		<div class="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink" tabindex="0" role="region" aria-labelledby="homes-h">
+		<div class="overflow-x-auto" tabindex="0" role="region" aria-labelledby="homes-h">
 			<table class="w-full text-sm whitespace-nowrap">
 				<thead class="bg-stone-50 text-left text-slate-600">
 					<tr>
@@ -301,7 +323,14 @@ templ homesGrid(r ReportData) {
 				</tbody>
 			</table>
 		</div>
-	</details>
+	}
+}
+
+// homesSummary is the folded table's heading, its summary.
+templ homesSummary(n int) {
+	@Heading(2, CardHead, "homes-h", "") {
+		{ allHomes(n) }
+	}
 }
 
 func rowBG(h HomeRow, subject bool) string {
@@ -355,9 +384,11 @@ templ homeTR(h HomeRow, subject bool) {
 // sideways. Please-verify messages sit under their row in ink: the gap colors
 // mean the assessment gap and nothing else. No JavaScript.
 templ onFile(r ReportData) {
-	<section id="on-file" aria-labelledby="on-file-h" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-		<h2 id="on-file-h" class="font-display text-lg font-semibold text-ink">What the Assessor has on file</h2>
-		<p class="mt-1 max-w-3xl text-sm text-slate-600">
+	@Card("section", Plain, "", templ.Attributes{"id": "on-file", "aria-labelledby": "on-file-h"}) {
+		@Heading(2, CardHead, "on-file-h", "") {
+			What the Assessor has on file
+		}
+		<p class={ readingWidth, "mt-1 text-sm text-slate-600" }>
 			The Assessor values your home from these details, so check them against the real thing. Being different from similar
 			homes is normal. Being wrong isn't, and you can ask to have it corrected.
 		</p>
@@ -382,7 +413,11 @@ templ onFile(r ReportData) {
 						<th scope="row" class="py-2.5 pl-2 pr-4 font-medium text-slate-900">
 							{ row.Label }
 							if len(row.Verify) > 0 {
-								<span class="ml-1 whitespace-nowrap rounded-md bg-ink px-1.5 py-0.5 text-xs font-semibold text-white">Please verify</span>
+								<span class="ml-1">
+									@Badge(BadgeInk) {
+										Please verify
+									}
+								</span>
 							}
 						</th>
 						<td class="py-2.5 pr-4 tabular-nums text-slate-900">{ row.Recorded }</td>
@@ -413,7 +448,9 @@ templ onFile(r ReportData) {
 					}
 					if len(row.Verify) > 0 {
 						<div class="mt-2 border-l-4 border-ink pl-3">
-							<span class="rounded-md bg-ink px-1.5 py-0.5 text-xs font-semibold text-white">Please verify</span>
+							@Badge(BadgeInk) {
+								Please verify
+							}
 							for _, m := range row.Verify {
 								<p class="mt-1 text-sm text-slate-800">{ m }</p>
 							}
@@ -422,20 +459,21 @@ templ onFile(r ReportData) {
 				</li>
 			}
 		</ul>
-		<details class="mt-5 rounded-xl bg-stone-50 px-4 ring-1 ring-stone-200">
-			<summary class="flex min-h-11 cursor-pointer items-center font-medium text-ink">How to correct a record</summary>
-			<p class="max-w-3xl text-sm text-slate-600">As each office describes it on its own website (checked { r.CorrectionsChecked }).</p>
-			<ul class="mt-3 space-y-4 pb-4">
+		@Fold(FoldTile, Text("How to correct a record"), "mt-5", nil) {
+			<p class={ readingWidth, "text-sm text-slate-600" }>As each office describes it on its own website (checked { r.CorrectionsChecked }).</p>
+			<ul class="mt-3 space-y-4">
 				for _, c := range r.Corrections {
-					<li class="max-w-3xl">
+					<li class={ readingWidth }>
 						<p class="font-medium text-slate-900">{ c.Name }</p>
 						<p class="mt-0.5 text-sm text-slate-700">{ c.Text }</p>
-						<a href={ templ.SafeURL(c.URL) } rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">{ c.LinkText } →</a>
+						@ActionLink(c.URL, "→", "text-sm", templ.Attributes{"rel": "noopener"}) {
+							{ c.LinkText }
+						}
 					</li>
 				}
 			</ul>
-		</details>
-	</section>
+		}
+	}
 }
 
 func plural(n int, one, many string) string {
@@ -450,20 +488,20 @@ func plural(n int, one, many string) string {
 // colors mean the assessment gap and nothing else. Works without JavaScript
 // (the guidance is a details element).
 templ exemptions(x *Exemptions) {
-	<section id="exemptions" aria-labelledby="exemptions-h" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-		<h2 id="exemptions-h" class="font-display text-lg font-semibold text-ink">Exemptions on your tax bills</h2>
+	@Card("section", Plain, "", templ.Attributes{"id": "exemptions", "aria-labelledby": "exemptions-h"}) {
+		@Heading(2, CardHead, "exemptions-h", "") {
+			Exemptions on your tax bills
+		}
 		<p class="mt-1 text-sm text-slate-600">Whether each tax bill from { x.Years } had a homeowner exemption. A missed one from these years can still be claimed through the Assessor's Certificate of Error process.</p>
 		<ul class="mt-4 divide-y divide-stone-100">
 			for _, y := range x.Rows {
 				<li class="flex flex-col gap-1.5 py-3 sm:flex-row sm:gap-4">
 					<div class="flex shrink-0 items-center gap-3 sm:w-44 sm:self-start sm:pt-0.5">
 						<span class="font-display font-semibold tabular-nums text-ink">{ y.Year }</span>
-						<span
-							class={ "whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium",
-							templ.KV("bg-stone-200 text-slate-800", y.State == "on"),
-							templ.KV("bg-ink text-white", y.State == "off"),
-							templ.KV("bg-white text-slate-600 ring-1 ring-stone-300", y.State == "none") }
-						>{ y.Label }</span>
+						{ " " }
+						@Badge(exemptionBadge(y.State)) {
+							{ y.Label }
+						}
 					</div>
 					<div class="text-slate-700">
 						// A year with the exemption is said by its badge; its note
@@ -480,57 +518,72 @@ templ exemptions(x *Exemptions) {
 		</ul>
 		if x.Missing > 0 {
 			<p class="mt-1">
-				<a href={ templ.SafeURL(x.CoEURL) } rel="noopener" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">The Assessor's Certificate of Error page →</a>
+				@ActionLink(x.CoEURL, "→", "", templ.Attributes{"rel": "noopener"}) {
+					The Assessor's Certificate of Error page
+				}
 			</p>
 		}
 		<p class="mt-2 text-sm text-slate-600">{ x.Source }</p>
-		<details class="mt-4 rounded-xl bg-stone-50 px-4 ring-1 ring-stone-200">
-			<summary class="flex min-h-11 cursor-pointer items-center font-medium text-ink">Senior, disability and veterans exemptions</summary>
-			<div class="pb-4">
-				<p class="text-sm text-slate-700">{ x.Note }</p>
-				<ul class="mt-3 space-y-2 text-sm text-slate-700">
-					for _, o := range x.Others {
-						<li><strong class="font-semibold text-slate-900">{ o.Name }:</strong> { o.Who }</li>
-					}
-				</ul>
-				<p class="mt-2">
-					<a href={ templ.SafeURL(x.ExemptionsURL) } rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">Each exemption's requirements (Assessor) →</a>
-				</p>
-			</div>
-		</details>
-	</section>
+		@Fold(FoldTile, Text("Senior, disability and veterans exemptions"), "mt-4", nil) {
+			<p class="text-sm text-slate-700">{ x.Note }</p>
+			<ul class="mt-3 space-y-2 text-sm text-slate-700">
+				for _, o := range x.Others {
+					<li><strong class="font-semibold text-slate-900">{ o.Name }:</strong> { o.Who }</li>
+				}
+			</ul>
+			<p class="mt-2">
+				@ActionLink(x.ExemptionsURL, "→", "text-sm", templ.Attributes{"rel": "noopener"}) {
+					Each exemption's requirements (Assessor)
+				}
+			</p>
+		}
+	}
+}
+
+// exemptionBadge marks a year without the exemption in ink: the gap colors
+// mean the assessment gap and nothing else.
+func exemptionBadge(state string) BadgeKind {
+	switch state {
+	case "on":
+		return BadgeSoft
+	case "off":
+		return BadgeInk
+	}
+	return BadgeOutline
 }
 
 templ sales(r ReportData) {
-	<section id="sales" class="rounded-2xl bg-white p-6 ring-1 ring-stone-200">
-		<h2 class="font-display text-lg font-semibold text-ink">Recorded sales of this property</h2>
+	@Card("section", Plain, "", templ.Attributes{"id": "sales"}) {
+		@Heading(2, CardHead, "", "") {
+			Recorded sales of this property
+		}
 		<p class="mt-1 text-sm text-slate-600">From county records.</p>
 		<ul class="mt-3 text-slate-700 tabular-nums">
 			for _, s := range r.Sales {
 				<li>{ s.Date }: { s.Price }</li>
 			}
 		</ul>
-	</section>
+	}
 }
 
 // unsupported says first that there's no comparison for this property;
 // what the owner can still do is in the steps below it.
 templ unsupported(r ReportData) {
-	<section id="summary" aria-labelledby="summary-h" class="rounded-3xl bg-white p-5 ring-1 ring-stone-200 sm:p-8">
-		<h2 id="summary-h" class="font-display text-xl font-bold tracking-tight text-ink sm:text-3xl">
+	@Card("section", Plain, "", templ.Attributes{"id": "summary", "aria-labelledby": "summary-h"}) {
+		@Heading(2, Lead, "summary-h", "") {
 			if r.IsCondo {
 				We can't compare condos yet
 			} else {
 				We can't check this property yet
 			}
-		</h2>
+		}
 		<p class="mt-2 text-slate-700">
 			{ r.Unsupported }
 			if r.IsCondo {
 				{ " " }Condo support is next on our list.
 			}
 		</p>
-	</section>
+	}
 }
 
 // splitGap finds the gap label ("19% above") in the headline, so the headline

@@ -6,23 +6,20 @@ import "strconv"
 // did against past Board of Review decisions. Every figure comes from m
 // (comps' rules and the committed backtest outputs); none is typed here.
 templ MethodologyPage(s Site, m Methodology) {
-	@prose(s, "Methodology", "How AssessGap picks similar homes, and how the method did against past Board of Review decisions.") {
-		<h1>How we pick similar homes, and how the method did on past appeals</h1>
+	@prose(s, "Methodology", "How we pick similar homes, and how the method did on past appeals",
+		"How AssessGap picks similar homes, and how the method did against past Board of Review decisions.") {
 		<p>
 			How we pick the similar homes in your report, and how the method did on { m.HoldoutAppeals } past Board of Review appeals.
 			We compare assessed values only. We never estimate what a home would sell for.
 		</p>
-		<nav aria-labelledby="otp" class="rounded-2xl bg-white px-4 py-3 ring-1 ring-stone-200 text-sm">
-			<h2 id="otp" class="pt-0! text-sm! font-medium! text-slate-600!">On this page</h2>
-			<div class="flex flex-wrap gap-x-4">
-				<a href="#compare" class="inline-flex min-h-11 items-center">What we compare</a>
-				<a href="#similar" class="inline-flex min-h-11 items-center">Picking similar homes</a>
-				<a href="#accuracy" class="inline-flex min-h-11 items-center">How it did</a>
-				<a href="#checks" class="inline-flex min-h-11 items-center">Please-verify checks</a>
-				<a href="#limits" class="inline-flex min-h-11 items-center">Limits</a>
-				<a href="#reproduce" class="inline-flex min-h-11 items-center">Check it yourself</a>
-			</div>
-		</nav>
+		@OnThisPage() {
+			<a href="#compare" class="inline-flex min-h-11 items-center">What we compare</a>
+			<a href="#similar" class="inline-flex min-h-11 items-center">Picking similar homes</a>
+			<a href="#accuracy" class="inline-flex min-h-11 items-center">How it did</a>
+			<a href="#checks" class="inline-flex min-h-11 items-center">Please-verify checks</a>
+			<a href="#limits" class="inline-flex min-h-11 items-center">Limits</a>
+			<a href="#reproduce" class="inline-flex min-h-11 items-center">Check it yourself</a>
+		}
 		<h2 id="compare">What we compare</h2>
 		<p>
 			Your assessed value has two parts, the building and the land. We compare the building: its assessed value divided by its
@@ -51,10 +48,10 @@ templ MethodologyPage(s Site, m Methodology) {
 							<span aria-hidden="true">↓ </span>Fewer than { strconv.Itoa(m.MinComps) } homes? Widen:
 						</p>
 					}
-					<div class={ "rounded-xl px-4 py-3 ring-1", templ.KV("bg-white ring-stone-300", !st.Widened), templ.KV("bg-stone-50 ring-stone-200", st.Widened) }>
+					@Card("div", stepTile(st.Widened), "", nil) {
 						<p class="font-medium text-ink">Step { strconv.Itoa(st.N) }</p>
 						<p class="text-sm">{ st.Class }, building size within { st.Size }, built within { st.Age }</p>
-					</div>
+					}
 				</li>
 			}
 		</ol>
@@ -72,8 +69,7 @@ templ MethodologyPage(s Site, m Methodology) {
 			{ strconv.Itoa(m.MaxComps) } most alike. Nearness counts most: { m.MilesWeight } points per mile apart, against { m.SizeWeight } per 100%
 			difference in building size from yours. When two homes score the same, the nearer one comes first.
 		</p>
-		<details class="rounded-xl bg-white px-4 py-2 ring-1 ring-stone-200">
-			<summary class="min-h-11 cursor-pointer py-2 font-medium text-ink">The exact score</summary>
+		@Fold(FoldTile, Text("The exact score"), "space-y-2", nil) {
 			<p class="text-sm">Points added for each difference from your home:</p>
 			<ul class="text-sm">
 				for _, t := range m.Score {
@@ -86,7 +82,7 @@ templ MethodologyPage(s Site, m Methodology) {
 				your home and as similar homes. The code is <code>internal/comps/select.go</code>; the full rules are in
 				<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/methodology.md") }>docs/methodology.md</a>.
 			</p>
-		</details>
+		}
 		<p>
 			The report then states the median building rate of those homes, how far yours is from it, and how many of them have a building
 			assessed lower per square foot than yours. It offers the free evidence report when yours is at least { m.InLine } above the median
@@ -107,8 +103,7 @@ templ MethodologyPage(s Site, m Methodology) {
 			ranked the reduced one higher { m.ProSe.Per100 } times out of 100. Picking at random gets 50. (Statisticians call this the
 			AUC: { m.ProSe.Rank }.) It describes appeals as a whole, not how any one home will do.
 		</p>
-		<details class="rounded-xl bg-white px-4 py-2 ring-1 ring-stone-200">
-			<summary class="min-h-11 cursor-pointer py-2 font-medium text-ink">The AUC in detail</summary>
+		@Fold(FoldTile, Text("The AUC in detail"), "space-y-2", nil) {
 			<ul class="text-sm">
 				<li>
 					Self-filed, { strconv.Itoa(m.HoldoutYear) } ({ m.ProSe.N } appeals with { strconv.Itoa(m.MinComparable) }+ similar homes):
@@ -129,7 +124,7 @@ templ MethodologyPage(s Site, m Methodology) {
 					On the tuning years, self-filed ({ m.ProSe.TuningN } appeals, each year on its own records): { m.ProSe.TuningRank }.
 				</li>
 			</ul>
-		</details>
+		}
 		<p>
 			Each report quotes the reduction rate for one of five groups, based on how far your building rate is from the median and how
 			many similar homes are assessed lower. For homeowners who appealed on their own in { strconv.Itoa(m.HoldoutYear) }:
@@ -207,7 +202,7 @@ templ MethodologyPage(s Site, m Methodology) {
 		</p>
 		<ul class="list-none! pl-0! space-y-3!">
 			for _, f := range m.Flags {
-				<li class="rounded-xl bg-white px-4 py-3 ring-1 ring-stone-200">
+				@Card("li", Tile, "", nil) {
 					<p class="font-medium text-ink">{ f.Name }</p>
 					<p class="text-sm text-slate-600">{ f.Rule }.</p>
 					if f.Measured {
@@ -223,7 +218,7 @@ templ MethodologyPage(s Site, m Methodology) {
 							{ strconv.Itoa(m.HoldoutYear) } (we need at least { strconv.Itoa(m.FlagMinN) } in each period to state a lift).
 						</p>
 					}
-				</li>
+				}
 			}
 		</ul>
 		<p>
@@ -265,21 +260,21 @@ templ MethodologyPage(s Site, m Methodology) {
 			}
 		</ul>
 		<p>To rerun the backtest, download the whole county's public data (about 45 minutes and 9 GB), then run it for each period:</p>
-		<pre class="rounded-xl bg-ink p-4 text-sm whitespace-pre-wrap text-stone-100 [overflow-wrap:anywhere]">
+		@CodeBlock() {
 			<code>
 				go run ./cmd/assessgap db sync
 				go run ./cmd/assessgap backtest -years { strconv.Itoa(m.HoldoutYear) }
 				go run ./cmd/assessgap backtest -years { m.TuningYearsCSV }
 			</code>
-		</pre>
+		}
 		<p>The please-verify tables come from the tuning tool, on the same download:</p>
-		<pre class="rounded-xl bg-ink p-4 text-sm whitespace-pre-wrap text-stone-100 [overflow-wrap:anywhere]">
+		@CodeBlock() {
 			<code>
 				go run ./tools/tune prep -db data/cook.db
 				go run ./tools/tune onfile
 				go run ./tools/tune onfile -holdout
 			</code>
-		</pre>
+		}
 		<p>
 			The county keeps updating its records, so a fresh download can differ slightly from the committed results. How the rules were
 			chosen, every rule we tried and the ones that didn't work are in
@@ -288,8 +283,12 @@ templ MethodologyPage(s Site, m Methodology) {
 			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-30-onfile.md") } rel="noopener">the please-verify log</a>.
 		</p>
 		<p class="flex flex-wrap gap-x-6 pt-4">
-			<a href="/#check" class="inline-flex min-h-11 items-center font-medium">Check your home →</a>
-			<a href="/how-it-works" class="inline-flex min-h-11 items-center font-medium">How it works →</a>
+			@ActionLink("/#check", "→", "", nil) {
+				Check your home
+			}
+			@ActionLink("/how-it-works", "→", "", nil) {
+				How it works
+			}
 		</p>
 	}
 }
