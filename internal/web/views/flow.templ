@@ -209,7 +209,9 @@ templ PacketPage(s Site, v Packet) {
 			}
 		}
 		if v.Intro != "" {
-			<p class="mt-1 text-slate-700 lg:mt-3 lg:text-lg">{ v.Intro }</p>
+			@Measure("p", "mt-1 text-slate-700 lg:mt-3 lg:text-lg") {
+				{ v.Intro }
+			}
 		}
 		@todoList(v.Todos, v.Above)
 		if len(v.Also) > 0 {
@@ -227,21 +229,21 @@ templ PacketPage(s Site, v Packet) {
 		if v.FileURL != "" || v.Notify != "" {
 			<div class={ "lg:mt-6 lg:grid lg:items-start lg:gap-4", templ.KV("lg:grid-cols-2", v.FileURL != "" && v.Notify != "") }>
 				if v.FileURL != "" {
-				@Card("section", Plain, "mt-5 lg:mt-0", templ.Attributes{"aria-labelledby": "decide-h"}) {
-					@Heading(2, CardHead, "decide-h", "") {
-						If you decide to appeal
-					}
-					if v.Window != "" {
-						<p class="mt-1 text-slate-800">{ v.Window }</p>
-					}
-					<p class="mt-1 text-sm text-slate-700">{ v.FileText }</p>
-					@ActionLink(v.FileURL, "→", "", nil) {
-						How to file
+					@Card("section", Plain, "mt-5 lg:mt-0", templ.Attributes{"aria-labelledby": "decide-h"}) {
+						@Heading(2, CardHead, "decide-h", "") {
+							If you decide to appeal
+						}
+						if v.Window != "" {
+							<p class="mt-1 text-slate-800">{ v.Window }</p>
+						}
+						<p class="mt-1 text-sm text-slate-700">{ v.FileText }</p>
+						@ActionLink(v.FileURL, "→", "", nil) {
+							How to file
+						}
 					}
 				}
-			}
 				if v.Notify != "" {
-					@NotifyCard(v.PIN, "", v.Notify, v.NotifyTitle, "", "mt-4 lg:mt-0")
+					@NotifyCard(v.PIN, "", v.Notify, v.NotifyTitle, "", "mt-4 lg:mt-0", false)
 				}
 			</div>
 		}
@@ -328,7 +330,7 @@ templ FilePage(s Site, v File) {
 					<p class="mt-1 text-slate-700">{ v.Wait }</p>
 				}
 				if v.Notify {
-					@NotifyCard(v.PIN, "", "township-opens", "", "", "mt-3")
+					@NotifyCard(v.PIN, "", "township-opens", "", "", "mt-3", false)
 				}
 				if !v.Open {
 					<p class="mt-3">
