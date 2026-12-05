@@ -262,11 +262,11 @@ func Townships(s Site, x TownshipIndex) templ.Component {
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<p class=\"mt-1 mb-4 text-sm text-slate-600\">Not sure which township you're in? Search your address. Each result shows its township.</p>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<p class=\"mt-1 mb-4 text-sm text-slate-600\">Not sure which township you're in? Search your address to open its township's page.</p>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = searchForm("", false, "Your address or PIN").Render(ctx, templ_7745c5c3_Buffer)
+						templ_7745c5c3_Err = TownshipSearch("").Render(ctx, templ_7745c5c3_Buffer)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}

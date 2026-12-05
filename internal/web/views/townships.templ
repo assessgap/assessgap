@@ -38,8 +38,8 @@ templ Townships(s Site, x TownshipIndex) {
 					@Heading(2, CardHead, "find", "") {
 						Find your township
 					}
-					<p class="mt-1 mb-4 text-sm text-slate-600">Not sure which township you're in? Search your address. Each result shows its township.</p>
-					@searchForm("", false, "Your address or PIN")
+					<p class="mt-1 mb-4 text-sm text-slate-600">Not sure which township you're in? Search your address to open its township's page.</p>
+					@TownshipSearch("")
 				}
 				<nav aria-label="Townships by appeal status" class="flex flex-wrap gap-x-5 text-sm">
 					for _, g := range x.Groups {

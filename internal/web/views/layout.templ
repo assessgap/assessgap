@@ -31,73 +31,61 @@ templ Layout(s Site, title, desc string) {
 }
 
 templ SearchBox(q string, autofocus bool) {
-	@searchForm(q, autofocus, "Your home address or PIN")
+	@searchForm(q, autofocus, ForHome)
 }
 
-// searchForm is the address/PIN search; label names it for the page it's on.
-templ searchForm(q string, autofocus bool, label string) {
+// TownshipSearch is the search on the townships page: each result leads to
+// the home's township, not its check.
+templ TownshipSearch(q string) {
+	@searchForm(q, false, ForTownship)
+}
+
+// searchForm is the address/PIN search. f says where a result leads; a
+// township search carries it in a hidden field, so a plain submit (no
+// JavaScript) lands on the township too.
+templ searchForm(q string, autofocus bool, f SearchFor) {
 	<form action="/search" method="get" class="relative" role="search">
-		<label for="q" class="mb-2 block text-sm font-medium text-slate-700">{ label }</label>
+		<label for="q" class="mb-2 block text-sm font-medium text-slate-700">Your home address or PIN</label>
+		if f == ForTownship {
+			<input type="hidden" name={ SearchParam } value={ SearchTownship }/>
+		}
 		<div class="relative">
-			@SearchField(templ.Attributes{
-				"id":                "q",
-				"name":              "q",
-				"type":              "search",
-				"value":             q,
-				"autocomplete":      "off",
-				"autofocus":         autofocus,
-				"placeholder":       "e.g. 1234 W Main St",
-				"aria-describedby":  "q-help",
-				"aria-controls":     "results",
-				"hx-get":            "/search",
-				"hx-trigger":        "input changed delay:200ms, search",
-				"hx-target":         "#results",
-				"hx-sync":           "this:replace",
-			}) {
-				Check
+			@SearchField(searchFieldAttrs(q, autofocus, f)) {
+				if f == ForTownship {
+					Find
+				} else {
+					Check
+				}
 			}
 			// Suggestions open as a panel attached under the input, over the help
 			// text and whatever follows, like any search dropdown.
 			<div id="results" aria-live="polite" class="absolute inset-x-0 top-full z-20 mt-1.5"></div>
 		</div>
 		<p id="q-help" class="mt-2 text-sm text-slate-600">
-			Houses and townhomes in Cook County.
-			<strong class="font-medium text-slate-800">Condos and 2–6 flats aren't covered yet.</strong>
-			A 14-digit PIN from your tax bill works too.
+			if f == ForTownship {
+				A 14-digit PIN from your tax bill works too.
+			} else {
+				Houses and townhomes in Cook County.
+				<strong class="font-medium text-slate-800">Condos and 2–6 flats aren't covered yet.</strong>
+				A 14-digit PIN from your tax bill works too.
+			}
 		</p>
 	</form>
 }
 
-templ SearchResults(q string, ms []Match) {
+templ SearchResults(q string, ms []Match, f SearchFor) {
 	if len(ms) > 0 {
 		@Popover("") {
 			<p class="border-b border-stone-200 bg-stone-50 px-5 py-2 text-xs font-medium tracking-wide text-slate-600 uppercase">
-				if len(ms) == 1 {
-					1 matching home
-				} else {
-					{ fmt.Sprint(len(ms)) } matching homes
-				}
+				{ matchCount(len(ms), f) }
 			</p>
 			<ul class="max-h-[60vh] divide-y divide-stone-100 overflow-y-auto">
 				for _, m := range ms {
-					<li class="flex flex-col sm:flex-row sm:items-stretch">
-						<a href={ templ.SafeURL("/check/" + m.PIN) } class="group flex flex-1 items-center gap-3 px-5 py-3 hover:bg-stone-100">
-							<span class="min-w-0 flex-1">
-								<span class="block">
-									<span class="font-medium text-slate-900">{ m.Address }</span>
-									{ " " }
-									<span class="text-slate-600">{ m.City }</span>
-								</span>
-								<span class="block text-xs text-slate-500">{ m.Kind } · { m.PINFmt }</span>
-							</span>
-							<span aria-hidden="true" class="text-lg text-slate-400 group-hover:text-ink">›</span>
-						</a>
-						if m.TownshipURL != "" {
-							@ActionLink(m.TownshipURL, "→", "shrink-0 px-5 pb-2 text-sm hover:bg-stone-100 sm:pb-0", nil) {
-								{ m.Township } Township dates
-							}
-						}
-					</li>
+					if f == ForTownship {
+						@townshipMatch(m)
+					} else {
+						@homeMatch(m)
+					}
 				}
 			</ul>
 		}
@@ -108,18 +96,83 @@ templ SearchResults(q string, ms []Match) {
 	}
 }
 
-templ SearchPage(s Site, q string, ms []Match) {
+// matchCount heads the suggestions: homes to check, or addresses whose
+// township to show.
+func matchCount(n int, f SearchFor) string {
+	one, many := "home", "homes"
+	if f == ForTownship {
+		one, many = "address", "addresses"
+	}
+	if n == 1 {
+		return "1 matching " + one
+	}
+	return fmt.Sprint(n) + " matching " + many
+}
+
+// homeMatch is a result that opens the home's check, with its township's
+// page beside it.
+templ homeMatch(m Match) {
+	<li class="flex flex-col sm:flex-row sm:items-stretch">
+		<a href={ templ.SafeURL("/check/" + m.PIN) } class="group flex flex-1 items-center gap-3 px-5 py-3 hover:bg-stone-100">
+			<span class="min-w-0 flex-1">
+				@matchAddress(m)
+				<span class="block text-xs text-slate-500">{ m.Kind } · { m.PINFmt }</span>
+			</span>
+			<span aria-hidden="true" class="text-lg text-slate-400 group-hover:text-ink">›</span>
+		</a>
+		if m.TownshipURL != "" {
+			@ActionLink(m.TownshipURL, "→", "shrink-0 px-5 pb-2 text-sm hover:bg-stone-100 sm:pb-0", nil) {
+				{ m.Township } Township dates
+			}
+		}
+	</li>
+}
+
+// townshipMatch is a result on the townships page: the whole row opens the
+// home's township. A home outside the 38 townships has no page to open.
+templ townshipMatch(m Match) {
+	<li>
+		if m.TownshipURL != "" {
+			<a href={ templ.SafeURL(m.TownshipURL) } class={ listRowClass, "group items-center gap-3" }>
+				<span class="min-w-0 flex-1">
+					@matchAddress(m)
+					<span class="block text-sm font-medium text-ink">{ m.Township } Township</span>
+				</span>
+				<span aria-hidden="true" class="text-lg text-slate-400 group-hover:text-ink">›</span>
+			</a>
+		} else {
+			<div class="px-5 py-3">
+				@matchAddress(m)
+				<span class="block text-sm text-slate-600">We don't have this home's township.</span>
+			</div>
+		}
+	</li>
+}
+
+templ matchAddress(m Match) {
+	<span class="block">
+		<span class="font-medium text-slate-900">{ m.Address }</span>
+		{ " " }
+		<span class="text-slate-600">{ m.City }</span>
+	</span>
+}
+
+templ SearchPage(s Site, q string, ms []Match, f SearchFor) {
 	@Layout(s, "Search · AssessGap", "Find your Cook County home.") {
 		@Page() {
 			@Reading("") {
 				@PageHeader(nil, false) {
 					@Heading(1, Title, "", "") {
-						Find your home
+						if f == ForTownship {
+							Find your township
+						} else {
+							Find your home
+						}
 					}
 				}
-				@SearchBox(q, false)
+				@searchForm(q, false, f)
 				<div class="mt-16">
-					@SearchResults(q, ms)
+					@SearchResults(q, ms, f)
 				</div>
 			}
 		}

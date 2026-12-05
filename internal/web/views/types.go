@@ -43,6 +43,46 @@ func (s Site) WinRate() string { return fmt.Sprintf("%.0f%%", 100*s.ProSeWinRate
 
 func (s Site) Years() string { return fmt.Sprintf("%d–%d", s.FirstYear, s.LastYear) }
 
+// SearchFor is what the address search leads to: the home's check (the
+// default everywhere) or, on the townships page, the home's township.
+type SearchFor int
+
+const (
+	// ForHome sends a result to the home's guided check.
+	ForHome SearchFor = iota
+	// ForTownship sends a result to its township's page.
+	ForTownship
+)
+
+// SearchParam is the query parameter that carries ForTownship through /search,
+// with or without JavaScript ("find=township").
+const SearchParam, SearchTownship = "find", "township"
+
+// searchFieldAttrs are the search box's input attributes for the given mode.
+func searchFieldAttrs(q string, autofocus bool, f SearchFor) templ.Attributes {
+	a := templ.Attributes{
+		"id":               "q",
+		"name":             "q",
+		"type":             "search",
+		"value":            q,
+		"autocomplete":     "off",
+		"autofocus":        autofocus,
+		"placeholder":      "e.g. 1234 W Main St",
+		"aria-describedby": "q-help",
+		"aria-controls":    "results",
+		"hx-get":           "/search",
+		"hx-trigger":       "input changed delay:200ms, search",
+		"hx-target":        "#results",
+		"hx-sync":          "this:replace",
+	}
+	if f == ForTownship {
+		// htmx sends only the input's own value on a GET; take the form's
+		// hidden mode field along, as a plain submit does.
+		a["hx-include"] = "closest form"
+	}
+	return a
+}
+
 // Match is a search result.
 type Match struct {
 	PIN, PINFmt, Address, City, Kind string
