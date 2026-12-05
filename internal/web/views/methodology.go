@@ -110,3 +110,11 @@ type MethodFlagResult struct{ Flagged, FlaggedRate, OtherRate, Lift string }
 
 // MethodSource is a committed results file and what it holds.
 type MethodSource struct{ Path, What string }
+
+// stepTile draws a widened search step on stone, the first on white.
+func stepTile(widened bool) CardKind {
+	if widened {
+		return TileMuted
+	}
+	return Tile
+}

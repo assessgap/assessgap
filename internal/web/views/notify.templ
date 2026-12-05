@@ -4,9 +4,20 @@ package views
 // posted without JavaScript (htmx swaps in the bare result instead).
 templ NotifyPage(s Site, result templ.Component) {
 	@Layout(s, "Email updates · AssessGap", "") {
-		<section class="mx-auto max-w-lg px-5 py-24">
-			@result
-			<p class="mt-6"><a href="/" class="text-ink underline">Back to AssessGap</a> · <a href="/townships" class="text-ink underline">Appeal dates by township</a></p>
-		</section>
+		@Page() {
+			@Reading("") {
+				@PageHeader(nil, false)
+				@result
+				<p class="mt-6">
+					@TextLink("/", "", nil) {
+						Back to AssessGap
+					}
+					{ " · " }
+					@TextLink("/townships", "", nil) {
+						Appeal dates by township
+					}
+				</p>
+			}
+		}
 	}
 }

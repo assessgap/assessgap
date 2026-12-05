@@ -4,8 +4,8 @@ package views
 // a <details> menu, which opens and closes without JavaScript.
 templ siteHeader(path string) {
 	<header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
-		<div class="relative mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-5">
-			<a href="/" class="-ml-1 flex h-11 shrink-0 items-center gap-2 rounded-lg px-1">
+		<div class={ pageX, "relative flex h-14 items-center justify-between gap-3" }>
+			<a href="/" class={ brandLinkClass }>
 				@brandMark(false, "size-7")
 				@wordmark(false, "text-xl")
 			</a>
@@ -13,32 +13,26 @@ templ siteHeader(path string) {
 				for _, l := range navLinks {
 					{{ cur := navCurrent(l.Section, path) }}
 					if l.Section == "check" {
-						<a
-							href={ templ.SafeURL(l.Href) }
-							if cur != "" {
-								aria-current={ cur }
-							}
-							class="order-last ml-2 inline-flex h-10 items-center rounded-lg bg-ink px-4 font-medium text-white hover:bg-ink-soft"
-						>{ l.Label }</a>
+						@LinkButton(l.Href, Primary, Regular, "order-last ml-2", ariaCurrent(cur)) {
+							{ l.Label }
+						}
 					} else {
 						<a
 							href={ templ.SafeURL(l.Href) }
 							if cur != "" {
 								aria-current={ cur }
 							}
-							class={ "inline-flex h-10 items-center rounded-lg px-3 hover:bg-stone-100 hover:text-ink",
-								templ.KV("font-semibold text-ink underline decoration-ink decoration-2 underline-offset-8", cur != ""),
-								templ.KV("text-slate-600", cur == "") }
+							class={ navItemClass(cur != "") }
 						>{ l.Label }</a>
 					}
 				}
 			</nav>
 			<details class="group sm:hidden">
-				<summary class="flex h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-800 ring-1 ring-stone-300 [&::-webkit-details-marker]:hidden">
+				<summary class={ menuSummaryClass }>
 					Menu
 					<svg viewBox="0 0 20 20" class="size-4 transition-transform group-open:rotate-180" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
 				</summary>
-				<nav aria-label="Main" class="absolute inset-x-0 top-full border-b border-stone-200 bg-white shadow-lg">
+				<nav aria-label="Main" class={ menuPanelClass }>
 					<ul class="divide-y divide-stone-100 px-5 py-1">
 						for _, l := range navLinks {
 							{{ cur := navCurrent(l.Section, path) }}
@@ -48,9 +42,7 @@ templ siteHeader(path string) {
 									if cur != "" {
 										aria-current={ cur }
 									}
-									class={ "flex min-h-12 items-center justify-between text-base",
-										templ.KV("font-semibold text-ink underline decoration-2 underline-offset-4", cur != ""),
-										templ.KV("text-slate-800", cur == "") }
+									class={ menuItemClass(cur != "") }
 								>
 									{ l.Label }
 									<span aria-hidden="true" class="text-slate-500">→</span>
@@ -65,9 +57,9 @@ templ siteHeader(path string) {
 }
 
 templ siteFooter() {
-	<footer class="bg-ink text-stone-300">
-		<div class="mx-auto max-w-5xl px-5 pt-10 pb-8">
-			<a href="/" class="-ml-1 inline-flex h-11 items-center gap-2 rounded-lg px-1">
+	<footer class="surface-dark bg-ink text-stone-300">
+		<div class={ pageX, "pt-10 pb-8" }>
+			<a href="/" class={ brandLinkClass }>
 				@brandMark(true, "size-7")
 				@wordmark(true, "text-xl")
 			</a>
@@ -122,30 +114,7 @@ templ footerLink(href, label string) {
 			if len(href) > 8 && href[:8] == "https://" {
 				rel="noopener"
 			}
-			class="inline-flex min-h-11 items-center [overflow-wrap:anywhere] hover:text-white hover:underline sm:min-h-8"
+			class={ footerLinkClass }
 		>{ label }</a>
 	</li>
-}
-
-// breadcrumbs shows the path to the current page (the last crumb). With
-// structured, the same crumbs go out as BreadcrumbList data for search
-// engines; report pages leave it out because they aren't indexed.
-templ breadcrumbs(cs []Crumb, structured bool) {
-	if structured {
-		@templ.Raw(breadcrumbJSON(ctx, cs))
-	}
-	<nav aria-label="Breadcrumb" class="-ml-1 text-sm text-slate-600">
-		<ol class="flex flex-wrap items-center">
-			for i, c := range cs {
-				<li class="flex items-center">
-					if i == len(cs)-1 {
-						<span aria-current="page" class="inline-flex min-h-11 items-center px-1 text-slate-900 sm:min-h-8">{ c.Name }</span>
-					} else {
-						<a href={ templ.SafeURL(c.Path) } class="inline-flex min-h-11 items-center px-1 underline-offset-4 hover:text-slate-900 hover:underline sm:min-h-8">{ c.Name }</a>
-						<span aria-hidden="true" class="px-1 text-slate-500">›</span>
-					}
-				</li>
-			}
-		</ol>
-	</nav>
 }

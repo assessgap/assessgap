@@ -18,14 +18,8 @@ var allowedRaw = []struct{ file, literal, why string }{
 	// Not moved onto the components yet ("*" is anything in the file). The
 	// next layers of this change move each page and remove its line.
 	{"flow.templ", "*", "not moved yet"},
-	{"home.templ", "*", "not moved yet"},
-	{"layout.templ", "*", "not moved yet"},
-	{"methodology.templ", "*", "not moved yet"},
 	{"nav.templ", "*", "not moved yet"},
-	{"notify.templ", "*", "not moved yet"},
-	{"pages.templ", "*", "not moved yet"},
 	{"report.templ", "*", "not moved yet"},
-	{"townships.templ", "*", "not moved yet"},
 }
 
 // TestNoRawStyles keeps the site's look in one place: no template or view

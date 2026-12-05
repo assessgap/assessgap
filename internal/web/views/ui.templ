@@ -81,13 +81,16 @@ templ TextLink(href, class string, a templ.Attributes) {
 }
 
 // ActionLink is a link that stands on its own ("How to file →"): medium
-// weight, a 44 px target, and arrow ("→", "↗" or "") after the text.
+// weight, a 44 px target, and arrow ("→", "↗" or "") after the text. The
+// text and arrow share one span, so a wrapped label keeps its arrow.
 templ ActionLink(href, arrow, class string, a templ.Attributes) {
 	<a href={ templ.SafeURL(href) } { a... } class={ actionLinkClass, class }>
-		{ children... }
-		if arrow != "" {
-			{ " " }<span aria-hidden="true">{ arrow }</span>
-		}
+		<span>
+			{ children... }
+			if arrow != "" {
+				{ " " }<span aria-hidden="true">{ arrow }</span>
+			}
+		</span>
 	</a>
 }
 
@@ -95,10 +98,12 @@ templ ActionLink(href, arrow, class string, a templ.Attributes) {
 // card that is ink or stone depending on its state.
 templ ActionLinkInherit(href, arrow, class string, a templ.Attributes) {
 	<a href={ templ.SafeURL(href) } { a... } class={ actionLinkDarkClass, class }>
-		{ children... }
-		if arrow != "" {
-			{ " " }<span aria-hidden="true">{ arrow }</span>
-		}
+		<span>
+			{ children... }
+			if arrow != "" {
+				{ " " }<span aria-hidden="true">{ arrow }</span>
+			}
+		</span>
 	</a>
 }
 
