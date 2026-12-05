@@ -130,7 +130,8 @@ func TestFlowAnswers(t *testing.T) {
 	for _, td := range append(p.Todos, p.Also...) {
 		links = append(links, td.LinkURL)
 	}
-	want := []string{"/check/1/report.pdf?home=yes&rec=no&wrong=sqft&wrong=baths", "", "",
+	// The photo has no link; the statement links its guide (#81).
+	want := []string{"/check/1/report.pdf?home=yes&rec=no&wrong=sqft&wrong=baths", "", "/guides/written-statement",
 		bor.CorrectionRoutes[0].URL, "https://coe"}
 	if !slices.Equal(links, want) {
 		t.Errorf("checklist links = %q, want %q", links, want)

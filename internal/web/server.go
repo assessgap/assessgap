@@ -93,6 +93,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /townships", s.handleTownships)
 	mux.HandleFunc("GET /townships/{slug}", s.handleTownship)
 	mux.Handle("GET /townships/{$}", http.RedirectHandler("/townships", http.StatusMovedPermanently))
+	mux.HandleFunc("GET /guides", s.handleGuides)
+	mux.HandleFunc("GET /guides/{slug}", s.handleGuide)
+	mux.Handle("GET /guides/{$}", http.RedirectHandler("/guides", http.StatusMovedPermanently))
 
 	mux.HandleFunc("GET /{$}", s.page(func(r *http.Request) templ.Component { return views.Home(s.site) }))
 	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.method) }))

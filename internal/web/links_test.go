@@ -15,6 +15,7 @@ func TestExternalLinksNewTab(t *testing.T) {
 	link := regexp.MustCompile(`(?s)<a ([^>]*)>(.*?)</a>`)
 	href := regexp.MustCompile(`href="([^"]*)"`)
 	pages := []string{"/", "/townships", "/townships/worth", "/how-it-works", "/methodology", "/about", "/terms", "/privacy"}
+	pages = append(pages, guidePaths()...)
 	// Every screen of the guided check, for a home with the full path and
 	// every answer that adds a link, a home off it, and a condo.
 	for _, pin := range []string{"24294030030000", "13331020180000", "13331120411001"} {

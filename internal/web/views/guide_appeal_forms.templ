@@ -1,0 +1,144 @@
+package views
+
+import (
+	"fmt"
+	"github.com/assessgap/assessgap/internal/bor"
+)
+
+templ guideFormsBody() {
+	@ProseSection("complaint-form", "The Board of Review's Complaint Form") {
+		<p>
+			The Board's form is the Complaint Form. The 2026 version is titled "2026 Real Estate Assessed Valuation Complaint". The Board says appeals must be filed on it, and it's free to file.
+		</p>
+		<p>
+			You can mail or deliver the paper form, or file online on the Board's portal instead. The Board says a complaint number is proof that an appeal has been filed.
+		</p>
+		<ul>
+			<li>File one complaint for each property (Board Rule 9).</li>
+			<li>You or your attorney signs the complaint, and the signature says the facts are true (Rule 16).</li>
+			<li>You can represent yourself for a home titled in your own name. Anyone else needs an attorney before the Board (Rule 1).</li>
+		</ul>
+		@Fold(FoldTile, Text("Everything on the Board's forms page"), "", nil) {
+			<div class="mt-3 space-y-3">
+				<p>The Board's{ " " }@ext("https://www.cookcountyboardofreview.com/forms", "forms page")
+				{ " lists:" }</p>
+				<ul>
+					<li>Complaint Form</li>
+					<li>Attorney Authorization Form (2026 and 2027 sessions)</li>
+					<li>Substitution of Representation Form</li>
+					<li>General Affidavit</li>
+					<li>Vacancy / Occupancy Affidavit</li>
+					<li>Short Form Affidavit</li>
+					<li>Surviving Spouse Abatement</li>
+					<li>Board of Review Reason Codes</li>
+				</ul>
+				<p>There's no sample brief or letter on it. For what to write, see <a href="/guides/written-statement">the written statement</a>.</p>
+			</div>
+		}
+	}
+	@ProseSection("online", "Filing online") {
+		<p>You can file on the Board's{ " " }@ext(bor.PortalURL, "appeals portal")
+		{ ". " }Your township has to be open. Its dates are on <a href="/townships">appeal dates by township</a>.</p>
+		@GuideSteps() {
+			@GuideStep("1") {
+				<p>Find your 14-digit PIN. It's on your tax bill.</p>
+			}
+			@GuideStep("2") {
+				<p>On the portal, create an account, log in, or continue as a guest. Guests get the decision by mail only. With an account, it's emailed and mailed.</p>
+			}
+			@GuideStep("3") {
+				<p>Choose "Submit an Appeal", then the appeal type "{ bor.AppealType }". Enter the PIN. When it asks if you're a Board of Review attorney, the Board says the answer is usually "No".</p>
+			}
+			@GuideStep("4") {
+				<p>Enter your contact details, appellant type, hearing choice and purchase year. Adding comparable homes is optional.</p>
+			}
+			@GuideStep("5") {
+				<p>Review, initial, check the confirmation box and submit. Then upload your evidence.</p>
+			}
+		}
+		@Heading(3, Minor, "", "mt-4") {
+			What to have ready
+		}
+		<ul>
+			<li>The 14-digit PIN, plus any other PINs you want to add</li>
+			<li>The year you bought the home ("Older" is a choice)</li>
+			<li>Your phone number and email</li>
+			<li>Your appellant type: owner, beneficiary, executor and so on</li>
+			<li>Whether you want a hearing. You choose at filing. Hearings for people filing on their own are by phone, and you aren't penalized for skipping one.</li>
+		</ul>
+	}
+	@ProseSection("paper", "Filing on paper") {
+		<p>
+			You can also deliver or mail an original{ " " }@ext("https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-07/2026%20Complaint%20form.pdf", "Complaint Form")
+			{ ". " }The Board doesn't accept faxed complaints (Rule 5).
+		</p>
+		@Fold(FoldTile, Text("Where to get the form and where to send it"), "", nil) {
+			<div class="mt-3 space-y-3">
+				<ul>
+					<li>Get it: download it, pick one up at any Board of Review office, or call 312-603-5542 to have one mailed.</li>
+					<li>In person: Room 601, 118 N. Clark St., Chicago.</li>
+					<li>By mail: the USPS postmark counts as the filing date (Rule 8).</li>
+					<li>The Board's outreach seminars also take filings.</li>
+					<li>No complaint is accepted after your township's filing period closes (Rule 7).</li>
+				</ul>
+			</div>
+		}
+	}
+	@ProseSection("evidence", "What goes with the form") {
+		<p>
+			The form starts the appeal. Your evidence goes in after you submit, by the evidence deadline the Board posts with your township's dates, about 10 days after it closes. The Board doesn't accept late evidence, and a hearing doesn't extend the deadline.
+		</p>
+		<ul>
+			<li>A brief: your written statement. Rule 14(A) requires one, with a color photo of the front of the home taken within the last 12 months. See <a href="/guides/written-statement">the written statement</a>.</li>
+			<li>Comparable homes are optional. The Board's analysts prepare their own.</li>
+			<li>If you bought the home within 3 years of the lien date, Rule 18 requires you to disclose it, with the sales documents.</li>
+		</ul>
+		<p>
+			Our <a href="#check">check</a> compares your building's assessment per square foot with similar homes and can make a free evidence report, a PDF listing the similar homes assessed lower. More on gathering evidence: <a href="/guides/evidence">evidence for your appeal</a>.
+		</p>
+	}
+	@ProseSection("three-forms", "Assessor, Board of Review and PTAB filings") {
+		<ul>
+			<li>The Assessor's appeal window comes first. The Assessor has its own filing, open only during its window for your township. See <a href="/guides/board-of-review-vs-assessor">the Board of Review vs the Assessor</a>.</li>
+			<li>The Board of Review's Complaint Form comes next, once the Board opens your township. You can file it even if the Assessor already gave you a reduction, and the Board isn't bound by the Assessor's decision.</li>
+			<li>The Property Tax Appeal Board (PTAB) is a state board. You can appeal there within { fmt.Sprint(bor.PTABDays) } days of the Board's written decision. See <a href="/guides/after-you-file">after you file</a>.</li>
+		</ul>
+		@Fold(FoldTile, Text("The three side by side"), "", nil) {
+			<div class="mt-3 space-y-3">
+				<div class="overflow-x-auto">
+					<table class="w-full text-sm">
+						<thead>
+							<tr>
+								<th scope="col" class="px-2 py-2 text-left font-medium">Filing</th>
+								<th scope="col" class="px-2 py-2 text-left font-medium">When</th>
+								<th scope="col" class="px-2 py-2 text-left font-medium">How</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td class="px-2 py-2">Cook County Assessor appeal</td>
+								<td class="px-2 py-2">During the Assessor's window for your township</td>
+								<td class="px-2 py-2">The Assessor's own filing</td>
+							</tr>
+							<tr>
+								<td class="px-2 py-2">Board of Review Complaint Form</td>
+								<td class="px-2 py-2">While the Board has your township open</td>
+								<td class="px-2 py-2">Online, by mail or in person</td>
+							</tr>
+							<tr>
+								<td class="px-2 py-2">PTAB appeal</td>
+								<td class="px-2 py-2">Within { fmt.Sprint(bor.PTABDays) } days of the Board's written decision</td>
+								<td class="px-2 py-2">By mail or PTAB's eFiling portal, no fax or email</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p>
+					The Board says decisions come { bor.DecisionWeeks } weeks after the township closes. You can look one up on its{ " " }@ext(bor.DecisionsURL, "decision search")
+					{ ". " }PTAB's own rules are on its{ " " }@ext("https://ptab.illinois.gov/filing.html", "filing page")
+					{ "." }
+				</p>
+			</div>
+		}
+	}
+}

@@ -1,0 +1,94 @@
+package views
+
+import (
+	"fmt"
+	"github.com/assessgap/assessgap/internal/bor"
+)
+
+// guideAfterBody is the after-you-file guide: the timeline, the hearing,
+// checking status, the tax bill meanwhile and what follows a decision.
+templ guideAfterBody() {
+	@ProseSection("timeline", "From filing to your tax bill") {
+		@GuideSteps() {
+			@GuideStep("1") {
+				<p>Your township's filing window closes. Find the date on <a href="/townships">appeal dates by township</a>.</p>
+			}
+			@GuideStep("2") {
+				<p>The evidence deadline comes about 10 days later. Upload in the Board's
+					{ " " }
+					@ext(bor.PortalURL, "appeals portal")
+					. The Board doesn't accept late evidence. See <a href="/guides/evidence">the evidence guide</a>.</p>
+			}
+			@GuideStep("3") {
+				<p>A hearing by phone, only if you asked for one when you filed.</p>
+			}
+			@GuideStep("4") {
+				<p>The decision. The Board says it comes { bor.DecisionWeeks } weeks after the township's filing deadline. It's emailed and mailed if you filed with an account, and mailed only if you filed as a guest.</p>
+			}
+			@GuideStep("5") {
+				<p>Your bill. The Board says decisions show on the following year's tax bill.</p>
+			}
+		}
+		@Fold(FoldTile, Text("Recent decision dates"), "", nil) {
+			<div class="mt-3 space-y-3 text-sm text-slate-600">
+				<p>In the 2026 session, Group 1 closed September 1, 2026 and its decision date was October 26, 2026, about 8 weeks later. Groups 2 to 4 had no decision dates in the Board's list revised November 17, 2026.</p>
+				<p>In the 2025 session, decisions ran from February 3 to June 1, 2026.</p>
+				<p>
+					The Board lists each township's dates in its
+					{ " " }
+					@ext("https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-11/ResultsDates_26.pdf", "re-review and decision dates PDF")
+					.
+				</p>
+			</div>
+		}
+	}
+	@ProseSection("hearing", "The hearing is optional") {
+		<p>You choose whether to have a hearing when you file.</p>
+		<ul>
+			<li>You aren't penalized for skipping it. The Board's analysts use the same review whether or not you ask for a hearing.</li>
+			<li>Hearings for people filing on their own are by phone. The Board mails a notice with the date and time, and the Clerk's office contacts you with phone instructions.</li>
+			<li>A hearing doesn't extend the evidence deadline.</li>
+		</ul>
+		<p>Hearing questions go to Allen.manuel@cookcountyil.gov, the contact on the Board's hearings page.</p>
+	}
+	@ProseSection("status", "Checking your appeal's status") {
+		<p>
+			Use the Board's
+			{ " " }
+			@ext(bor.DecisionsURL, "decision search")
+			. You can search by complaint number, PIN, appellant, attorney or address. It shows this year's status and 5 years of past decisions.
+		</p>
+		<p>Your complaint number is your proof that the appeal was filed, so keep it.</p>
+	}
+	@ProseSection("paying", "Paying your bill while you wait") {
+		<p>The Board's FAQ answers "Should I wait to pay my taxes until I receive a decision from the Board of Review?" with "No."</p>
+		<ul>
+			<li>The first installment is, by law, 55% of the previous year's total bill.</li>
+			<li>The Board's FAQ says the second installment bill isn't issued until after your decision from the Board has been received.</li>
+		</ul>
+	}
+	@ProseSection("disagree", "If you disagree with the decision") {
+		<p>Two routes are covered here, each with a short deadline: re-review at the Board and the state Property Tax Appeal Board. Board Rule 27 says an "Administrative No Change" decision preserves your right to appeal to the Cook County Circuit Court or PTAB.</p>
+		@Heading(3, Minor, "", "mt-4") {
+			Re-review at the Board
+		}
+		<p>Ask in writing (online, by fax or in person) within { fmt.Sprint(bor.ReReviewDays) } days of the date on the decision letter. You have to state one of the grounds listed in Board Rule 26. New arguments aren't allowed.</p>
+		@Heading(3, Minor, "", "mt-4") {
+			The state Property Tax Appeal Board (PTAB)
+		}
+		<p>File within { fmt.Sprint(bor.PTABDays) } days of the Board's written decision, or of the written notice of the Board's final township multipliers. PTAB rejects late appeals. File by mail (the postmark counts) or through PTAB's eFiling portal. PTAB doesn't accept appeals by fax or email.</p>
+		<p>
+			PTAB's own instructions are at
+			{ " " }
+			@ext("https://ptab.illinois.gov/getStarted.html", "ptab.illinois.gov")
+			.
+		</p>
+		@Fold(FoldTile, Text("More on PTAB and other routes"), "", nil) {
+			<div class="mt-3 space-y-3">
+				<p>For Cook County, if you count your 30 days from the date the Board sent its decision to the Assessor, PTAB asks for a copy showing that transmittal date. The Board's decision dates PDF lists each township's transmittal date.</p>
+				<p>PTAB takes evidence that wasn't shown to the Board. If you check "Equity" on PTAB's form, it asks for assessment data on at least three properties in its grid, filled in completely.</p>
+				<p>The Board's FAQ also names the Cook County Circuit Court as a route after the Board. We haven't confirmed its steps or deadlines, so they aren't covered here.</p>
+			</div>
+		}
+	}
+}

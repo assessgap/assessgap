@@ -132,3 +132,42 @@ Checked **2026-11-30**, one fetch of each page below. These are the routes `bor.
 - The page lists tax years only for missing exemptions (2025, 2024, 2023 and 2022). **Not confirmed:** which past tax years a valuation Certificate of Error covers. The report states no years for it.
 - Forms on the page include the "Taxable Property Certificate of Error" (`prodassets.cookcountyassessoril.gov/s3fs-public/form_documents/CofE_general.pdf`), and it says "You can file online if you are submitting a Certificate of Error with an appeal filing for the current year."
 
+## 10. For the guide pages
+
+Checked **2026-12-05**, one fetch of each page below, for the guides (`/guides`). Quotes are verbatim.
+
+**Rule 14(A), the brief** (Rules)
+- "All parties shall submit a brief as part of their evidence. In the brief, it is highly recommended that the Taxpayer provide a Summary of the Characteristics/Description of the Subject; Assessment History including the current Tax Year; the Rationale of the Requested Relief and the Valuation Evidence relied upon for said request including any and all legal arguments and the caselaw and/or statutes relied upon. The brief shall include a color photo of the front of the subject property taken within the previous twelve months that accurately shows the condition of the property as of the lien date."
+- "Note: The color photo can either be included in the body of the brief or attached as an Exhibit."
+- Rule 14(B), the Historical Summary Form, is for "all income producing properties other than class 2 residential subjects". The class 2 exception is for that form only, not for the brief.
+- **No official sample brief or letter.** The forms page (https://www.cookcountyboardofreview.com/forms) lists: Complaint Form; Attorney Authorization Form (2026 and 2027 sessions); Substitution of Representation Form; General Affidavit; Vacancy / Occupancy Affidavit; Short Form Affidavit; Surviving Spouse Abatement; Board of Review Reason Codes. No brief template.
+
+**Residential Appeals** (https://www.cookcountyboardofreview.com/residential-appeals)
+- For "a single family home, small apartment building, or mixed-use property (commercial/residential) with less than 7 total units and less than 20,000 total square feet."
+- "deliver or mail an original Board of Review Complaint Form or you may file an appeal online". Forms "can be picked up at any B.O.R. office", downloaded, or mailed to you if you call 312-603-5542.
+
+**How to Present a Case Based on Lack of Uniformity** (https://www.cookcountyboardofreview.com/how-present-case-based-lack-uniformity)
+- "Residential property owners do not need an attorney to appeal their assessments and may represent themselves."
+- Similar properties: "Preferably on your own block; may also be a block or two away, must be within your neighborhood." "Similar to yours in size, type of construction, age, construction materials, and general condition. For example, if your property class is a 2-03 (small ranch house or bungalow), your comparables should be 2-03s."
+- "You should have 3 to 5 similar properties for evidence." This is the page's suggestion. The online filing flyer (HowTo) still calls comparables optional, so §5 stands.
+- Under each photo, "write the address, Permanent Index Numbers and assessed value of property shown. Show the land and improvement breakdown as well as the total. Remember to include all of the above for your property as well."
+- "Photos of the front of your property are required. Photos of comparable properties are very helpful". "If you need help finding comparables, our staff can assist you."
+- It cites "B.O.R. Rule #17" for photos and mentions an "Appeal Based on Lack of Uniformity" form, which is not on the forms page. The guides cite Rule 14(A) for the photo and don't name that form.
+
+**FAQ** (FAQ, fetched again 2026-12-05)
+- "What is the difference between the Board of Review and the Cook County Assessor's Office? The Board of Review is a separate, quasi-judicial agency independent of the Assessor. The Cook County Assessor sets the taxable value on all of the more than 1.8 million parcels of real estate located in Cook County. When each township reassessment is completed by the Assessor, property owners may appeal the assessment set by the Assessor at the Board."
+- "Can I file an appeal for a prior year? No. The Board's jurisdiction is limited by law to the current year."
+- "If a township has closed for appeal, property owners must wait until the next assessment year to file an appeal."
+- "Can I file an appeal even if I have received a reduction with the Assessor's office? Yes."
+- On paying: "Should I wait to pay my taxes until I receive a decision from the Board of Review? No." The first installment "is, by law, 55% of the previous year's total bill". "The second installment tax bill will not be issued until after your decision from the Board of Review has been received."
+- On refunds: "many factors other than your level of assessment including exemptions, local tax levies & tax rates, determine the amount of your tax bill."
+- "At the Board of Review filing is free and the staff will help you with any aspect of your appeal."
+- "Do I need a picture? Yes. They are required for the property being appealed (Rule 18) and are strongly encouraged for comparable properties. The date the picture was taken should be clearly marked on the reverse side." The FAQ cites Rule 18; the photo requirement is in Rule 14(A).
+- "Taxpayers who choose to supplement their complaint with evidence are encouraged to submit a signed statement setting forth the reasons why they believe their property is over- assessed."
+- Comparables: "You can find comparable properties through CookViewer, the County's GIS system" on cookcountypropertyinfo.com.
+
+**How to Present a Case** (Present, fetched again 2026-12-05)
+- "Appeals must be filed on the official Board of Review Complaint Form."
+- Recent Purchase: "If you purchased your home in the past 3 years in an arms length transaction for less than the Current Market Value of your property as per the Assessor, you can use your Closing Documents as Evidence to support a Reduction in the assessment of your home."
+- The grounds list is unchanged from §4 and §9. Its "Market" ground reads "If the market value of your property per the assessor is higher than similar recently sold homes ( within the last 3 years ), you may use this data as evidence". The guides call it "recent sales of similar homes": the site never writes "market value" (`internal/golden/compliance_test.go`).
+

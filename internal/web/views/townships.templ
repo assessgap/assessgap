@@ -283,6 +283,9 @@ templ fileSteps(t TownshipData) {
 					@fileStep("5", fmt.Sprintf("If you disagree with the decision, you have two options. You can ask the Board for a re-review within %d days of the date on the decision letter, on one of the grounds in Board Rule 26 (no new arguments). Or you can appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReviewDays, bor.PTABDays))
 				</ol>
 				<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+					@ActionLink("/guides/appeal-forms", "", "", nil) {
+						The form, and what to send with it
+					}
 					@ActionLink("/how-it-works", "", "", nil) {
 						How our comparison works
 					}

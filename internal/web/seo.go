@@ -17,7 +17,7 @@ var indexedPaths = func() []string {
 	for _, t := range bor.Townships {
 		ps = append(ps, townshipPath(t))
 	}
-	return ps
+	return append(ps, guidePaths()...)
 }()
 
 // share is the request's link-preview and canonical-URL data. Only indexed

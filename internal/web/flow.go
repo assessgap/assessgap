@@ -435,7 +435,8 @@ func (f flow) packet() views.Packet {
 			{Title: "A photo of the front of your home",
 				Text: "In color, taken in the last 12 months, with the date it was taken written under it. It goes in your statement."},
 			{Title: "A short written statement",
-				Text: "The Board calls this a brief and requires one, with the photo in it. It has no form for it and sets no length."},
+				Text:     "The Board calls this a brief and requires one, with the photo in it. It has no form for it and sets no length.",
+				LinkText: "What goes in it, with a template", LinkURL: "/guides/written-statement"},
 		}
 		// Round 2: a missed exemption in the same list read as a fourth
 		// appeal task. It's a separate filing with the Assessor.
