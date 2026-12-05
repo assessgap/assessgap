@@ -43,6 +43,7 @@ Generated and committed: `internal/web/views/*_templ.go` (`go tool templ generat
 - **No vague names.** No packages or files named `util`, `utils`, `helper(s)`, `common` or `misc`; `scripts/check.sh` rejects them. Name things for what they hold.
 - **Small packages** with one job, standard library first. No new dependency without a reason in the PR.
 - **Comments say why**, in a line or two; the code says what.
+- **Pages use the shared components** in `internal/web/views/ui.templ` (`Page`, `Heading`, `Card`, `Button`, `TextLink`, `Fold`, `StepActions`…), never their own widths, radii, shadows, focus rings, link underlines or bare `<button>`/`<details>`/`<h1>`; `TestNoRawStyles` enforces it. [CONTRIBUTING.md](CONTRIBUTING.md#components) says what each is for.
 - **Anything a homeowner reads** (pages, report sentences, PDF, CLI, emails) follows [docs/writing.md](docs/writing.md): fact first, said once, plain words. Run `scripts/copycheck.sh`.
 - Return errors (wrapped with `%w`, compared with `errors.Is`); no `panic` outside `main`, tests and init-time impossibilities. Write output to the `io.Writer` you were given, never `fmt.Print*` from `internal/`.
 - `gofmt`, idiomatic Go, table-driven tests where cases differ.
