@@ -143,3 +143,31 @@ func TestFlowAnswers(t *testing.T) {
 		t.Errorf("file screen's Back = %q", got)
 	}
 }
+
+// TestPacketNothingToTick: the packet screen has no tick boxes, which saved
+// and gated nothing and read as a task the site was waiting on, and always
+// offers the next screen. A home with an evidence report gets the PDF as a
+// download button. Every kind of path, with every answer that adds an item.
+func TestPacketNothingToTick(t *testing.T) {
+	ts := newTestServer(t)
+	for _, tc := range []struct{ pin, next string }{
+		{"24294030030000", "/check/24294030030000/file?"}, // above, a bill without the exemption
+		{"13331020180000", `href="/"`},                    // below
+		{"13331120411001", `href="/"`},                    // condo
+	} {
+		status, _, body := get(t, ts.URL+"/check/"+tc.pin+"/packet?rec=no&wrong=sqft&home=yes")
+		page := string(body)
+		if status != 200 {
+			t.Fatalf("%s: status %d", tc.pin, status)
+		}
+		if strings.Contains(page, `type="checkbox"`) {
+			t.Errorf("%s: the packet has a tick box", tc.pin)
+		}
+		if !strings.Contains(page, tc.next) {
+			t.Errorf("%s: the packet doesn't link onward to %s", tc.pin, tc.next)
+		}
+		if pdf := strings.Contains(page, `download data-download`); pdf != (tc.pin == "24294030030000") {
+			t.Errorf("%s: PDF download button = %v", tc.pin, pdf)
+		}
+	}
+}
