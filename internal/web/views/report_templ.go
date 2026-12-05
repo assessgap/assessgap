@@ -3126,7 +3126,7 @@ func onFile(r ReportData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = ActionLink(c.URL, "→", "text-sm", templ.Attributes{"rel": "noopener"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var172), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = ActionLink(c.URL, "↗", "text-sm", templ.Attributes{"target": "_blank", "rel": "noopener"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var172), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -3362,7 +3362,7 @@ func exemptions(x *Exemptions) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = ActionLink(x.CoEURL, "→", "", templ.Attributes{"rel": "noopener"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var184), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = ActionLink(x.CoEURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var184), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -3471,7 +3471,7 @@ func exemptions(x *Exemptions) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = ActionLink(x.ExemptionsURL, "→", "text-sm", templ.Attributes{"rel": "noopener"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var190), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = ActionLink(x.ExemptionsURL, "↗", "text-sm", templ.Attributes{"target": "_blank", "rel": "noopener"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var190), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

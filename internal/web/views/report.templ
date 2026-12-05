@@ -466,7 +466,7 @@ templ onFile(r ReportData) {
 					<li class={ readingWidth }>
 						<p class="font-medium text-slate-900">{ c.Name }</p>
 						<p class="mt-0.5 text-sm text-slate-700">{ c.Text }</p>
-						@ActionLink(c.URL, "→", "text-sm", templ.Attributes{"rel": "noopener"}) {
+						@ActionLink(c.URL, "↗", "text-sm", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 							{ c.LinkText }
 						}
 					</li>
@@ -518,7 +518,7 @@ templ exemptions(x *Exemptions) {
 		</ul>
 		if x.Missing > 0 {
 			<p class="mt-1">
-				@ActionLink(x.CoEURL, "→", "", templ.Attributes{"rel": "noopener"}) {
+				@ActionLink(x.CoEURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 					The Assessor's Certificate of Error page
 				}
 			</p>
@@ -532,7 +532,7 @@ templ exemptions(x *Exemptions) {
 				}
 			</ul>
 			<p class="mt-2">
-				@ActionLink(x.ExemptionsURL, "→", "text-sm", templ.Attributes{"rel": "noopener"}) {
+				@ActionLink(x.ExemptionsURL, "↗", "text-sm", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 					Each exemption's requirements (Assessor)
 				}
 			</p>

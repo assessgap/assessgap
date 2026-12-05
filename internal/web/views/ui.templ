@@ -87,7 +87,9 @@ templ ActionLink(href, arrow, class string, a templ.Attributes) {
 	<a href={ templ.SafeURL(href) } { a... } class={ actionLinkClass, class }>
 		<span>
 			{ children... }
-			if arrow != "" {
+			if arrow == "↗" {
+				@newTab()
+			} else if arrow != "" {
 				{ " " }<span aria-hidden="true">{ arrow }</span>
 			}
 		</span>
@@ -100,7 +102,9 @@ templ ActionLinkInherit(href, arrow, class string, a templ.Attributes) {
 	<a href={ templ.SafeURL(href) } { a... } class={ actionLinkDarkClass, class }>
 		<span>
 			{ children... }
-			if arrow != "" {
+			if arrow == "↗" {
+				@newTab()
+			} else if arrow != "" {
 				{ " " }<span aria-hidden="true">{ arrow }</span>
 			}
 		</span>
