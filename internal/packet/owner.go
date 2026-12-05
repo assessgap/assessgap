@@ -33,7 +33,7 @@ var RecordDetails = []RecordDetail{
 	{"sqft", "building square footage", func(h comps.Home) string { return format.Num(h.BldgSF) + " sq ft" }},
 	{"year", "year built", func(h comps.Home) string { return yearOr(h.YearBuilt) }},
 	{"beds", "number of bedrooms", func(h comps.Home) string { return fmt.Sprint(h.Beds) }},
-	{"baths", "number of bathrooms", func(h comps.Home) string { return format.Baths(h.Baths()) }},
+	{"baths", "number of bathrooms", func(h comps.Home) string { return fmt.Sprintf("%d full, %d half", h.FullBaths, h.HalfBaths) }},
 }
 
 // recordNote is page 1's sentence for a homeowner who says the record is

@@ -2,10 +2,18 @@
 // without JavaScript the PIN is plain text to select.
 (() => {
   if (!navigator.clipboard) return;
+  // One polite live region says "Copied" to screen readers; the button's own
+  // text change isn't announced.
+  const said = document.createElement("p");
+  said.className = "sr-only";
+  said.setAttribute("role", "status");
+  document.body.append(said);
   document.querySelectorAll("[data-copy]").forEach((b) => {
     b.hidden = false;
     b.addEventListener("click", () => {
       navigator.clipboard.writeText(b.dataset.copy).then(() => {
+        said.textContent = "";
+        setTimeout(() => { said.textContent = "Copied " + b.dataset.copy; }, 50);
         // The label may hold a screen-reader-only part; put it back as it was.
         const was = Array.from(b.childNodes);
         b.textContent = "Copied";
@@ -39,7 +47,7 @@
 // whole screen on a phone. The panel has its own URL in history, so the
 // browser's Back button closes it, and Forward opens it again. Without
 // JavaScript, or if the fetch fails, the link is an ordinary link to the
-// details page, which has its own "Back to your appeal".
+// details page, which has its own "Back to your steps".
 (() => {
   const dlg = document.getElementById("details-panel");
   if (!dlg || typeof dlg.showModal !== "function" || !window.fetch) return;
@@ -55,18 +63,31 @@
     if (!main) return false;
     // The panel has its own way back; the page's links back would leave the
     // screen and lose the reader's place.
-    main.querySelectorAll("[data-flow-back]").forEach((e) => e.remove());
+    main.querySelectorAll("[data-flow-back], nav[aria-label='Breadcrumb']").forEach((e) => e.remove());
+    // The panel's own h2 names it; the page's h1 would be a second h1 on
+    // the screen, so it becomes the panel's second-level heading.
+    main.querySelectorAll("h1").forEach((h) => {
+      const h2 = document.createElement("h2");
+      h2.className = h.className;
+      h2.replaceChildren(...h.childNodes);
+      h.replaceWith(h2);
+    });
     body.replaceChildren(...main.childNodes);
     if (window.htmx) window.htmx.process(body);
     loaded = href;
     return true;
   };
 
+  // A second click while the details load would add a second history entry,
+  // and Back would then leave the panel open on the details URL.
+  let opening = false;
   const open = async (href, push) => {
+    if (opening) return;
+    opening = true;
     let ok = false;
-    try { ok = await fill(href); } catch { ok = false; }
+    try { ok = await fill(href); } catch { ok = false; } finally { opening = false; }
     if (!ok) { location.href = href; return; }
-    if (push) history.pushState({ panel: href }, "", href);
+    if (push && !dlg.open) history.pushState({ panel: href }, "", href);
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
   };

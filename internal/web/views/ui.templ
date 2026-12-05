@@ -348,11 +348,9 @@ templ StepNav(h FlowHead) {
 								templ.KV("bg-ink text-white", i+1 <= h.Step), templ.KV("ring-4 ring-ink/15", i+1 == h.Step),
 								templ.KV("bg-white text-slate-500 ring-1 ring-stone-300", i+1 > h.Step) }
 							>
-								if i+1 < h.Step {
-									<span aria-hidden="true">✓</span>
-								} else {
-									{ fmt.Sprint(i + 1) }
-								}
+								// A number, not a tick: a screen that was only read isn't
+								// "done" (round 1). The words below say the number.
+								<span aria-hidden="true">{ fmt.Sprint(i + 1) }</span>
 							</span>
 							<span
 								class={ "whitespace-nowrap text-sm", templ.KV("font-semibold text-ink", i+1 == h.Step),
@@ -360,9 +358,6 @@ templ StepNav(h FlowHead) {
 							>
 								<span class="sr-only">
 									Step { fmt.Sprint(i + 1) } of { fmt.Sprint(len(h.Steps)) }:
-									if i+1 < h.Step {
-										done,
-									}
 								</span>
 								{ l }
 							</span>
@@ -373,6 +368,10 @@ templ StepNav(h FlowHead) {
 					}
 				</ol>
 			</nav>
+		} else if h.Optional != "" {
+			// A screen off the numbered path (File it or After you file, from
+			// "If you decide to appeal") says so in the bar's place and height.
+			<p class="mt-4 flex h-8 items-center text-sm font-medium text-slate-800">{ h.Optional }<span class="font-normal text-slate-600">: { h.Label }</span></p>
 		} else {
 			// A screen off the numbered path keeps the bar's height, so its
 			// title starts where every other screen's does.

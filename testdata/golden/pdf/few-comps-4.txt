@@ -22,7 +22,7 @@ $57,000 (building $51,219 + land $5,781)
 Value stage
 Mailed: the Assessor's initial value; not yet certified, and it may change
 Building
-2,172 sq ft, built 2014, 4 bedrooms, 3.5 baths
+2,172 sq ft, built 2014, 4 bedrooms, 3 full baths and 1 half bath
 Comparison with similar homes
 The property's building is assessed at $23.58 per square foot of building area (building AV $51,219 ÷ 2,172
 sq ft). The median of 4 similar homes in the same Assessor neighborhood is $22.05 per square foot, so the
@@ -183,7 +183,7 @@ How a homeowner files their own appeal, from the Board of Review's published ins
 advice. You file, sign and present your own appeal.
 1.
 Check when Jefferson Township opens. The Board hasn't posted its dates yet; each township is
-open about 30 days. You can pre-register on the Board's portal now. Dates:
+open at least 30 days. You can pre-register on the Board's portal now. Dates:
 https://www.cookcountyboardofreview.com/dates-and-deadlines
 2.
 Take a color photo of the front of your home. The Board's Rule 14 requires one, taken within the last

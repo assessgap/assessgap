@@ -39,16 +39,20 @@ func ScopeClasses() []string {
 }
 
 func unsupportedReason(class string) string {
+	// In the reader's words, matching the search box's help ("Condos and 2–6
+	// flats aren't covered yet"), without class codes (#62).
 	switch {
 	case class == "299":
-		return "Condominium units (class 299) are not supported yet."
+		return "We can't check condos yet."
 	case class == "211" || class == "212":
-		return "Multi-family buildings (class " + class + ") are not supported yet."
+		return "We can't check 2–6 flats yet."
 	case class == "":
-		return "No property class on record for this PIN."
+		return "The county has no property type on record for this PIN, so there's nothing to compare it with."
+	case class == "EX":
+		return "This property is tax-exempt, so there's nothing to compare."
 	case class[0] != '2':
-		return "Class " + class + " is not residential; only homes (classes 202–210, 234, 278, 295) are supported."
+		return "This isn't a home, so we can't compare it with homes. We check single-family homes and townhomes."
 	default:
-		return "Class " + class + " is not supported; only homes (classes 202–210, 234, 278, 295) are supported."
+		return "We check single-family homes and townhomes, not this kind of property."
 	}
 }

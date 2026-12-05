@@ -35,5 +35,5 @@ exemptions.years[3].year = 2025
 nbhd = "71280"
 pin = "13331120411001"
 township = "Jefferson"
-unsupported = "Condominium units (class 299) are not supported yet."
+unsupported = "We can't check condos yet."
 year = 2026

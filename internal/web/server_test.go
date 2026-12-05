@@ -278,7 +278,7 @@ func TestNotifySecondTownship(t *testing.T) {
 	}
 }
 
-// TestBackTo: the details page's "Back to your appeal" returns only to this
+// TestBackTo: the details page's "Back to your steps" returns only to this
 // home's own guided-check screens, never off the site or to another home.
 func TestBackTo(t *testing.T) {
 	const pin = "13331030130000"
