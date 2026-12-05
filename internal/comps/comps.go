@@ -97,7 +97,7 @@ func unsupported(s subjectRow, year int) string {
 	case !s.HasChars:
 		return "No building characteristics on record for this PIN."
 	case s.NumCards > 1:
-		return "This parcel has more than one building on record; multi-building parcels aren't supported yet."
+		return "This property has more than one building on record. We can't check those yet."
 	case s.BldgSF <= 0:
 		return "No building square footage on record for this PIN. Please verify your home's details with the Assessor."
 	case s.AV <= 0:

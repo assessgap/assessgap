@@ -34,5 +34,5 @@ exemptions.years[3].year = 2025
 nbhd = "71280"
 pin = "13331060090000"
 township = "Jefferson"
-unsupported = "This parcel has more than one building on record; multi-building parcels aren't supported yet."
+unsupported = "This property has more than one building on record. We can't check those yet."
 year = 2026

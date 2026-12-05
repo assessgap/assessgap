@@ -157,6 +157,11 @@ func (f flow) head(screen, back string) views.FlowHead {
 	ss := f.screens()
 	if i := slices.Index(ss, screen); i >= 0 {
 		h.Step, h.Total = i+1, len(ss)
+	} else if screen == screenFile || screen == screenAfter {
+		// Off the numbered path, reached from "If you decide to appeal": say
+		// so in place of a step count, rather than nothing after "Step 3 of
+		// 3" (#56).
+		h.Optional = "If you decide to appeal"
 	}
 	for _, sc := range ss {
 		l := screenLabels[sc]
@@ -197,19 +202,15 @@ func (f flow) stand() views.Stand {
 	r := f.r
 	v := views.Stand{FlowHead: f.head(screenStand, "/")}
 	v.Next = f.next(screenStand)
-	v.NextText = "See what you can check"
+	v.NextText = "Next: a few quick checks"
 	switch f.path {
 	case pathUnsupported:
-		v.Pre = "We can't check this property yet"
-		v.Detail = r.Unsupported
+		v.Pre = r.Unsupported
 		if r.Class == "299" {
-			v.Pre = "We can't compare condos yet"
-			v.Detail += " Condo support is next on our list."
+			v.Detail = "Condo support is next on our list."
 		}
 		v.NextText = "See what you can still do"
 		return v
-	case pathAbove:
-		v.NextText = "Build my appeal"
 	}
 	st := r.Stats
 	if st.TooFewToCompare() {
@@ -261,8 +262,8 @@ func (f flow) checks() views.Checks {
 	v := views.Checks{FlowHead: f.head(screenChecks, f.back(screenChecks)), Action: "/check/" + f.r.PIN + "/" + screenPacket}
 	if f.path != pathUnsupported {
 		h := *f.r.Subject
-		v.Record = fmt.Sprintf("We have your home as %s sq ft, built in %s, with %s and %s.", format.Num(h.BldgSF),
-			yearText(h.YearBuilt), plural(h.Beds, "bedroom", "bedrooms"), bathsText(h.Baths()))
+		v.Record = fmt.Sprintf("We have your home as %s sq ft, built in %s, with %s.", format.Num(h.BldgSF),
+			yearText(h.YearBuilt), format.List(append([]string{plural(h.Beds, "bedroom", "bedrooms")}, bathsText(h)...), "and"))
 		v.RecordYes, v.RecordNo = f.a.rec == "yes", f.a.rec == "no"
 		for _, d := range packet.RecordDetails {
 			v.Details = append(v.Details, views.CheckDetail{Key: d.Key, Name: detailNames[d.Key], Value: d.Value(h),
@@ -271,6 +272,9 @@ func (f flow) checks() views.Checks {
 		for _, fl := range f.r.Flags {
 			if n, ok := flaggedNames[fl.Field]; ok {
 				v.Flagged = "The " + n + " on record stands out from similar homes, so it's worth a second look."
+				if fl.Field == "fbath" && h.FullBaths == 0 {
+					v.Flagged = "The record shows no full bathroom, which stands out from similar homes, so it's worth a second look."
+				}
 				break
 			}
 		}
@@ -325,11 +329,17 @@ func yearText(y int) string {
 	return fmt.Sprint(y)
 }
 
-func bathsText(b float64) string {
-	if b == 1 {
-		return "1 bathroom"
+// bathsText is the bathrooms as a homeowner counts them: "2 full bathrooms",
+// "1 half bathroom", not "2.5 bathrooms" (#60).
+func bathsText(h comps.Home) []string {
+	full := "no full bathroom"
+	if h.FullBaths > 0 {
+		full = plural(h.FullBaths, "full bathroom", "full bathrooms")
 	}
-	return format.Baths(b) + " bathrooms"
+	if h.HalfBaths > 0 {
+		return []string{full, plural(h.HalfBaths, "half bathroom", "half bathrooms")}
+	}
+	return []string{full}
 }
 
 // fixes are the checklist items the answers call for: the published route
@@ -348,7 +358,7 @@ func (f flow) fixes() []views.Todo {
 		if len(named) > 0 {
 			what = format.List(named, "and")
 		}
-		if len(named) == 1 {
+		if len(named) == 1 && !strings.HasSuffix(named[0], "s") {
 			verb = "doesn't match"
 		}
 		out = append(out, views.Todo{Title: "Ask the Assessor to fix the " + what + " on record",
@@ -358,11 +368,23 @@ func (f flow) fixes() []views.Todo {
 	}
 	if f.a.home == "yes" && len(f.missing) > 0 {
 		out = append(out, views.Todo{Title: "Ask for the missing exemption",
-			Text: fmt.Sprintf("The Assessor's Certificate of Error covers a missing homeowner exemption on your %s %s. "+
-				"Applications can be denied.", format.List(f.missing, "and"), billsWord(len(f.missing))),
+			Text:  f.exemptText(),
 			Notes: f.taxNotes(), LinkText: "The Assessor's Certificate of Error page", LinkURL: f.r.Exemptions.URL, External: true})
 	}
 	return out
+}
+
+// exemptText is the Certificate of Error item. One answer covers every year
+// without the exemption, so it says the route is for the years they lived
+// here, not all of them (round 1: a "yes" read as a claim for every year).
+func (f flow) exemptText() string {
+	if len(f.missing) == 1 {
+		return fmt.Sprintf("The Assessor's Certificate of Error covers a missing homeowner exemption on your %s tax bill. "+
+			"Applications can be denied.", f.missing[0])
+	}
+	return fmt.Sprintf("The Assessor's Certificate of Error covers a missing homeowner exemption on the bill for each year "+
+		"you lived here as your main home on January 1. Your %s tax bills show none. Applications can be denied.",
+		format.List(f.missing, "and"))
 }
 
 // taxNotes are the engine's sentences on what the usual exemption came to in
@@ -377,17 +399,14 @@ func (f flow) taxNotes() []string {
 	return out
 }
 
-func billsWord(n int) string {
-	if n == 1 {
-		return "tax bill"
-	}
-	return "tax bills"
-}
-
 func (f flow) packet() views.Packet {
 	r := f.r
 	v := views.Packet{FlowHead: f.head(screenPacket, f.back(screenPacket)), Next: f.next(screenPacket)}
 	fixes := f.fixes()
+	if slices.Contains(f.a.wrong, "sqft") && f.path != pathUnsupported {
+		v.Note = fmt.Sprintf("Step 1 compared your home using the size on record, %s sq ft. "+
+			"With a different size, that comparison would change.", format.Num(r.Subject.BldgSF))
+	}
 	if f.path == pathAbove {
 		v.Above = true
 		// A list of what goes with the appeal, not a checklist: the site can't
@@ -484,7 +503,8 @@ func (f flow) file() views.File {
 		v.Notify = true
 	default:
 		v.StepsLead = "When it opens, on the Board's portal"
-		v.Wait = "The Board opens each township for at least 30 days once the Assessor finishes it. You can pre-register on its portal now."
+		v.Wait = "The Board opens each township for at least 30 days once the Assessor finishes it. You can pre-register on its " +
+			"portal now with your name, the address and the PIN, and file the appeal once it opens."
 		v.PortalText = "Pre-register on the Board's portal"
 		v.Notify = st.Township != ""
 	}
@@ -495,11 +515,11 @@ func (f flow) file() views.File {
 	upload := "Upload your evidence " + evidence + ": a short written statement (the Board calls it a brief) with a color " +
 		"photo of the front of your home from the last 12 months. The Board doesn't accept late evidence."
 	if v.HasEvidence {
-		comparables = "The Board's analysts pull their own either way. If you enter some, these are the homes in your PDF:"
+		comparables = "The Board's analysts pull their own either way. If you enter some, these are the homes in your evidence report:"
 		for _, c := range f.r.Evidence {
 			pins = append(pins, format.PIN(c.PIN))
 		}
-		upload = "Upload your statement with the photo " + evidence + ", and the PDF if you want to use it. " +
+		upload = "Upload your statement with the photo " + evidence + ", and the evidence report if you want to use it. " +
 			"The Board doesn't accept late evidence."
 	}
 	// The Board's "How to File an Appeal Online", in order (bor-filing-facts §2, §5, §7).
@@ -520,7 +540,7 @@ func (f flow) file() views.File {
 func (f flow) after() views.After {
 	v := views.After{FlowHead: f.head(screenAfter, f.back(screenAfter))}
 	when := "after your township closes"
-	if f.st.Group != nil {
+	if f.st.Group != nil && (f.st.State == bor.Open || f.st.State == bor.Upcoming) {
 		when = fmt.Sprintf("after %s Township closes on %s", f.st.Township, format.LongDate(f.st.Group.Close))
 	}
 	v.Lines = []views.Todo{
@@ -528,8 +548,9 @@ func (f flow) after() views.After {
 			bor.DecisionWeeks, when),
 			LinkText: "Check the status", LinkURL: bor.DecisionsURL, External: true},
 		{Text: "A change shows up on the following year's tax bill."},
-		{Text: fmt.Sprintf("If you disagree, you can ask for a re-review within %d days of the decision letter, "+
-			"or appeal to the state Property Tax Appeal Board within %d days.", bor.ReReviewDays, bor.PTABDays)},
+		{Text: fmt.Sprintf("If you disagree, you have only %d days from the date on the decision letter to ask the Board "+
+			"for a re-review, in writing: online, by fax or in person. Or you can appeal to the state Property Tax Appeal "+
+			"Board within %d days.", bor.ReReviewDays, bor.PTABDays)},
 	}
 	return v
 }

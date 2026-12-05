@@ -20,12 +20,15 @@ type FlowHead struct {
 	Back    string   // the previous screen, with the answers
 	Details string   // the full report
 	Steps   []string // every numbered screen's name, in order, for the desktop step bar
+	// Optional replaces the step count on a screen off the numbered path
+	// that the homeowner chose to open ("If you decide to appeal").
+	Optional string
 }
 
-// Progress is "Step 2 of 5", or "" off the numbered path.
+// Progress is "Step 2 of 5", the Optional line off the numbered path, or "".
 func (h FlowHead) Progress() string {
 	if h.Step == 0 {
-		return ""
+		return h.Optional
 	}
 	return fmt.Sprintf("Step %d of %d", h.Step, h.Total)
 }

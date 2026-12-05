@@ -15,10 +15,12 @@ templ Report(s Site, r ReportData) {
 			<header>
 				if r.FromFlow {
 					<p data-flow-back class="-mt-1 mb-2 text-sm">
-						<a href={ templ.SafeURL(r.BackTo) } class="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 font-medium text-ink underline-offset-4 hover:underline"><span aria-hidden="true">‹</span> Back to your appeal</a>
+						<a href={ templ.SafeURL(r.BackTo) } class="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 font-medium text-ink underline-offset-4 hover:underline"><span aria-hidden="true">‹</span> Back to your steps</a>
 					</p>
 				}
-				@breadcrumbs([]Crumb{{Name: "Home", Path: "/"}, {Name: reportName(r), Path: "/check/" + r.PIN}, {Name: "All the details", Path: "/check/" + r.PIN + "/details"}}, false)
+				<div data-flow-back>
+					@breadcrumbs([]Crumb{{Name: "Home", Path: "/"}, {Name: reportName(r), Path: r.BackTo}, {Name: "All the details", Path: "/check/" + r.PIN + "/details"}}, false)
+				</div>
 				<h1 class="mt-2 font-display text-2xl font-bold tracking-tight text-ink text-balance sm:text-4xl">{ r.Address }</h1>
 				<p class="mt-1 text-sm text-slate-600 sm:text-base">{ r.Location } · PIN { r.PINFmt } · Tax year { fmt.Sprint(r.Year) }</p>
 			</header>

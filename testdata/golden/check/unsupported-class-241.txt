@@ -46,5 +46,5 @@ exemptions.years[3].year = 2025
 nbhd = "71280"
 pin = "13331050070000"
 township = "Jefferson"
-unsupported = "Class 241 is not supported; only homes (classes 202–210, 234, 278, 295) are supported."
+unsupported = "We check single-family homes and townhomes, not this kind of property."
 year = 2026
