@@ -363,7 +363,7 @@ func (f flow) fixes() []views.Todo {
 		}
 		out = append(out, views.Todo{Title: "Ask the Assessor to fix the " + what + " on record",
 			Text:     "You told us the " + what + " on record " + verb + " your home. " + c.Text,
-			Notes:    []string{b.Text},
+			Notes:    sizeOnly(f.a.wrong, b.Text),
 			LinkText: c.LinkText, LinkURL: c.URL, External: true})
 	}
 	if f.a.home == "yes" && len(f.missing) > 0 {
@@ -372,6 +372,15 @@ func (f flow) fixes() []views.Todo {
 			Notes: f.taxNotes(), LinkText: "The Assessor's Certificate of Error page", LinkURL: f.r.Exemptions.URL, External: true})
 	}
 	return out
+}
+
+// sizeOnly keeps the Board's route, whose evidence is for square footage,
+// for an answer that names the size or names nothing.
+func sizeOnly(wrong []string, text string) []string {
+	if len(wrong) == 0 || slices.Contains(wrong, "sqft") {
+		return []string{text}
+	}
+	return nil
 }
 
 // exemptText is the Certificate of Error item. One answer covers every year
@@ -404,8 +413,9 @@ func (f flow) packet() views.Packet {
 	v := views.Packet{FlowHead: f.head(screenPacket, f.back(screenPacket)), Next: f.next(screenPacket)}
 	fixes := f.fixes()
 	if slices.Contains(f.a.wrong, "sqft") && f.path != pathUnsupported {
-		v.Note = fmt.Sprintf("Step 1 compared your home using the size on record, %s sq ft. "+
-			"With a different size, that comparison would change.", format.Num(r.Subject.BldgSF))
+		v.Note = fmt.Sprintf("Step 1 compared your home using the size on record, %s sq ft. The comparison is per "+
+			"square foot, so a smaller size would put your home higher and a larger one lower, and the similar homes "+
+			"could change too.", format.Num(r.Subject.BldgSF))
 	}
 	if f.path == pathAbove {
 		v.Above = true
@@ -413,8 +423,8 @@ func (f flow) packet() views.Packet {
 		// know a photo was taken, and ticks that save and gate nothing read as
 		// a task the site is waiting on (2026-12-04 flow-ux round 1). The PDF
 		// is the one item the site can hand over, so it's the one action.
-		v.Intro = "Your appeal needs these three things. You can file first and upload the photo and statement later" +
-			f.evidenceBy() + "."
+		v.Intro = "The Board requires a photo and a short statement. Your evidence report is ready to add to them. " +
+			f.whenToUpload()
 		pdf := views.Todo{Title: "Your evidence report",
 			Text:     fmt.Sprintf("A PDF listing the %s assessed lower, with the Board's filing steps.", closest(len(r.Evidence))),
 			LinkText: "Download the PDF", LinkURL: "/check/" + r.PIN + "/report.pdf" + f.a.query(), Download: true}
@@ -423,9 +433,9 @@ func (f flow) packet() views.Packet {
 		}
 		v.Todos = []views.Todo{pdf,
 			{Title: "A photo of the front of your home",
-				Text: "In color, taken in the last 12 months. The Board requires one, with the date it was taken under it."},
-			{Title: "A short written statement, with the photo in it",
-				Text: "The Board calls this a brief and requires one. It has no form for it and sets no length."},
+				Text: "In color, taken in the last 12 months, with the date it was taken written under it. It goes in your statement."},
+			{Title: "A short written statement",
+				Text: "The Board calls this a brief and requires one, with the photo in it. It has no form for it and sets no length."},
 		}
 		// Round 2: a missed exemption in the same list read as a fourth
 		// appeal task. It's a separate filing with the Assessor.
@@ -433,6 +443,7 @@ func (f flow) packet() views.Packet {
 		v.NextText = "Next: how to file"
 		return v
 	}
+	v.Intro = f.recap()
 	v.Todos = fixes
 	if len(fixes) == 0 {
 		switch {
@@ -458,13 +469,26 @@ func (f flow) packet() views.Packet {
 	return v
 }
 
-// evidenceBy is ", by January 9, 2027" when the township's evidence date is
-// posted, and "" otherwise.
-func (f flow) evidenceBy() string {
-	if (f.st.State == bor.Open || f.st.State == bor.Upcoming) && f.st.Group != nil {
-		return ", by " + format.LongDate(f.st.Group.EvidenceDue)
+// whenToUpload is when the photo and statement go in, by the township's
+// window: after filing while it's open, otherwise the window itself.
+func (f flow) whenToUpload() string {
+	switch {
+	case f.st.State == bor.Open && f.st.Group != nil:
+		return "You can file now and upload them later, by " + format.LongDate(f.st.Group.EvidenceDue) + "."
+	case f.st.State == bor.Upcoming && f.st.Group != nil:
+		return "You can file once the township opens on " + format.LongDate(f.st.Group.Open) +
+			" and upload them by " + format.LongDate(f.st.Group.EvidenceDue) + "."
 	}
-	return ""
+	if w := windowSentence(f.st); w != "" {
+		return w
+	}
+	return "You can file first and upload them later."
+}
+
+// recap is step 1's sentence, repeated where a short path ends.
+func (f flow) recap() string {
+	s := f.stand()
+	return strings.TrimSpace(s.Pre + s.Gap + s.Post)
 }
 
 // closest is the evidence report's list: the evidence comps are the most
@@ -539,6 +563,16 @@ func (f flow) file() views.File {
 
 func (f flow) after() views.After {
 	v := views.After{FlowHead: f.head(screenAfter, f.back(screenAfter))}
+	var remind []views.Todo
+	if (f.st.State == bor.Open || f.st.State == bor.Upcoming) && f.st.Group != nil {
+		remind = append(remind, views.Todo{Text: "Upload your statement and photo by " +
+			format.LongDate(f.st.Group.EvidenceDue) + " if you haven't yet. The Board doesn't accept late evidence."})
+	}
+	if f.a.home == "yes" && len(f.missing) > 0 {
+		remind = append(remind, views.Todo{Text: "Separately from the appeal, the missing homeowner exemption is a " +
+			"Certificate of Error with the Assessor.", LinkText: "The Assessor's Certificate of Error page",
+			LinkURL: f.r.Exemptions.URL, External: true})
+	}
 	when := "after your township closes"
 	if f.st.Group != nil && (f.st.State == bor.Open || f.st.State == bor.Upcoming) {
 		when = fmt.Sprintf("after %s Township closes on %s", f.st.Township, format.LongDate(f.st.Group.Close))
@@ -552,6 +586,7 @@ func (f flow) after() views.After {
 			"for a re-review, in writing: online, by fax or in person. Or you can appeal to the state Property Tax Appeal "+
 			"Board within %d days.", bor.ReReviewDays, bor.PTABDays)},
 	}
+	v.Lines = append(v.Lines, remind...)
 	return v
 }
 
