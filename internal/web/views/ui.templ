@@ -369,6 +369,10 @@ templ StepNav(h FlowHead) {
 					}
 				</ol>
 			</nav>
+		} else {
+			// A screen off the numbered path keeps the bar's height, so its
+			// title starts where every other screen's does.
+			<div class="mt-4 h-8" aria-hidden="true"></div>
 		}
 	</div>
 }

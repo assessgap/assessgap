@@ -17,7 +17,10 @@ import (
 var allowedRaw = []struct{ file, literal, why string }{
 	// Not moved onto the components yet ("*" is anything in the file). The
 	// next layers of this change move each page and remove its line.
-	{"flow.templ", "*", "not moved yet"},
+	// The chart's legend draws the chart's own marks (the home's ringed dot,
+	// the hollow dots), so it matches the SVG rather than a component.
+	{"flow.templ", "size-3 rounded-full bg-ink ring-2 ring-white outline-2 outline-ink", "chart legend: your home"},
+	{"flow.templ", "size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset", "chart legend: similar homes"},
 	{"nav.templ", "*", "not moved yet"},
 	{"report.templ", "*", "not moved yet"},
 }
