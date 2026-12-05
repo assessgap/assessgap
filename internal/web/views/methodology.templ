@@ -84,7 +84,10 @@ templ MethodologyPage(s Site, m Methodology) {
 				A home with fewer than { strconv.Itoa(m.MinComparable) } similar homes isn't compared at all: the report says there are too few.
 				Parcels with more than one building, without a building size, or without a building and land split are left out, both as
 				your home and as similar homes. The code is <code>internal/comps/select.go</code>; the full rules are in
-				<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/methodology.md") }>docs/methodology.md</a>.
+				<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/methodology.md") } target="_blank" rel="noopener">
+					docs/methodology.md
+					@newTab()
+				</a>.
 			</p>
 		</details>
 		<p>
@@ -254,13 +257,20 @@ templ MethodologyPage(s Site, m Methodology) {
 		</ul>
 		<h2 id="reproduce">Check it yourself</h2>
 		<p>
-			AssessGap is <a href={ templ.SafeURL(m.Repo) } rel="noopener">free and open source</a>. Every figure on this page is read
+			AssessGap is
+			<a href={ templ.SafeURL(m.Repo) } target="_blank" rel="noopener">
+				free and open source
+				@newTab()
+			</a>. Every figure on this page is read
 			from these results files in the repository, and a test fails if the page and the files disagree:
 		</p>
 		<ul>
 			for _, src := range m.Sources {
 				<li class="[overflow-wrap:anywhere]">
-					<a href={ templ.SafeURL(m.Repo + "/blob/main/" + src.Path) } rel="noopener"><code>{ src.Path }</code></a>: { src.What }
+					<a href={ templ.SafeURL(m.Repo + "/blob/main/" + src.Path) } target="_blank" rel="noopener">
+						<code>{ src.Path }</code>
+						@newTab()
+					</a>: { src.What }
 				</li>
 			}
 		</ul>
@@ -283,9 +293,18 @@ templ MethodologyPage(s Site, m Methodology) {
 		<p>
 			The county keeps updating its records, so a fresh download can differ slightly from the committed results. How the rules were
 			chosen, every rule we tried and the ones that didn't work are in
-			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-26-tune.md") } rel="noopener">the tuning log</a>,
-			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-12-02-tune2.md") } rel="noopener">the retest on each year's records</a> and
-			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-30-onfile.md") } rel="noopener">the please-verify log</a>.
+			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-26-tune.md") } target="_blank" rel="noopener">
+				the tuning log
+				@newTab()
+			</a>,
+			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-12-02-tune2.md") } target="_blank" rel="noopener">
+				the retest on each year's records
+				@newTab()
+			</a> and
+			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-30-onfile.md") } target="_blank" rel="noopener">
+				the please-verify log
+				@newTab()
+			</a>.
 		</p>
 		<p class="flex flex-wrap gap-x-6 pt-4">
 			<a href="/#check" class="inline-flex min-h-11 items-center font-medium">Check your home →</a>

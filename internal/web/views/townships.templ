@@ -18,7 +18,10 @@ templ Townships(s Site, x TownshipIndex) {
 				</p>
 				<p class="mt-2 text-sm text-slate-600">
 					From the Board's { fmt.Sprint(bor.SessionYear) } schedule, checked { x.ScheduleAsOf }.
-					<a href={ templ.SafeURL(bor.DatesURL) } rel="noopener" class="text-ink underline underline-offset-4">The Board's dates and deadlines →</a>
+					<a href={ templ.SafeURL(bor.DatesURL) } target="_blank" rel="noopener" class="text-ink underline underline-offset-4">
+						The Board's dates and deadlines
+						@newTab()
+					</a>
 				</p>
 			</header>
 			<section aria-labelledby="az" class="rounded-2xl bg-white p-5 ring-1 ring-stone-200">
@@ -145,11 +148,26 @@ templ townshipWindow(t TownshipData) {
 		<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
 			switch w.State {
 				case "open":
-					<a href={ templ.SafeURL(bor.PortalURL) } rel="noopener" class="inline-flex min-h-11 items-center underline underline-offset-4">File on the Board's portal →</a>
+					<a href={ templ.SafeURL(bor.PortalURL) } target="_blank" rel="noopener" class="inline-flex min-h-11 items-center underline underline-offset-4">
+						<span>
+							File on the Board's portal
+							@newTab()
+						</span>
+					</a>
 				case "upcoming", "unscheduled":
-					<a href={ templ.SafeURL(bor.PortalURL) } rel="noopener" class="inline-flex min-h-11 items-center underline underline-offset-4">Pre-register with the Board →</a>
+					<a href={ templ.SafeURL(bor.PortalURL) } target="_blank" rel="noopener" class="inline-flex min-h-11 items-center underline underline-offset-4">
+						<span>
+							Pre-register with the Board
+							@newTab()
+						</span>
+					</a>
 			}
-			<a href={ templ.SafeURL(bor.DatesURL) } rel="noopener" class="inline-flex min-h-11 items-center underline underline-offset-4">The Board's dates and deadlines →</a>
+			<a href={ templ.SafeURL(bor.DatesURL) } target="_blank" rel="noopener" class="inline-flex min-h-11 items-center underline underline-offset-4">
+				<span>
+					The Board's dates and deadlines
+					@newTab()
+				</span>
+			</a>
 		</p>
 	</section>
 }
@@ -229,7 +247,12 @@ templ fileSteps(t TownshipData) {
 		</ol>
 		<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 			<a href="/how-it-works" class="inline-flex min-h-11 items-center text-ink underline underline-offset-4">How our comparison works</a>
-			<a href="https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md" rel="noopener" class="inline-flex min-h-11 items-center text-ink underline underline-offset-4">Our filing notes, with sources</a>
+			<a href="https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-ink underline underline-offset-4">
+				<span>
+					Our filing notes, with sources
+					@newTab()
+				</span>
+			</a>
 		</p>
 	</section>
 }

@@ -1,0 +1,20 @@
+package views
+
+// The site's rule for links (#64): a link to another site (the Board, the
+// Assessor, the Treasurer, the source code) opens in a new tab, so a
+// homeowner keeps their place and their steps, and ends in "↗" with "opens in
+// a new tab" for screen readers. Links within the site stay in the same tab
+// and end in "→". Write external links as
+//
+//	<a href=… target="_blank" rel="noopener">
+//		Text
+//		@newTab()
+//	</a>
+//
+// TestExternalLinksNewTab holds every page to it.
+
+// newTab is an external link's cue: the arrow for the eye, the words for a
+// screen reader.
+templ newTab() {
+	<span aria-hidden="true" class="ml-1">↗</span><span class="sr-only">{ " (opens in a new tab)" }</span>
+}
