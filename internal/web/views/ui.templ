@@ -1,0 +1,429 @@
+package views
+
+import "fmt"
+
+// The site's components. ui.go has the class sets and what each is for;
+// CONTRIBUTING.md ("Components") has the list.
+
+// Page is every page's frame below the header (the home page's sections use
+// pageX, as their backgrounds run edge to edge): the header's width, so the
+// content lines up with the logo, and the same space above and below.
+templ Page() {
+	<div class={ pageX, pageY }>
+		{ children... }
+	</div>
+}
+
+// Reading limits long text to a readable measure, left-aligned in the page.
+templ Reading(class string) {
+	<div class={ readingWidth, class }>
+		{ children... }
+	</div>
+}
+
+// PageHeader is the top of a page: the breadcrumbs, if the page has any, and
+// then children (the title and its intro). From sm up the breadcrumb row is
+// kept even when empty, so every title starts at the same height.
+templ PageHeader(crumbs []Crumb, structured bool) {
+	<header class="mb-8 sm:mb-10">
+		<div class={ "sm:mb-2 sm:min-h-8", templ.KV("mb-2", len(crumbs) > 0) }>
+			if len(crumbs) > 0 {
+				@Breadcrumbs(crumbs, structured)
+			}
+		</div>
+		{ children... }
+	</header>
+}
+
+// Breadcrumbs shows the path to the current page (the last crumb). They're
+// on pages inside a section (the townships, the details page) and nowhere
+// else; the guided check has its step bar instead. With structured, the same
+// crumbs go out as BreadcrumbList data for search engines; report pages leave
+// it out because they aren't indexed.
+templ Breadcrumbs(cs []Crumb, structured bool) {
+	if structured {
+		@templ.Raw(breadcrumbJSON(ctx, cs))
+	}
+	<nav aria-label="Breadcrumb" class="-ml-1 text-sm text-slate-600">
+		<ol class="flex flex-wrap items-center">
+			for i, c := range cs {
+				<li class="flex items-center">
+					if i == len(cs)-1 {
+						<span aria-current="page" class="inline-flex min-h-11 items-center px-1 text-slate-900 sm:min-h-8">{ c.Name }</span>
+					} else {
+						<a href={ templ.SafeURL(c.Path) } class="inline-flex min-h-11 items-center px-1 underline decoration-1 underline-offset-4 hover:text-slate-900 hover:decoration-2 sm:min-h-8">{ c.Name }</a>
+						<span aria-hidden="true" class="px-1 text-slate-500">›</span>
+					}
+				</li>
+			}
+		</ol>
+	</nav>
+}
+
+// Heading is a heading at an outline level (1–3) with a visual rank: Title
+// (a page's h1), Lead (the result at the top of the details page), Section,
+// CardHead (a card or a list of cards), CardHeadDark (on an ink card) and
+// Minor (a part inside a card). class adds spacing only.
+templ Heading(level int, kind HeadingKind, id, class string) {
+	switch level {
+		case 1:
+			<h1 id={ id } class={ headingClass(kind), class }>{ children... }</h1>
+		case 2:
+			<h2 id={ id } class={ headingClass(kind), class }>{ children... }</h2>
+		default:
+			<h3 id={ id } class={ headingClass(kind), class }>{ children... }</h3>
+	}
+}
+
+// TextLink is a link inside running text: underlined, at the text's weight.
+templ TextLink(href, class string, a templ.Attributes) {
+	<a href={ templ.SafeURL(href) } { a... } class={ textLinkClass, class }>{ children... }</a>
+}
+
+// ActionLink is a link that stands on its own ("How to file →"): medium
+// weight, a 44 px target, and arrow ("→", "↗" or "") after the text. The
+// text and arrow share one span, so a wrapped label keeps its arrow.
+templ ActionLink(href, arrow, class string, a templ.Attributes) {
+	<a href={ templ.SafeURL(href) } { a... } class={ actionLinkClass, class }>
+		<span>
+			{ children... }
+			if arrow != "" {
+				{ " " }<span aria-hidden="true">{ arrow }</span>
+			}
+		</span>
+	</a>
+}
+
+// ActionLinkInherit is an ActionLink in the surrounding text color, for a
+// card that is ink or stone depending on its state.
+templ ActionLinkInherit(href, arrow, class string, a templ.Attributes) {
+	<a href={ templ.SafeURL(href) } { a... } class={ actionLinkDarkClass, class }>
+		<span>
+			{ children... }
+			if arrow != "" {
+				{ " " }<span aria-hidden="true">{ arrow }</span>
+			}
+		</span>
+	</a>
+}
+
+// BackLink goes back one place: "‹" and a label naming where.
+templ BackLink(href, class string, a templ.Attributes) {
+	<a href={ templ.SafeURL(href) } { a... } class={ backLinkClass, class }><span aria-hidden="true">‹</span>{ " " }{ children... }</a>
+}
+
+// BackButton is a BackLink that closes something instead of navigating.
+templ BackButton(a templ.Attributes) {
+	<button type="button" class={ backLinkClass } { a... }><span aria-hidden="true">‹</span>{ " " }{ children... }</button>
+}
+
+// Button is a form or script action. Pass "type" in a.
+templ Button(kind ButtonKind, size ButtonSize, class string, a templ.Attributes) {
+	<button class={ buttonClass(kind, size), class } { a... }>{ children... }</button>
+}
+
+// LinkButton is a link that looks like a Button, for the main way onward.
+templ LinkButton(href string, kind ButtonKind, size ButtonSize, class string, a templ.Attributes) {
+	<a href={ templ.SafeURL(href) } { a... } class={ buttonClass(kind, size), class }>{ children... }</a>
+}
+
+// Card is a block on its own surface (see CardKind). tag is the element:
+// section, div, li, ol, ul, fieldset, figure or nav. class adds spacing and
+// layout only.
+templ Card(tag string, kind CardKind, class string, a templ.Attributes) {
+	switch tag {
+		case "section":
+			<section class={ cardClass(kind), class } { a... }>{ children... }</section>
+		case "li":
+			<li class={ cardClass(kind), class } { a... }>{ children... }</li>
+		case "ol":
+			<ol class={ cardClass(kind), class } { a... }>{ children... }</ol>
+		case "ul":
+			<ul class={ cardClass(kind), class } { a... }>{ children... }</ul>
+		case "fieldset":
+			<fieldset class={ cardClass(kind), class } { a... }>{ children... }</fieldset>
+		case "figure":
+			<figure class={ cardClass(kind), class } { a... }>{ children... }</figure>
+		case "nav":
+			<nav class={ cardClass(kind), class } { a... }>{ children... }</nav>
+		default:
+			<div class={ cardClass(kind), class } { a... }>{ children... }</div>
+	}
+}
+
+// Badge is a short label beside a value ("Please verify", "No exemption").
+templ Badge(kind BadgeKind) {
+	<span class={ badgeClass(kind) }>{ children... }</span>
+}
+
+// Notice is a short status message, such as a signup's result. It takes the
+// surrounding text color, so it reads on ink and on white.
+templ Notice() {
+	<div role="status" class="rounded-control bg-stone-500/10 p-4 ring-1 ring-stone-400/40">
+		{ children... }
+	</div>
+}
+
+// FoldKind is how a Fold sits on the page.
+type FoldKind int
+
+const (
+	// FoldTile is a fold in its own small box, inside a card.
+	FoldTile FoldKind = iota
+	// FoldRow is one of a list of folds divided by rules (questions).
+	FoldRow
+	// FoldInline is a small fold inside a line of text ("Show the 3 PINs").
+	FoldInline
+	// FoldCard is a whole card that folds, its heading in the summary.
+	FoldCard
+)
+
+// Fold is a <details>: summary, then children when open, with one marker
+// (a chevron that turns when open) at the summary's end. Works without
+// JavaScript.
+templ Fold(kind FoldKind, summary templ.Component, class string, a templ.Attributes) {
+	<details class={ "group/fold", foldClass(kind), class } { a... }>
+		<summary class={ "flex min-h-11 cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden", foldSummaryClass(kind) }>
+			@summary
+			<svg viewBox="0 0 20 20" class={ "size-4 shrink-0 transition-transform group-open/fold:rotate-180 motion-reduce:transition-none", templ.KV("ml-auto", kind != FoldInline) } aria-hidden="true" focusable="false"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+		</summary>
+		{ children... }
+	</details>
+}
+
+func foldClass(k FoldKind) string {
+	switch k {
+	case FoldTile:
+		return "rounded-control bg-stone-50 px-4 ring-1 ring-stone-200 open:pb-4"
+	case FoldCard:
+		return "focus-inset overflow-hidden rounded-card bg-white ring-1 ring-stone-200"
+	}
+	return ""
+}
+
+func foldSummaryClass(k FoldKind) string {
+	switch k {
+	case FoldTile:
+		return "font-medium text-ink"
+	case FoldRow:
+		return "justify-between font-medium text-slate-900"
+	case FoldInline:
+		return "inline-flex w-fit gap-1 text-sm font-medium text-ink underline decoration-1 underline-offset-4"
+	default:
+		return "justify-between p-5 sm:p-6"
+	}
+}
+
+// Text is a string as a component, for a Fold's summary.
+templ Text(s string) {
+	{ s }
+}
+
+// Choice is one big yes/no answer. The radio stays visible: it shows the
+// state without color and works without :has. The ring goes on the whole
+// answer, not the small radio.
+templ Choice(name, value, text string, checked, required bool) {
+	<label class="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-white font-medium text-slate-900 ring-1 ring-stone-300 has-[:checked]:ring-2 has-[:checked]:ring-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
+		<input type="radio" id={ name + "-" + value } name={ name } value={ value } checked?={ checked } required?={ required } class="size-4 accent-ink focus-visible:outline-none"/>
+		{ text }
+	</label>
+}
+
+// CheckOption is a checkbox drawn as a small box, for "which ones".
+templ CheckOption(name, value string, checked bool) {
+	<label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-sm ring-1 ring-stone-300 has-[:checked]:ring-2 has-[:checked]:ring-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
+		<input type="checkbox" name={ name } value={ value } checked?={ checked } class="size-4 accent-ink focus-visible:outline-none"/>
+		{ children... }
+	</label>
+}
+
+// Input is a one-line text field.
+templ Input(a templ.Attributes) {
+	<input class="min-h-11 min-w-0 flex-1 rounded-control bg-white px-4 py-2.5 text-slate-900 ring-1 ring-stone-300 ring-inset" { a... }/>
+}
+
+// SearchField is the address/PIN field with its submit button (children are
+// the button's label). The frame draws the focus ring for both.
+templ SearchField(a templ.Attributes) {
+	<div class="flex rounded-card bg-white shadow-sm ring-1 ring-stone-300 focus-within:ring-2 focus-within:ring-ink">
+		<input class="min-w-0 flex-1 bg-transparent px-4 py-4 text-lg outline-hidden placeholder:text-slate-500 sm:px-5" { a... }/>
+		@Button(Primary, Regular, "m-1.5 min-w-11", templ.Attributes{"type": "submit"}) {
+			{ children... }
+		}
+	</div>
+}
+
+// Popover is a panel that opens over the page (search suggestions).
+templ Popover(class string) {
+	<div class={ "focus-inset overflow-hidden rounded-control border border-stone-300 bg-white text-left shadow-popover", class }>
+		{ children... }
+	</div>
+}
+
+// CodeBlock is commands to copy.
+templ CodeBlock() {
+	<pre class="rounded-control bg-ink p-4 text-sm whitespace-pre-wrap text-stone-100 [overflow-wrap:anywhere]">
+		{ children... }
+	</pre>
+}
+
+// Prose is a page of long text (How it works, About, Terms): the reading
+// measure, and headings, links and lists styled like the components.
+templ Prose() {
+	<article class="max-w-reading space-y-4 leading-relaxed text-slate-700 [&_h2]:pt-4 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-ink [&_a]:text-ink [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 [&_a:hover]:decoration-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6">
+		{ children... }
+	</article>
+}
+
+// OnThisPage is a long page's list of its sections.
+templ OnThisPage() {
+	@Card("nav", Tile, "text-sm", templ.Attributes{"aria-labelledby": "otp"}) {
+		<h2 id="otp" class="pt-0! font-sans! text-sm! font-medium! tracking-normal! text-slate-600!">On this page</h2>
+		<div class="flex flex-wrap gap-x-4">
+			{ children... }
+		</div>
+	}
+}
+
+// ListDot is a bullet for a list whose items aren't text-only.
+templ ListDot() {
+	<span aria-hidden="true" class="mt-2 size-1.5 shrink-0 rounded-full bg-slate-400"></span>
+}
+
+// StepNumber is a numbered step's number, in an ink circle.
+templ StepNumber(n string) {
+	<span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">{ n }</span>
+}
+
+// SkipLink jumps past the header to the page's main content.
+templ SkipLink() {
+	<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-white focus:px-4 focus:py-3 focus:font-medium focus:text-slate-900">Skip to content</a>
+}
+
+// Sheet is a modal panel: from the right on a wide screen, over the whole
+// screen on a phone.
+templ Sheet(id, labelledBy string) {
+	<dialog id={ id } aria-labelledby={ labelledBy } class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none translate-y-full overflow-y-auto border-0 bg-stone-50 p-0 text-slate-800 shadow-2xl transition-[translate,display,overlay] transition-discrete duration-300 ease-out backdrop:bg-slate-900/40 open:translate-y-0 starting:open:translate-y-full motion-reduce:transition-none sm:left-auto sm:w-[min(52rem,94vw)] sm:translate-x-full sm:translate-y-0 sm:open:translate-x-0 sm:starting:open:translate-x-full sm:starting:open:translate-y-0">
+		{ children... }
+	</dialog>
+}
+
+// StepNav is the top of every guided-check screen. On a phone: Back, the
+// home, and "Step 2 of 5" over a bar. On a desktop: the home and a labeled
+// step bar; Back moves to StepActions, where desktop forms keep it.
+templ StepNav(h FlowHead) {
+	<div class="lg:hidden">
+		<div class="flex items-center justify-between gap-4 text-sm">
+			if h.Back != "" {
+				@BackLink(h.Back, "shrink-0", nil) {
+					Back
+				}
+			}
+			<span class="min-w-0 truncate text-slate-600">{ h.Name }</span>
+		</div>
+		if p := h.Progress(); p != "" {
+			<div class="mt-1">
+				<p class="text-sm font-medium text-slate-800">{ p }<span class="font-normal text-slate-600">: { h.Label }</span></p>
+				<div class="mt-2 flex gap-1" aria-hidden="true">
+					for i := 1; i <= h.Total; i++ {
+						<span class={ "h-1.5 flex-1 rounded-full", templ.KV("bg-ink", i <= h.Step), templ.KV("bg-stone-300", i > h.Step) }></span>
+					}
+				</div>
+			</div>
+		}
+	</div>
+	<div class="hidden lg:block">
+		<p class="text-sm text-slate-600">{ h.Name }</p>
+		if h.Step > 0 {
+			<nav aria-label="Progress" class="mt-4">
+				<ol class="flex items-center gap-3">
+					for i, l := range h.Steps {
+						<li class={ "flex items-center gap-3", templ.KV("flex-1", i < len(h.Steps)-1) } { currentStep(i+1 == h.Step)... }>
+							<span
+								class={ "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+								templ.KV("bg-ink text-white", i+1 <= h.Step), templ.KV("ring-4 ring-ink/15", i+1 == h.Step),
+								templ.KV("bg-white text-slate-500 ring-1 ring-stone-300", i+1 > h.Step) }
+							>
+								if i+1 < h.Step {
+									<span aria-hidden="true">✓</span>
+								} else {
+									{ fmt.Sprint(i + 1) }
+								}
+							</span>
+							<span
+								class={ "whitespace-nowrap text-sm", templ.KV("font-semibold text-ink", i+1 == h.Step),
+								templ.KV("text-slate-700", i+1 < h.Step), templ.KV("text-slate-500", i+1 > h.Step) }
+							>
+								<span class="sr-only">
+									Step { fmt.Sprint(i + 1) } of { fmt.Sprint(len(h.Steps)) }:
+									if i+1 < h.Step {
+										done,
+									}
+								</span>
+								{ l }
+							</span>
+							if i < len(h.Steps)-1 {
+								<span aria-hidden="true" class={ "h-px min-w-6 flex-1", templ.KV("bg-ink", i+1 < h.Step), templ.KV("bg-stone-300", i+1 >= h.Step) }></span>
+							}
+						</li>
+					}
+				</ol>
+			</nav>
+		} else {
+			// A screen off the numbered path keeps the bar's height, so its
+			// title starts where every other screen's does.
+			<div class="mt-4 h-8" aria-hidden="true"></div>
+		}
+	</div>
+}
+
+// StepBody is a guided-check screen's content, a fixed distance under the
+// step bar on every screen (not centered in the window).
+templ StepBody() {
+	<div class="mt-5 lg:mt-10">
+		{ children... }
+	</div>
+}
+
+// StepColumns lays a screen out in two equal columns on a desktop; on a
+// phone they stack.
+templ StepColumns(class string) {
+	<div class={ "lg:grid lg:grid-cols-2 lg:gap-x-14", class }>
+		{ children... }
+	</div>
+}
+
+// StepActions is a screen's action row, in the same place on every screen:
+// under the content, full width, with Back at the left (desktop only; a phone
+// has Back at the top) and the main action (children, a StepMain) at the
+// right.
+templ StepActions(back string) {
+	<div class="mt-8 flex items-center gap-3 lg:mt-10 lg:border-t lg:border-stone-200 lg:pt-8">
+		if back != "" {
+			<div class="hidden lg:block">
+				@LinkButton(back, Secondary, Large, "", nil) {
+					<span aria-hidden="true">‹</span>{ " " }Back
+				}
+			</div>
+		}
+		<div class="flex flex-1 justify-end">
+			{ children... }
+		</div>
+	</div>
+}
+
+// StepMain is a screen's main action in StepActions: full width on a phone,
+// at least 20 rem at the right on a desktop. kind is Primary, or Secondary
+// when the screen's main action is elsewhere (the portal on File it).
+templ StepMain(href string, kind ButtonKind) {
+	@LinkButton(href, kind, Large, "w-full lg:w-auto lg:min-w-80", nil) {
+		{ children... }
+	}
+}
+
+// StepSubmit is StepMain for a form.
+templ StepSubmit() {
+	@Button(Primary, Large, "w-full lg:w-auto lg:min-w-80", templ.Attributes{"type": "submit"}) {
+		{ children... }
+	}
+}

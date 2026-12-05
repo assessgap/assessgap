@@ -24,20 +24,10 @@ templ NotifyFormFor(pin, township, reason, errMsg string) {
 			}
 		</label>
 		<div class="flex gap-2">
-			<input
-				id="email"
-				name="email"
-				type="email"
-				required
-				autocomplete="email"
-				placeholder="you@example.com"
-				if errMsg != "" {
-					aria-invalid="true"
-					aria-describedby="email-error"
-				}
-				class="min-h-11 min-w-0 flex-1 rounded-xl bg-white px-4 py-2.5 text-slate-900 ring-1 ring-stone-300 outline-hidden focus:outline-2 focus:outline-offset-2 focus:outline-stone-400"
-			/>
-			<button type="submit" class="min-h-11 rounded-lg bg-white px-4 font-medium text-ink ring-1 ring-stone-300 hover:bg-stone-200">Notify me</button>
+			@Input(emailAttrs(errMsg))
+			@Button(Secondary, Regular, "", templ.Attributes{"type": "submit"}) {
+				Notify me
+			}
 		</div>
 		if errMsg != "" {
 			<p id="email-error" role="alert" class="text-sm font-semibold"><span aria-hidden="true">⚠ </span>{ errMsg }</p>
@@ -50,35 +40,60 @@ templ NotifyFormFor(pin, township, reason, errMsg string) {
 	</form>
 }
 
-templ NotifyThanks() {
-	<div role="status" class="rounded-xl bg-stone-500/10 p-4 ring-1 ring-stone-400/40">
-		<p class="font-medium">You're on the list.</p>
-		<p class="text-sm opacity-80">We'll email you when your township opens at the Board of Review.</p>
-	</div>
+// NotifyCard is the email signup on its ink card, the same wherever it
+// appears: a heading when the page doesn't already say what it's for, and
+// an intro line when there's one.
+templ NotifyCard(pin, township, reason, title, intro, class string) {
+	@Card("section", Dark, class, notifyLabel(title)) {
+		if title != "" {
+			@Heading(2, CardHeadDark, "notify-h", "") {
+				{ title }
+			}
+		}
+		if intro != "" {
+			<p class="mt-1 text-stone-300">{ intro }</p>
+		}
+		<div class={ templ.KV("mt-3", title != "" || intro != "") }>
+			@NotifyFormFor(pin, township, reason, "")
+		</div>
+	}
 }
 
-templ prose(s Site, title, desc string) {
+templ NotifyThanks() {
+	@Notice() {
+		<p class="font-medium">You're on the list.</p>
+		<p class="text-sm opacity-80">We'll email you when your township opens at the Board of Review.</p>
+	}
+}
+
+// prose is a page of long text: title is the tab's, h1 the page's heading.
+templ prose(s Site, title, h1, desc string) {
 	@Layout(s, title+" · AssessGap", desc) {
-		<article class="mx-auto max-w-2xl px-5 py-8 sm:py-14 space-y-4 text-slate-700 leading-relaxed [&_h1]:font-display [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:tracking-tight [&_h1]:text-ink [&_h2]:pt-4 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-ink [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1">
-			{ children... }
-		</article>
+		@Page() {
+			@Reading("") {
+				@PageHeader(nil, false) {
+					@Heading(1, Title, "", "") {
+						{ h1 }
+					}
+				}
+			}
+			@Prose() {
+				{ children... }
+			}
+		}
 	}
 }
 
 // HowItWorks takes its figures from m, the same data as /methodology, which
 // has the detail.
 templ HowItWorks(s Site, m Methodology) {
-	@prose(s, "How it works", "How AssessGap compares your assessment with similar homes.") {
-		<h1>How it works</h1>
-		<nav aria-labelledby="otp" class="rounded-2xl bg-white px-4 py-3 ring-1 ring-stone-200 text-sm">
-			<h2 id="otp" class="pt-0! text-sm! font-medium! text-slate-600!">On this page</h2>
-			<div class="flex flex-wrap gap-x-4">
-				<a href="#compare" class="inline-flex min-h-11 items-center">What we compare</a>
-				<a href="#tested" class="inline-flex min-h-11 items-center">How we tested it</a>
-				<a href="#dont" class="inline-flex min-h-11 items-center">What we don't do</a>
-				<a href="#faq" class="inline-flex min-h-11 items-center">Common questions</a>
-			</div>
-		</nav>
+	@prose(s, "How it works", "How it works", "How AssessGap compares your assessment with similar homes.") {
+		@OnThisPage() {
+			<a href="#compare" class="inline-flex min-h-11 items-center">What we compare</a>
+			<a href="#tested" class="inline-flex min-h-11 items-center">How we tested it</a>
+			<a href="#dont" class="inline-flex min-h-11 items-center">What we don't do</a>
+			<a href="#faq" class="inline-flex min-h-11 items-center">Common questions</a>
+		}
 		<p>
 			In Cook County, your property tax bill depends on your home's assessed value. The Assessor sets it with a model that
 			values every home in the county, and the Board of Review hears appeals from owners who think theirs is too high.
@@ -122,7 +137,9 @@ templ HowItWorks(s Site, m Methodology) {
 			not a prediction for any one home.
 		</p>
 		<p>
-			<a href="/methodology">The full results, the limits, and how to check them yourself →</a>
+			@ActionLink("/methodology", "→", "", nil) {
+				The full results, the limits, and how to check them yourself
+			}
 		</p>
 		<h2 id="if-not">If an appeal doesn't work</h2>
 		<p>
@@ -160,28 +177,27 @@ templ HowItWorks(s Site, m Methodology) {
 			}
 		</div>
 		<p class="flex flex-wrap gap-x-6 pt-4">
-			<a href="/#check" class="inline-flex min-h-11 items-center font-medium">Check your home →</a>
-			<a href="/townships" class="inline-flex min-h-11 items-center font-medium">Appeal dates by township →</a>
+			@ActionLink("/#check", "→", "", nil) {
+				Check your home
+			}
+			@ActionLink("/townships", "→", "", nil) {
+				Appeal dates by township
+			}
 		</p>
 	}
 }
 
 // faq is one question, closed until tapped, so the answers don't make the page long.
 templ faq(q string) {
-	<details class="group py-1">
-		<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-900 [&::-webkit-details-marker]:hidden">
-			{ q }
-			<span aria-hidden="true" class="text-slate-500 transition-transform group-open:rotate-45">+</span>
-		</summary>
+	@Fold(FoldRow, Text(q), "py-1", nil) {
 		<p class="pb-4 text-slate-600">
 			{ children... }
 		</p>
-	</details>
+	}
 }
 
 templ About(s Site) {
-	@prose(s, "About", "Who runs AssessGap and how to reach us.") {
-		<h1>About</h1>
+	@prose(s, "About", "About", "Who runs AssessGap and how to reach us.") {
 		<p>
 			We compare a Cook County home's assessment with similar homes nearby, using the county's public data, and build the evidence
 			report for a Board of Review appeal. AssessGap LLC runs the site. It's built by one independent developer.
@@ -200,8 +216,7 @@ templ About(s Site) {
 }
 
 templ Terms(s Site) {
-	@prose(s, "Terms of use", "AssessGap terms of use.") {
-		<h1>Terms of use</h1>
+	@prose(s, "Terms of use", "Terms of use", "AssessGap terms of use.") {
 		<p class="text-sm text-slate-500">Last updated December 2, 2026.</p>
 		<p>AssessGap is run by AssessGap LLC ("we"). By using AssessGap you agree to these terms.</p>
 		<h2>What AssessGap is</h2>
@@ -228,8 +243,7 @@ templ Terms(s Site) {
 }
 
 templ Privacy(s Site) {
-	@prose(s, "Privacy", "What AssessGap collects and why.") {
-		<h1>Privacy</h1>
+	@prose(s, "Privacy", "Privacy", "What AssessGap collects and why.") {
 		<p class="text-sm text-slate-500">Last updated December 2, 2026.</p>
 		<h2>What we collect</h2>
 		<ul>

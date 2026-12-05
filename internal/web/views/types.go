@@ -5,7 +5,28 @@ package views
 import (
 	"fmt"
 	"strings"
+
+	"github.com/a-h/templ"
 )
+
+// emailAttrs are the signup form's email field, marked invalid with errMsg.
+func emailAttrs(errMsg string) templ.Attributes {
+	a := templ.Attributes{"id": "email", "name": "email", "type": "email", "required": true,
+		"autocomplete": "email", "placeholder": "you@example.com"}
+	if errMsg != "" {
+		a["aria-invalid"] = "true"
+		a["aria-describedby"] = "email-error"
+	}
+	return a
+}
+
+// notifyLabel names a NotifyCard by its heading, when it has one.
+func notifyLabel(title string) templ.Attributes {
+	if title == "" {
+		return nil
+	}
+	return templ.Attributes{"aria-labelledby": "notify-h"}
+}
 
 // Site is shared by every page.
 type Site struct {
