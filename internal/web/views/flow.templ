@@ -28,7 +28,7 @@ templ flowPage(s Site, h FlowHead, title string) {
 // screen on a phone. flow.js fills it from the details page and keeps the
 // browser's Back button in step (Back closes it). Without JavaScript the
 // "See all the details" link is an ordinary link to that page, which has its
-// own "Back to your appeal".
+// own "Back to your steps".
 templ detailsPanel(h FlowHead) {
 	@Sheet("details-panel", "details-panel-h") {
 		<div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-stone-200 bg-white/95 px-5 py-1 backdrop-blur">
@@ -93,7 +93,7 @@ templ StandPage(s Site, v Stand) {
 			}
 			<div class="lg:col-start-1">
 				if v.Rate != "" {
-					<p class="mt-4 text-sm text-slate-700">{ v.Rate } Past results, not a prediction for any one home.</p>
+					<p class="mt-4 text-sm text-slate-700">{ v.Rate } Past results for people who chose to appeal, not a prediction for any one home.</p>
 				}
 			</div>
 		</div>
@@ -143,7 +143,7 @@ templ ChecksPage(s Site, v Checks) {
 							}
 							<div class="clear-left grid grid-cols-2 gap-2 pt-3">
 								@Choice("rec", "yes", "Yes", v.RecordYes, true)
-								@Choice("rec", "no", "No", v.RecordNo, false)
+								@Choice("rec", "no", "No", v.RecordNo, true)
 							</div>
 							<fieldset class="mt-3 hidden group-has-[#rec-no:checked]:block">
 								<legend class="text-sm font-medium text-slate-800">Which ones look wrong? You can skip this.</legend>
@@ -162,7 +162,7 @@ templ ChecksPage(s Site, v Checks) {
 							<legend class="float-left w-full font-medium text-slate-900">{ v.ExemptLead } { v.ExemptQ }</legend>
 							<div class="clear-left grid grid-cols-2 gap-2 pt-3">
 								@Choice("home", "yes", "Yes", v.HomeYes, true)
-								@Choice("home", "no", "No", v.HomeNo, false)
+								@Choice("home", "no", "No", v.HomeNo, true)
 							</div>
 						}
 					}
@@ -172,8 +172,9 @@ templ ChecksPage(s Site, v Checks) {
 					if v.OthersURL != "" {
 						<p class="text-sm text-slate-600">
 							Senior, disability and veterans exemptions aren't checked here.{ " " }
-							@TextLink(v.OthersURL, "", templ.Attributes{"rel": "noopener"}) {
+							@TextLink(v.OthersURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 								The Assessor lists them
+								@newTab()
 							}.
 						</p>
 					}
@@ -188,9 +189,9 @@ templ ChecksPage(s Site, v Checks) {
 	}
 }
 
-// PacketPage is the appeal packet as a checklist, or for a home without an
+// PacketPage is what goes with the appeal, or for a home without an
 // evidence report, what the checks turned up and how to file if they decide
-// to. The ticks aren't saved anywhere.
+// to. Nothing on it waits on the homeowner: Next is always there.
 templ PacketPage(s Site, v Packet) {
 	@flowPage(s, v.FlowHead, v.Label) {
 		@Heading(1, Title, "", "") {
@@ -203,12 +204,12 @@ templ PacketPage(s Site, v Packet) {
 		if v.Intro != "" {
 			<p class="mt-1 text-slate-700 lg:mt-3 lg:text-lg">{ v.Intro }</p>
 		}
-		@todoList(v.Todos, "todo")
+		@todoList(v.Todos, v.Above)
 		if len(v.Also) > 0 {
 			@Heading(2, CardHead, "", "mt-6 lg:mt-8") {
 				Separate from your appeal
 			}
-			@todoList(v.Also, "also")
+			@todoList(v.Also, false)
 		}
 		if v.Nothing != "" {
 			<p class="mt-4 flex gap-2 text-slate-800"><span aria-hidden="true" class="font-bold text-ink">✓</span>{ v.Nothing }</p>
@@ -247,26 +248,28 @@ templ PacketPage(s Site, v Packet) {
 	}
 }
 
-// todoList is a checklist. Each tick box is described by its item's text;
-// id prefixes keep two lists on one page apart.
-templ todoList(todos []Todo, prefix string) {
+// todoList is what goes with the appeal, or what else to do: plain cards,
+// numbered when they're the parts of one packet. No tick boxes: the site can't
+// know a photo was taken, and nothing saved or waited on them (2026-12-04
+// flow-ux round 1). The one thing the site can do, the PDF, is a button.
+templ todoList(todos []Todo, numbered bool) {
 	if len(todos) > 0 {
 		<ul class={ "mt-3 space-y-3 lg:mt-6 lg:grid lg:gap-4 lg:space-y-0", todoCols(len(todos)) }>
 			for i, t := range todos {
-				@Card("li", Plain, "", nil) {
-					<label class="flex cursor-pointer gap-3">
-						<input type="checkbox" class="mt-0.5 size-5 shrink-0 accent-ink" aria-describedby={ fmt.Sprintf("%s-%d", prefix, i) }/>
-						<span class="font-semibold text-slate-900">{ t.Title }</span>
-					</label>
-					<p id={ fmt.Sprintf("%s-%d", prefix, i) } class="mt-1 pl-8 text-sm text-slate-700">{ t.Text }</p>
-					for _, n := range t.Notes {
-						<p class="mt-1 pl-8 text-sm text-slate-600">{ n }</p>
+				@Card("li", Plain, "flex gap-3", nil) {
+					if numbered {
+						<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-500"><span class="sr-only">Item </span>{ fmt.Sprint(i + 1) }</span>
 					}
-					if t.LinkText != "" {
-						<div class="pl-8">
+					<div class="min-w-0">
+						<p class="font-semibold text-slate-900">{ t.Title }</p>
+						<p class="mt-1 text-sm text-slate-700">{ t.Text }</p>
+						for _, n := range t.Notes {
+							<p class="mt-1 text-sm text-slate-600">{ n }</p>
+						}
+						if t.LinkText != "" {
 							@todoLink(t)
-						</div>
-					}
+						}
+					</div>
 				}
 			}
 		</ul>
@@ -276,11 +279,16 @@ templ todoList(todos []Todo, prefix string) {
 templ todoLink(t Todo) {
 	switch  {
 		case t.Download:
-			@LinkButton(t.LinkURL, Primary, Regular, "mt-3", templ.Attributes{"download": true}) {
-				<span aria-hidden="true">↓</span>{ t.LinkText }
-			}
+			// flow.js marks the item "Downloaded" after a click: the one thing
+			// the page itself knows. Nothing is stored.
+			<div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+				@LinkButton(t.LinkURL, Primary, Regular, "", templ.Attributes{"download": true, "data-download": true}) {
+					<span aria-hidden="true">↓</span><span data-download-label>{ t.LinkText }</span>
+				}
+				<span data-downloaded role="status" class="text-sm font-medium text-slate-700"></span>
+			</div>
 		case t.External:
-			@ActionLink(t.LinkURL, "→", "text-sm", templ.Attributes{"rel": "noopener"}) {
+			@ActionLink(t.LinkURL, "↗", "text-sm", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 				{ t.LinkText }
 			}
 		default:
@@ -304,8 +312,9 @@ templ FilePage(s Site, v File) {
 					<p class="font-semibold text-slate-900">{ v.Due }</p>
 				}
 				if v.Open {
-					@LinkButton(v.PortalURL, Primary, Large, "mt-4 w-full", templ.Attributes{"rel": "noopener"}) {
-						{ v.PortalText } <span aria-hidden="true">↗</span>
+					@LinkButton(v.PortalURL, Primary, Large, "mt-4 w-full", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+						{ v.PortalText }
+						@newTab()
 					}
 				}
 				if v.Wait != "" {
@@ -316,7 +325,7 @@ templ FilePage(s Site, v File) {
 				}
 				if !v.Open {
 					<p class="mt-3">
-						@ActionLink(v.PortalURL, "↗", "", templ.Attributes{"rel": "noopener"}) {
+						@ActionLink(v.PortalURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 							{ v.PortalText }
 						}
 					</p>
@@ -339,7 +348,7 @@ templ FilePage(s Site, v File) {
 									}
 									if st.Copy {
 										@Button(Secondary, Regular, "ml-2", templ.Attributes{"type": "button", "hidden": true, "data-copy": v.CopyPIN}) {
-											Copy
+											Copy<span class="sr-only">{ " " }{ v.PINFmt }</span>
 										}
 									}
 								</p>
@@ -375,6 +384,7 @@ templ FilePage(s Site, v File) {
 		} else {
 			@flowNext(v.Back, v.Next, v.NextText)
 		}
+		@detailsLink(v.Details)
 	}
 }
 

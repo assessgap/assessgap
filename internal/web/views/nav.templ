@@ -111,10 +111,18 @@ templ footerLink(href, label string) {
 	<li>
 		<a
 			href={ templ.SafeURL(href) }
-			if len(href) > 8 && href[:8] == "https://" {
+			if external(href) {
+				target="_blank"
 				rel="noopener"
 			}
 			class={ footerLinkClass }
-		>{ label }</a>
+		>
+			<span>
+				{ label }
+				if external(href) {
+					@newTab()
+				}
+			</span>
+		</a>
 	</li>
 }

@@ -2,6 +2,7 @@ package web
 
 import (
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -30,7 +31,7 @@ func TestFlow(t *testing.T) {
 	}
 	below := &comps.Report{PIN: "1", Township: "Hyde Park", Verdict: comps.Weak, Subject: home,
 		Stats: &comps.Stats{NumComps: 30, PctAboveMedian: -0.2}}
-	condo := &comps.Report{PIN: "2", Township: "Jefferson", Class: "299", Unsupported: "Condominium units (class 299) are not supported yet."}
+	condo := &comps.Report{PIN: "2", Township: "Jefferson", Class: "299", Unsupported: "We can't check condos yet."}
 
 	tests := []struct {
 		name    string
@@ -94,6 +95,10 @@ func TestFlow(t *testing.T) {
 			if tt.r.Verdict == comps.Weak && fl.Step != 0 {
 				t.Errorf("filing is step %d of %d for a home without an evidence report; want off the path", fl.Step, fl.Total)
 			}
+			// Off the path, File and After still say where they are (#56).
+			if off := fl.Step == 0; off && (fl.Progress() == "" || f.after().Progress() == "") {
+				t.Errorf("file or after screen off the path has no progress line")
+			}
 		})
 	}
 }
@@ -141,5 +146,36 @@ func TestFlowAnswers(t *testing.T) {
 	// Back on each screen keeps the answers.
 	if got := f.file().Back; got != "/check/1/packet?home=yes&rec=no&wrong=sqft&wrong=baths" {
 		t.Errorf("file screen's Back = %q", got)
+	}
+}
+
+// TestPacketNothingToTick: the packet screen has no tick boxes, which saved
+// and gated nothing and read as a task the site was waiting on, and always
+// offers the next screen. A home with an evidence report gets the PDF as a
+// download button. Every kind of path, with every answer that adds an item.
+// downloadButton is the packet's PDF link that flow.js marks "Downloaded".
+var downloadButton = regexp.MustCompile(`<a [^>]*\sdata-download[\s>]`)
+
+func TestPacketNothingToTick(t *testing.T) {
+	ts := newTestServer(t)
+	for _, tc := range []struct{ pin, next string }{
+		{"24294030030000", "/check/24294030030000/file?"}, // above, a bill without the exemption
+		{"13331020180000", `href="/"`},                    // below
+		{"13331120411001", `href="/"`},                    // condo
+	} {
+		status, _, body := get(t, ts.URL+"/check/"+tc.pin+"/packet?rec=no&wrong=sqft&home=yes")
+		page := string(body)
+		if status != 200 {
+			t.Fatalf("%s: status %d", tc.pin, status)
+		}
+		if strings.Contains(page, `type="checkbox"`) {
+			t.Errorf("%s: the packet has a tick box", tc.pin)
+		}
+		if !strings.Contains(page, tc.next) {
+			t.Errorf("%s: the packet doesn't link onward to %s", tc.pin, tc.next)
+		}
+		if pdf := downloadButton.MatchString(page); pdf != (tc.pin == "24294030030000") {
+			t.Errorf("%s: PDF download button = %v", tc.pin, pdf)
+		}
 	}
 }

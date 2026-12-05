@@ -266,7 +266,7 @@ get "$p"
 [ "$status" != 200 ] || figures "$p"
 if step "$p" 1 "Where you stand" ""; then
   checks=$(href "$p/checks")
-  if grep -Eq "href=\"$p/checks\"[^>]*>(Build my appeal|See what you can check)" "$tmp/body"; then
+  if grep -Eq "href=\"$p/checks\"[^>]*>(Next: a few quick checks|See what you can still do)" "$tmp/body"; then
     ok "$p: main button to $checks"
   else
     bad "$p: no main button to $p/checks"
@@ -343,19 +343,19 @@ if [ -n "$pdf" ] && expect "$pdf" 200 application/pdf && whole_pdf "$pdf"; then
   fi
 fi
 
-# The full report, opened from the packet: Back to your appeal goes to the
+# The full report, opened from the packet: Back to your steps goes to the
 # from path. A hostile from falls back to step 1.
 if [ -n "$details" ]; then
   from=$(urldecode "${details#*from=}")
   get "$details"
   if [ "$status" = 200 ]; then
     figures "$p/details"
-    back=$(grep -Eo '<p data-flow-back[^>]*><a href="[^"]*"[^>]*>.{0,60}Back to your appeal' "$tmp/body" | head -1 |
+    back=$(grep -Eo '<p data-flow-back[^>]*><a href="[^"]*"[^>]*>.{0,60}Back to your steps' "$tmp/body" | head -1 |
       sed -e 's/.*<a href="//' -e 's/".*//' -e 's/&amp;/\&/g' || true)
     if [ "$back" = "$from" ]; then
-      ok "$details: Back to your appeal -> $back"
+      ok "$details: Back to your steps -> $back"
     else
-      bad "$details: Back to your appeal \"$back\", want $from"
+      bad "$details: Back to your steps \"$back\", want $from"
     fi
   else
     bad "$details: status $status, want 200"
@@ -369,8 +369,8 @@ if [ "$status" != 200 ]; then
   bad "$hostile: status $status, want 200"
 elif grep -q 'evil\.example' "$tmp/body"; then
   bad "$hostile: the page links to evil.example"
-elif grep -q 'Back to your appeal' "$tmp/body"; then
-  bad "$hostile: shows Back to your appeal"
+elif grep -q 'Back to your steps' "$tmp/body"; then
+  bad "$hostile: shows Back to your steps"
 elif grep -Eq "href=\"$p\"[^>]*>Go to the steps" "$tmp/body"; then
   ok "$hostile: falls back to $p"
 else
@@ -388,7 +388,7 @@ elif [ -n "$flowjs" ]; then
 fi
 
 # Homes off the evidence path: a condo and a home below the median.
-walk "$condo" condo "We can&#39;t compare condos yet" || true
+walk "$condo" condo "We can&#39;t check condos yet" || true
 walk "$below" "below median" "Your home is assessed [0-9]+% lower" || true
 
 expect /no-such-page 404 text/html || true

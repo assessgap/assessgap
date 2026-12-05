@@ -46,5 +46,5 @@ exemptions.years[3].year = 2025
 nbhd = "71280"
 pin = "13331010100000"
 township = "Jefferson"
-unsupported = "Multi-family buildings (class 211) are not supported yet."
+unsupported = "We can't check 2–6 flats yet."
 year = 2026

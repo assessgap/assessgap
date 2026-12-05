@@ -28,8 +28,9 @@ func windowSentence(st bor.Status) string {
 	return fmt.Sprintf("The Board of Review hasn't posted %s's dates yet.", t)
 }
 
-// day is a date in the current session, without the year: "December 30".
-func day(t time.Time) string { return t.Format("January 2") }
+// day is a date with its year, as the site writes dates: "December 30, 2026"
+// (#74; the evidence date beside it always had the year).
+func day(t time.Time) string { return format.LongDate(t) }
 
 func plural(n int, one, many string) string {
 	if n == 1 {

@@ -77,3 +77,8 @@ func breadcrumbJSON(ctx context.Context, cs []Crumb) string {
 func TownshipCrumbs(name, slug string) []Crumb {
 	return []Crumb{{"Home", "/"}, {"Townships", "/townships"}, {name, "/townships/" + slug}}
 }
+
+// external says a link leaves the site, so it opens in a new tab (newTab).
+func external(href string) bool {
+	return strings.HasPrefix(href, "https://") || strings.HasPrefix(href, "http://")
+}

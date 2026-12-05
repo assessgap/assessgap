@@ -20,8 +20,9 @@ templ Townships(s Site, x TownshipIndex) {
 					</p>
 					<p class="mt-2 text-sm text-slate-600">
 						From the Board's { fmt.Sprint(bor.SessionYear) } schedule, checked { x.ScheduleAsOf }.{ " " }
-						@TextLink(bor.DatesURL, "", templ.Attributes{"rel": "noopener"}) {
-							The Board's dates and deadlines →
+						@TextLink(bor.DatesURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+							The Board's dates and deadlines
+							@newTab()
 						}
 					</p>
 				}
@@ -173,15 +174,15 @@ templ townshipWindow(t TownshipData) {
 		<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 			switch w.State {
 				case "open":
-					@ActionLinkInherit(bor.PortalURL, "→", "", templ.Attributes{"rel": "noopener"}) {
+					@ActionLinkInherit(bor.PortalURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 						File on the Board's portal
 					}
 				case "upcoming", "unscheduled":
-					@ActionLinkInherit(bor.PortalURL, "→", "", templ.Attributes{"rel": "noopener"}) {
+					@ActionLinkInherit(bor.PortalURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 						Pre-register with the Board
 					}
 			}
-			@ActionLinkInherit(bor.DatesURL, "→", "", templ.Attributes{"rel": "noopener"}) {
+			@ActionLinkInherit(bor.DatesURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 				The Board's dates and deadlines
 			}
 		</p>
@@ -271,7 +272,7 @@ templ fileSteps(t TownshipData) {
 			@ActionLink("/how-it-works", "", "", nil) {
 				How our comparison works
 			}
-			@ActionLink("https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md", "", "", templ.Attributes{"rel": "noopener"}) {
+			@ActionLink("https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md", "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 				Our filing notes, with sources
 			}
 		</p>
