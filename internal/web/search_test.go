@@ -34,22 +34,33 @@ func TestSearchHandler(t *testing.T) {
 	noRedirect := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	tests := []struct {
 		q        string
+		find     string // the find= mode; "township" on the townships page
 		htmx     bool
 		status   int
 		location string // redirect target, if any
 		contains string
+		lacks    string // must not appear in the body
 	}{
 		// A full-page search with one match redirects to the report.
-		{"13-33-103-013-0000", false, http.StatusSeeOther, "/check/13331030130000", ""},
+		{"13-33-103-013-0000", "", false, http.StatusSeeOther, "/check/13331030130000", "", ""},
 		// htmx gets the results fragment, never a redirect.
-		{"13-33-103-013-0000", true, http.StatusOK, "", "/check/13331030130000"},
-		// A result names its township and links to its page ("Find your township").
-		{"13-33-103-013-0000", true, http.StatusOK, "", `href="/townships/jefferson"`},
+		{"13-33-103-013-0000", "", true, http.StatusOK, "", `href="/check/13331030130000"`, ""},
+		// A home result also names its township and links to its page.
+		{"13-33-103-013-0000", "", true, http.StatusOK, "", `href="/townships/jefferson"`, ""},
 		// A full-page search with several matches lists them.
-		{"2106 n laramie", false, http.StatusOK, "", "/check/13331120411002"},
+		{"2106 n laramie", "", false, http.StatusOK, "", "/check/13331120411002", ""},
+		// On the townships page, a result opens the township, not the check (#51)...
+		{"13-33-103-013-0000", "township", true, http.StatusOK, "", `href="/townships/jefferson"`, "/check/"},
+		// ...and so does a plain submit, without JavaScript.
+		{"13-33-103-013-0000", "township", false, http.StatusSeeOther, "/townships/jefferson", "", ""},
+		{"2106 n laramie", "township", false, http.StatusOK, "", `href="/townships/jefferson"`, "/check/"},
 	}
 	for _, tt := range tests {
-		req, _ := http.NewRequest("GET", ts.URL+"/search?q="+url.QueryEscape(tt.q), nil)
+		v := url.Values{"q": {tt.q}}
+		if tt.find != "" {
+			v.Set("find", tt.find)
+		}
+		req, _ := http.NewRequest("GET", ts.URL+"/search?"+v.Encode(), nil)
 		if tt.htmx {
 			req.Header.Set("HX-Request", "true")
 		}
@@ -66,7 +77,33 @@ func TestSearchHandler(t *testing.T) {
 			t.Errorf("%q: Location %q, want %q", tt.q, loc, tt.location)
 		}
 		if !strings.Contains(string(body), tt.contains) {
-			t.Errorf("%q: body lacks %q", tt.q, tt.contains)
+			t.Errorf("%q %s: body lacks %q", tt.q, tt.find, tt.contains)
+		}
+		if tt.lacks != "" && strings.Contains(string(body), tt.lacks) {
+			t.Errorf("%q %s: body has %q", tt.q, tt.find, tt.lacks)
+		}
+	}
+}
+
+// TestTownshipsSearchMode checks that the townships page's search carries
+// find=township to /search, both in a plain submit and in htmx's request, and
+// that the home page's doesn't (#51).
+func TestTownshipsSearchMode(t *testing.T) {
+	ts := newTestServer(t)
+	for _, tt := range []struct {
+		path string
+		want bool
+	}{{"/townships", true}, {"/", false}} {
+		resp, err := http.Get(ts.URL + tt.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		for _, s := range []string{`name="find" value="township"`, `hx-include="closest form"`} {
+			if got := strings.Contains(string(body), s); got != tt.want {
+				t.Errorf("%s: has %s = %v, want %v", tt.path, s, got, tt.want)
+			}
 		}
 	}
 }

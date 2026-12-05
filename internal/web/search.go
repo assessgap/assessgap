@@ -60,6 +60,10 @@ func (s *Server) townshipsOf(ctx context.Context, pins []string) (map[string]str
 
 func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	q := truncate(strings.TrimSpace(r.URL.Query().Get("q")), maxQueryBytes)
+	f := views.ForHome
+	if r.URL.Query().Get(views.SearchParam) == views.SearchTownship {
+		f = views.ForTownship
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 	defer cancel()
 	ms, err := search.Find(ctx, s.Cook, q)
@@ -85,13 +89,20 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if r.Header.Get("HX-Request") == "true" {
-		s.render(w, r, views.SearchResults(q, results))
+		s.render(w, r, views.SearchResults(q, results, f))
 		return
 	}
-	// A full-page submit of an exact match goes straight to the report.
+	// A full-page submit of an exact match goes straight to the report, or
+	// from the townships page to the home's township.
 	if len(ms) == 1 {
-		http.Redirect(w, r, "/check/"+ms[0].PIN, http.StatusSeeOther)
-		return
+		switch {
+		case f == views.ForHome:
+			http.Redirect(w, r, "/check/"+ms[0].PIN, http.StatusSeeOther)
+			return
+		case results[0].TownshipURL != "":
+			http.Redirect(w, r, results[0].TownshipURL, http.StatusSeeOther)
+			return
+		}
 	}
-	s.render(w, r, views.SearchPage(s.site, q, results))
+	s.render(w, r, views.SearchPage(s.site, q, results, f))
 }
