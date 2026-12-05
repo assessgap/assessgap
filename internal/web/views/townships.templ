@@ -62,9 +62,9 @@ templ Townships(s Site, x TownshipIndex) {
 										<p class="mt-1 text-sm text-slate-600">You can pre-register with the Board before your township opens.</p>
 									}
 								</div>
-								@Card("ul", Flush, "mt-3 divide-y divide-stone-100 lg:mt-0", nil) {
+								@Card("ul", Flush, "mt-3 divide-y divide-stone-100 lg:grid lg:grid-cols-2 lg:divide-y-0", nil) {
 									for _, t := range g.Townships {
-										<li>
+										<li class="lg:border-b lg:border-stone-100 lg:odd:border-r">
 											<a href={ templ.SafeURL("/townships/" + t.Slug) } class={ listRowClass, "flex-col gap-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-x-5" }>
 												<span class="font-medium text-slate-900">{ t.Name }</span>
 												<span class="text-sm text-slate-600">{ t.Dates }</span>
@@ -272,11 +272,11 @@ templ fileSteps(t TownshipData) {
 			@Heading(2, CardHead, "", "") {
 				How to file on your own
 			}
-			@Measure("div", "lg:[&>:first-child]:mt-0") {
-				<p class="mt-2 text-slate-600">
+			<div class="lg:[&>:first-child]:mt-0">
+				@Measure("p", "mt-2 text-slate-600") {
 					{ "You can file for a home in your own name. Filing for anyone else takes an attorney (Board Rule 1)." }
-				</p>
-				<ol class="mt-4 space-y-4 text-slate-700">
+				}
+				<ol class="mt-4 space-y-4 text-slate-700 lg:columns-2 lg:gap-x-12 lg:space-y-0 lg:[&>li]:mb-4 lg:[&>li]:break-inside-avoid">
 					@fileStep("1", "Find your 14-digit PIN. It's on your tax bill, and the search above shows it too.")
 					@fileStep("2", "While "+t.Name+" is open, go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “"+bor.AppealType+"”. You can file with an account or as a guest; guests get the decision by mail only.")
 					@fileStep("3", evidenceStep(t))
@@ -294,7 +294,7 @@ templ fileSteps(t TownshipData) {
 						Our filing notes, with sources
 					}
 				</p>
-			}
+			</div>
 		}
 	}
 }

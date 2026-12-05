@@ -5,21 +5,24 @@ import "strconv"
 // MethodologyPage explains how similar homes are picked and how the method
 // did against past Board of Review decisions. Every figure comes from m
 // (comps' rules and the committed backtest outputs); none is typed here.
+templ methodologyToc() {
+	@OnThisPage() {
+		<a href="#compare" class="inline-flex min-h-11 items-center">What we compare</a>
+		<a href="#similar" class="inline-flex min-h-11 items-center">Picking similar homes</a>
+		<a href="#accuracy" class="inline-flex min-h-11 items-center">How it did</a>
+		<a href="#checks" class="inline-flex min-h-11 items-center">Please-verify checks</a>
+		<a href="#limits" class="inline-flex min-h-11 items-center">Limits</a>
+		<a href="#reproduce" class="inline-flex min-h-11 items-center">Check it yourself</a>
+	}
+}
+
 templ MethodologyPage(s Site, m Methodology) {
 	@prose(s, "Methodology", "How we pick similar homes, and how the method did on past appeals",
-		"How AssessGap picks similar homes, and how the method did against past Board of Review decisions.") {
+		"How AssessGap picks similar homes, and how the method did against past Board of Review decisions.", methodologyToc()) {
 		<p>
 			How we pick the similar homes in your report, and how the method did on { m.HoldoutAppeals } past Board of Review appeals.
 			We compare assessed values only. We never estimate what a home would sell for.
 		</p>
-		@OnThisPage() {
-			<a href="#compare" class="inline-flex min-h-11 items-center">What we compare</a>
-			<a href="#similar" class="inline-flex min-h-11 items-center">Picking similar homes</a>
-			<a href="#accuracy" class="inline-flex min-h-11 items-center">How it did</a>
-			<a href="#checks" class="inline-flex min-h-11 items-center">Please-verify checks</a>
-			<a href="#limits" class="inline-flex min-h-11 items-center">Limits</a>
-			<a href="#reproduce" class="inline-flex min-h-11 items-center">Check it yourself</a>
-		}
 		@ProseSection("compare", "What we compare") {
 			<p>
 				Your assessed value has two parts, the building and the land. We compare the building: its assessed value divided by its
