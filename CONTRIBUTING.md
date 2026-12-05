@@ -19,6 +19,30 @@ Bigger changes: open an issue first so we can agree on the approach.
 5. **Open a pull request using the template.** "Numbers impact" (either "None, goldens unchanged" or each changed golden and why it's right) and "Risk and rollback" are required; a check fails the PR until they're filled in. A bot adds a table of test vs production lines changed.
 6. **Review.** Reviewers read the `testdata/golden/` diff as the record of what changed for homeowners, and every number in it needs an explanation in the description.
 
+## Components
+
+Every page is built from the shared components in `internal/web/views/ui.templ`, with their class sets in `ui.go` and the tokens (widths, radii, the popover shadow, the focus ring) in `internal/web/styles/input.css`. Pages add only spacing, layout and text color. `TestNoRawStyles` (`views/ui_test.go`) fails when a template outside `ui.templ`/`ui.go` writes its own width (`max-w-*`), corner radius, shadow, ring, outline or focus style or link underline, or a bare `<button>`, `<details>`, `<summary>` or `<h1>`. If a page needs a look the components don't have, add or extend a component; `allowedRaw` in the test is for real exceptions only (the charts' legends and the phone menu), each with a reason.
+
+| Component | Use it for |
+|---|---|
+| `Page` | Every page's frame below the header: the header's width (`max-w-page`), so content lines up with the logo, and the same space above and below. The home page's full-bleed sections use `pageX` for the same width. |
+| `Reading` | Long text and narrow pages (prose, search, 404s, townships): the reading measure (`max-w-reading`), left-aligned under the logo, never centered. |
+| `PageHeader`, `Breadcrumbs` | The top of a page: breadcrumbs, then the title. Breadcrumbs are on pages inside a section (the townships and the details page) only; the guided check has its step bar instead. From `sm` up the crumb row is kept even when empty, so every title starts at the same height. |
+| `Heading` | Every heading: an outline level (1–3) and a visual rank: `Title` (a page's h1), `Display` (the home headline only), `Lead` (the details page's result), `Section`, `CardHead`/`CardHeadDark` (a card or a list of cards) and `Minor` (inside a card). |
+| `TextLink` | A link inside a sentence: underlined, at the text's weight. |
+| `ActionLink` | A link on its own ("How to file →"): medium weight, 44 px target, an optional `→` or `↗` drawn after the text. `ActionLinkInherit` takes the card's text color. |
+| `BackLink`, `BackButton` | "‹" and a label naming where it goes. One glyph for back everywhere. |
+| `Button`, `LinkButton` | Actions: `Primary` (ink, the one main action), `Secondary` (white with a border) and `OnDark` (on an ink card); `Regular` (44 px) or `Large` (56 px, the guided check's step actions). One corner radius for all of them. |
+| `Card` | A block on its own surface: `Plain` (white, padded), `Flush` (white, for lists whose rows run to the edge; rows get an inset focus ring), `Dark` (ink: at most one per page, for the next action or a signup), `Muted` (stone, for something past), `Tile`/`TileMuted` (a small box inside a card or text). |
+| `NotifyCard` | The email signup, the same everywhere (in `pages.templ`). |
+| `Fold` | Every `<details>`, with one marker (a chevron that turns when open): `FoldTile` inside a card, `FoldRow` for a list of questions, `FoldInline` in a line of text, `FoldCard` for a whole card. |
+| `Badge` | A short label beside a value ("Please verify"). Ink for attention, never the gap colors. |
+| `Choice`, `CheckOption`, `Input`, `SearchField` | Form controls. |
+| `StepNav`, `StepBody`, `StepColumns`, `StepActions`, `StepMain`, `StepSubmit` | The guided check: the progress bar, content a fixed distance under it, two equal columns on a desktop, and one action row (Back at the left, the main action at least 20 rem wide at the right) in the same place on every step. |
+| `Sheet`, `Popover`, `Notice`, `Prose`, `OnThisPage`, `CodeBlock`, `ListDot`, `StepNumber`, `SkipLink` | The details panel, the search suggestions, a signup's result, long-text pages and their parts. |
+
+The focus ring is one base `:focus-visible` rule (ink, 2 px, outside the element). A list inside a clipped card draws it inside (`focus-inset`, which `Flush` cards and `FoldCard` set), and an ink surface draws it in white (`surface-dark`, which `Dark` cards and the footer set). Don't add `focus:` or `focus-visible:` classes to pages.
+
 ## Visual proof
 
 Any pull request that changes what users see (pages, the evidence report PDF, CLI output) includes before and after screenshots, desktop and mobile, under "Visual proof":

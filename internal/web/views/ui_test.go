@@ -15,14 +15,18 @@ import (
 // exact string literal (or tag) that may use a raw style, and why. Keep it
 // short; a page that needs a new look needs a new component in ui.templ.
 var allowedRaw = []struct{ file, literal, why string }{
-	// Not moved onto the components yet ("*" is anything in the file). The
-	// next layers of this change move each page and remove its line.
-	// The chart's legend draws the chart's own marks (the home's ringed dot,
-	// the hollow dots), so it matches the SVG rather than a component.
+	// The charts' legends draw the chart's own marks (the home's ringed dot,
+	// the hollow and filled dots), so they match the SVG rather than a
+	// component.
 	{"flow.templ", "size-3 rounded-full bg-ink ring-2 ring-white outline-2 outline-ink", "chart legend: your home"},
 	{"flow.templ", "size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset", "chart legend: similar homes"},
-	{"nav.templ", "*", "not moved yet"},
-	{"report.templ", "*", "not moved yet"},
+	{"report.templ", "size-3 rounded-full bg-ink ring-2 ring-white outline-2 outline-ink", "chart legend: your home"},
+	{"report.templ", "size-2.5 rounded-full bg-slate-600", "chart legend: homes assessed lower"},
+	{"report.templ", "size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset", "chart legend: similar homes"},
+	// The phone menu is a disclosure menu that floats over the page, not a
+	// Fold in the page's flow.
+	{"nav.templ", "<details", "phone menu"},
+	{"nav.templ", "<summary", "phone menu"},
 }
 
 // TestNoRawStyles keeps the site's look in one place: no template or view
@@ -53,7 +57,7 @@ func TestNoRawStyles(t *testing.T) {
 		for _, h := range rawStyles(t, f, string(src)) {
 			ok := false
 			for i, a := range allowedRaw {
-				if a.file == f && (a.literal == h.literal || a.literal == "*") {
+				if a.file == f && a.literal == h.literal {
 					ok, used[i] = true, true
 				}
 			}
