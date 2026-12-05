@@ -224,10 +224,12 @@ templ PacketPage(s Site, v Packet) {
 			<p class="mt-4 flex gap-2 text-slate-800"><span aria-hidden="true" class="font-bold text-ink">✓</span>{ v.Nothing }</p>
 		}
 		if v.Note != "" {
-			<p class="mt-3 text-sm text-slate-600">{ v.Note }</p>
+			@Measure("p", "mt-3 text-sm text-slate-600") {
+				{ v.Note }
+			}
 		}
 		if v.FileURL != "" || v.Notify != "" {
-			<div class={ "lg:mt-6 lg:grid lg:items-start lg:gap-4", templ.KV("lg:grid-cols-2", v.FileURL != "" && v.Notify != "") }>
+			<div class={ "lg:mt-6 lg:grid lg:gap-4", templ.KV("lg:grid-cols-2", v.FileURL != "" && v.Notify != "") }>
 				if v.FileURL != "" {
 					@Card("section", Plain, "mt-5 lg:mt-0", templ.Attributes{"aria-labelledby": "decide-h"}) {
 						@Heading(2, CardHead, "decide-h", "") {
@@ -327,7 +329,9 @@ templ FilePage(s Site, v File) {
 					}
 				}
 				if v.Wait != "" {
-					<p class="mt-1 text-slate-700">{ v.Wait }</p>
+					@Measure("p", "mt-1 text-slate-700") {
+						{ v.Wait }
+					}
 				}
 				if v.Notify {
 					@NotifyCard(v.PIN, "", "township-opens", "", "", "mt-3", false)
@@ -348,7 +352,7 @@ templ FilePage(s Site, v File) {
 					for i, st := range v.Steps {
 						<li class="flex gap-3 px-4 py-2.5">
 							<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-500">{ fmt.Sprint(i + 1) }</span>
-							<div class="min-w-0">
+							@Measure("div", "min-w-0") {
 								<p class="text-slate-800">
 									{ st.Text }
 									if st.Value != "" {
@@ -378,7 +382,7 @@ templ FilePage(s Site, v File) {
 										</ul>
 									}
 								}
-							</div>
+							}
 						</li>
 					}
 				}

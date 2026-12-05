@@ -301,6 +301,14 @@ templ SearchField(a templ.Attributes) {
 	</div>
 }
 
+// FieldHint is the help line under a form field: measured, like any text
+// in a full-width block.
+templ FieldHint(id string) {
+	<p id={ id } class={ measureClass, "mt-2 text-sm text-slate-600" }>
+		{ children... }
+	</p>
+}
+
 // Popover is a panel that opens over the page (search suggestions).
 templ Popover(class string) {
 	<div class={ "focus-inset overflow-hidden rounded-control border border-stone-300 bg-white text-left shadow-popover", class }>

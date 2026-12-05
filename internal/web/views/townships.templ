@@ -111,25 +111,27 @@ templ Township(s Site, t TownshipData) {
 					</p>
 				}
 				@townshipWindow(t)
-				<section>
+				@Card("section", Plain, "", nil) {
 					@Heading(2, CardHead, "", "mb-3") {
 						Check a home in { t.Name }
 					}
 					@SearchBox("", false)
-				</section>
+				}
 				@fileSteps(t)
 				@townshipFacts(t)
 				if t.Window.State != "open" {
 					@NotifyCard("", t.Slug, "township-opens", notifyTitle(t), "We'll write when the Board of Review opens "+t.Name+" Township for appeals.", "", true)
 				}
-				<nav aria-label="Other townships" class="flex flex-wrap items-center justify-between gap-x-4 border-t border-stone-200 pt-4 text-sm">
-					@BackLink("/townships/"+t.Prev.Slug, "", templ.Attributes{"rel": "prev"}) {
+				// Three equal columns, so "All townships" sits at the frame's centre
+				// whatever the neighbours' names.
+				<nav aria-label="Other townships" class="grid grid-cols-3 items-center gap-x-4 border-t border-stone-200 pt-4 text-sm">
+					@BackLink("/townships/"+t.Prev.Slug, "justify-self-start", templ.Attributes{"rel": "prev"}) {
 						{ t.Prev.Name }
 					}
-					@ActionLink("/townships", "", "", nil) {
+					@ActionLink("/townships", "", "justify-self-center text-center", nil) {
 						All townships
 					}
-					@ActionLink("/townships/"+t.Next.Slug, "→", "", templ.Attributes{"rel": "next"}) {
+					@ActionLink("/townships/"+t.Next.Slug, "→", "justify-self-end text-right", templ.Attributes{"rel": "next"}) {
 						{ t.Next.Name }
 					}
 				</nav>
@@ -269,7 +271,7 @@ templ fileSteps(t TownshipData) {
 			@Heading(2, CardHead, "", "") {
 				How to file on your own
 			}
-			<div class="lg:[&>:first-child]:mt-0">
+			@Measure("div", "lg:[&>:first-child]:mt-0") {
 				<p class="mt-2 text-slate-600">
 					{ "You can file for a home in your own name. Filing for anyone else takes an attorney (Board Rule 1)." }
 				</p>
@@ -288,7 +290,7 @@ templ fileSteps(t TownshipData) {
 						Our filing notes, with sources
 					}
 				</p>
-			</div>
+			}
 		}
 	}
 }

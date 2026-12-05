@@ -51,7 +51,9 @@ templ Report(s Site, r ReportData) {
 				}
 			}
 				@reportProblem(r.PINFmt)
-				<p class="text-xs text-slate-600">{ r.Disclaimer } { r.StageLabel }</p>
+				@Measure("p", "text-xs text-slate-600") {
+					{ r.Disclaimer } { r.StageLabel }
+				}
 			</div>
 		}
 	}
@@ -125,14 +127,14 @@ templ compare(r ReportData) {
 		</p>
 		@chart(r.Chart, r.ChartNarrow, len(r.Evidence) > 0)
 		if more := moreReasons(r); len(more) > 0 {
-			<ul class="mt-5 space-y-2 text-slate-700">
+			@Measure("ul", "mt-5 space-y-2 text-slate-700") {
 				for _, why := range more {
 					<li class="flex gap-3">
 						@ListDot()
 						<span>{ why }</span>
 					</li>
 				}
-			</ul>
+			}
 		}
 		@evidenceList(r)
 	}
@@ -505,7 +507,7 @@ templ exemptions(x *Exemptions) {
 							{ y.Label }
 						}
 					</div>
-					<div class="text-slate-700">
+					@Measure("div", "text-slate-700") {
 						// A year with the exemption is said by its badge; its note
 						// only restates it, in EAV terms.
 						if y.State != "on" {
@@ -514,7 +516,7 @@ templ exemptions(x *Exemptions) {
 						if y.TaxNote != "" {
 							<p class="mt-1 text-sm text-slate-600">{ y.TaxNote }</p>
 						}
-					</div>
+					}
 				</li>
 			}
 		</ul>

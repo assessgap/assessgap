@@ -6,7 +6,9 @@ templ NotifyPage(s Site, result templ.Component) {
 	@Layout(s, "Email updates · AssessGap", "") {
 		@Page() {
 			@PageHeader(nil, false)
-			@result
+			@Card("div", Plain, "", nil) {
+				@result
+			}
 			<p class="mt-6">
 				@TextLink("/", "", nil) {
 					Back to AssessGap
