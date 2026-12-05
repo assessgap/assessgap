@@ -188,9 +188,9 @@ templ ChecksPage(s Site, v Checks) {
 	}
 }
 
-// PacketPage is the appeal packet as a checklist, or for a home without an
+// PacketPage is what goes with the appeal, or for a home without an
 // evidence report, what the checks turned up and how to file if they decide
-// to. The ticks aren't saved anywhere.
+// to. Nothing on it waits on the homeowner: Next is always there.
 templ PacketPage(s Site, v Packet) {
 	@flowPage(s, v.FlowHead, v.Label) {
 		@Heading(1, Title, "", "") {
@@ -203,12 +203,12 @@ templ PacketPage(s Site, v Packet) {
 		if v.Intro != "" {
 			<p class="mt-1 text-slate-700 lg:mt-3 lg:text-lg">{ v.Intro }</p>
 		}
-		@todoList(v.Todos, "todo")
+		@todoList(v.Todos, v.Above)
 		if len(v.Also) > 0 {
 			@Heading(2, CardHead, "", "mt-6 lg:mt-8") {
 				Separate from your appeal
 			}
-			@todoList(v.Also, "also")
+			@todoList(v.Also, false)
 		}
 		if v.Nothing != "" {
 			<p class="mt-4 flex gap-2 text-slate-800"><span aria-hidden="true" class="font-bold text-ink">✓</span>{ v.Nothing }</p>
@@ -247,26 +247,28 @@ templ PacketPage(s Site, v Packet) {
 	}
 }
 
-// todoList is a checklist. Each tick box is described by its item's text;
-// id prefixes keep two lists on one page apart.
-templ todoList(todos []Todo, prefix string) {
+// todoList is what goes with the appeal, or what else to do: plain cards,
+// numbered when they're the parts of one packet. No tick boxes: the site can't
+// know a photo was taken, and nothing saved or waited on them (2026-12-04
+// flow-ux round 1). The one thing the site can do, the PDF, is a button.
+templ todoList(todos []Todo, numbered bool) {
 	if len(todos) > 0 {
 		<ul class={ "mt-3 space-y-3 lg:mt-6 lg:grid lg:gap-4 lg:space-y-0", todoCols(len(todos)) }>
 			for i, t := range todos {
-				@Card("li", Plain, "", nil) {
-					<label class="flex cursor-pointer gap-3">
-						<input type="checkbox" class="mt-0.5 size-5 shrink-0 accent-ink" aria-describedby={ fmt.Sprintf("%s-%d", prefix, i) }/>
-						<span class="font-semibold text-slate-900">{ t.Title }</span>
-					</label>
-					<p id={ fmt.Sprintf("%s-%d", prefix, i) } class="mt-1 pl-8 text-sm text-slate-700">{ t.Text }</p>
-					for _, n := range t.Notes {
-						<p class="mt-1 pl-8 text-sm text-slate-600">{ n }</p>
+				@Card("li", Plain, "flex gap-3", nil) {
+					if numbered {
+						<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-500"><span class="sr-only">Item </span>{ fmt.Sprint(i + 1) }</span>
 					}
-					if t.LinkText != "" {
-						<div class="pl-8">
+					<div class="min-w-0">
+						<p class="font-semibold text-slate-900">{ t.Title }</p>
+						<p class="mt-1 text-sm text-slate-700">{ t.Text }</p>
+						for _, n := range t.Notes {
+							<p class="mt-1 text-sm text-slate-600">{ n }</p>
+						}
+						if t.LinkText != "" {
 							@todoLink(t)
-						</div>
-					}
+						}
+					</div>
 				}
 			}
 		</ul>
@@ -276,9 +278,14 @@ templ todoList(todos []Todo, prefix string) {
 templ todoLink(t Todo) {
 	switch  {
 		case t.Download:
-			@LinkButton(t.LinkURL, Primary, Regular, "mt-3", templ.Attributes{"download": true}) {
-				<span aria-hidden="true">↓</span>{ t.LinkText }
-			}
+			// flow.js marks the item "Downloaded" after a click: the one thing
+			// the page itself knows. Nothing is stored.
+			<div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+				@LinkButton(t.LinkURL, Primary, Regular, "", templ.Attributes{"download": true, "data-download": true}) {
+					<span aria-hidden="true">↓</span><span data-download-label>{ t.LinkText }</span>
+				}
+				<span data-downloaded role="status" class="text-sm font-medium text-slate-700"></span>
+			</div>
 		case t.External:
 			@ActionLink(t.LinkURL, "→", "text-sm", templ.Attributes{"rel": "noopener"}) {
 				{ t.LinkText }
