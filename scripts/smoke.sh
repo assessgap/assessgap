@@ -6,7 +6,7 @@
 #   scripts/smoke.sh [base-url]        # default https://assessgap.com
 #   scripts/smoke.sh http://127.0.0.1:8121
 #
-# About 26 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
+# About 29 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
 # every check passes, 1 otherwise, printing one line per check.
 #
 # Guided check: for PIN 13331030130000 (public in testdata/golden) it walks
@@ -248,6 +248,11 @@ fi
 
 expect /townships 200 text/html || true
 expect /townships/jefferson 200 text/html || true
+# A neighborhood page (71280 is in the fixture, and has well over the 50
+# self-filed appeals a page needs on the full data too) and the guides.
+expect /townships/jefferson/71280 200 text/html || true
+expect /guides 200 text/html || true
+expect /guides/written-statement 200 text/html || true
 expect_redirect /townships/ 301 /townships
 expect_redirect "/search?q=$pin" 303 "/check/$pin"
 
