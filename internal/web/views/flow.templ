@@ -248,7 +248,10 @@ templ ChecksPage(s Site, v Checks) {
 				if v.OthersURL != "" {
 					<p class="text-sm text-slate-600">
 						Senior, disability and veterans exemptions aren't checked here.
-						<a href={ templ.SafeURL(v.OthersURL) } rel="noopener" class="font-medium text-ink underline underline-offset-4">The Assessor lists them</a>.
+						<a href={ templ.SafeURL(v.OthersURL) } target="_blank" rel="noopener" class="font-medium text-ink underline underline-offset-4">
+							The Assessor lists them
+							@newTab()
+						</a>.
 					</p>
 				}
 				<div class="flex gap-3 lg:pt-4">
@@ -303,7 +306,7 @@ templ PacketPage(s Site, v Packet) {
 						<p class="mt-1 text-slate-800">{ v.Window }</p>
 					}
 					<p class="mt-1 text-sm text-slate-700">{ v.FileText }</p>
-					<a href={ templ.SafeURL(v.FileURL) } class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">How to file →</a>
+					<a href={ templ.SafeURL(v.FileURL) } class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">How to file<span aria-hidden="true" class="ml-1">→</span></a>
 				</section>
 			}
 			if v.Notify != "" {
@@ -363,9 +366,14 @@ templ todoLink(t Todo) {
 				<span data-downloaded role="status" class="text-sm font-medium text-slate-700"></span>
 			</div>
 		case t.External:
-			<a href={ templ.SafeURL(t.LinkURL) } rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">{ t.LinkText } →</a>
+			<a href={ templ.SafeURL(t.LinkURL) } target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">
+				<span>
+					{ t.LinkText }
+					@newTab()
+				</span>
+			</a>
 		default:
-			<a href={ templ.SafeURL(t.LinkURL) } class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">{ t.LinkText } →</a>
+			<a href={ templ.SafeURL(t.LinkURL) } class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">{ t.LinkText }<span aria-hidden="true" class="ml-1">→</span></a>
 	}
 }
 
@@ -381,7 +389,12 @@ templ FilePage(s Site, v File) {
 					<p class="font-semibold text-slate-900">{ v.Due }</p>
 				}
 				if v.Open {
-					<a href={ templ.SafeURL(v.PortalURL) } rel="noopener" class="mt-4 flex min-h-14 w-full items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft">{ v.PortalText } <span aria-hidden="true" class="ml-2">↗</span></a>
+					<a href={ templ.SafeURL(v.PortalURL) } target="_blank" rel="noopener" class="mt-4 flex min-h-14 w-full items-center justify-center rounded-xl bg-ink px-5 text-lg font-semibold text-white hover:bg-ink-soft">
+						<span>
+							{ v.PortalText }
+							@newTab()
+						</span>
+					</a>
 				}
 				if v.Wait != "" {
 					<p class="mt-1 text-slate-700">{ v.Wait }</p>
@@ -434,11 +447,16 @@ templ FilePage(s Site, v File) {
 		if v.Open {
 			<div class="mt-3 flex items-center justify-center gap-3 lg:mt-10 lg:justify-between">
 				@deskBack(v.Back)
-				<a href={ templ.SafeURL(v.Next) } class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{ v.NextText } →</a>
+				<a href={ templ.SafeURL(v.Next) } class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{ v.NextText }<span aria-hidden="true" class="ml-1">→</span></a>
 			</div>
 		} else {
 			<p class="mt-3">
-				<a href={ templ.SafeURL(v.PortalURL) } rel="noopener" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{ v.PortalText } ↗</a>
+				<a href={ templ.SafeURL(v.PortalURL) } target="_blank" rel="noopener" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">
+					<span>
+						{ v.PortalText }
+						@newTab()
+					</span>
+				</a>
 			</p>
 			@flowNext(v.Back, v.Next, v.NextText)
 		}

@@ -430,7 +430,12 @@ templ onFile(r ReportData) {
 					<li class="max-w-3xl">
 						<p class="font-medium text-slate-900">{ c.Name }</p>
 						<p class="mt-0.5 text-sm text-slate-700">{ c.Text }</p>
-						<a href={ templ.SafeURL(c.URL) } rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">{ c.LinkText } →</a>
+						<a href={ templ.SafeURL(c.URL) } target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">
+							<span>
+								{ c.LinkText }
+								@newTab()
+							</span>
+						</a>
 					</li>
 				}
 			</ul>
@@ -480,7 +485,12 @@ templ exemptions(x *Exemptions) {
 		</ul>
 		if x.Missing > 0 {
 			<p class="mt-1">
-				<a href={ templ.SafeURL(x.CoEURL) } rel="noopener" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">The Assessor's Certificate of Error page →</a>
+				<a href={ templ.SafeURL(x.CoEURL) } target="_blank" rel="noopener" class="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">
+					<span>
+						The Assessor's Certificate of Error page
+						@newTab()
+					</span>
+				</a>
 			</p>
 		}
 		<p class="mt-2 text-sm text-slate-600">{ x.Source }</p>
@@ -494,7 +504,12 @@ templ exemptions(x *Exemptions) {
 					}
 				</ul>
 				<p class="mt-2">
-					<a href={ templ.SafeURL(x.ExemptionsURL) } rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">Each exemption's requirements (Assessor) →</a>
+					<a href={ templ.SafeURL(x.ExemptionsURL) } target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">
+						<span>
+							Each exemption's requirements (Assessor)
+							@newTab()
+						</span>
+					</a>
 				</p>
 			</div>
 		</details>
