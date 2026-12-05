@@ -15,6 +15,25 @@
   });
 })();
 
+// The evidence report's download: after a click, say so next to the button.
+// It's the one thing on the packet screen the page itself knows; nothing is
+// stored, so a reload shows the plain button again.
+(() => {
+  document.querySelectorAll("a[data-download]").forEach((a) => {
+    a.addEventListener("click", () => {
+      const done = a.parentElement.querySelector("[data-downloaded]");
+      const label = a.querySelector("[data-download-label]");
+      if (!done || done.textContent) return;
+      const tick = document.createElement("span");
+      tick.setAttribute("aria-hidden", "true");
+      tick.className = "font-bold text-ink";
+      tick.textContent = "✓ ";
+      done.replaceChildren(tick, "Downloaded");
+      if (label) label.textContent = "Download again";
+    });
+  });
+})();
+
 // "See all the details" opens the full report in a panel over the current
 // screen instead of leaving it: from the right on a wide screen, over the
 // whole screen on a phone. The panel has its own URL in history, so the

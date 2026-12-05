@@ -269,9 +269,9 @@ templ choice(name, value, text string, checked, required bool) {
 	</label>
 }
 
-// PacketPage is the appeal packet as a checklist, or for a home without an
+// PacketPage is what goes with the appeal, or for a home without an
 // evidence report, what the checks turned up and how to file if they decide
-// to. The ticks aren't saved anywhere.
+// to. Nothing on it waits on the homeowner: Next is always there.
 templ PacketPage(s Site, v Packet) {
 	@flowPage(s, v.FlowHead, v.Label) {
 		<h1 class="mt-5 font-display text-2xl font-bold tracking-tight text-ink lg:mt-0 lg:text-4xl">
@@ -284,10 +284,10 @@ templ PacketPage(s Site, v Packet) {
 		if v.Intro != "" {
 			<p class="mt-1 text-slate-700 lg:mt-3 lg:text-lg">{ v.Intro }</p>
 		}
-		@todoList(v.Todos, "todo")
+		@todoList(v.Todos, v.Above)
 		if len(v.Also) > 0 {
 			<h2 class="mt-6 font-semibold text-slate-900">Separate from your appeal</h2>
-			@todoList(v.Also, "also")
+			@todoList(v.Also, false)
 		}
 		if v.Nothing != "" {
 			<p class="mt-4 flex gap-2 text-slate-800"><span aria-hidden="true" class="font-bold text-ink">✓</span>{ v.Nothing }</p>
@@ -323,26 +323,28 @@ templ PacketPage(s Site, v Packet) {
 	}
 }
 
-// todoList is a checklist. Each tick box is described by its item's text;
-// id prefixes keep two lists on one page apart.
-templ todoList(todos []Todo, prefix string) {
+// todoList is what goes with the appeal, or what else to do: plain cards,
+// numbered when they're the parts of one packet. No tick boxes: the site can't
+// know a photo was taken, and nothing saved or waited on them (2026-12-04
+// flow-ux round 1). The one thing the site can do, the PDF, is a button.
+templ todoList(todos []Todo, numbered bool) {
 	if len(todos) > 0 {
 		<ul class={ "mt-3 space-y-3 lg:mt-6 lg:grid lg:gap-4 lg:space-y-0", todoCols(len(todos)) }>
 			for i, t := range todos {
-				<li class="rounded-2xl bg-white p-4 ring-1 ring-stone-200 lg:p-5">
-					<label class="flex cursor-pointer gap-3">
-						<input type="checkbox" class="mt-0.5 size-5 shrink-0 accent-ink" aria-describedby={ fmt.Sprintf("%s-%d", prefix, i) }/>
-						<span class="font-semibold text-slate-900">{ t.Title }</span>
-					</label>
-					<p id={ fmt.Sprintf("%s-%d", prefix, i) } class="mt-1 pl-8 text-sm text-slate-700">{ t.Text }</p>
-					for _, n := range t.Notes {
-						<p class="mt-1 pl-8 text-sm text-slate-600">{ n }</p>
+				<li class="flex gap-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200 lg:p-5">
+					if numbered {
+						<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-500"><span class="sr-only">Item </span>{ fmt.Sprint(i + 1) }</span>
 					}
-					if t.LinkText != "" {
-						<div class="pl-8">
+					<div class="min-w-0">
+						<p class="font-semibold text-slate-900">{ t.Title }</p>
+						<p class="mt-1 text-sm text-slate-700">{ t.Text }</p>
+						for _, n := range t.Notes {
+							<p class="mt-1 text-sm text-slate-600">{ n }</p>
+						}
+						if t.LinkText != "" {
 							@todoLink(t)
-						</div>
-					}
+						}
+					</div>
 				</li>
 			}
 		</ul>
@@ -352,9 +354,14 @@ templ todoList(todos []Todo, prefix string) {
 templ todoLink(t Todo) {
 	switch  {
 		case t.Download:
-			<a href={ templ.SafeURL(t.LinkURL) } download class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-ink px-4 font-medium text-white hover:bg-ink-soft">
-				<span aria-hidden="true" class="mr-2">↓</span>{ t.LinkText }
-			</a>
+			// flow.js marks the item "Downloaded" after a click: the one thing
+			// the page itself knows. Nothing is stored.
+			<div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+				<a href={ templ.SafeURL(t.LinkURL) } download data-download class="inline-flex min-h-11 items-center rounded-lg bg-ink px-4 font-medium text-white hover:bg-ink-soft">
+					<span aria-hidden="true" class="mr-2">↓</span><span data-download-label>{ t.LinkText }</span>
+				</a>
+				<span data-downloaded role="status" class="text-sm font-medium text-slate-700"></span>
+			</div>
 		case t.External:
 			<a href={ templ.SafeURL(t.LinkURL) } rel="noopener" class="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4">{ t.LinkText } →</a>
 		default:
