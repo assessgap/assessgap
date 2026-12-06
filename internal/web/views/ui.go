@@ -38,17 +38,19 @@ const (
 	// Halves is two equal columns: a guided-check screen's words beside its
 	// chart or form.
 	Halves ColumnsKind = iota
-	// Sidehead is a section's heading in a narrow column (a third) beside its
-	// body in a wide one (two thirds, about the measure): long-text pages,
-	// the township pages' sections, the home page's question.
+	// Sidehead is a section's heading above its body, the body running the
+	// full width (its running text still keeps the measure). It used to put
+	// the heading in a narrow column beside the body, which left a tall empty
+	// strip under every heading on a desktop; the name stays so callers don't
+	// churn.
 	Sidehead
 )
 
 func columnsClass(k ColumnsKind) string {
 	if k == Sidehead {
-		// The heading stays in view beside a long body, so its column never
-		// reads as empty (under the sticky header, 3.5 rem).
-		return "lg:grid lg:grid-cols-[1fr_2fr] lg:gap-x-12 lg:[&>:first-child]:sticky lg:[&>:first-child]:top-20 lg:[&>:first-child]:self-start"
+		// Children may carry lg:mt-0 from the side-by-side days; the gap keeps
+		// the heading and body apart on a desktop.
+		return "lg:flex lg:flex-col lg:gap-3"
 	}
 	return "lg:grid lg:grid-cols-2 lg:gap-x-12"
 }
