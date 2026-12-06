@@ -73,8 +73,12 @@ func (s span) sentence() string {
 	case s.subject < s.low:
 		return fmt.Sprintf("%s At %s, the subject is below that range, not above it.", head, format.PerSF(s.raw))
 	default:
-		return fmt.Sprintf("%s At %s, the subject is within that range, not above it: %d of the %d are assessed lower per square foot.",
-			head, format.PerSF(s.raw), s.lower, s.n)
+		verb := "are"
+		if s.lower == 1 {
+			verb = "is"
+		}
+		return fmt.Sprintf("%s At %s, the subject is within that range, not above it: %d of the %d %s assessed lower per square foot.",
+			head, format.PerSF(s.raw), s.lower, s.n, verb)
 	}
 }
 
