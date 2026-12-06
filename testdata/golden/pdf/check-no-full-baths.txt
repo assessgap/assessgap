@@ -27,14 +27,13 @@ Comparison with similar homes
 The property's building is assessed at $26.24 per square foot of building area (building AV $43,765 ÷ 1,668
 sq ft). The median of 30 similar homes in the same Assessor neighborhood is $25.55 per square foot, so the
 property is 3% above the median.
-The building part of the assessment is compared, per square foot, because the Assessor values land
-separately at a neighborhood rate per square foot of land.
-18 of the 30 comparable homes have a building assessed lower per square foot than the property. The
-property ranks at the 60th percentile of the comparable homes by building AV per square foot.
+18 of the 30 comparable homes have a building assessed lower per square foot than the property, which
+ranks at the 60th percentile of them. Its 3 most similar homes are assessed $21.74 to $28.69 per square
+foot; the property is within, not above, that range.
 How comparable homes were chosen: same neighborhood, class 205, building sqft within ±25%, built within
 ±15 years (Assessor neighborhood 27080), excluding multi-building parcels and homes without recorded
 square footage or a building assessment. The 30 most similar by distance (weighted most), size, age, baths,
-lot, design and construction (the nearer home first when two are equally similar) are listed on page 2.
+lot, design and construction are listed on page 2, most similar first.
 Uniformity figure
 Applying the comparable homes' median building rate of $25.55 per square foot to the property's 1,668
 square feet, and adding the property's land AV of $8,235, gives an assessed value of $50,852. That is
@@ -49,11 +48,12 @@ PIN 16-17-121-030-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Tax year 2026 assessed values from the Cook County Assessor, certified stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
-building square feet), because the Assessor values land separately at a neighborhood rate. Evidence comparables are the most similar homes whose building is assessed lower per square foot than the
-subject's. Away = straight-line distance from the subject.
+building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the subject's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
+subject, whether assessed lower or higher. "vs subject" says whether a home's building is assessed lower, higher or the same per square foot as the subject's. Away = straight-line distance from the subject.
 PIN
 Address
 Away
+Nbhd
 Class
 Stories
 Construction
@@ -78,10 +78,13 @@ Total
 AV
 Bldg AV
 / sq ft
+vs
+subject
 Subject property
 16-17-121-030-0000
-735 S Lyman Ave
+735 S Lyman...
 –
+27080
 205
 2-story
 Stucco
@@ -97,119 +100,12 @@ $43,765
 $8,235
 $52,000
 $26.24
-Evidence comparables (6): similar homes with the building assessed lower per sq ft
-16-17-123-006-0000
-714 S Humphrey A...
-0.1 mi
-205
-2-story
-Stucco
-1,808
-1908
-3 / 1
-Full, unfinished
-No
-0
-None
-4,270
-$39,314
-$7,686
-$47,000
-$21.74
-16-17-130-019-0000
-811 S Humphrey A...
-<0.1 mi
-205
-2-story
-Stucco
-1,736
-1908
-4 / 1
-Full, unfinished
-No
-0
-2-car
-6,300
-$43,660
-$11,340
-$55,000
-$25.15
-16-17-123-005-0000
-712 S Humphrey A...
-0.1 mi
-205
-2-story
-Stucco
-1,505
-1910
-3 / 1
-Full, unfinished
-Yes
-1
-2.5-car
-4,270
-$36,987
-$7,686
-$44,673
-$24.58
-16-17-122-028-0000
-731 S Humphrey A...
-<0.1 mi
-205
-2-story
-Stucco
-1,584
-1916
-3 / 1
-Full, unfinished
-No
-1
-2-car
-5,040
-$38,928
-$9,072
-$48,000
-$24.58
-16-17-127-024-0000
-813 S Lombard Ave
-0.1 mi
-205
-2-story
-Stucco
-1,632
-1908
-3 / 1.5
-Full, unfinished
-No
-0
-1-car
-4,125
-$38,575
-$7,425
-$46,000
-$23.64
-16-17-129-010-0000
-816 S Taylor Ave
-<0.1 mi
-205
-2-story
-Stucco
-1,531
-1914
-3 / 1
-Full, unfinished
-No
-0
-2-car
-3,969
-$37,856
-$7,144
-$45,000
-$24.73
-Other comparable homes (24)
+
+The 3 most similar homes, most similar first, whether assessed lower or higher
 16-17-121-025-0000
-719 S Lyman Ave
+719 S Lyman...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -225,9 +121,72 @@ $37,875
 $8,125
 $46,000
 $28.69
-16-17-121-034-0000
-747 S Lyman Ave
+Higher
+16-17-123-006-0000
+714 S Humphr...
+0.1 mi
+27080
+205
+2-story
+Stucco
+1,808
+1908
+3 / 1
+Full, unfinished
+No
+0
+None
+4,270
+$39,314
+$7,686
+$47,000
+$21.74
+Lower
+16-17-130-019-0000
+811 S Humphr...
 <0.1 mi
+27080
+205
+2-story
+Stucco
+1,736
+1908
+4 / 1
+Full, unfinished
+No
+0
+2-car
+6,300
+$43,660
+$11,340
+$55,000
+$25.15
+Lower
+Other similar homes (27), in order of similarity; the median below includes all 30
+16-17-123-005-0000
+712 S Humphr...
+0.1 mi
+27080
+205
+2-story
+Stucco
+1,505
+1910
+3 / 1
+Full, unfinished
+Yes
+1
+2.5-car
+4,270
+$36,987
+$7,686
+$44,673
+$24.58
+Lower
+16-17-121-034-0000
+747 S Lyman...
+<0.1 mi
+27080
 205
 2-story
 Stucco
@@ -243,9 +202,11 @@ $51,094
 $7,906
 $59,000
 $28.07
+Higher
 16-17-128-024-0000
-817 S Taylor Ave
+817 S Taylor A...
 0.1 mi
+27080
 205
 2-story
 Stucco
@@ -261,9 +222,11 @@ $45,411
 $7,589
 $53,000
 $28.17
+Higher
 16-17-123-011-0000
-728 S Humphrey A...
+728 S Humphr...
 0.1 mi
+27080
 205
 2-story
 Stucco
@@ -279,9 +242,71 @@ $43,314
 $7,686
 $51,000
 $28.03
-16-17-122-014-0000
-736 S Lyman Ave
+Higher
+16-17-122-028-0000
+731 S Humphr...
 <0.1 mi
+27080
+205
+2-story
+Stucco
+1,584
+1916
+3 / 1
+Full, unfinished
+No
+1
+2-car
+5,040
+$38,928
+$9,072
+$48,000
+$24.58
+Lower
+16-17-127-024-0000
+813 S Lombar...
+0.1 mi
+27080
+205
+2-story
+Stucco
+1,632
+1908
+3 / 1.5
+Full, unfinished
+No
+0
+1-car
+4,125
+$38,575
+$7,425
+$46,000
+$23.64
+Lower
+16-17-129-010-0000
+816 S Taylor A...
+<0.1 mi
+27080
+205
+2-story
+Stucco
+1,531
+1914
+3 / 1
+Full, unfinished
+No
+0
+2-car
+3,969
+$37,856
+$7,144
+$45,000
+$24.73
+Lower
+16-17-122-014-0000
+736 S Lyman...
+<0.1 mi
+27080
 205
 2-story
 Stucco
@@ -297,9 +322,11 @@ $47,062
 $7,938
 $55,000
 $24.31
+Lower
 16-17-123-010-0000
-726 S Humphrey A...
+726 S Humphr...
 0.1 mi
+27080
 205
 2-story
 Stucco
@@ -315,9 +342,11 @@ $48,314
 $7,686
 $56,000
 $24.65
+Lower
 16-17-121-031-0000
-737 S Lyman Ave
+737 S Lyman...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -333,9 +362,11 @@ $49,020
 $10,980
 $60,000
 $25.22
+Lower
 16-17-129-023-0000
-803 S Lyman Ave
+803 S Lyman...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -351,9 +382,11 @@ $39,216
 $8,784
 $48,000
 $25.01
+Lower
 16-17-121-032-0000
-741 S Lyman Ave
+741 S Lyman...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -369,9 +402,11 @@ $39,973
 $7,027
 $47,000
 $25.64
+Lower
 16-17-122-004-0000
-710 S Lyman Ave
+710 S Lyman...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -387,9 +422,11 @@ $39,062
 $7,938
 $47,000
 $26.90
+Higher
 16-17-121-020-0000
-705 S Lyman Ave
+705 S Lyman...
 <0.1 mi
+27080
 205
 2-story
 Frame
@@ -405,9 +442,11 @@ $34,875
 $8,125
 $43,000
 $26.42
+Higher
 16-17-121-027-0000
-727 S Lyman Ave
+727 S Lyman...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -423,9 +462,11 @@ $47,765
 $8,235
 $56,000
 $29.05
+Higher
 16-17-122-030-0000
-737 S Humphrey A...
+737 S Humphr...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -441,9 +482,11 @@ $40,062
 $7,938
 $48,000
 $24.10
+Lower
 16-17-122-012-0000
-732 S Lyman Ave
+732 S Lyman...
 <0.1 mi
+27080
 205
 2-story
 Masonry
@@ -459,9 +502,11 @@ $47,062
 $7,938
 $55,000
 $25.47
+Lower
 16-17-123-014-0000
-736 S Humphrey A...
+736 S Humphr...
 0.1 mi
+27080
 205
 2-story
 Stucco
@@ -477,9 +522,11 @@ $52,251
 $7,749
 $60,000
 $25.82
+Lower
 16-17-123-015-0000
-740 S Humphrey A...
+740 S Humphr...
 0.1 mi
+27080
 205
 2-story
 Stucco
@@ -495,9 +542,11 @@ $37,251
 $7,749
 $45,000
 $23.82
+Lower
 16-17-130-001-0000
-800 S Lyman Ave
+800 S Lyman...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -513,9 +562,11 @@ $44,713
 $11,398
 $56,111
 $27.60
+Higher
 16-17-121-014-0000
-736 S Taylor Ave
+736 S Taylor A...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -531,9 +582,11 @@ $46,495
 $8,505
 $55,000
 $28.56
+Higher
 16-17-127-023-0000
-811 S Lombard Ave
+811 S Lombar...
 0.1 mi
+27080
 205
 2-story
 Stucco
@@ -549,9 +602,11 @@ $53,575
 $7,425
 $61,000
 $27.03
+Higher
 16-17-121-018-0000
-744 S Taylor Ave
+744 S Taylor A...
 <0.1 mi
+27080
 205
 2-story
 Frame
@@ -567,9 +622,11 @@ $39,155
 $8,845
 $48,000
 $27.19
+Higher
 16-17-122-003-0000
-706 S Lyman Ave
+706 S Lyman...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -585,9 +642,11 @@ $48,062
 $7,938
 $56,000
 $25.78
+Lower
 16-17-122-029-0000
-735 S Humphrey A...
+735 S Humphr...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -603,9 +662,11 @@ $46,062
 $7,938
 $54,000
 $23.62
+Lower
 16-17-130-025-0000
-829 S Humphrey A...
+829 S Humphr...
 0.1 mi
+27080
 205
 2-story
 Stucco
@@ -621,9 +682,11 @@ $44,660
 $11,340
 $56,000
 $26.50
+Higher
 16-17-122-011-0000
-728 S Lyman Ave
+728 S Lyman...
 <0.1 mi
+27080
 205
 2-story
 Stucco
@@ -639,14 +702,13 @@ $47,062
 $7,938
 $55,000
 $25.09
+Lower
 Median building AV / sq ft of the 30 comparable homes: $25.55. Subject: $26.24 (3% above the median).
-Differences of each evidence comparable from the subject (theirs vs the subject's):
-1. 714 S Humphrey Ave: 0.1 mi away · 8% larger · 1 more full bath · 1 fewer half bath · no garage vs 2-car
-2. 811 S Humphrey Ave: under 0.1 mi away · 1 more full bath · 1 fewer half bath
-3. 712 S Humphrey Ave: 0.1 mi away · 10% smaller · 1 more full bath · 1 fewer half bath · central air vs none · 1 fireplace vs none · 2.5-car garage vs 2-car
-4. 731 S Humphrey Ave: under 0.1 mi away · 5% smaller · 1 more full bath · 1 fewer half bath · 1 fireplace vs none
-5. 813 S Lombard Ave: 0.1 mi away · 1 more full bath · 1-car garage vs 2-car
-6. 816 S Taylor Ave: under 0.1 mi away · 8% smaller · 1 more full bath · 1 fewer half bath
+The 3 most similar homes have buildings assessed from $21.74 to $28.69 per square foot. At $26.24, the subject is within that range, not above it: 2 of the 3 are assessed lower per square foot.
+Differences of each of the most similar homes from the subject (theirs vs the subject's):
+1. 719 S Lyman Ave: under 0.1 mi away · 21% smaller · 1 more full bath · 1 fewer half bath · central air vs none
+2. 714 S Humphrey Ave: 0.1 mi away · 8% larger · 1 more full bath · 1 fewer half bath · no garage vs 2-car
+3. 811 S Humphrey Ave: under 0.1 mi away · 1 more full bath · 1 fewer half bath
 Filing steps: Cook County Board of Review
 PIN 16-17-121-030-0000 · Tax year 2026
 Page 3 of 3
@@ -675,15 +737,18 @@ asked if you are a Board of Review attorney, answer No. Choose your appellant ty
 Decide whether you want a hearing. It is optional, held by phone for homeowners, and the Board
 says you are not penalized for skipping it. You choose this when you file.
 7.
-Enter comparable properties if you like (optional: the Board's analysts also pull their own). The
-evidence comparables on page 2 are the most similar homes in your Assessor neighborhood whose
-building is assessed lower per square foot than yours.
+Enter comparable properties if you like (optional: the Board's analysts pull their own and weigh them
+beside yours). Page 2 lists your home's 3 most similar homes, lower and higher alike. The
+Assessor's rules ask filers not to pick only homes assessed lower.
 8.
-Review, initial, confirm and submit before the deadline. Save your complaint number.
+For each comparable you list, print its property record from www.cookcountyassessoril.gov (search
+by PIN) and add it to your evidence.
 9.
+Review, initial, confirm and submit before the deadline. Save your complaint number.
+10.
 Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the
 evidence deadline for your township.
-10.
+11.
 Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
 https://apps.cookcountyil.gov/BORDecisionSearch/. A re-review must be requested within 3 days of
 the decision letter. If you disagree with the decision, you can appeal to the state Property Tax

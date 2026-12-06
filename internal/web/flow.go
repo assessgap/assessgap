@@ -426,7 +426,8 @@ func (f flow) packet() views.Packet {
 		v.Intro = "The Board requires a photo and a short statement. Your evidence report is ready to add to them. " +
 			f.whenToUpload()
 		pdf := views.Todo{Title: "Your evidence report",
-			Text:     fmt.Sprintf("A PDF listing the %s assessed lower, with the Board's filing steps.", closest(len(r.Evidence))),
+			Text: fmt.Sprintf("A PDF setting your home beside its %s, whether assessed lower or higher, with the Board's filing steps.",
+				closest(len(packet.Closest(r)))),
 			LinkText: "Download the PDF", LinkURL: "/check/" + r.PIN + "/report.pdf" + f.a.query(), Download: true}
 		if f.a.rec == "no" || (f.a.home == "yes" && len(f.missing) > 0) {
 			pdf.Text += " It includes what you told us."
@@ -492,9 +493,9 @@ func (f flow) recap() string {
 	return strings.TrimSpace(s.Pre + s.Gap + s.Post)
 }
 
-// closest is the evidence report's list: the evidence comps are the most
-// similar of the homes assessed lower, not all of them (round 1: "27 of 30
-// lower" next to "6 homes" read as a mismatch).
+// closest is the evidence report's list: the most similar homes, lower and
+// higher alike, not all of the similar homes (round 1: "27 of 30 lower" next
+// to "6 homes" read as a mismatch).
 func closest(n int) string {
 	if n == 1 {
 		return "most similar home"
@@ -541,7 +542,7 @@ func (f flow) file() views.File {
 		"photo of the front of your home from the last 12 months. The Board doesn't accept late evidence."
 	if v.HasEvidence {
 		comparables = "The Board's analysts pull their own either way. If you enter some, these are the homes in your evidence report:"
-		for _, c := range f.r.Evidence {
+		for _, c := range packet.Closest(f.r) {
 			pins = append(pins, format.PIN(c.PIN))
 		}
 		upload = "Upload your statement with the photo " + evidence + ", and the evidence report if you want to use it. " +

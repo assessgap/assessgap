@@ -30,11 +30,15 @@ func (p *pager) steps(now time.Time) {
 			"you are a Board of Review attorney, answer No. Choose your appellant type (owner).",
 		"Decide whether you want a hearing. It is optional, held by phone for homeowners, and the Board says you are " +
 			"not penalized for skipping it. You choose this when you file.",
-		// Not "the other homes are not [lower]": when every similar home is
-		// assessed lower, the evidence comparables are only the closest of them.
-		"Enter comparable properties if you like (optional: the Board's analysts also pull their own). The evidence " +
-			"comparables on page 2 are the most similar homes in your Assessor neighborhood whose building is assessed " +
-			"lower per square foot than yours.",
+		// Page 2 lists the most similar homes whatever their assessment (the
+		// 2026-12-06 PTAB backtest): boards weigh their own comparables beside
+		// the owner's, and the Assessor's Rule 15 asks filers not to list only
+		// lower-assessed homes.
+		fmt.Sprintf("Enter comparable properties if you like (optional: the Board's analysts pull their own and weigh "+
+			"them beside yours). Page 2 lists your home's %d most similar homes, lower and higher alike. The Assessor's "+
+			"rules ask filers not to pick only homes assessed lower.", len(Closest(r))),
+		"For each comparable you list, print its property record from " + assessorSearch + " (search by PIN) and " +
+			"add it to your evidence.",
 		"Review, initial, confirm and submit before the deadline. Save your complaint number.",
 		"Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the " +
 			"evidence deadline for your township.",

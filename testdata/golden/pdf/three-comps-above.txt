@@ -27,15 +27,13 @@ Comparison with similar homes
 The property's building is assessed at $28.96 per square foot of building area (building AV $38,250 ÷ 1,321
 sq ft). The median of 3 similar homes in the same Assessor neighborhood is $25.03 per square foot, so the
 property is 16% above the median.
-The building part of the assessment is compared, per square foot, because the Assessor values land
-separately at a neighborhood rate per square foot of land.
-3 of the 3 comparable homes have a building assessed lower per square foot than the property. The
-property ranks at the 100th percentile of the comparable homes by building AV per square foot.
+3 of the 3 comparable homes have a building assessed lower per square foot than the property, which ranks
+at the 100th percentile of them. Its 3 most similar homes are assessed $23.16 to $25.48 per square foot; the
+property is above that range.
 How comparable homes were chosen: same neighborhood, multi-story homes, building sqft within ±50%,
 built within ±40 years (Assessor neighborhood 27080), excluding multi-building parcels and homes without
 recorded square footage or a building assessment. The 3 most similar by distance (weighted most), size,
-age, baths, lot, design and construction (the nearer home first when two are equally similar) are listed on
-page 2.
+age, baths, lot, design and construction are listed on page 2, most similar first.
 Uniformity figure
 Applying the comparable homes' median building rate of $25.03 per square foot to the property's 1,321
 square feet, and adding the property's land AV of $6,750, gives an assessed value of $39,815. That is
@@ -47,11 +45,12 @@ PIN 16-17-119-035-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Tax year 2026 assessed values from the Cook County Assessor, certified stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
-building square feet), because the Assessor values land separately at a neighborhood rate. Evidence comparables are the most similar homes whose building is assessed lower per square foot than the
-subject's. Away = straight-line distance from the subject.
+building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the subject's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
+subject, whether assessed lower or higher. "vs subject" says whether a home's building is assessed lower, higher or the same per square foot as the subject's. Away = straight-line distance from the subject.
 PIN
 Address
 Away
+Nbhd
 Class
 Stories
 Construction
@@ -76,10 +75,13 @@ Total
 AV
 Bldg AV
 / sq ft
+vs
+subject
 Subject property
 16-17-119-035-0000
-741 S Lombard Ave
+741 S Lombar...
 –
+27080
 207
 2-story
 Frame and masonry
@@ -95,10 +97,12 @@ $38,250
 $6,750
 $45,000
 $28.96
-Evidence comparables (3): similar homes with the building assessed lower per sq ft
+
+The 3 most similar homes, most similar first, whether assessed lower or higher
 16-17-119-032-0000
-745 S Lombard Ave
+745 S Lombar...
 <0.1 mi
+27080
 205
 2-story
 Masonry
@@ -114,9 +118,11 @@ $36,125
 $7,875
 $44,000
 $23.16
+Lower
 16-17-106-007-0000
-518 S Lyman Ave
+518 S Lyman...
 0.3 mi
+27080
 207
 2-story
 Frame
@@ -132,9 +138,11 @@ $36,742
 $8,258
 $45,000
 $25.03
+Lower
 16-17-304-008-0000
-914 S Lombard Ave
+914 S Lombar...
 0.2 mi
+27080
 207
 2-story
 Frame
@@ -150,8 +158,10 @@ $47,465
 $5,535
 $53,000
 $25.48
+Lower
 Median building AV / sq ft of the 3 comparable homes: $25.03. Subject: $28.96 (16% above the median).
-Differences of each evidence comparable from the subject (theirs vs the subject's):
+The 3 most similar homes have buildings assessed from $23.16 to $25.48 per square foot. At $28.96, the subject is above that range, 14% above the highest of them.
+Differences of each of the most similar homes from the subject (theirs vs the subject's):
 1. 745 S Lombard Ave: under 0.1 mi away · class 205 vs 207 · masonry vs frame and masonry · 18% larger · built 30 years earlier · full basement vs partial basement
 2. 518 S Lyman Ave: 0.3 mi away · frame vs frame and masonry · 11% larger · built 17 years later · slab vs partial basement
 3. 914 S Lombard Ave: 0.2 mi away · frame vs frame and masonry · 41% larger · built 30 years later · 1 more full bath · full basement vs partial basement
@@ -183,15 +193,18 @@ asked if you are a Board of Review attorney, answer No. Choose your appellant ty
 Decide whether you want a hearing. It is optional, held by phone for homeowners, and the Board
 says you are not penalized for skipping it. You choose this when you file.
 7.
-Enter comparable properties if you like (optional: the Board's analysts also pull their own). The
-evidence comparables on page 2 are the most similar homes in your Assessor neighborhood whose
-building is assessed lower per square foot than yours.
+Enter comparable properties if you like (optional: the Board's analysts pull their own and weigh them
+beside yours). Page 2 lists your home's 3 most similar homes, lower and higher alike. The
+Assessor's rules ask filers not to pick only homes assessed lower.
 8.
-Review, initial, confirm and submit before the deadline. Save your complaint number.
+For each comparable you list, print its property record from www.cookcountyassessoril.gov (search
+by PIN) and add it to your evidence.
 9.
+Review, initial, confirm and submit before the deadline. Save your complaint number.
+10.
 Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the
 evidence deadline for your township.
-10.
+11.
 Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
 https://apps.cookcountyil.gov/BORDecisionSearch/. A re-review must be requested within 3 days of
 the decision letter. If you disagree with the decision, you can appeal to the state Property Tax
