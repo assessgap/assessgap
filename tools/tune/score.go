@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"runtime"
+	"slices"
 	"sort"
 	"sync"
 
@@ -27,6 +28,10 @@ type Trial struct {
 	// (similarity-weighted median, weight 1/(1+distance)), "pctile" (the
 	// subject's percentile rank among its comps) or "pctile_gap" (the
 	// percentile, the gap breaking ties: comps.RankScore, the shipped score).
+	// "range3"–"range6": the subject's rate relative to the highest of its k
+	// most similar comps (the range test Property Tax Appeal Board decisions
+	// apply); "tukey_pctile_gap": pctile_gap after dropping comps outside
+	// 1.5 interquartile ranges of the quartiles (docs/dev/2026-12-06-ptab-backtest.md).
 	Stat    string          `json:"stat,omitempty"`
 	SFTols  []float64       `json:"sf_tols,omitempty"`  // per search step, overrides Steps[i].SFTolerance
 	AgeTols []int           `json:"age_tols,omitempty"` // per search step, overrides Steps[i].AgeTol
@@ -179,7 +184,9 @@ func (t Trial) stat() string {
 	return t.Stat
 }
 
-func (t Trial) isGap() bool { return t.stat() != "pctile" && t.stat() != "pctile_gap" }
+func (t Trial) isGap() bool {
+	return t.stat() != "pctile" && t.stat() != "pctile_gap" && t.stat() != "tukey_pctile_gap"
+}
 
 // Scored is one appeal's result under a trial.
 type Scored struct {
@@ -316,6 +323,11 @@ func scoreOne(d *Dataset, a Appeal, p comps.Params, t Trial, opt scoreOpts, leve
 		if t.Sold == "weight2" {
 			r.Score = weightedRank(s, cs, levels, st.PctAboveMedian)
 		}
+	case "range3", "range4", "range5", "range6":
+		k := int(t.stat()[5] - '0')
+		r.Score = rel(s.BldgAVPerSF, slices.Max(vals[:min(k, len(vals))]))
+	case "tukey_pctile_gap":
+		r.Score = comps.RankScore(comps.ComputeStats(s, TukeyTrim(cs)))
 	case "mean":
 		r.Score = rel(s.BldgAVPerSF, mean(vals))
 	case "trim20":
@@ -411,7 +423,8 @@ func weightedRank(s comps.Home, cs []comps.Comp, levels map[string]homeSale, gap
 	return pct + 0.0005*math.Max(-1, math.Min(1, gap))
 }
 
-var stats = map[string]bool{"median": true, "mean": true, "trim20": true, "wmedian": true, "pctile": true, "pctile_gap": true}
+var stats = map[string]bool{"median": true, "mean": true, "trim20": true, "wmedian": true, "pctile": true, "pctile_gap": true,
+	"range3": true, "range4": true, "range5": true, "range6": true, "tukey_pctile_gap": true}
 
 // rel is the subject's rate relative to a center, rounded like the report's gap.
 func rel(subject, center float64) float64 {
@@ -446,4 +459,37 @@ func weightedMedian(vals, w []float64) float64 {
 		}
 	}
 	return vals[ix[len(ix)-1]]
+}
+
+// TukeyTrim drops comps whose rate is more than 1.5 interquartile ranges
+// outside the quartiles, keeping the rest in order. With fewer than 4 comps
+// it keeps them all.
+func TukeyTrim(cs []comps.Comp) []comps.Comp {
+	if len(cs) < 4 {
+		return cs
+	}
+	vals := make([]float64, len(cs))
+	for i, c := range cs {
+		vals[i] = c.BldgAVPerSF
+	}
+	sort.Float64s(vals)
+	q1, q3 := quantile(vals, 0.25), quantile(vals, 0.75)
+	lo, hi := q1-1.5*(q3-q1), q3+1.5*(q3-q1)
+	out := make([]comps.Comp, 0, len(cs))
+	for _, c := range cs {
+		if c.BldgAVPerSF >= lo && c.BldgAVPerSF <= hi {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// quantile of sorted xs by linear interpolation.
+func quantile(xs []float64, q float64) float64 {
+	pos := q * float64(len(xs)-1)
+	i := int(pos)
+	if i+1 >= len(xs) {
+		return xs[len(xs)-1]
+	}
+	return xs[i] + (pos-float64(i))*(xs[i+1]-xs[i])
 }

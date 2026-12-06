@@ -1,0 +1,16 @@
+# PTAB backtest candidates, scored on Board of Review appeals (tools/tune trial, -records 2025).
+# Each is the shipped rule (base 1126, pctile_gap) with one change.
+{"name":"shipped","base":"1126","stat":"pctile_gap"}
+{"name":"sf15","base":"1126","stat":"pctile_gap","sf_tols":[0.15,0.15,0.35,0.50]}
+{"name":"sf10","base":"1126","stat":"pctile_gap","sf_tols":[0.10,0.10,0.35,0.50]}
+{"name":"w_bsmt","base":"1126","stat":"pctile_gap","params":{"WBasement":0.5}}
+{"name":"w_air","base":"1126","stat":"pctile_gap","params":{"WAir":0.5}}
+{"name":"w_garage","base":"1126","stat":"pctile_gap","params":{"WGarage":0.5}}
+{"name":"w_all3","base":"1126","stat":"pctile_gap","params":{"WBasement":0.5,"WAir":0.5,"WGarage":0.5}}
+{"name":"same_bsmt","base":"1126","stat":"pctile_gap","params":{"SameBasement":true}}
+{"name":"tukey","base":"1126","stat":"tukey_pctile_gap"}
+{"name":"median","base":"1126","stat":"median"}
+{"name":"range3","base":"1126","stat":"range3"}
+{"name":"range4","base":"1126","stat":"range4"}
+{"name":"range5","base":"1126","stat":"range5"}
+{"name":"range6","base":"1126","stat":"range6"}
