@@ -510,3 +510,33 @@ templ StepSubmit() {
 		{ children... }
 	}
 }
+
+// WithSide lays long text (children) beside a sticky side column on a
+// desktop: the page's contents (toc, may be nil), then Check my home (check
+// is where it goes) and the township dates. On a phone the side column
+// follows the text. It keeps a long page using the frame's width while its
+// lines keep the measure.
+templ WithSide(toc templ.Component, check string) {
+	<div class="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-12">
+		<div class="min-w-0">
+			{ children... }
+		</div>
+		<aside class="mt-10 space-y-4 lg:sticky lg:top-20 lg:mt-0 lg:self-start" aria-label="More">
+			if toc != nil {
+				<div class="hidden lg:block">
+					@toc
+				</div>
+			}
+			@Card("div", Muted, "", nil) {
+				@LinkButton(check, Primary, Regular, "w-full", nil) {
+					Check my home
+				}
+				<p class="mt-3 text-center">
+					@ActionLink("/townships", "→", "text-sm", nil) {
+						Appeal dates by township
+					}
+				</p>
+			}
+		</aside>
+	</div>
+}
