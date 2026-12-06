@@ -10,6 +10,9 @@ import (
 // Figures use internal/format, as the web page and the CLI do. What is here
 // is the PDF's own wording and placeholders.
 
+// assessorSearch is where a homeowner finds any PIN's property record.
+const assessorSearch = "www.cookcountyassessoril.gov"
+
 func gapPhrase(g float64) string { return format.Gap(g, comps.InLine(g)) }
 
 // milesText is the distance from the subject; "–" when unknown (and for the
