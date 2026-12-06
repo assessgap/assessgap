@@ -56,17 +56,19 @@ templ GuidePage(s Site, g Guide) {
 						}
 					</p>
 				}
-				@Prose() {
-					@g.Body
-					if len(g.FAQ) > 0 {
-						@ProseSection("questions", "Common questions") {
-							<div class="divide-y divide-stone-200 border-y border-stone-200">
-								for _, q := range g.FAQ {
-									@faq(q.Q) {
-										{ q.A }
+				@WithSide(nil, "#check") {
+					@Prose() {
+						@g.Body
+						if len(g.FAQ) > 0 {
+							@ProseSection("questions", "Common questions") {
+								<div class="divide-y divide-stone-200 border-y border-stone-200">
+									for _, q := range g.FAQ {
+										@faq(q.Q) {
+											{ q.A }
+										}
 									}
-								}
-							</div>
+								</div>
+							}
 						}
 					}
 				}

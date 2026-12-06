@@ -48,7 +48,7 @@ templ NotifyFormFor(pin, township, reason, errMsg string) {
 templ NotifyCard(pin, township, reason, title, intro, class string, wide bool) {
 	@Card("section", Dark, class, notifyLabel(title)) {
 		if wide {
-			@Columns(Sidehead, "") {
+			@Columns(Halves, "lg:items-center") {
 				@notifyHead(title, intro)
 				<div class={ "lg:mt-0", templ.KV("mt-3", title != "" || intro != "") }>
 					@NotifyFormFor(pin, township, reason, "")
@@ -84,7 +84,7 @@ templ NotifyThanks() {
 }
 
 // prose is a page of long text: title is the tab's, h1 the page's heading.
-templ prose(s Site, title, h1, desc string) {
+templ prose(s Site, title, h1, desc string, toc templ.Component) {
 	@Layout(s, title+" · AssessGap", desc) {
 		@Page() {
 			@PageHeader(nil, false) {
@@ -92,8 +92,15 @@ templ prose(s Site, title, h1, desc string) {
 					{ h1 }
 				}
 			}
-			@Prose() {
-				{ children... }
+			@WithSide(toc, "/#check") {
+				@Prose() {
+					if toc != nil {
+						<div class="lg:hidden">
+							@toc
+						</div>
+					}
+					{ children... }
+				}
 			}
 		}
 	}
@@ -101,14 +108,17 @@ templ prose(s Site, title, h1, desc string) {
 
 // HowItWorks takes its figures from m, the same data as /methodology, which
 // has the detail.
+templ howToc() {
+	@OnThisPage() {
+		<a href="#compare" class="inline-flex min-h-11 items-center">What we compare</a>
+		<a href="#tested" class="inline-flex min-h-11 items-center">How we tested it</a>
+		<a href="#dont" class="inline-flex min-h-11 items-center">What we don't do</a>
+		<a href="#faq" class="inline-flex min-h-11 items-center">Common questions</a>
+	}
+}
+
 templ HowItWorks(s Site, m Methodology) {
-	@prose(s, "How it works", "How it works", "How AssessGap compares your assessment with similar homes.") {
-		@OnThisPage() {
-			<a href="#compare" class="inline-flex min-h-11 items-center">What we compare</a>
-			<a href="#tested" class="inline-flex min-h-11 items-center">How we tested it</a>
-			<a href="#dont" class="inline-flex min-h-11 items-center">What we don't do</a>
-			<a href="#faq" class="inline-flex min-h-11 items-center">Common questions</a>
-		}
+	@prose(s, "How it works", "How it works", "How AssessGap compares your assessment with similar homes.", howToc()) {
 		<p>
 			In Cook County, your property tax bill depends on your home's assessed value. The Assessor sets it with a model that
 			values every home in the county, and the Board of Review hears appeals from owners who think theirs is too high.
@@ -219,7 +229,7 @@ templ faq(q string) {
 }
 
 templ About(s Site) {
-	@prose(s, "About", "About", "Who runs AssessGap and how to reach us.") {
+	@prose(s, "About", "About", "Who runs AssessGap and how to reach us.", nil) {
 		<p>
 			We compare a Cook County home's assessment with similar homes nearby, using the county's public data, and build the evidence
 			report for a Board of Review appeal. AssessGap LLC runs the site. It's built by one independent developer.
@@ -244,7 +254,7 @@ templ About(s Site) {
 }
 
 templ Terms(s Site) {
-	@prose(s, "Terms of use", "Terms of use", "AssessGap terms of use.") {
+	@prose(s, "Terms of use", "Terms of use", "AssessGap terms of use.", nil) {
 		<p class="text-sm text-slate-500">Last updated December 2, 2026.</p>
 		<p>AssessGap is run by AssessGap LLC ("we"). By using AssessGap you agree to these terms.</p>
 		@ProseSection("", "What AssessGap is") {
@@ -276,7 +286,7 @@ templ Terms(s Site) {
 }
 
 templ Privacy(s Site) {
-	@prose(s, "Privacy", "Privacy", "What AssessGap collects and why.") {
+	@prose(s, "Privacy", "Privacy", "What AssessGap collects and why.", nil) {
 		<p class="text-sm text-slate-500">Last updated December 2, 2026.</p>
 		@ProseSection("", "What we collect") {
 			<ul>
