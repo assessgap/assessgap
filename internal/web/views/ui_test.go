@@ -33,7 +33,7 @@ var allowedRaw = []struct{ file, literal, why string }{
 // code outside ui.templ and ui.go may write its own width (max-w-*), corner
 // radius, shadow, ring, outline or focus style, link underline, or a bare
 // <button>, <details>, <summary> or <h1>. Those come from the components
-// (Page, Reading, Card, Button, LinkButton, TextLink, ActionLink, BackLink,
+// (Page, Measure, Columns, Card, Button, LinkButton, TextLink, ActionLink, BackLink,
 // Fold, Heading, Badge…), so two pages can't drift apart again.
 func TestNoRawStyles(t *testing.T) {
 	files, err := filepath.Glob("*.templ")
@@ -69,6 +69,131 @@ func TestNoRawStyles(t *testing.T) {
 	for i, a := range allowedRaw {
 		if !used[i] {
 			t.Errorf("allowedRaw: %s %q no longer appears; remove it", a.file, a.literal)
+		}
+	}
+}
+
+// TestWidthTokens keeps the site to two widths: the page frame, which every
+// block fills, and the measure for running text. Even the components may not
+// add a third (a narrow "reading" column was how pages drifted to the left
+// of empty space); max-w-none undoes a width (the details sheet).
+func TestWidthTokens(t *testing.T) {
+	for _, f := range []string{"ui.templ", "ui.go"} {
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range maxWidth.FindAllStringSubmatch(string(src), -1) {
+			switch m[1] {
+			case "page", "measure", "none":
+			default:
+				t.Errorf("%s: max-w-%s: blocks fill the page (max-w-page) and only running text is measured (max-w-measure)", f, m[1])
+			}
+		}
+	}
+}
+
+var maxWidth = regexp.MustCompile(`max-w-([\w\[\]().%-]+)`)
+
+// measureBlocks are what a Measure may not hold: blocks, which fill their
+// frame or column, and titles, which run the frame's width.
+var measureBlocks = []string{"@Card(", "@Columns(", "@SearchBox(", "@searchForm(", "@SearchField(", "@NotifyCard(", "@PageHeader(", "@Heading(", "@Prose(", "@Measure(", "@townshipAZ(", "<table", "<form", "<section"}
+
+// TestMeasureHoldsText fails when a page narrows a block or a whole page to
+// the text measure: a Measure holding a block, a Measure directly in Page, or
+// the measure's class used by name outside ui.templ and ui.go.
+func TestMeasureHoldsText(t *testing.T) {
+	files, err := filepath.Glob("*.templ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	goFiles, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range append(files, goFiles...) {
+		if f == "ui.templ" || f == "ui.go" || strings.HasSuffix(f, "_templ.go") || strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, p := range measureProblems(string(src)) {
+			t.Errorf("%s:%d: %s", f, p.line, p.what)
+		}
+	}
+}
+
+type measureProblem struct {
+	line int
+	what string
+}
+
+// measureProblems finds the misuses of the measure in one template.
+func measureProblems(src string) []measureProblem {
+	var out []measureProblem
+	lines := strings.Split(src, "\n")
+	for i, l := range lines {
+		s := strings.TrimSpace(l)
+		if strings.HasPrefix(s, "//") {
+			continue
+		}
+		if strings.Contains(l, "measureClass") || strings.Contains(l, "max-w-measure") {
+			out = append(out, measureProblem{i + 1, "the measure by name: use Measure, PageHeader or Prose"})
+		}
+		if strings.HasPrefix(s, "@Page()") {
+			if next := nextCode(lines, i+1); strings.HasPrefix(next, "@Measure(") {
+				out = append(out, measureProblem{i + 2, "a page in a Measure: blocks fill the page; measure only its text"})
+			}
+		}
+		if !strings.HasPrefix(s, "@Measure(") || !strings.HasSuffix(s, "{") {
+			continue
+		}
+		depth := 0
+		for j := i; j < len(lines); j++ {
+			body := lines[j]
+			if j == i {
+				body = body[strings.Index(body, "@Measure(")+len("@Measure("):]
+			} else {
+				for _, b := range measureBlocks {
+					if strings.Contains(body, b) {
+						out = append(out, measureProblem{j + 1, b + " in a Measure: a Measure holds running text only"})
+					}
+				}
+			}
+			depth += strings.Count(body, "{") - strings.Count(body, "}")
+			if depth <= 0 && j > i {
+				break
+			}
+		}
+	}
+	return out
+}
+
+// nextCode is the first line from i on that isn't blank or a comment.
+func nextCode(lines []string, i int) string {
+	for ; i < len(lines); i++ {
+		s := strings.TrimSpace(lines[i])
+		if s != "" && !strings.HasPrefix(s, "//") {
+			return s
+		}
+	}
+	return ""
+}
+
+func TestMeasureProblems(t *testing.T) {
+	for _, c := range []struct {
+		name, src string
+		want      int
+	}{
+		{"text", "@Measure(\"p\", \"\") {\n\tSome text { x }.\n}\n@Card(\"div\", Plain, \"\", nil) {\n}", 0},
+		{"card inside", "@Measure(\"div\", \"\") {\n\t@Card(\"div\", Plain, \"\", nil) {\n\t}\n}", 1},
+		{"whole page", "@Page() {\n\t// why\n\t@Measure(\"div\", \"\") {\n\t\ttext\n\t}\n}", 1},
+		{"by name", "<p class={ measureClass }>x</p>", 1},
+	} {
+		if got := len(measureProblems(c.src)); got != c.want {
+			t.Errorf("%s: %d problems, want %d", c.name, got, c.want)
 		}
 	}
 }

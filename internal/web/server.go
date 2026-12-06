@@ -42,8 +42,9 @@ type Server struct {
 	eng     *comps.Engine
 	site    views.Site
 	towns   map[string]townshipFacts
-	method  views.Methodology // the /methodology page's data, also used by /how-it-works
-	ogImage string            // share image path with a cache-busting hash
+	nbhds   map[string]*nbhdFacts // by neighborhood code
+	method  views.Methodology     // the /methodology page's data, also used by /how-it-works
+	ogImage string                // share image path with a cache-busting hash
 }
 
 // New prepares a server. It reads a few site-wide numbers once at startup.
@@ -63,6 +64,9 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 		return nil, err
 	}
 	if s.towns, err = loadTownshipFacts(context.Background(), cook); err != nil {
+		return nil, err
+	}
+	if s.nbhds, err = loadNbhdFacts(context.Background(), cook); err != nil {
 		return nil, err
 	}
 	for _, t := range bor.Townships {
@@ -92,7 +96,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /townships", s.handleTownships)
 	mux.HandleFunc("GET /townships/{slug}", s.handleTownship)
+	mux.HandleFunc("GET /townships/{slug}/{nbhd}", s.handleNbhd)
 	mux.Handle("GET /townships/{$}", http.RedirectHandler("/townships", http.StatusMovedPermanently))
+	mux.HandleFunc("GET /guides", s.handleGuides)
+	mux.HandleFunc("GET /guides/{slug}", s.handleGuide)
+	mux.Handle("GET /guides/{$}", http.RedirectHandler("/guides", http.StatusMovedPermanently))
 
 	mux.HandleFunc("GET /{$}", s.page(func(r *http.Request) templ.Component { return views.Home(s.site) }))
 	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.method) }))

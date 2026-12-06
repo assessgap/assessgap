@@ -1,0 +1,100 @@
+package views
+
+import (
+	"fmt"
+	"github.com/assessgap/assessgap/internal/bor"
+)
+
+// guideBORvsAssessorBody is the body of /guides/board-of-review-vs-assessor.
+templ guideBORvsAssessorBody() {
+	@ProseSection("order", "The order, one tax year") {
+		<p>Each township goes through the two offices in turn. You can file at either one or at both.</p>
+		@GuideSteps() {
+			@GuideStep("1") {
+				<p>The Assessor assesses each property in the township first. Its appeals can only be filed during certain timeframes. The{ " " }
+				@ext("https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines", "Assessor's calendar")
+				{ " " }shows when a township is open.</p>
+			}
+			@GuideStep("2") {
+				<p>Then the Board of Review opens the township for appeals. Each township is open at least 30 days, and the dates change every year. They're on the{ " " }
+				@ext(bor.DatesURL, "Board's dates page")
+				{ " " }and on our <a href="/townships">township list</a>.</p>
+			}
+			@GuideStep("3") {
+				<p>Online, you file at the Board under the appeal type “{ bor.AppealType }”. Any evidence is due by the deadline posted with the township's dates. The steps are in <a href="/guides/appeal-on-your-own">appealing on your own</a>.</p>
+			}
+			@GuideStep("4") {
+				<p>The Board says its decision comes { bor.DecisionWeeks } weeks after the township closes. That decision sets the final county value for the tax year.</p>
+			}
+			@GuideStep("5") {
+				<p>If you disagree, you can ask the Board in writing for a re-review within { fmt.Sprint(bor.ReReviewDays) } days of the decision letter. Past the Board, you may choose the Cook County Circuit Court or the state Property Tax Appeal Board (PTAB). A PTAB appeal is due within { fmt.Sprint(bor.PTABDays) } days of the Board's written decision. More in <a href="/guides/after-you-file">after you file</a>.</p>
+			}
+		}
+	}
+	@ProseSection("both", "Filing at both offices") {
+		<p>The Board's FAQ lists no Assessor appeal as a step before the Board. Once the Assessor finishes a township, it says “property owners may appeal the assessment set by the Assessor at the Board.” It also says the Board “is not bound by the final determination of the Assessor” and that you're “at no disadvantage if the Assessor has granted or denied a request to reduce the assessment.” Asked whether you can file at the Board after the Assessor gave you a reduction, it answers “Yes.”</p>
+		<p>If your township's Board window has closed, the FAQ says you wait until the next assessment year.</p>
+		@Fold(FoldTile, Text("The two offices side by side"), "", nil) {
+			<div class="mt-3 space-y-3">
+				<div class="overflow-x-auto">
+					<table class="w-full text-sm">
+						<thead>
+							<tr>
+								<th scope="col" class="px-2 py-2 text-left font-medium"></th>
+								<th scope="col" class="px-2 py-2 text-left font-medium">Assessor</th>
+								<th scope="col" class="px-2 py-2 text-left font-medium">Board of Review</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<th scope="row" class="px-2 py-2 text-left font-medium">Its role</th>
+								<td class="px-2 py-2">Sets the assessment</td>
+								<td class="px-2 py-2">Hears appeals of the Assessor's assessment; its decision sets the final county value</td>
+							</tr>
+							<tr>
+								<th scope="row" class="px-2 py-2 text-left font-medium">When</th>
+								<td class="px-2 py-2">Set periods per township</td>
+								<td class="px-2 py-2">Each township's window, after the Assessor finishes it; at least 30 days</td>
+							</tr>
+							<tr>
+								<th scope="row" class="px-2 py-2 text-left font-medium">Where</th>
+								<td class="px-2 py-2">Its “File an Appeal Online” page</td>
+								<td class="px-2 py-2">Online portal, in person at Room 601, 118 N. Clark St., or by mail</td>
+							</tr>
+							<tr>
+								<th scope="row" class="px-2 py-2 text-left font-medium">Fixing a recorded characteristic</th>
+								<td class="px-2 py-2">“Correct Property Characteristics”, year-round</td>
+								<td class="px-2 py-2">Appeal on the ground of a factual error, while the township is open</td>
+							</tr>
+							<tr>
+								<th scope="row" class="px-2 py-2 text-left font-medium">Past tax years</th>
+								<td class="px-2 py-2">Certificate of Error</td>
+								<td class="px-2 py-2">No: current year only</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p class="text-sm text-slate-600">Hearings: the Board gives one if you ask when you file, by phone for people filing on their own. It isn't required, and skipping it isn't penalized.</p>
+			</div>
+		}
+	}
+	@ProseSection("past-years", "Past years and missed exemptions") {
+		<p>The Board can't hear a past year. Its FAQ: “The Board's jurisdiction is limited by law to the current year.”</p>
+		<p>A missed exemption on a bill already issued goes to the Assessor as a Certificate of Error. The Assessor's page lists tax years 2022 to 2025 for missing exemptions. See <a href="/guides/missing-exemption">missing exemptions</a>.</p>
+		<p>A Certificate of Error can also change a valuation after a bill is issued. If the Board already reviewed that assessment, the Board must approve it too. The Assessor says these applications can be denied.</p>
+	}
+	@ProseSection("characteristics", "If a recorded detail doesn't match your home") {
+		<p>Details such as living-area square footage are on file with the Assessor. If one doesn't match your home, there are two published routes.</p>
+		<ul>
+			<li>
+				The Assessor's “Correct Property Characteristics” filing. The Assessor says it “can be done year-round and is not an appeal filing.” Its{ " " }
+				@ext("https://www.cookcountyassessor.com/online-appeals", "online appeals page")
+				{ " " }links to it.
+			</li>
+			<li>
+				A Board appeal on the ground of a factual error, filed by the township's closing date. The Board lists a plat of survey, a certified architect's letter or an architect's drawing as support. See <a href="/guides/evidence">evidence</a>.
+			</li>
+		</ul>
+		<p>Our <a href="#check">check</a> compares your building's assessment per square foot with similar homes. It makes a free evidence report listing similar homes assessed lower. The comparison method is in <a href="/how-it-works">how it works</a>.</p>
+	}
+}

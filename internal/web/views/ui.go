@@ -7,8 +7,8 @@ import "github.com/a-h/templ"
 // add only spacing and text color. TestNoRawStyles (ui_test.go) fails when a
 // page writes one of these by hand, so the site can't drift again.
 //
-// Tokens are in styles/input.css: max-w-page (the header's width) and
-// max-w-reading (the measure for long text), rounded-card and
+// Tokens are in styles/input.css: max-w-page (the header's width, which
+// blocks fill) and max-w-measure (running text's line length), rounded-card and
 // rounded-control, shadow-popover, and the base :focus-visible ring.
 
 // pageX is the horizontal frame shared by the header, the footer and every
@@ -20,9 +20,38 @@ const pageX = "mx-auto w-full max-w-page px-5"
 // page, whose hero runs to the header). The same for every page family.
 const pageY = "pt-6 pb-16 sm:pt-10 sm:pb-20"
 
-// readingWidth limits long text to a readable measure, left-aligned in the
-// page frame (never centered, so the text starts under the logo).
-const readingWidth = "max-w-reading"
+// cardText measures the paragraphs inside a card: the card fills its frame,
+// its sentences keep a readable line.
+const cardText = " [&_p]:max-w-measure"
+
+// measureClass limits running text (paragraphs, lists of sentences) to a
+// readable line, left-aligned in its block. Only text: a block (card, grid,
+// form, table) fills the page frame or its column instead. Pages get it from
+// Measure, PageHeader and Prose, never by name (TestMeasureHoldsText).
+const measureClass = "max-w-measure"
+
+// ColumnsKind is a Columns layout. Both switch from one stacked column to
+// two at lg, with the same gap, on every page.
+type ColumnsKind int
+
+const (
+	// Halves is two equal columns: a guided-check screen's words beside its
+	// chart or form.
+	Halves ColumnsKind = iota
+	// Sidehead is a section's heading in a narrow column (a third) beside its
+	// body in a wide one (two thirds, about the measure): long-text pages,
+	// the township pages' sections, the home page's question.
+	Sidehead
+)
+
+func columnsClass(k ColumnsKind) string {
+	if k == Sidehead {
+		// The heading stays in view beside a long body, so its column never
+		// reads as empty (under the sticky header, 3.5 rem).
+		return "lg:grid lg:grid-cols-[1fr_2fr] lg:gap-x-12 lg:[&>:first-child]:sticky lg:[&>:first-child]:top-20 lg:[&>:first-child]:self-start"
+	}
+	return "lg:grid lg:grid-cols-2 lg:gap-x-12"
+}
 
 // Text links. In running text a link is underlined at the text's weight; an
 // action link ("How to file →") stands on its own line or row, in medium
@@ -103,15 +132,15 @@ func cardClass(k CardKind) string {
 	case Flush:
 		return "focus-inset overflow-hidden rounded-card bg-white ring-1 ring-stone-200"
 	case Dark:
-		return "surface-dark rounded-card bg-ink p-5 text-stone-200 sm:p-6"
+		return "surface-dark rounded-card bg-ink p-5 text-stone-200 sm:p-6" + cardText
 	case Muted:
-		return "rounded-card bg-stone-100 p-5 text-slate-800 ring-1 ring-stone-200 sm:p-6"
+		return "rounded-card bg-stone-100 p-5 text-slate-800 ring-1 ring-stone-200 sm:p-6" + cardText
 	case Tile:
 		return "rounded-control bg-white px-4 py-3 ring-1 ring-stone-200"
 	case TileMuted:
 		return "rounded-control bg-stone-50 px-4 py-3 ring-1 ring-stone-200"
 	default:
-		return "rounded-card bg-white p-5 ring-1 ring-stone-200 sm:p-6"
+		return "rounded-card bg-white p-5 ring-1 ring-stone-200 sm:p-6" + cardText
 	}
 }
 
@@ -144,9 +173,9 @@ func headingClass(k HeadingKind) string {
 	case Lead:
 		return "font-display text-xl font-bold tracking-tight text-ink text-balance sm:text-3xl"
 	case Section:
-		return "font-display text-xl font-semibold tracking-tight text-ink"
+		return "font-display text-xl font-semibold tracking-tight text-ink text-balance"
 	case CardHead:
-		return "font-display text-lg font-semibold text-ink"
+		return "font-display text-lg font-semibold text-ink text-balance"
 	case CardHeadDark:
 		return "font-display text-lg font-semibold text-white"
 	case Minor:

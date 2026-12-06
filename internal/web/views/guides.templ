@@ -1,0 +1,149 @@
+package views
+
+// GuidesIndex lists every guide.
+templ GuidesIndex(s Site, gs []Guide) {
+	@Layout(s, "Cook County property tax appeal guides: forms, steps and evidence · AssessGap",
+		"Plain answers on appealing a Cook County property assessment yourself: the forms, the written statement, the steps, evidence, exemptions and what happens after you file.") {
+		@Page() {
+			<div class="space-y-8">
+				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Guides", Path: "/guides"}}, true) {
+					@Heading(1, Title, "", "") {
+						Guides to appealing your property tax
+					}
+					<p class="mt-3 text-slate-600">
+						How a Cook County homeowner appeals an assessment without a lawyer, from the Board of Review's and the Assessor's published rules.
+					</p>
+				}
+				@Card("ul", Flush, "divide-y divide-stone-100", nil) {
+					for _, g := range gs {
+						<li>
+							<a href={ templ.SafeURL("/guides/" + g.Slug) } class={ listRowClass, "flex-col gap-y-0.5" }>
+								<span class="font-medium text-slate-900">{ g.Crumb }</span>
+								<span class="text-sm text-slate-600">{ g.Short }</span>
+							</a>
+						</li>
+					}
+				}
+				<p class="text-slate-600">
+					When your township opens:{ " " }
+					@TextLink("/townships", "", nil) {
+						appeal dates by township
+					}.
+				</p>
+				@checkYourHome()
+			</div>
+		}
+	}
+}
+
+// GuidePage is one guide: the answer first, then the body, the sources
+// (folded) and the one next action.
+templ GuidePage(s Site, g Guide) {
+	@Layout(s, g.Title+" · AssessGap", g.Desc) {
+		if len(g.FAQ) > 0 {
+			@templ.Raw(faqJSON(ctx, g.FAQ))
+		}
+		@Page() {
+			<div class="space-y-8">
+				@PageHeader(GuideCrumbs(g), true) {
+					@Heading(1, Title, "", "") {
+						{ g.H1 }
+					}
+					<p class="mt-3 text-lg text-slate-700">{ g.Answer }</p>
+					<p class="mt-3">
+						@ActionLink("#check", "→", "", nil) {
+							Check your home
+						}
+					</p>
+				}
+				@Prose() {
+					@g.Body
+					if len(g.FAQ) > 0 {
+						@ProseSection("questions", "Common questions") {
+							<div class="divide-y divide-stone-200 border-y border-stone-200">
+								for _, q := range g.FAQ {
+									@faq(q.Q) {
+										{ q.A }
+									}
+								}
+							</div>
+						}
+					}
+				}
+				@guideSources(g)
+				@checkYourHome()
+				<nav aria-label="Guides" class="flex flex-wrap gap-x-6 border-t border-stone-200 pt-4 text-sm">
+					@ActionLink("/guides", "", "", nil) {
+						All guides
+					}
+					@ActionLink("/townships", "", "", nil) {
+						Appeal dates by township
+					}
+				</nav>
+			</div>
+		}
+	}
+}
+
+templ guideSources(g Guide) {
+	if len(g.Sources) > 0 {
+		@Fold(FoldTile, Text("Sources"), "", nil) {
+			@Measure("div", "text-sm text-slate-700") {
+				<p>From the official pages below, checked { g.Checked }. Rules and dates change each year, so check the Board's page before you file.</p>
+				<ul class="mt-2 space-y-1">
+					for _, src := range g.Sources {
+						<li>
+							@TextLink(src.URL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+								{ src.Name }
+								@newTab()
+							}
+						</li>
+					}
+				</ul>
+				<p class="mt-2">
+					@TextLink("https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+						Our filing notes, with every source
+						@newTab()
+					}
+				</p>
+			}
+		}
+	}
+}
+
+// checkYourHome is a guide's one next action: the search that starts the
+// guided check.
+templ checkYourHome() {
+	@Card("section", Plain, "", templ.Attributes{"id": "check", "aria-labelledby": "check-h"}) {
+		@Heading(2, CardHead, "check-h", "") {
+			Check your home
+		}
+		<p class="mt-1 mb-4 text-slate-600">See how your building's assessment compares with similar homes nearby, free. You file with the Board yourself.</p>
+		@SearchBox("", false)
+	}
+}
+
+// GuideSteps is a numbered list of steps in a guide.
+templ GuideSteps() {
+	@Measure("ol", "space-y-4") {
+		{ children... }
+	}
+}
+
+// GuideStep is one step: its number, then its text.
+templ GuideStep(n string) {
+	<li class="flex gap-3">
+		@StepNumber(n)
+		<div class="space-y-2">
+			{ children... }
+		</div>
+	</li>
+}
+
+// ext is an official link inside a guide's text, by the site's link rule.
+templ ext(href, text string) {
+	<a href={ templ.SafeURL(href) } target="_blank" rel="noopener">
+		{ text }
+		@newTab()
+	</a>
+}

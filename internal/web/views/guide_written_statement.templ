@@ -1,0 +1,96 @@
+package views
+
+import "github.com/assessgap/assessgap/internal/bor"
+
+// guideStatementBody is the body of /guides/written-statement: what Rule
+// 14(A) asks a brief to hold, a fill-in template of facts only, and how to
+// hand it in. Facts from docs/bor-filing-facts.md §5, §9 and §10.
+templ guideStatementBody() {
+	@ProseSection("template", "A fill-in template of the facts") {
+		<p>This lays out the facts in the order Rule 14(A) lists them. Replace everything in [brackets].</p>
+		<div class="space-y-3 border-l-2 border-stone-300 pl-4">
+			<div>
+				<p>Statement for the Board of Review, [tax year] session</p>
+				<p>PIN: [14-digit PIN]</p>
+				<p>Property: [street address], [township] Township</p>
+				<p>Complaint number: [your complaint number, once you have it]</p>
+			</div>
+			<p class="font-semibold text-slate-900">The property</p>
+			<p>[Class], [building square feet] sq ft, built [year], [bedrooms] bedrooms, [bathrooms] bathrooms, as recorded by the Assessor.</p>
+			<p class="font-semibold text-slate-900">Assessment history</p>
+			<div>
+				<p>[tax year]: [land], [building], [total] assessed value</p>
+				<p>[earlier tax year]: [land], [building], [total] assessed value</p>
+			</div>
+			<p class="font-semibold text-slate-900">Reasons</p>
+			<p>[Your reasons, in your own words]</p>
+			<p class="font-semibold text-slate-900">Similar homes (optional)</p>
+			<p>[For each similar home: address, PIN, and land, building and total assessed value]</p>
+			<p>[If you attach the evidence report:] These are listed in the attached evidence report from [date].</p>
+			<p class="font-semibold text-slate-900">Photo</p>
+			<p>Exhibit A: color photo of the front of the property, taken [date].</p>
+			<p>Signed: [your name], [date]</p>
+		</div>
+		@Heading(3, Minor, "", "mt-4") {
+			Where the facts come from
+		}
+		<ul>
+			<li>
+				Your PIN: your tax bill or the{ " " }
+				@ext("https://www.cookcountyassessor.com/address-search", "Assessor's address search")
+			</li>
+			<li>
+				Similar homes: the Board's{ " " }
+				@ext("https://www.cookcountyboardofreview.com/how-present-case-based-lack-uniformity", "uniformity page")
+				{ " " }asks for each home's address, PIN and assessed value, with land, building and total, and the same for yours. Listing similar homes is optional; the Board's analysts prepare their own. Our free evidence report (<a href="#check">Check your home</a>) lists homes like yours assessed lower, with these numbers.
+			</li>
+		</ul>
+		<p>More on what to attach: <a href="/guides/evidence">evidence for your appeal</a>.</p>
+	}
+	@ProseSection("what-the-board-asks", "What the Board asks for") {
+		<p>Board Rule 14(A) says every party submits a brief as part of their evidence. That's the written statement.</p>
+		<p>The rule highly recommends that a taxpayer's brief include:</p>
+		<ul>
+			<li>a summary of the property's characteristics or description</li>
+			<li>the assessment history, including the current tax year</li>
+			<li>the reasons for the relief you ask for, and the valuation evidence you rely on</li>
+		</ul>
+		<p>One part is required: a color photo of the front of the home, taken within the last 12 months, showing its condition as of the lien date. It can go in the body of the brief or be attached as an exhibit. The Board's FAQ asks that the photo's date be clearly marked.</p>
+		<p>The FAQ also encourages people who add evidence to submit "a signed statement setting forth the reasons why they believe their property is over-assessed."</p>
+		<p>The rule's list mentions legal arguments, case law and statutes too. We don't cover those, and we don't write the statement for you.</p>
+		@Fold(FoldTile, Text("What the rule says"), "", nil) {
+			<div class="mt-3 space-y-3 text-sm text-slate-700">
+				<p>Rule 14(A), from the Board's official rules:</p>
+				<p>"All parties shall submit a brief as part of their evidence. In the brief, it is highly recommended that the Taxpayer provide a Summary of the Characteristics/Description of the Subject; Assessment History including the current Tax Year; the Rationale of the Requested Relief and the Valuation Evidence relied upon for said request including any and all legal arguments and the caselaw and/or statutes relied upon. The brief shall include a color photo of the front of the subject property taken within the previous twelve months that accurately shows the condition of the property as of the lien date."</p>
+				<p>"Note: The color photo can either be included in the body of the brief or attached as an Exhibit."</p>
+				<p>Rule 14(B), the Historical Summary Form, is for income-producing properties other than class 2 homes. That exception covers the form only, not the brief.</p>
+				<p>
+					Read the full text:{ " " }
+					@ext("https://www.cookcountyboardofreview.com/board-review-official-rules", "Board of Review official rules")
+				</p>
+			</div>
+		}
+	}
+	@ProseSection("hand-it-in", "How to hand it in") {
+		@GuideSteps() {
+			@GuideStep("1") {
+				<p>
+					While your township is open, file your complaint on the{ " " }
+					@ext(bor.PortalURL, "Board's appeals portal")
+					{ " " }and choose “{ bor.AppealType }”. Your complaint number is proof you filed. Dates by township are on <a href="/townships">our township pages</a>.
+				</p>
+			}
+			@GuideStep("2") {
+				<p>After you submit, upload the statement with the rest of your evidence. The Board's 2026 attorney presentation says to redact Social Security numbers and account numbers (last 4 digits only), and that every submission is subject to FOIA requests.</p>
+			}
+			@GuideStep("3") {
+				<p>
+					Upload by the evidence deadline, about 10 days after your township closes. The Board's{ " " }
+					@ext(bor.DatesURL, "dates and deadlines page")
+					{ " " }lists it. The Board doesn't accept late evidence, and a hearing doesn't extend the deadline.
+				</p>
+			}
+		}
+		<p>What happens next: <a href="/guides/after-you-file">after you file</a>.</p>
+	}
+}

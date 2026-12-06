@@ -20,287 +20,293 @@ templ MethodologyPage(s Site, m Methodology) {
 			<a href="#limits" class="inline-flex min-h-11 items-center">Limits</a>
 			<a href="#reproduce" class="inline-flex min-h-11 items-center">Check it yourself</a>
 		}
-		<h2 id="compare">What we compare</h2>
-		<p>
-			Your assessed value has two parts, the building and the land. We compare the building: its assessed value divided by its
-			square footage, for your home and for each similar home.
-		</p>
-		<p>
-			Why not the total? The Assessor values land separately, usually at one rate per square foot of land for the whole neighborhood.
-			Dividing the total by the building's size would make a home on a bigger lot look over-assessed even when its building is assessed
-			at the same rate as its neighbors'. Property Tax Appeal Board decisions compare the building part per square foot too.
-		</p>
-		<p>
-			We check the land on its own. If your land is assessed at a rate per square foot more than { m.LandTolerance } away from the
-			similar homes' median, the report asks you to verify it.
-		</p>
-		<h2 id="similar">How similar homes are picked</h2>
-		<p>
-			We start with every home in your Assessor neighborhood, for the same tax year, that we can compare: single-family homes and
-			townhomes with one building on the parcel, a building size on record, and an assessment split into building and land. Then we
-			search in steps, starting narrow:
-		</p>
-		<ol class="list-none! pl-0! space-y-0!" aria-label="Search steps, narrowest first">
-			for i, st := range m.Steps {
-				<li>
-					if i > 0 {
-						<p class="py-1 pl-5 text-sm text-slate-500">
-							<span aria-hidden="true">↓ </span>Fewer than { strconv.Itoa(m.MinComps) } homes? Widen:
-						</p>
-					}
-					@Card("div", stepTile(st.Widened), "", nil) {
-						<p class="font-medium text-ink">Step { strconv.Itoa(st.N) }</p>
-						<p class="text-sm">{ st.Class }, building size within { st.Size }, built within { st.Age }</p>
-					}
-				</li>
-			}
-		</ol>
-		<p>
-			Two rules are never relaxed: the same neighborhood and the same class group. When the search widens, the report says so,
-			because the match is looser. The class groups follow the Assessor's own split:
-		</p>
-		<ul>
-			for _, g := range m.ClassGroups {
-				<li><strong>{ g.Name }</strong>: classes { g.Classes }</li>
-			}
-		</ul>
-		<p>
-			Among the homes a step finds, each gets a score for how different it is from yours (lower is more alike), and we keep the
-			{ strconv.Itoa(m.MaxComps) } most alike. Nearness counts most: { m.MilesWeight } points per mile apart, against { m.SizeWeight } per 100%
-			difference in building size from yours. When two homes score the same, the nearer one comes first.
-		</p>
-		@Fold(FoldTile, Text("The exact score"), "space-y-2", nil) {
-			<p class="text-sm">Points added for each difference from your home:</p>
-			<ul class="text-sm">
-				for _, t := range m.Score {
-					<li>{ t.What }: { t.Points }</li>
+		@ProseSection("compare", "What we compare") {
+			<p>
+				Your assessed value has two parts, the building and the land. We compare the building: its assessed value divided by its
+				square footage, for your home and for each similar home.
+			</p>
+			<p>
+				Why not the total? The Assessor values land separately, usually at one rate per square foot of land for the whole neighborhood.
+				Dividing the total by the building's size would make a home on a bigger lot look over-assessed even when its building is assessed
+				at the same rate as its neighbors'. Property Tax Appeal Board decisions compare the building part per square foot too.
+			</p>
+			<p>
+				We check the land on its own. If your land is assessed at a rate per square foot more than { m.LandTolerance } away from the
+				similar homes' median, the report asks you to verify it.
+			</p>
+		}
+		@ProseSection("similar", "How similar homes are picked") {
+			<p>
+				We start with every home in your Assessor neighborhood, for the same tax year, that we can compare: single-family homes and
+				townhomes with one building on the parcel, a building size on record, and an assessment split into building and land. Then we
+				search in steps, starting narrow:
+			</p>
+			<ol class="list-none! pl-0! space-y-0!" aria-label="Search steps, narrowest first">
+				for i, st := range m.Steps {
+					<li>
+						if i > 0 {
+							<p class="py-1 pl-5 text-sm text-slate-500">
+								<span aria-hidden="true">↓ </span>Fewer than { strconv.Itoa(m.MinComps) } homes? Widen:
+							</p>
+						}
+						@Card("div", stepTile(st.Widened), "", nil) {
+							<p class="font-medium text-ink">Step { strconv.Itoa(st.N) }</p>
+							<p class="text-sm">{ st.Class }, building size within { st.Size }, built within { st.Age }</p>
+						}
+					</li>
+				}
+			</ol>
+			<p>
+				Two rules are never relaxed: the same neighborhood and the same class group. When the search widens, the report says so,
+				because the match is looser. The class groups follow the Assessor's own split:
+			</p>
+			<ul>
+				for _, g := range m.ClassGroups {
+					<li><strong>{ g.Name }</strong>: classes { g.Classes }</li>
 				}
 			</ul>
-			<p class="text-sm">
-				A home with fewer than { strconv.Itoa(m.MinComparable) } similar homes isn't compared at all: the report says there are too few.
-				Parcels with more than one building, without a building size, or without a building and land split are left out, both as
-				your home and as similar homes. The code is <code>internal/comps/select.go</code>; the full rules are in
-				<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/methodology.md") } target="_blank" rel="noopener">
-					docs/methodology.md
+			<p>
+				Among the homes a step finds, each gets a score for how different it is from yours (lower is more alike), and we keep the
+				{ strconv.Itoa(m.MaxComps) } most alike. Nearness counts most: { m.MilesWeight } points per mile apart, against { m.SizeWeight } per 100%
+				difference in building size from yours. When two homes score the same, the nearer one comes first.
+			</p>
+			@Fold(FoldTile, Text("The exact score"), "space-y-2", nil) {
+				<p class="text-sm">Points added for each difference from your home:</p>
+				<ul class="text-sm">
+					for _, t := range m.Score {
+						<li>{ t.What }: { t.Points }</li>
+					}
+				</ul>
+				<p class="text-sm">
+					A home with fewer than { strconv.Itoa(m.MinComparable) } similar homes isn't compared at all: the report says there are too few.
+					Parcels with more than one building, without a building size, or without a building and land split are left out, both as
+					your home and as similar homes. The code is <code>internal/comps/select.go</code>; the full rules are in
+					<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/methodology.md") } target="_blank" rel="noopener">
+						docs/methodology.md
+						@newTab()
+					</a>.
+				</p>
+			}
+			<p>
+				The report then states the median building rate of those homes, how far yours is from it, and how many of them have a building
+				assessed lower per square foot than yours. It offers the free evidence report when yours is at least { m.InLine } above the median
+				and at least { strconv.Itoa(m.MinEvidence) } of them are assessed lower.
+			</p>
+		}
+		@ProseSection("accuracy", "How the method did on past appeals") {
+			<p>
+				We ran the method on past Board of Review appeals for the homes it supports, using the values the Board started from, and
+				checked it against what the Board decided: a reduction of any size, or no change.
+			</p>
+			<p>
+				We chose the rules (the weights above, how many homes to keep, how to compare) using { m.TuningAppeals } appeals from
+				{ m.TuningYears } only. Then we tested them once on { m.HoldoutAppeals } appeals from { strconv.Itoa(m.HoldoutYear) }, which
+				the choice never saw. Every { strconv.Itoa(m.HoldoutYear) } figure below comes from that test.
+			</p>
+			<p>
+				Take two { strconv.Itoa(m.HoldoutYear) } appeals filed by homeowners, one the Board reduced and one it didn't. The method
+				ranked the reduced one higher { m.ProSe.Per100 } times out of 100. Picking at random gets 50. (Statisticians call this the
+				AUC: { m.ProSe.Rank }.) It describes appeals as a whole, not how any one home will do.
+			</p>
+			@Fold(FoldTile, Text("The AUC in detail"), "space-y-2", nil) {
+				<ul class="text-sm">
+					<li>
+						Self-filed, { strconv.Itoa(m.HoldoutYear) } ({ m.ProSe.N } appeals with { strconv.Itoa(m.MinComparable) }+ similar homes):
+						{ m.ProSe.Rank } (95% interval { m.ProSe.RankLow } to { m.ProSe.RankHigh }, resampling neighborhoods). Filed by an
+						attorney ({ m.Attorney.N } appeals): { m.Attorney.Rank } ({ m.Attorney.RankLow } to { m.Attorney.RankHigh }).
+					</li>
+					<li>
+						Each home is scored on its { strconv.Itoa(m.HoldoutYear) } building record. Until December 2026 we scored every year on
+						today's records and showed { m.ProSe.Latest } (self-filed) and { m.Attorney.Latest } (attorney).
+					</li>
+					<li>
+						Against the method used before November 2026, on today's records: { m.ProSe.Latest } against { m.ProSe.Previous }
+						self-filed, a gain of { m.ProSe.Gain } (95% interval { m.ProSe.GainLow } to { m.ProSe.GainHigh }); attorney
+						{ m.Attorney.Latest } against { m.Attorney.Previous } ({ m.Attorney.Gain }, interval { m.Attorney.GainLow } to
+						{ m.Attorney.GainHigh }).
+					</li>
+					<li>
+						On the tuning years, self-filed ({ m.ProSe.TuningN } appeals, each year on its own records): { m.ProSe.TuningRank }.
+					</li>
+				</ul>
+			}
+			<p>
+				Each report quotes the reduction rate for one of five groups, based on how far your building rate is from the median and how
+				many similar homes are assessed lower. For homeowners who appealed on their own in { strconv.Itoa(m.HoldoutYear) }:
+			</p>
+			<div>
+				<table class="w-full text-sm">
+					<caption class="pb-2 text-left text-slate-600">
+						Self-filed Board of Review appeals, tax year { strconv.Itoa(m.HoldoutYear) }, by the report's groups.
+					</caption>
+					<thead>
+						<tr class="border-b border-stone-300 text-left">
+							<th scope="col" class="py-2 pr-3 font-medium">Your building's rate vs similar homes</th>
+							<th scope="col" class="py-2 pr-3 text-right font-medium">Appeals</th>
+							<th scope="col" class="py-2 text-right font-medium">Got a reduction</th>
+						</tr>
+					</thead>
+					<tbody>
+						for _, g := range m.Groups {
+							<tr class="border-b border-stone-200 align-top">
+								<th scope="row" class="py-2 pr-3 text-left font-normal">
+									{ g.Gap }
+									if g.Share != "" {
+										<span class="block text-slate-500">{ g.Share }</span>
+									}
+								</th>
+								<td class="py-2 pr-3 text-right tabular-nums">{ g.ProSeN }<span class="block text-slate-500">{ g.ProSeShare }</span></td>
+								<td class="py-2 text-right font-medium tabular-nums text-ink">{ g.ProSeWin }</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+			<p>
+				People who appeal usually have a reason to, so these are past results, not a prediction for any one home. Homes assessed above
+				most of their nearest similar homes got reductions far more often, in every year we tested and for both kinds of filer.
+			</p>
+			<p>
+				Appeals filed by attorneys got reductions less often in every group, in the same order:
+			</p>
+			<div>
+				<table class="w-full text-sm">
+					<caption class="pb-2 text-left text-slate-600">
+						Share that got a reduction, by who filed, with the tuning years for comparison. Group rates, not a prediction for any one home.
+					</caption>
+					<thead>
+						<tr class="border-b border-stone-300 text-left">
+							<th scope="col" class="py-2 pr-2 font-medium">Group</th>
+							<th scope="col" class="py-2 pr-2 text-right font-medium">Self-filed { strconv.Itoa(m.HoldoutYear) }</th>
+							<th scope="col" class="py-2 pr-2 text-right font-medium">Attorney { strconv.Itoa(m.HoldoutYear) }</th>
+							<th scope="col" class="py-2 text-right font-medium">Self-filed { m.TuningYearsAbbr }</th>
+						</tr>
+					</thead>
+					<tbody>
+						for i, g := range m.Groups {
+							<tr class="border-b border-stone-200 align-top">
+								<th scope="row" class="py-2 pr-2 text-left font-normal">{ strconv.Itoa(i + 1) }. { g.Gap }<span class="sr-only">, { g.Share }</span></th>
+								<td class="py-2 pr-2 text-right tabular-nums">{ g.ProSeWin }</td>
+								<td class="py-2 pr-2 text-right tabular-nums">{ g.AttorneyWin }<span class="block text-slate-500">of { g.AttorneyN }</span></td>
+								<td class="py-2 text-right tabular-nums">{ g.TuningWin }</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+			<p>
+				The evidence report would have been offered for { m.OfferedShare } of { strconv.Itoa(m.HoldoutYear) } self-filed appeals
+				({ m.OfferedN } of { m.OfferedOf }).
+			</p>
+		}
+		@ProseSection("checks", "The \"please verify\" checks") {
+			<p>
+				Some reports ask you to verify a detail the Assessor has on file. We measured each check on self-filed appeals: the share of
+				flagged appeals the Board reduced, divided by the share of the rest. That's the lift. A lift of 1 means no difference, and
+				below 1 means flagged appeals were reduced less often. For reference, { m.FlagBase[0] } of all self-filed appeals were reduced
+				in { m.TuningYears } and { m.FlagBase[1] } in { strconv.Itoa(m.HoldoutYear) }.
+			</p>
+			<ul class="list-none! pl-0! space-y-3!">
+				for _, f := range m.Flags {
+					@Card("li", Tile, "", nil) {
+						<p class="font-medium text-ink">{ f.Name }</p>
+						<p class="text-sm text-slate-600">{ f.Rule }.</p>
+						if f.Measured {
+							<p class="mt-1 text-sm">
+								Lift <strong class="tabular-nums">{ f.Tuning.Lift }</strong> in { m.TuningYearsAbbr } ({ f.Tuning.Flagged } flagged;
+								{ f.Tuning.FlaggedRate } reduced, against { f.Tuning.OtherRate } of the rest) and
+								<strong class="tabular-nums">{ f.Holdout.Lift }</strong> in { strconv.Itoa(m.HoldoutYear) } ({ f.Holdout.Flagged } flagged;
+								{ f.Holdout.FlaggedRate } against { f.Holdout.OtherRate }).
+							</p>
+						} else {
+							<p class="mt-1 text-sm">
+								Too rare to measure: { f.Tuning.Flagged } flagged appeals in { m.TuningYearsAbbr } and { f.Holdout.Flagged } in
+								{ strconv.Itoa(m.HoldoutYear) } (we need at least { strconv.Itoa(m.FlagMinN) } in each period to state a lift).
+							</p>
+						}
+					}
+				}
+			</ul>
+			<p>
+				We added the last three checks (bathrooms, basement finish, central air) because flagged appeals were reduced more often in
+				both periods, under rules we wrote down before opening the { strconv.Itoa(m.HoldoutYear) } results. The two older checks don't
+				go with more reductions: building size comes out close to 1, and land rate below it (those homes are often on unusual lots).
+				We show them anyway. A please-verify check is about whether the county's record of your home is right, not about winning an
+				appeal.
+			</p>
+		}
+		@ProseSection("limits", "Limits") {
+			<ul>
+				<li>
+					Each year's test uses that year's building records (square footage, rooms and so on). The county can still revise a
+					year's record later, so a correction made after an appeal may show up in it. The please-verify checks above were
+					measured on today's records.
+				</li>
+				<li>
+					The test used the certified values the Board started from. Reports mostly use the values
+					the Assessor mailed for the current year, which can change before the Board sees them.
+				</li>
+				<li>
+					People who appeal usually have a reason to, so the rates are not a prediction for any one home.
+				</li>
+				<li>
+					The Board doesn't record why it reduced a value. A reduction can come from something other than uniformity (a vacancy, a
+					recent sale, a record error), and we can't separate those out.
+				</li>
+			</ul>
+		}
+		@ProseSection("reproduce", "Check it yourself") {
+			<p>
+				AssessGap is
+				<a href={ templ.SafeURL(m.Repo) } target="_blank" rel="noopener">
+					free and open source
+					@newTab()
+				</a>. Every figure on this page is read
+				from these results files in the repository, and a test fails if the page and the files disagree:
+			</p>
+			<ul>
+				for _, src := range m.Sources {
+					<li class="[overflow-wrap:anywhere]">
+						<a href={ templ.SafeURL(m.Repo + "/blob/main/" + src.Path) } target="_blank" rel="noopener">
+							<code>{ src.Path }</code>
+							@newTab()
+						</a>: { src.What }
+					</li>
+				}
+			</ul>
+			<p>To rerun the backtest, download the whole county's public data (about 45 minutes and 9 GB), then run it for each period:</p>
+			@CodeBlock() {
+				<code>
+					go run ./cmd/assessgap db sync
+					go run ./cmd/assessgap backtest -years { strconv.Itoa(m.HoldoutYear) }
+					go run ./cmd/assessgap backtest -years { m.TuningYearsCSV }
+				</code>
+			}
+			<p>The please-verify tables come from the tuning tool, on the same download:</p>
+			@CodeBlock() {
+				<code>
+					go run ./tools/tune prep -db data/cook.db
+					go run ./tools/tune onfile
+					go run ./tools/tune onfile -holdout
+				</code>
+			}
+			<p>
+				The county keeps updating its records, so a fresh download can differ slightly from the committed results. How the rules were
+				chosen, every rule we tried and the ones that didn't work are in
+				<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-26-tune.md") } target="_blank" rel="noopener">
+					the tuning log
+					@newTab()
+				</a>,
+				<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-12-02-tune2.md") } target="_blank" rel="noopener">
+					the retest on each year's records
+					@newTab()
+				</a> and
+				<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-30-onfile.md") } target="_blank" rel="noopener">
+					the please-verify log
 					@newTab()
 				</a>.
 			</p>
 		}
-		<p>
-			The report then states the median building rate of those homes, how far yours is from it, and how many of them have a building
-			assessed lower per square foot than yours. It offers the free evidence report when yours is at least { m.InLine } above the median
-			and at least { strconv.Itoa(m.MinEvidence) } of them are assessed lower.
-		</p>
-		<h2 id="accuracy">How the method did on past appeals</h2>
-		<p>
-			We ran the method on past Board of Review appeals for the homes it supports, using the values the Board started from, and
-			checked it against what the Board decided: a reduction of any size, or no change.
-		</p>
-		<p>
-			We chose the rules (the weights above, how many homes to keep, how to compare) using { m.TuningAppeals } appeals from
-			{ m.TuningYears } only. Then we tested them once on { m.HoldoutAppeals } appeals from { strconv.Itoa(m.HoldoutYear) }, which
-			the choice never saw. Every { strconv.Itoa(m.HoldoutYear) } figure below comes from that test.
-		</p>
-		<p>
-			Take two { strconv.Itoa(m.HoldoutYear) } appeals filed by homeowners, one the Board reduced and one it didn't. The method
-			ranked the reduced one higher { m.ProSe.Per100 } times out of 100. Picking at random gets 50. (Statisticians call this the
-			AUC: { m.ProSe.Rank }.) It describes appeals as a whole, not how any one home will do.
-		</p>
-		@Fold(FoldTile, Text("The AUC in detail"), "space-y-2", nil) {
-			<ul class="text-sm">
-				<li>
-					Self-filed, { strconv.Itoa(m.HoldoutYear) } ({ m.ProSe.N } appeals with { strconv.Itoa(m.MinComparable) }+ similar homes):
-					{ m.ProSe.Rank } (95% interval { m.ProSe.RankLow } to { m.ProSe.RankHigh }, resampling neighborhoods). Filed by an
-					attorney ({ m.Attorney.N } appeals): { m.Attorney.Rank } ({ m.Attorney.RankLow } to { m.Attorney.RankHigh }).
-				</li>
-				<li>
-					Each home is scored on its { strconv.Itoa(m.HoldoutYear) } building record. Until December 2026 we scored every year on
-					today's records and showed { m.ProSe.Latest } (self-filed) and { m.Attorney.Latest } (attorney).
-				</li>
-				<li>
-					Against the method used before November 2026, on today's records: { m.ProSe.Latest } against { m.ProSe.Previous }
-					self-filed, a gain of { m.ProSe.Gain } (95% interval { m.ProSe.GainLow } to { m.ProSe.GainHigh }); attorney
-					{ m.Attorney.Latest } against { m.Attorney.Previous } ({ m.Attorney.Gain }, interval { m.Attorney.GainLow } to
-					{ m.Attorney.GainHigh }).
-				</li>
-				<li>
-					On the tuning years, self-filed ({ m.ProSe.TuningN } appeals, each year on its own records): { m.ProSe.TuningRank }.
-				</li>
-			</ul>
-		}
-		<p>
-			Each report quotes the reduction rate for one of five groups, based on how far your building rate is from the median and how
-			many similar homes are assessed lower. For homeowners who appealed on their own in { strconv.Itoa(m.HoldoutYear) }:
-		</p>
-		<div>
-			<table class="w-full text-sm">
-				<caption class="pb-2 text-left text-slate-600">
-					Self-filed Board of Review appeals, tax year { strconv.Itoa(m.HoldoutYear) }, by the report's groups.
-				</caption>
-				<thead>
-					<tr class="border-b border-stone-300 text-left">
-						<th scope="col" class="py-2 pr-3 font-medium">Your building's rate vs similar homes</th>
-						<th scope="col" class="py-2 pr-3 text-right font-medium">Appeals</th>
-						<th scope="col" class="py-2 text-right font-medium">Got a reduction</th>
-					</tr>
-				</thead>
-				<tbody>
-					for _, g := range m.Groups {
-						<tr class="border-b border-stone-200 align-top">
-							<th scope="row" class="py-2 pr-3 text-left font-normal">
-								{ g.Gap }
-								if g.Share != "" {
-									<span class="block text-slate-500">{ g.Share }</span>
-								}
-							</th>
-							<td class="py-2 pr-3 text-right tabular-nums">{ g.ProSeN }<span class="block text-slate-500">{ g.ProSeShare }</span></td>
-							<td class="py-2 text-right font-medium tabular-nums text-ink">{ g.ProSeWin }</td>
-						</tr>
-					}
-				</tbody>
-			</table>
-		</div>
-		<p>
-			People who appeal usually have a reason to, so these are past results, not a prediction for any one home. Homes assessed above
-			most of their nearest similar homes got reductions far more often, in every year we tested and for both kinds of filer.
-		</p>
-		<p>
-			Appeals filed by attorneys got reductions less often in every group, in the same order:
-		</p>
-		<div>
-			<table class="w-full text-sm">
-				<caption class="pb-2 text-left text-slate-600">
-					Share that got a reduction, by who filed, with the tuning years for comparison. Group rates, not a prediction for any one home.
-				</caption>
-				<thead>
-					<tr class="border-b border-stone-300 text-left">
-						<th scope="col" class="py-2 pr-2 font-medium">Group</th>
-						<th scope="col" class="py-2 pr-2 text-right font-medium">Self-filed { strconv.Itoa(m.HoldoutYear) }</th>
-						<th scope="col" class="py-2 pr-2 text-right font-medium">Attorney { strconv.Itoa(m.HoldoutYear) }</th>
-						<th scope="col" class="py-2 text-right font-medium">Self-filed { m.TuningYearsAbbr }</th>
-					</tr>
-				</thead>
-				<tbody>
-					for i, g := range m.Groups {
-						<tr class="border-b border-stone-200 align-top">
-							<th scope="row" class="py-2 pr-2 text-left font-normal">{ strconv.Itoa(i + 1) }. { g.Gap }<span class="sr-only">, { g.Share }</span></th>
-							<td class="py-2 pr-2 text-right tabular-nums">{ g.ProSeWin }</td>
-							<td class="py-2 pr-2 text-right tabular-nums">{ g.AttorneyWin }<span class="block text-slate-500">of { g.AttorneyN }</span></td>
-							<td class="py-2 text-right tabular-nums">{ g.TuningWin }</td>
-						</tr>
-					}
-				</tbody>
-			</table>
-		</div>
-		<p>
-			The evidence report would have been offered for { m.OfferedShare } of { strconv.Itoa(m.HoldoutYear) } self-filed appeals
-			({ m.OfferedN } of { m.OfferedOf }).
-		</p>
-		<h2 id="checks">The "please verify" checks</h2>
-		<p>
-			Some reports ask you to verify a detail the Assessor has on file. We measured each check on self-filed appeals: the share of
-			flagged appeals the Board reduced, divided by the share of the rest. That's the lift. A lift of 1 means no difference, and
-			below 1 means flagged appeals were reduced less often. For reference, { m.FlagBase[0] } of all self-filed appeals were reduced
-			in { m.TuningYears } and { m.FlagBase[1] } in { strconv.Itoa(m.HoldoutYear) }.
-		</p>
-		<ul class="list-none! pl-0! space-y-3!">
-			for _, f := range m.Flags {
-				@Card("li", Tile, "", nil) {
-					<p class="font-medium text-ink">{ f.Name }</p>
-					<p class="text-sm text-slate-600">{ f.Rule }.</p>
-					if f.Measured {
-						<p class="mt-1 text-sm">
-							Lift <strong class="tabular-nums">{ f.Tuning.Lift }</strong> in { m.TuningYearsAbbr } ({ f.Tuning.Flagged } flagged;
-							{ f.Tuning.FlaggedRate } reduced, against { f.Tuning.OtherRate } of the rest) and
-							<strong class="tabular-nums">{ f.Holdout.Lift }</strong> in { strconv.Itoa(m.HoldoutYear) } ({ f.Holdout.Flagged } flagged;
-							{ f.Holdout.FlaggedRate } against { f.Holdout.OtherRate }).
-						</p>
-					} else {
-						<p class="mt-1 text-sm">
-							Too rare to measure: { f.Tuning.Flagged } flagged appeals in { m.TuningYearsAbbr } and { f.Holdout.Flagged } in
-							{ strconv.Itoa(m.HoldoutYear) } (we need at least { strconv.Itoa(m.FlagMinN) } in each period to state a lift).
-						</p>
-					}
-				}
-			}
-		</ul>
-		<p>
-			We added the last three checks (bathrooms, basement finish, central air) because flagged appeals were reduced more often in
-			both periods, under rules we wrote down before opening the { strconv.Itoa(m.HoldoutYear) } results. The two older checks don't
-			go with more reductions: building size comes out close to 1, and land rate below it (those homes are often on unusual lots).
-			We show them anyway. A please-verify check is about whether the county's record of your home is right, not about winning an
-			appeal.
-		</p>
-		<h2 id="limits">Limits</h2>
-		<ul>
-			<li>
-				Each year's test uses that year's building records (square footage, rooms and so on). The county can still revise a
-				year's record later, so a correction made after an appeal may show up in it. The please-verify checks above were
-				measured on today's records.
-			</li>
-			<li>
-				The test used the certified values the Board started from. Reports mostly use the values
-				the Assessor mailed for the current year, which can change before the Board sees them.
-			</li>
-			<li>
-				People who appeal usually have a reason to, so the rates are not a prediction for any one home.
-			</li>
-			<li>
-				The Board doesn't record why it reduced a value. A reduction can come from something other than uniformity (a vacancy, a
-				recent sale, a record error), and we can't separate those out.
-			</li>
-		</ul>
-		<h2 id="reproduce">Check it yourself</h2>
-		<p>
-			AssessGap is
-			<a href={ templ.SafeURL(m.Repo) } target="_blank" rel="noopener">
-				free and open source
-				@newTab()
-			</a>. Every figure on this page is read
-			from these results files in the repository, and a test fails if the page and the files disagree:
-		</p>
-		<ul>
-			for _, src := range m.Sources {
-				<li class="[overflow-wrap:anywhere]">
-					<a href={ templ.SafeURL(m.Repo + "/blob/main/" + src.Path) } target="_blank" rel="noopener">
-						<code>{ src.Path }</code>
-						@newTab()
-					</a>: { src.What }
-				</li>
-			}
-		</ul>
-		<p>To rerun the backtest, download the whole county's public data (about 45 minutes and 9 GB), then run it for each period:</p>
-		@CodeBlock() {
-			<code>
-				go run ./cmd/assessgap db sync
-				go run ./cmd/assessgap backtest -years { strconv.Itoa(m.HoldoutYear) }
-				go run ./cmd/assessgap backtest -years { m.TuningYearsCSV }
-			</code>
-		}
-		<p>The please-verify tables come from the tuning tool, on the same download:</p>
-		@CodeBlock() {
-			<code>
-				go run ./tools/tune prep -db data/cook.db
-				go run ./tools/tune onfile
-				go run ./tools/tune onfile -holdout
-			</code>
-		}
-		<p>
-			The county keeps updating its records, so a fresh download can differ slightly from the committed results. How the rules were
-			chosen, every rule we tried and the ones that didn't work are in
-			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-26-tune.md") } target="_blank" rel="noopener">
-				the tuning log
-				@newTab()
-			</a>,
-			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-12-02-tune2.md") } target="_blank" rel="noopener">
-				the retest on each year's records
-				@newTab()
-			</a> and
-			<a href={ templ.SafeURL(m.Repo + "/blob/main/docs/dev/2026-11-30-onfile.md") } target="_blank" rel="noopener">
-				the please-verify log
-				@newTab()
-			</a>.
-		</p>
 		<p class="flex flex-wrap gap-x-6 pt-4">
 			@ActionLink("/#check", "→", "", nil) {
 				Check your home

@@ -7,25 +7,52 @@ import "fmt"
 
 // Page is every page's frame below the header (the home page's sections use
 // pageX, as their backgrounds run edge to edge): the header's width, so the
-// content lines up with the logo, and the same space above and below.
+// content lines up with the logo and the last nav item, and the same space
+// above and below. Blocks inside fill it; only running text is measured.
 templ Page() {
 	<div class={ pageX, pageY }>
 		{ children... }
 	</div>
 }
 
-// Reading limits long text to a readable measure, left-aligned in the page.
-templ Reading(class string) {
-	<div class={ readingWidth, class }>
+// Measure is running text inside a full-width block (a card's paragraphs, a
+// list of steps): the readable line length, left-aligned. tag is p, div, ul,
+// ol or li. Text only: never a card, grid, form, table or a whole page
+// (TestMeasureHoldsText).
+templ Measure(tag, class string) {
+	switch tag {
+		case "p":
+			<p class={ measureClass, class }>{ children... }
+</p>
+		case "ul":
+			<ul class={ measureClass, class }>{ children... }
+</ul>
+		case "ol":
+			<ol class={ measureClass, class }>{ children... }
+</ol>
+		case "li":
+			<li class={ measureClass, class }>{ children... }
+</li>
+		default:
+			<div class={ measureClass, class }>{ children... }
+</div>
+	}
+}
+
+// Columns is the one desktop grid (see ColumnsKind): two children side by
+// side from lg up, stacked below it. class adds spacing only.
+templ Columns(kind ColumnsKind, class string) {
+	<div class={ columnsClass(kind), class }>
 		{ children... }
 	</div>
 }
 
 // PageHeader is the top of a page: the breadcrumbs, if the page has any, and
 // then children (the title and its intro). From sm up the breadcrumb row is
-// kept even when empty, so every title starts at the same height.
+// kept even when empty, so every title starts at the same height. The title
+// runs the frame's width (balanced); intro paragraphs keep the measure.
 templ PageHeader(crumbs []Crumb, structured bool) {
-	<header class="mb-8 sm:mb-10">
+	<header class="mb-8 sm:mb-10 [&>p]:max-w-measure">
 		<div class={ "sm:mb-2 sm:min-h-8", templ.KV("mb-2", len(crumbs) > 0) }>
 			if len(crumbs) > 0 {
 				@Breadcrumbs(crumbs, structured)
@@ -67,17 +94,21 @@ templ Breadcrumbs(cs []Crumb, structured bool) {
 templ Heading(level int, kind HeadingKind, id, class string) {
 	switch level {
 		case 1:
-			<h1 id={ id } class={ headingClass(kind), class }>{ children... }</h1>
+			<h1 id={ id } class={ headingClass(kind), class }>{ children... }
+</h1>
 		case 2:
-			<h2 id={ id } class={ headingClass(kind), class }>{ children... }</h2>
+			<h2 id={ id } class={ headingClass(kind), class }>{ children... }
+</h2>
 		default:
-			<h3 id={ id } class={ headingClass(kind), class }>{ children... }</h3>
+			<h3 id={ id } class={ headingClass(kind), class }>{ children... }
+</h3>
 	}
 }
 
 // TextLink is a link inside running text: underlined, at the text's weight.
 templ TextLink(href, class string, a templ.Attributes) {
-	<a href={ templ.SafeURL(href) } { a... } class={ textLinkClass, class }>{ children... }</a>
+	<a href={ templ.SafeURL(href) } { a... } class={ textLinkClass, class }>{ children... }
+</a>
 }
 
 // ActionLink is a link that stands on its own ("How to file →"): medium
@@ -113,22 +144,26 @@ templ ActionLinkInherit(href, arrow, class string, a templ.Attributes) {
 
 // BackLink goes back one place: "‹" and a label naming where.
 templ BackLink(href, class string, a templ.Attributes) {
-	<a href={ templ.SafeURL(href) } { a... } class={ backLinkClass, class }><span aria-hidden="true">‹</span>{ " " }{ children... }</a>
+	<a href={ templ.SafeURL(href) } { a... } class={ backLinkClass, class }><span aria-hidden="true">‹</span>{ " " }{ children... }
+</a>
 }
 
 // BackButton is a BackLink that closes something instead of navigating.
 templ BackButton(a templ.Attributes) {
-	<button type="button" class={ backLinkClass } { a... }><span aria-hidden="true">‹</span>{ " " }{ children... }</button>
+	<button type="button" class={ backLinkClass } { a... }><span aria-hidden="true">‹</span>{ " " }{ children... }
+</button>
 }
 
 // Button is a form or script action. Pass "type" in a.
 templ Button(kind ButtonKind, size ButtonSize, class string, a templ.Attributes) {
-	<button class={ buttonClass(kind, size), class } { a... }>{ children... }</button>
+	<button class={ buttonClass(kind, size), class } { a... }>{ children... }
+</button>
 }
 
 // LinkButton is a link that looks like a Button, for the main way onward.
 templ LinkButton(href string, kind ButtonKind, size ButtonSize, class string, a templ.Attributes) {
-	<a href={ templ.SafeURL(href) } { a... } class={ buttonClass(kind, size), class }>{ children... }</a>
+	<a href={ templ.SafeURL(href) } { a... } class={ buttonClass(kind, size), class }>{ children... }
+</a>
 }
 
 // Card is a block on its own surface (see CardKind). tag is the element:
@@ -137,27 +172,36 @@ templ LinkButton(href string, kind ButtonKind, size ButtonSize, class string, a 
 templ Card(tag string, kind CardKind, class string, a templ.Attributes) {
 	switch tag {
 		case "section":
-			<section class={ cardClass(kind), class } { a... }>{ children... }</section>
+			<section class={ cardClass(kind), class } { a... }>{ children... }
+</section>
 		case "li":
-			<li class={ cardClass(kind), class } { a... }>{ children... }</li>
+			<li class={ cardClass(kind), class } { a... }>{ children... }
+</li>
 		case "ol":
-			<ol class={ cardClass(kind), class } { a... }>{ children... }</ol>
+			<ol class={ cardClass(kind), class } { a... }>{ children... }
+</ol>
 		case "ul":
-			<ul class={ cardClass(kind), class } { a... }>{ children... }</ul>
+			<ul class={ cardClass(kind), class } { a... }>{ children... }
+</ul>
 		case "fieldset":
-			<fieldset class={ cardClass(kind), class } { a... }>{ children... }</fieldset>
+			<fieldset class={ cardClass(kind), class } { a... }>{ children... }
+</fieldset>
 		case "figure":
-			<figure class={ cardClass(kind), class } { a... }>{ children... }</figure>
+			<figure class={ cardClass(kind), class } { a... }>{ children... }
+</figure>
 		case "nav":
-			<nav class={ cardClass(kind), class } { a... }>{ children... }</nav>
+			<nav class={ cardClass(kind), class } { a... }>{ children... }
+</nav>
 		default:
-			<div class={ cardClass(kind), class } { a... }>{ children... }</div>
+			<div class={ cardClass(kind), class } { a... }>{ children... }
+</div>
 	}
 }
 
 // Badge is a short label beside a value ("Please verify", "No exemption").
 templ Badge(kind BadgeKind) {
-	<span class={ badgeClass(kind) }>{ children... }</span>
+	<span class={ badgeClass(kind) }>{ children... }
+</span>
 }
 
 // Notice is a short status message, such as a signup's result. It takes the
@@ -257,6 +301,14 @@ templ SearchField(a templ.Attributes) {
 	</div>
 }
 
+// FieldHint is the help line under a form field: measured, like any text
+// in a full-width block.
+templ FieldHint(id string) {
+	<p id={ id } class={ measureClass, "mt-2 text-sm text-slate-600" }>
+		{ children... }
+	</p>
+}
+
 // Popover is a panel that opens over the page (search suggestions).
 templ Popover(class string) {
 	<div class={ "focus-inset overflow-hidden rounded-control border border-stone-300 bg-white text-left shadow-popover", class }>
@@ -271,18 +323,34 @@ templ CodeBlock() {
 	</pre>
 }
 
-// Prose is a page of long text (How it works, About, Terms): the reading
-// measure, and headings, links and lists styled like the components.
+// Prose is a page of long text (How it works, About, Terms): the page's
+// width, its paragraphs and lists at the measure, and headings, links and
+// lists styled like the components.
 templ Prose() {
-	<article class="max-w-reading space-y-4 leading-relaxed text-slate-700 [&_h2]:pt-4 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-ink [&_a]:text-ink [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 [&_a:hover]:decoration-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6">
+	<article class="space-y-6 [&_p]:max-w-measure [&_ul]:max-w-measure leading-relaxed text-slate-700 [&_a]:text-ink [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 [&_a:hover]:decoration-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6">
 		{ children... }
 	</article>
+}
+
+// ProseSection is one titled part of a Prose page: a rule across the frame,
+// then its heading in the narrow column and its text in the wide one
+// (Columns Sidehead), so the page fills the frame and the text keeps the
+// measure. id is the heading's anchor ("" for none).
+templ ProseSection(id, title string) {
+	@Columns(Sidehead, "border-t border-stone-200 pt-6") {
+		@Heading(2, Section, id, "") {
+			{ title }
+		}
+		<div class="mt-3 space-y-4 lg:mt-0">
+			{ children... }
+		</div>
+	}
 }
 
 // OnThisPage is a long page's list of its sections.
 templ OnThisPage() {
 	@Card("nav", Tile, "text-sm", templ.Attributes{"aria-labelledby": "otp"}) {
-		<h2 id="otp" class="pt-0! font-sans! text-sm! font-medium! tracking-normal! text-slate-600!">On this page</h2>
+		<h2 id="otp" class="text-sm font-medium text-slate-600">On this page</h2>
 		<div class="flex flex-wrap gap-x-4">
 			{ children... }
 		</div>
@@ -384,14 +452,6 @@ templ StepNav(h FlowHead) {
 // step bar on every screen (not centered in the window).
 templ StepBody() {
 	<div class="mt-5 lg:mt-10">
-		{ children... }
-	</div>
-}
-
-// StepColumns lays a screen out in two equal columns on a desktop; on a
-// phone they stack.
-templ StepColumns(class string) {
-	<div class={ "lg:grid lg:grid-cols-2 lg:gap-x-14", class }>
 		{ children... }
 	</div>
 }

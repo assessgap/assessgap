@@ -36,10 +36,12 @@
   --color-gap-tint-text: #9a3412; /* small text on the tint */
 
   /* Layout tokens (views/ui.go uses them; other templates use the
-     components). "page" is the header's width, the frame of every page;
-     "reading" is the measure for long text, left-aligned inside it. */
+     components). "page" is the header's width, the frame of every page:
+     blocks (cards, grids, search, tables) fill it. "measure" is running
+     text's line length, left-aligned in its block: in em, so it is about 74
+     characters of Inter at every text size. */
   --container-page: 64rem;
-  --container-reading: 42rem;
+  --container-measure: 34em;
   --radius-card: 1rem; /* cards, panels, the search field's frame */
   --radius-control: 0.75rem; /* buttons, inputs, tiles inside a card */
   --shadow-popover: 0 12px 32px -8px rgb(18 20 23 / 0.28); /* menus and dropdowns only */

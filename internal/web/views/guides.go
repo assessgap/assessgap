@@ -1,0 +1,70 @@
+package views
+
+import (
+	"context"
+	"encoding/json"
+
+	"github.com/a-h/templ"
+)
+
+// Guide is one guide page (/guides/<slug>): a real question homeowners
+// search, answered first, then the steps. Every filing fact in a guide comes
+// from docs/bor-filing-facts.md and cites the official page it came from.
+type Guide struct {
+	Slug  string
+	Title string // the tab's title and the search result's, written for the query
+	H1    string
+	Desc  string // meta description
+	Crumb string // the breadcrumb's and the index's short name
+	Short string // one line on the index
+	// Answer is the first screen: the question's answer in two or three
+	// short sentences.
+	Answer string
+	Body   templ.Component
+	// FAQ, when set, renders as a list of questions and as FAQPage data:
+	// only on pages that really are questions and answers.
+	FAQ     []QA
+	Sources []Source
+	// Checked is when the facts were checked against the sources (from
+	// docs/bor-filing-facts.md), as the page writes dates.
+	Checked string
+}
+
+// QA is one question and its plain-text answer.
+type QA struct{ Q, A string }
+
+// Source is an official page a guide's facts come from.
+type Source struct{ Name, URL string }
+
+// GuideCrumbs are a guide's breadcrumbs.
+func GuideCrumbs(g Guide) []Crumb {
+	return []Crumb{{"Home", "/"}, {"Guides", "/guides"}, {g.Crumb, "/guides/" + g.Slug}}
+}
+
+// faqJSON is schema.org FAQPage JSON-LD with the same questions and answers
+// as the page shows. json.Marshal escapes <, > and &, so the result is safe
+// inside <script>.
+func faqJSON(_ context.Context, qs []QA) string {
+	type answer struct {
+		Type string `json:"@type"`
+		Text string `json:"text"`
+	}
+	type question struct {
+		Type   string `json:"@type"`
+		Name   string `json:"name"`
+		Answer answer `json:"acceptedAnswer"`
+	}
+	items := make([]question, len(qs))
+	for i, q := range qs {
+		items[i] = question{"Question", q.Q, answer{"Answer", q.A}}
+	}
+	b, err := json.Marshal(struct {
+		Context string     `json:"@context"`
+		Type    string     `json:"@type"`
+		Items   []question `json:"mainEntity"`
+	}{"https://schema.org", "FAQPage", items})
+	if err != nil {
+		return ""
+	}
+	return `<script type="application/ld+json">` + string(b) + `</script>`
+}

@@ -5,19 +5,19 @@ package views
 templ NotifyPage(s Site, result templ.Component) {
 	@Layout(s, "Email updates · AssessGap", "") {
 		@Page() {
-			@Reading("") {
-				@PageHeader(nil, false)
+			@PageHeader(nil, false)
+			@Card("div", Plain, "", nil) {
 				@result
-				<p class="mt-6">
-					@TextLink("/", "", nil) {
-						Back to AssessGap
-					}
-					{ " · " }
-					@TextLink("/townships", "", nil) {
-						Appeal dates by township
-					}
-				</p>
 			}
+			<p class="mt-6">
+				@TextLink("/", "", nil) {
+					Back to AssessGap
+				}
+				{ " · " }
+				@TextLink("/townships", "", nil) {
+					Appeal dates by township
+				}
+			</p>
 		}
 	}
 }

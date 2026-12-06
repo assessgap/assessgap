@@ -5,7 +5,8 @@ templ Home(s Site) {
 		"See how your home's assessed value compares with similar homes nearby. Free, from the county's public data.") {
 		<section id="check" class="relative overflow-visible border-b border-stone-200 bg-white">
 			<div class="bg-blueprint absolute inset-0" aria-hidden="true"></div>
-			<div class={ pageX, "relative grid gap-10 pt-8 pb-12 sm:pt-16 sm:pb-16 lg:grid-cols-[1.15fr_1fr] lg:items-center" }>
+			<div class={ pageX, "relative pt-8 pb-12 sm:pt-16 sm:pb-16" }>
+				@Columns(Halves, "space-y-10 lg:items-center lg:space-y-0") {
 				<div>
 					<p class="flex items-center gap-3 text-xs font-medium tracking-wide text-slate-700 uppercase">
 						<span class="h-px w-5 bg-ink" aria-hidden="true"></span>
@@ -18,10 +19,10 @@ templ Home(s Site) {
 						{ " " }
 						per square foot than similar homes nearby?
 					}
-					<p class="mt-5 text-slate-700 text-pretty sm:text-lg">
+					@Measure("p", "mt-5 text-slate-700 text-pretty sm:text-lg") {
 						We compare your building's assessed value per square foot with similar homes in your neighborhood, using the county's own data.
 						Land isn't part of it: the Assessor values land at one rate for the whole neighborhood.
-					</p>
+					}
 					<div class="mt-7 text-left">
 						@SearchBox("", true)
 					</div>
@@ -32,10 +33,11 @@ templ Home(s Site) {
 					</p>
 				</div>
 				@sampleChart()
+				}
 			</div>
 		</section>
 		<section class={ pageX, "py-12 sm:py-16" } aria-label="Board of Review facts">
-			@Card("div", Flush, "grid divide-y divide-stone-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0", nil) {
+			@Card("div", Flush, "grid divide-y divide-stone-200 lg:grid-cols-3 lg:divide-x lg:divide-y-0", nil) {
 				@stat(s.WinRate(), "of homeowners who appealed on their own at the Board of Review got a reduction in assessed value, of any size", "Board of Review decisions on houses, not condos, "+s.Years()+", from Cook County's open data")
 				@stat(s.AppealsShort(), "homeowner appeals in our data, filed without a lawyer", "Board of Review, "+s.Years())
 				@stat("Free", "to file at the Board of Review. No lawyer needed.", "")
@@ -56,7 +58,7 @@ templ Home(s Site) {
 		<section class="border-y border-stone-200 bg-stone-100" aria-labelledby="steps">
 			<div class={ pageX, "py-12 sm:py-16" }>
 				<h2 id="steps" class="sr-only">How it works</h2>
-				<div class="grid gap-10 sm:grid-cols-3">
+				<div class="grid gap-10 lg:grid-cols-3">
 					@step("01", "Find your home", "Search by address or PIN. We pull up its assessment and details from the Assessor's public data.", false)
 					@step("02", "See how you compare", "We find similar homes in your neighborhood, close in size, age and style, and compare what each building is assessed per square foot.", false)
 					@step("03", "File it yourself", "If similar homes are assessed lower, you can appeal to the Board of Review on your own, for free. The report lists those homes.", true)
@@ -73,17 +75,15 @@ templ Home(s Site) {
 		</section>
 		<section class={ pageX, "py-12 sm:py-16" } aria-labelledby="questions">
 			<h2 id="questions" class="sr-only">A common question</h2>
-			@Reading("") {
-				<div>
-					@Heading(3, CardHead, "", "") {
-						Why not use Cook Viewer, or let the Board pick comparables?
-					}
-					<p class="mt-2 text-slate-600">
-						Cook Viewer and the Assessor's site show one home at a time. The Board's analysts do pick their own comparables, but you don't
-						see them before you decide to file. We find the similar homes and show you which ones are assessed lower. You see them before
-						you file, and you can bring them with you.
-					</p>
-				</div>
+			@Columns(Sidehead, "") {
+				@Heading(3, CardHead, "", "") {
+					Why not use Cook Viewer, or let the Board pick comparables?
+				}
+				@Measure("p", "mt-2 text-slate-600 lg:mt-0") {
+					Cook Viewer and the Assessor's site show one home at a time. The Board's analysts do pick their own comparables, but you don't
+					see them before you decide to file. We find the similar homes and show you which ones are assessed lower. You see them before
+					you file, and you can bring them with you.
+				}
 			}
 		</section>
 	}
