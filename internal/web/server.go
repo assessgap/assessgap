@@ -118,7 +118,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /check/{pin}/after", heavy.limit(s.handleAfter))
 	mux.HandleFunc("GET /check/{pin}/details", heavy.limit(s.handleDetails))
 	mux.HandleFunc("GET /check/{pin}/report.pdf", heavy.limit(s.handleReportPDF))
-	mux.HandleFunc("POST /notify", newPerIP(10, 10*time.Minute).limit(s.handleNotify))
+	// Ten signups per client in 10 minutes, 30 a day.
+	mux.HandleFunc("POST /notify", newPerIP(30, 24*time.Hour).limit(newPerIP(10, 10*time.Minute).limit(s.handleNotify)))
 	mux.HandleFunc("/", s.notFound)
 
 	h := http.NewCrossOriginProtection().Handler(mux)
@@ -238,6 +239,13 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	if pin != "" {
 		_ = s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
 	}
+	if reason == signup.TownshipOpens {
+		if _, ok := bor.LookupTownship(township); !ok {
+			// Nothing could ever be sent for it.
+			s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, reason, "We couldn't find this home's township. Sign up on your township's page instead.")))
+			return
+		}
+	}
 	if _, _, err := signup.Add(r.Context(), s.App, email, township, reason, time.Now()); err != nil {
 		s.fail(w, r, err)
 		return
@@ -298,10 +306,17 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 		}()
 		next.ServeHTTP(sw, r)
 		if !strings.HasPrefix(r.URL.Path, "/static/") && !unlogged(r.URL.Path) {
-			s.Log.Info("http", "method", r.Method, "path", r.URL.Path, "status", sw.status, "dur", time.Since(start).Round(time.Millisecond))
+			s.Log.Info("http", "method", r.Method, "path", maskPIN(r.URL.Path), "status", sw.status, "dur", time.Since(start).Round(time.Millisecond))
 		}
 	})
 }
+
+// pinInPath is a PIN in a /check/ path, dashed or not.
+var pinInPath = regexp.MustCompile(`^/check/[0-9-]+`)
+
+// maskPIN keeps PINs out of the request log: a log line with a PIN, an IP's
+// time and a signup's hour could be lined up. Errors still log the path.
+func maskPIN(path string) string { return pinInPath.ReplaceAllString(path, "/check/{pin}") }
 
 // unlogged are the email routes. A signup's time in a request log, next to
 // the page views from the same address, could tie an email to a PIN, so

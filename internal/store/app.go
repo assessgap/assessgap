@@ -2,12 +2,15 @@ package store
 
 import (
 	"context"
-	"crypto/rand"
+	crand "crypto/rand"
 	"database/sql"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"time"
+
+	"github.com/assessgap/assessgap/internal/signup"
 )
 
 // AppVersion is the app database's schema version (PRAGMA user_version).
@@ -19,8 +22,15 @@ const AppVersion = 2
 // (start "assessgap serve" first, which migrates it) or newer.
 var ErrAppSchema = errors.New("app database schema")
 
+// journal_size_limit(0) lets a checkpoint shrink the WAL, which otherwise
+// keeps old copies of deleted rows (signup.Compact truncates it).
 const appDSN = "?_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=busy_timeout(10000)" +
-	"&_pragma=foreign_keys(1)&_pragma=secure_delete(1)&_txlock=immediate"
+	"&_pragma=foreign_keys(1)&_pragma=secure_delete(1)&_pragma=journal_size_limit(0)&_txlock=immediate"
+
+// ErrVacuumPending means the PINs are dropped but another reader kept the
+// file from being rewritten; the old pages wait for the next start. The
+// database is usable: OpenApp returns it with this error.
+var ErrVacuumPending = errors.New("app database: vacuum after dropping PINs is pending (another reader held the file)")
 
 // OpenApp opens (or creates) the small read-write app database (email
 // signups and their send state) and migrates it. Only the website calls it,
@@ -30,12 +40,17 @@ const appDSN = "?_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=b
 // address removed by an unsubscribe or the 30-day purge, or a PIN dropped by
 // the migration, doesn't linger in free pages. Transactions start IMMEDIATE,
 // so the website and the sender never both read and then race to write.
+//
+// If only the final vacuum is blocked, it returns the database with
+// ErrVacuumPending: the site can serve, and the next start tries again.
 func OpenApp(path string) (*sql.DB, error) {
 	db, err := openApp(path)
 	if err != nil {
 		return nil, err
 	}
-	if err := migrateApp(db); err != nil {
+	if err := migrateApp(db); errors.Is(err, ErrVacuumPending) {
+		return db, err
+	} else if err != nil {
 		db.Close()
 		return nil, fmt.Errorf("%w: migrate: %w", ErrAppSchema, err)
 	}
@@ -43,7 +58,8 @@ func OpenApp(path string) (*sql.DB, error) {
 }
 
 // OpenAppCurrent opens the app database read-write without migrating it, and
-// fails with ErrAppSchema unless the schema is AppVersion.
+// fails with ErrAppSchema unless the schema is AppVersion, or 1 (the PINs are
+// gone; only the vacuum is pending).
 func OpenAppCurrent(path string) (*sql.DB, error) {
 	db, err := openApp(path)
 	if err != nil {
@@ -54,7 +70,7 @@ func OpenAppCurrent(path string) (*sql.DB, error) {
 		db.Close()
 		return nil, err
 	}
-	if v != AppVersion {
+	if v != AppVersion && v != 1 {
 		db.Close()
 		return nil, fmt.Errorf("%w: version %d, want %d (start the website first; it migrates app.db)", ErrAppSchema, v, AppVersion)
 	}
@@ -90,9 +106,7 @@ func migrateApp(db *sql.DB) error {
 		}
 	}
 	if v <= 1 {
-		if err := vacuum(db); err != nil {
-			return err
-		}
+		return vacuum(db)
 	}
 	return nil
 }
@@ -103,9 +117,12 @@ func migrateApp(db *sql.DB) error {
 // Rows that collapse onto the same (email, township, reason) keep one. An old
 // empty reason was the default, a township reminder. A township reminder
 // without a township (its PIN wasn't found in the county data) is deleted:
-// nothing could ever be sent for it. Copied rows are unconfirmed; created_at
+// nothing could ever be sent for it, and so is an address today's form
+// wouldn't take (signup.Address). Copied rows are unconfirmed; created_at
 // restarts at the migration's date, so the 30-day purge of unconfirmed rows
-// counts from when a confirmation could first be sent.
+// counts from when a confirmation could first be sent. They are inserted in
+// random order: new ids in the old order would line up with the old request
+// logs, which recorded each signup's page and so its PIN.
 func dropPINs(db *sql.DB) error {
 	ctx := context.Background()
 	tx, err := db.BeginTx(ctx, nil)
@@ -145,12 +162,19 @@ func copyWithoutPIN(tx *sql.Tx) error {
 		return err
 	}
 	today := time.Now().UTC().Format(time.DateOnly)
+	rand.Shuffle(len(keep), func(i, j int) { keep[i], keep[j] = keep[j], keep[i] })
 	for _, r := range keep {
+		email, err := signup.Address(r[0])
+		if err != nil {
+			continue
+		}
+		r[0] = email
 		b := make([]byte, 16)
-		if _, err := rand.Read(b); err != nil {
+		if _, err := crand.Read(b); err != nil {
 			return err
 		}
-		_, err := tx.Exec(`INSERT INTO signup (email, township, reason, nonce, created_at) VALUES (?, ?, ?, ?, ?)`,
+		// OR IGNORE: two old spellings can normalize to one address.
+		_, err = tx.Exec(`INSERT OR IGNORE INTO signup (email, township, reason, nonce, created_at) VALUES (?, ?, ?, ?, ?)`,
 			r[0], r[1], r[2], hex.EncodeToString(b), today)
 		if err != nil {
 			return err
@@ -186,12 +210,12 @@ func oldSignups(tx *sql.Tx) ([][3]string, error) {
 
 // vacuum rewrites the file without the dropped table's pages and empties the
 // WAL, which held copies of them. A checkpoint that another reader blocks
-// returns busy rather than an error, so it is checked, and the version stays
-// at 1 (to retry at the next start) unless it completed.
+// returns busy rather than an error, so it is checked: then the version stays
+// at 1, to retry at the next start, and it returns ErrVacuumPending.
 func vacuum(db *sql.DB) error {
 	checkpoint := func() error {
 		var busy, logFrames, done int
-		for range 5 {
+		for range 3 {
 			if err := db.QueryRow(`PRAGMA wal_checkpoint(TRUNCATE)`).Scan(&busy, &logFrames, &done); err != nil {
 				return err
 			}
@@ -200,13 +224,19 @@ func vacuum(db *sql.DB) error {
 			}
 			time.Sleep(time.Second)
 		}
-		return fmt.Errorf("WAL checkpoint blocked by another reader (busy %d, %d frames)", busy, logFrames)
+		return ErrVacuumPending
 	}
+	// Don't hold up the website's start for long behind a reader: wait 1 s
+	// per attempt, not the usual 10.
+	if _, err := db.Exec(`PRAGMA busy_timeout = 1000`); err != nil {
+		return err
+	}
+	defer db.Exec(`PRAGMA busy_timeout = 10000`) //nolint:errcheck // restoring the DSN's value; the connection works either way
 	if err := checkpoint(); err != nil {
 		return err
 	}
 	if _, err := db.Exec(`VACUUM`); err != nil {
-		return fmt.Errorf("vacuum: %w", err)
+		return fmt.Errorf("%w: %w", ErrVacuumPending, err)
 	}
 	if err := checkpoint(); err != nil {
 		return err
@@ -255,6 +285,7 @@ CREATE TABLE IF NOT EXISTS send (
   state     TEXT NOT NULL,                -- "claimed", "sent", "failed", "gave-up" or "skipped"
   tries     INTEGER NOT NULL DEFAULT 0,
   idem      TEXT NOT NULL,
+  claimed_at TEXT NOT NULL,               -- hour of the first claim: an unclear send isn't retried past Resend's 24-hour key
   at        TEXT NOT NULL,                -- hour of the last change
   error     TEXT NOT NULL DEFAULT '',     -- status and error name, never an address
   UNIQUE (signup_id, kind, win)

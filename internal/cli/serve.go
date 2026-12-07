@@ -32,6 +32,10 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 	}
 	defer cook.Close()
 	app, err := store.OpenApp(*appPath)
+	if errors.Is(err, store.ErrVacuumPending) {
+		log.Warn("app.db vacuum pending; the next start retries it", "err", err)
+		err = nil
+	}
 	if err != nil {
 		return fmt.Errorf("app database %s: %w", *appPath, err)
 	}

@@ -209,14 +209,15 @@ func TestNotifyInput(t *testing.T) {
 	}{
 		{"valid, with PIN", url.Values{"email": {"Ann@Example.com"}, "pin": {"13331030130000"}, "reason": {"unsupported"}},
 			200, "ann@example.com|Jefferson|unsupported"},
-		{"bad PIN and reason are dropped", url.Values{"email": {"bo@example.com"}, "pin": {"1333'; --"}, "reason": {"<script>"}},
-			200, "bo@example.com||township-opens"},
+		{"bad PIN and reason are dropped", url.Values{"email": {"bo@example.com"}, "pin": {"1333'; --"}, "reason": {"<script>"}, "township": {"worth"}},
+			200, "bo@example.com|Worth|township-opens"},
+		{"a township reminder needs a township", url.Values{"email": {"bo@example.com"}, "pin": {"1333'; --"}}, 200, ""},
 		{"township page", url.Values{"email": {"di@example.com"}, "township": {"lake-view"}, "reason": {"township-opens"}},
 			200, "di@example.com|Lake View|township-opens"},
 		{"PIN's township wins", url.Values{"email": {"ed@example.com"}, "pin": {"13331030130000"}, "township": {"worth"}},
 			200, "ed@example.com|Jefferson|township-opens"},
-		{"unknown township dropped", url.Values{"email": {"fe@example.com"}, "township": {"springfield"}},
-			200, "fe@example.com||township-opens"},
+		{"unknown township refused", url.Values{"email": {"fe@example.com"}, "township": {"springfield"}}, 200, ""},
+		{"condo needs no township", url.Values{"email": {"fe@example.com"}, "reason": {"condo-support"}}, 200, "fe@example.com||condo-support"},
 		{"display-name form rejected", url.Values{"email": {"Cy <cy@example.com>"}}, 200, ""},
 		{"not an email", url.Values{"email": {"nope"}}, 200, ""},
 		{"header injection", url.Values{"email": {"a@example.com\r\nBcc: b@example.com"}}, 200, ""},
@@ -305,6 +306,34 @@ func TestBackTo(t *testing.T) {
 		got, flow := backTo(pin, c.from)
 		if got != c.want || flow != c.flow {
 			t.Errorf("backTo(%q) = %q, %v; want %q, %v", c.from, got, flow, c.want, c.flow)
+		}
+	}
+}
+
+// TestClientIPv6: one IPv6 host's /64 counts as one client.
+func TestClientIPv6(t *testing.T) {
+	for _, c := range [][2]string{
+		{"203.0.113.9:4000", "203.0.113.9"},
+		{"[2001:db8:1:2:aaaa::1]:4000", "2001:db8:1:2::/64"},
+		{"[2001:db8:1:2:bbbb::9]:4000", "2001:db8:1:2::/64"},
+	} {
+		r := httptest.NewRequest("POST", "/notify", nil)
+		r.RemoteAddr = c[0]
+		if got := clientIP(r); got != c[1] {
+			t.Errorf("clientIP(%s) = %s, want %s", c[0], got, c[1])
+		}
+	}
+}
+
+// TestMaskPIN: the request log never has a PIN.
+func TestMaskPIN(t *testing.T) {
+	for in, want := range map[string]string{
+		"/check/13331030130000/packet": "/check/{pin}/packet",
+		"/check/13-33-103-013-0000":    "/check/{pin}",
+		"/townships/lake":              "/townships/lake",
+	} {
+		if got := maskPIN(in); got != want {
+			t.Errorf("maskPIN(%s) = %s, want %s", in, got, want)
 		}
 	}
 }

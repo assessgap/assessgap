@@ -52,12 +52,31 @@ func Address(s string) (string, error) {
 		return "", ErrAddress
 	}
 	at := strings.LastIndexByte(s, '@')
-	domain := s[at+1:]
-	if at < 1 || !strings.Contains(domain, ".") || strings.HasPrefix(domain, ".") || strings.HasSuffix(domain, ".") ||
-		strings.HasPrefix(domain, "[") || strings.ContainsAny(s, `"\`) {
+	if at < 1 || strings.ContainsAny(s, `"\`) || !hostname(strings.ToLower(s[at+1:])) {
 		return "", ErrAddress
 	}
 	return strings.ToLower(s), nil
+}
+
+// hostname is a domain of two or more labels of letters, digits and inner
+// hyphens, ending in a letter-only top-level label.
+func hostname(d string) bool {
+	labels := strings.Split(d, ".")
+	if len(labels) < 2 || len(d) > 253 {
+		return false
+	}
+	for i, l := range labels {
+		if l == "" || len(l) > 63 || l[0] == '-' || l[len(l)-1] == '-' {
+			return false
+		}
+		for _, r := range l {
+			letter := r >= 'a' && r <= 'z'
+			if !letter && (i == len(labels)-1 || (r != '-' && (r < '0' || r > '9'))) {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // NewNonce is a row's link key: 16 random bytes, hex.

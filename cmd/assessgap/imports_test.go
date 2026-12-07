@@ -31,7 +31,7 @@ var allowedImports = map[string][]string{
 	"internal/signup":  nil, // the signup table's reads and writes; no PIN, no address in logs
 
 	// Building the database (the write side).
-	"internal/store":   {"internal/socrata"},
+	"internal/store":   {"internal/signup", "internal/socrata"}, // signup: the migration checks old addresses
 	"internal/ingest":  {"internal/socrata", "internal/store"},
 	"internal/refresh": {"internal/ingest"},
 	"internal/live":    {"internal/comps", "internal/ingest", "internal/socrata", "internal/store"},
