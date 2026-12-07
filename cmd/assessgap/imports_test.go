@@ -29,22 +29,24 @@ var allowedImports = map[string][]string{
 	"internal/format":   nil,
 	"internal/search":   {"internal/format"},
 	"internal/socrata":  nil,
+	"internal/signup":   nil, // the signup table's reads and writes; no PIN, no address in logs
 
 	// Building the database (the write side).
-	"internal/store":   {"internal/socrata"},
+	"internal/store":   {"internal/signup", "internal/socrata"}, // signup: the migration checks old addresses
 	"internal/ingest":  {"internal/socrata", "internal/store"},
 	"internal/refresh": {"internal/ingest"},
 	"internal/live":    {"internal/comps", "internal/ingest", "internal/socrata", "internal/store"},
 
 	// Presentation (the read side).
 	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
+	"internal/mail":      {"internal/bor", "internal/format", "internal/signup"}, // the emails and their sender
 	"internal/web/views": {"internal/assessor", "internal/bor"},
 	"internal/web": {"internal/assessor", "internal/bor", "internal/comps", "internal/format", "internal/packet", "internal/search",
-		"internal/web/views"},
+		"internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
 	"internal/cli": {"internal/bor", "internal/comps", "internal/format", "internal/ingest", "internal/live",
-		"internal/packet", "internal/refresh", "internal/search", "internal/store", "internal/web"},
+		"internal/mail", "internal/packet", "internal/refresh", "internal/search", "internal/signup", "internal/store", "internal/web"},
 
 	// Test support, imported only from _test.go files. internal/e2e holds only
 	// tests (it runs the command as a subprocess) and a doc.go.

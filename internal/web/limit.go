@@ -3,6 +3,7 @@ package web
 import (
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -51,7 +52,9 @@ func newPerIP(n int, window time.Duration) *perIP {
 func (l *perIP) allow(ip string, now time.Time) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if now.Sub(l.start) >= l.window {
+	// A flood of new clients starts a new window rather than growing the map
+	// without bound.
+	if now.Sub(l.start) >= l.window || len(l.seen) > 100_000 {
 		l.start, l.seen = now, map[string]int{}
 	}
 	l.seen[ip]++
@@ -61,7 +64,7 @@ func (l *perIP) allow(ip string, now time.Time) bool {
 func (l *perIP) limit(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !l.allow(clientIP(r), time.Now()) {
-			w.Header().Set("Retry-After", "600")
+			w.Header().Set("Retry-After", strconv.Itoa(int(l.window.Seconds())))
 			http.Error(w, "Too many requests, please try again later.", http.StatusTooManyRequests)
 			return
 		}
@@ -81,6 +84,10 @@ func clientIP(r *http.Request) string {
 			parts := strings.Split(xff, ",")
 			return strings.TrimSpace(parts[len(parts)-1])
 		}
+	}
+	// One IPv6 host usually has a whole /64 to choose source addresses from.
+	if ip := net.ParseIP(host); ip != nil && ip.To4() == nil {
+		return ip.Mask(net.CIDRMask(64, 128)).String() + "/64"
 	}
 	return host
 }

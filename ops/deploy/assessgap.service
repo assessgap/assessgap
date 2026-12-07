@@ -7,6 +7,10 @@ Wants=network-online.target
 User=assessgap
 Group=assessgap
 WorkingDirectory=/srv/assessgap
+# RESEND_API_KEY and ASSESSGAP_MAIL_SECRET for confirmations and email links
+# (ops/deploy/mail.env.example). Optional: without it signups are stored and
+# nothing is sent.
+EnvironmentFile=-/etc/assessgap/mail.env
 ExecStart=/srv/assessgap/assessgap serve -addr 127.0.0.1:8080 -db /srv/assessgap/data/cook.db -app /srv/assessgap/data/app.db -dev=false
 Restart=on-failure
 RestartSec=2

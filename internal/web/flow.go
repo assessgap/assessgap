@@ -524,6 +524,7 @@ func (f flow) file() views.File {
 		v.PortalText = "Open the Board's portal"
 		evidence = "by " + format.LongDate(st.Group.EvidenceDue)
 		v.Due = "Evidence is due " + evidence + ". You can file now and upload the statement and photo later."
+		v.Notify = true // its dates by email, and a reminder before it closes
 	case bor.Upcoming:
 		v.StepsLead = "When it opens, on the Board's portal"
 		v.Notify = true

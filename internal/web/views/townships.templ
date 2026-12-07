@@ -122,9 +122,7 @@ templ Township(s Site, t TownshipData) {
 				@fileSteps(t)
 				@townshipFacts(t)
 				@townshipNbhds(t)
-				if t.Window.State != "open" {
-					@NotifyCard("", t.Slug, "township-opens", notifyTitle(t), "We'll write when the Board of Review opens "+t.Name+" Township for appeals.", "", true)
-				}
+				@NotifyCard("", t.Slug, "township-opens", notifyTitle(t), notifyIntro(t), "", true)
 				// Three equal columns, so "All townships" sits at the frame's centre
 				// whatever the neighbours' names.
 				<nav aria-label="Other townships" class="grid grid-cols-3 items-center gap-x-4 border-t border-stone-200 pt-4 text-sm">
@@ -145,10 +143,21 @@ templ Township(s Site, t TownshipData) {
 
 // notifyTitle is the township signup's heading.
 func notifyTitle(t TownshipData) string {
-	if t.Window.State == "closed" {
+	switch t.Window.State {
+	case "closed":
 		return "Get an email when " + t.Name + " opens again"
+	case "open":
+		return "Get " + t.Name + "'s dates by email"
 	}
 	return "Get an email when " + t.Name + " opens"
+}
+
+// notifyIntro says what the signup sends, by the window's state.
+func notifyIntro(t TownshipData) string {
+	if t.Window.State == "open" && t.Window.Close != "" {
+		return t.Name + " Township is open for appeals until " + t.Window.Close + "."
+	}
+	return "We'll write when the Board of Review opens " + t.Name + " Township for appeals."
 }
 
 // windowCard is the filing window's surface: ink while it's open or coming,
@@ -488,15 +497,6 @@ func evidenceStep(t TownshipData) string {
 		due = "by the evidence deadline, " + t.Window.EvidenceDue
 	}
 	return "After you submit, upload your evidence " + due + ". The Board doesn't accept late evidence. Its Rule 14 asks for a brief (your written case) that includes a color photo of the front of the home taken within the last 12 months. Listing comparable homes is optional: the Board's analysts prepare their own."
-}
-
-// NotifyAlready answers a signup whose email (and PIN, if any) is already on
-// the list; nothing was stored.
-templ NotifyAlready() {
-	@Notice() {
-		<p class="font-medium">This email is already on our list.</p>
-		<p class="text-sm opacity-80">Nothing changed. You're already signed up for this one.</p>
-	}
 }
 
 templ fileStep(n, text string) {

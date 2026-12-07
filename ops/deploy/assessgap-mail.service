@@ -1,0 +1,31 @@
+[Unit]
+Description=AssessGap email sender (assessgap mail send)
+# app.db is migrated by the website; the sender refuses an older schema.
+After=assessgap.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=assessgap
+Group=assessgap
+WorkingDirectory=/srv/assessgap
+# RESEND_API_KEY and ASSESSGAP_MAIL_SECRET (ops/deploy/mail.env.example;
+# root:root 0600, read by systemd before it drops privileges). Without them
+# the run only deletes unconfirmed signups past 30 days, logs "not
+# configured" and fails, which shows in systemctl --failed.
+EnvironmentFile=-/etc/assessgap/mail.env
+ExecStart=/srv/assessgap/assessgap mail send -app /srv/assessgap/data/app.db
+# The run has its own 10-minute deadline; this is the backstop.
+TimeoutStartSec=15min
+MemoryMax=200M
+# The website's sandbox: files it creates (app.db-wal, -shm) stay the
+# website's and private.
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/srv/assessgap/data
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

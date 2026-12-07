@@ -24,7 +24,12 @@ f="data/backups/app-$day.db"
 # ERR trap (inside echo's arguments it would not).
 [ -s "$f" ]
 [ "$(sqlite3 "$f" 'PRAGMA integrity_check')" = ok ]
-signups=$(sqlite3 "$f" 'select count(*) from signup')
+# Unsubscribed rows keep no address, so they aren't counted. The pin column
+# went away in December 2026 (schema version 1 and up); a migrated backup
+# that still has one is refused.
+signups=$(sqlite3 "$f" 'select count(*) from signup where email is not null')
+version=$(sqlite3 "$f" 'pragma user_version')
+[ "$version" = 0 ] || [ "$(sqlite3 "$f" "select count(*) from pragma_table_info('signup') where name = 'pin'")" = 0 ]
 find data/backups -name 'app-*.db' -mtime +30 -delete
 echo "backup ok: $f ($signups signups)"
 ping ""

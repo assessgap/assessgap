@@ -17,6 +17,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -97,6 +98,15 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\b(build|file|submit) my appeal\b`),
 	regexp.MustCompile(`(?i)\b(your|the) appeal is ready\b`),
 	regexp.MustCompile(`(?i)\b(fixing|correcting) (the|your) (size|record)\b[^.]{0,40}\b(will|would) (put|make) you (above|over)\b`),
+	// Emails (2026-12-06): the reminders state the Board's dates. No urgency
+	// pitch, no saving, no nudge to appeal.
+	regexp.MustCompile(`(?i)\b(don['’]t|do not) miss\b`),
+	regexp.MustCompile(`(?i)\b(last|final) chance\b`),
+	regexp.MustCompile(`(?i)\bact (now|today)\b`),
+	regexp.MustCompile(`(?i)\bhurry\b`),
+	regexp.MustCompile(`(?i)\b(lower|cut|reduce) your (tax(es)?|tax bill|bill)\b`),
+	regexp.MustCompile(`(?i)\bsave (money|on your|hundreds|thousands)\b`),
+	regexp.MustCompile(`(?i)\b(it['’]s|now is) (time|your turn) to (appeal|file)\b`),
 	// The Assessor stage (2026-12-06): state the order of the offices and each
 	// window, never which office to file at or in what order to try them.
 	regexp.MustCompile(`(?i)\b(file|appeal)(ing)? (at|with|to) the (assessor|board of review|board)( first| instead)\b`),
@@ -197,6 +207,26 @@ func TestComplianceCLIText(t *testing.T) {
 	}
 }
 
+// TestComplianceEmails scans every email the sender writes, as its golden
+// file has it (internal/mail renders them: the text and the HTML).
+func TestComplianceEmails(t *testing.T) {
+	files, err := filepath.Glob(filepath.Join(golden.Dir, "mail", "*.txt"))
+	if err != nil || len(files) < 3 {
+		t.Fatalf("email goldens: %v %v", files, err)
+	}
+	tags := regexp.MustCompile(`<[^>]*>`)
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := html.UnescapeString(tags.ReplaceAllString(string(b), " "))
+		for _, bad := range append(violations(text), uncaveated(text)...) {
+			t.Errorf("%s: %s", filepath.Base(f), bad)
+		}
+	}
+}
+
 func TestViolations(t *testing.T) {
 	tests := []struct {
 		text string
@@ -241,6 +271,10 @@ func TestViolations(t *testing.T) {
 		{"Your square footage is overstated.", true},
 		{"Correcting the basement finish would lower your assessment.", true},
 		{"You should correct the record before you appeal.", true},
+		{"Don't miss the deadline: Lake Township closes December 30.", true},
+		{"Last chance to appeal.", true},
+		{"Act now and lower your taxes.", true},
+		{"Filing for Lake Township at the Cook County Board of Review closes on Wednesday, December 30, 2026.", false},
 	}
 	for _, tt := range tests {
 		if got := len(violations(tt.text)) > 0; got != tt.bad {
@@ -412,8 +446,13 @@ func TestComplianceTownshipStates(t *testing.T) {
 			{State: "unscheduled", Heading: "Dates not posted yet", Townships: links}, {State: "closed", Heading: "Closed", Townships: links},
 		}}),
 		views.NotifyPage(views.Site{}, views.NotifyThanks()),
-		views.NotifyPage(views.Site{}, views.NotifyAlready()),
 		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "worth", "township-opens", "That email address doesn't look right.")),
+		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "", "condo-support", "")),
+		views.ConfirmAsk(views.Site{}, []string{"Worth Township: an email when the Board of Review opens it for appeals, and one 7 days before it closes."}, "/confirm?t=x"),
+		views.Confirmed(views.Site{}, []string{"Worth Township opens for appeals on December 1, 2026. We'll email you that day and 7 days before it closes."}),
+		views.UnsubscribeAsk(views.Site{}, "/unsubscribe?t=x"),
+		views.Unsubscribed(views.Site{}),
+		views.MailLinkInvalid(views.Site{}),
 	)
 	tags := regexp.MustCompile(`(?s)<script.*?</script>|<style.*?</style>|<[^>]*>`)
 	for i, p := range pages {

@@ -409,6 +409,17 @@ walk "$below" "below median" "Your home is assessed [0-9]+% lower" || true
 
 expect /no-such-page 404 text/html || true
 
+# Email links with a token that isn't ours: the friendly page, never a
+# change, and no caching or Referer for a token.
+for p in /confirm /unsubscribe; do
+  if expect "$p?t=not-a-token" 200 text/html; then
+    has "$p" "This link doesn" &&
+      [ "$(header Cache-Control)" = no-store ] && [ "$(header Referrer-Policy)" = no-referrer ] &&
+      ok "$p?t=not-a-token: friendly page, no-store, no-referrer" ||
+      bad "$p?t=not-a-token: headers Cache-Control \"$(header Cache-Control)\", Referrer-Policy \"$(header Referrer-Policy)\""
+  fi
+done
+
 if [ "$failed" -ne 0 ]; then
   echo "smoke: FAILED ($gets GETs)"
   exit 1

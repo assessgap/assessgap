@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -197,41 +198,46 @@ func TestNotifyRateLimit(t *testing.T) {
 	}
 }
 
-// TestNotifyInput checks what the signup form stores.
+// TestNotifyInput checks what the signup form stores: never the PIN, which
+// only finds the township.
 func TestNotifyInput(t *testing.T) {
 	site, ts := newSite(t, false)
 	tests := []struct {
 		name   string
 		form   url.Values
 		status int
-		stored string // "email|pin|township|reason", or "" for nothing stored
+		stored string // "email|township|reason", or "" for nothing stored
 	}{
 		{"valid, with PIN", url.Values{"email": {"Ann@Example.com"}, "pin": {"13331030130000"}, "reason": {"unsupported"}},
-			200, "ann@example.com|13331030130000|Jefferson|unsupported"},
-		{"bad PIN and reason are dropped", url.Values{"email": {"bo@example.com"}, "pin": {"1333'; --"}, "reason": {"<script>"}},
-			200, "bo@example.com|||township-opens"},
+			200, "ann@example.com|Jefferson|unsupported"},
+		{"bad PIN and reason are dropped", url.Values{"email": {"bo@example.com"}, "pin": {"1333'; --"}, "reason": {"<script>"}, "township": {"worth"}},
+			200, "bo@example.com|Worth|township-opens"},
+		{"a township reminder needs a township", url.Values{"email": {"bo@example.com"}, "pin": {"1333'; --"}}, 200, ""},
 		{"township page", url.Values{"email": {"di@example.com"}, "township": {"lake-view"}, "reason": {"township-opens"}},
-			200, "di@example.com||Lake View|township-opens"},
+			200, "di@example.com|Lake View|township-opens"},
 		{"PIN's township wins", url.Values{"email": {"ed@example.com"}, "pin": {"13331030130000"}, "township": {"worth"}},
-			200, "ed@example.com|13331030130000|Jefferson|township-opens"},
-		{"unknown township dropped", url.Values{"email": {"fe@example.com"}, "township": {"springfield"}},
-			200, "fe@example.com|||township-opens"},
+			200, "ed@example.com|Jefferson|township-opens"},
+		{"unknown township refused", url.Values{"email": {"fe@example.com"}, "township": {"springfield"}}, 200, ""},
+		{"condo needs no township", url.Values{"email": {"fe@example.com"}, "reason": {"condo-support"}}, 200, "fe@example.com||condo-support"},
 		{"display-name form rejected", url.Values{"email": {"Cy <cy@example.com>"}}, 200, ""},
 		{"not an email", url.Values{"email": {"nope"}}, 200, ""},
+		{"header injection", url.Values{"email": {"a@example.com\r\nBcc: b@example.com"}}, 200, ""},
+		{"no dot in the domain", url.Values{"email": {"a@localhost"}}, 200, ""},
 		{"too long", url.Values{"email": {strings.Repeat("a", 250) + "@example.com"}}, 200, ""},
 		{"oversized body", url.Values{"email": {"d@example.com"}, "x": {strings.Repeat("x", 5000)}}, 400, ""},
 	}
-	for _, tt := range tests {
+	for i, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if _, err := site.App.Exec(`DELETE FROM signup`); err != nil {
 				t.Fatal(err)
 			}
-			code, _ := postNotify(t, ts, tt.form, nil)
+			// Each case from its own client, clear of the per-IP limit.
+			code, _ := postNotify(t, ts, tt.form, map[string]string{"X-Forwarded-For": "203.0.113." + strconv.Itoa(i+1)})
 			if code != tt.status {
 				t.Fatalf("status %d, want %d", code, tt.status)
 			}
 			var got string
-			err := site.App.QueryRow(`SELECT email || '|' || pin || '|' || township || '|' || reason FROM signup`).Scan(&got)
+			err := site.App.QueryRow(`SELECT email || '|' || township || '|' || reason FROM signup`).Scan(&got)
 			if err != nil && tt.stored != "" {
 				t.Fatalf("nothing stored: %v", err)
 			}
@@ -242,16 +248,22 @@ func TestNotifyInput(t *testing.T) {
 	}
 }
 
-// TestNotifyRepeat: signing up twice for the same PIN keeps one row and says
-// so. It needs its own server: TestNotifyInput's posts use up the per-IP
-// limit, and a 429 would keep one row without reaching the dedup.
+// TestNotifyRepeat: signing up twice keeps one row, and the reply is the
+// same both times, so the form can't tell anyone who is on the list. It needs
+// its own server: TestNotifyInput's posts use up the per-IP limit.
 func TestNotifyRepeat(t *testing.T) {
 	site, ts := newSite(t, false)
 	form := url.Values{"email": {"ann@example.com"}, "pin": {"13331030130000"}}
+	var replies []string
 	for i := range 2 {
-		if code, _ := postNotify(t, ts, form, nil); code != 200 {
+		code, body := postNotify(t, ts, form, nil)
+		if code != 200 {
 			t.Fatalf("signup %d: status %d, want 200", i+1, code)
 		}
+		replies = append(replies, body)
+	}
+	if replies[0] != replies[1] {
+		t.Errorf("a repeat signup's reply differs from a new one's:\n%s\n---\n%s", replies[0], replies[1])
 	}
 	var n int
 	if err := site.App.QueryRow(`SELECT COUNT(*) FROM signup WHERE email = 'ann@example.com'`).Scan(&n); err != nil || n != 1 {
@@ -260,19 +272,12 @@ func TestNotifyRepeat(t *testing.T) {
 }
 
 // TestNotifySecondTownship: the same email can sign up from two township
-// pages (they send no PIN), and repeating one township stores nothing and
-// says so.
+// pages (they send no PIN), and repeating one township stores nothing.
 func TestNotifySecondTownship(t *testing.T) {
 	site, ts := newSite(t, false)
 	postNotify(t, ts, url.Values{"email": {"gu@example.com"}, "township": {"worth"}}, nil)
-	_, body := postNotify(t, ts, url.Values{"email": {"gu@example.com"}, "township": {"lake"}}, nil)
-	if !strings.Contains(body, "on the list") || strings.Contains(body, "already") {
-		t.Errorf("second township signup reply doesn't confirm it:\n%s", body)
-	}
-	_, body = postNotify(t, ts, url.Values{"email": {"gu@example.com"}, "township": {"lake"}}, nil)
-	if !strings.Contains(body, "already on our list") {
-		t.Errorf("repeat township signup reply doesn't say it was already on the list:\n%s", body)
-	}
+	postNotify(t, ts, url.Values{"email": {"gu@example.com"}, "township": {"lake"}}, nil)
+	postNotify(t, ts, url.Values{"email": {"gu@example.com"}, "township": {"lake"}}, nil)
 	var got string
 	if err := site.App.QueryRow(`SELECT group_concat(township, ',') FROM (SELECT township FROM signup WHERE email = 'gu@example.com' ORDER BY township)`).Scan(&got); err != nil || got != "Lake,Worth" {
 		t.Errorf("stored townships %q (%v), want Lake,Worth", got, err)
@@ -302,6 +307,34 @@ func TestBackTo(t *testing.T) {
 		got, flow := backTo(pin, c.from)
 		if got != c.want || flow != c.flow {
 			t.Errorf("backTo(%q) = %q, %v; want %q, %v", c.from, got, flow, c.want, c.flow)
+		}
+	}
+}
+
+// TestClientIPv6: one IPv6 host's /64 counts as one client.
+func TestClientIPv6(t *testing.T) {
+	for _, c := range [][2]string{
+		{"203.0.113.9:4000", "203.0.113.9"},
+		{"[2001:db8:1:2:aaaa::1]:4000", "2001:db8:1:2::/64"},
+		{"[2001:db8:1:2:bbbb::9]:4000", "2001:db8:1:2::/64"},
+	} {
+		r := httptest.NewRequest("POST", "/notify", nil)
+		r.RemoteAddr = c[0]
+		if got := clientIP(r); got != c[1] {
+			t.Errorf("clientIP(%s) = %s, want %s", c[0], got, c[1])
+		}
+	}
+}
+
+// TestMaskPIN: the request log never has a PIN.
+func TestMaskPIN(t *testing.T) {
+	for in, want := range map[string]string{
+		"/check/13331030130000/packet": "/check/{pin}/packet",
+		"/check/13-33-103-013-0000":    "/check/{pin}",
+		"/townships/lake":              "/townships/lake",
+	} {
+		if got := maskPIN(in); got != want {
+			t.Errorf("maskPIN(%s) = %s, want %s", in, got, want)
 		}
 	}
 }

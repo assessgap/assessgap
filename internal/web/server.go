@@ -16,17 +16,19 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
-	"net/mail"
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/a-h/templ"
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/packet"
+	"github.com/assessgap/assessgap/internal/signup"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -47,6 +49,10 @@ type Server struct {
 	method  views.Methodology     // the /methodology page's data, also used by /how-it-works
 	ogImage string                // share image path with a cache-busting hash
 
+	mailKeys *mail.Keys // signs and checks email links; nil when not configured
+	mailJob  *mail.Job  // sends confirmations; nil when not configured
+	mailSem  chan struct{}
+	mailWG   sync.WaitGroup
 	// ccao are the Assessor appeal outcomes by township, loaded in the
 	// background (loadAssessorOutcomes scans every appeal); nil until then,
 	// and for good if the load fails. ccaoDone closes when it ends.
@@ -56,7 +62,7 @@ type Server struct {
 
 // New prepares a server. It reads a few site-wide numbers once at startup.
 func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
-	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.New(cook)}
+	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.New(cook), mailSem: make(chan struct{}, 2)}
 	s.site = views.Site{Dev: dev, CSS: "/static/app.css?v=" + fileHash("static/app.css"),
 		Favicon: "/static/favicon.svg?v=" + fileHash("static/favicon.svg")}
 	err := cook.QueryRow(`
@@ -142,10 +148,20 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /check/{pin}/after", heavy.limit(s.handleAfter))
 	mux.HandleFunc("GET /check/{pin}/details", heavy.limit(s.handleDetails))
 	mux.HandleFunc("GET /check/{pin}/report.pdf", heavy.limit(s.handleReportPDF))
-	mux.HandleFunc("POST /notify", newPerIP(10, 10*time.Minute).limit(s.handleNotify))
+	// Ten signups per client in 10 minutes, 30 a day.
+	mux.HandleFunc("POST /notify", newPerIP(30, 24*time.Hour).limit(newPerIP(10, 10*time.Minute).limit(s.handleNotify)))
+	mux.HandleFunc("GET /confirm", s.handleConfirmAsk)
+	mux.HandleFunc("POST /confirm", newPerIP(30, 10*time.Minute).limit(s.handleConfirm))
+	mux.HandleFunc("GET /unsubscribe", s.handleUnsubscribeAsk)
+	mux.HandleFunc("POST /unsubscribe", s.handleUnsubscribe)
 	mux.HandleFunc("/", s.notFound)
 
-	h := http.NewCrossOriginProtection().Handler(mux)
+	cop := http.NewCrossOriginProtection()
+	// A mail client's one-click unsubscribe (RFC 8058) may post from its own
+	// origin. The signed token is the authority, and unsubscribing is safe
+	// to repeat.
+	cop.AddInsecureBypassPattern("POST /unsubscribe")
+	h := cop.Handler(mux)
 	h = s.headers(h)
 	h = s.logRequests(h)
 	return h
@@ -158,12 +174,12 @@ func (s *Server) page(c func(*http.Request) templ.Component) http.HandlerFunc {
 func (s *Server) render(w http.ResponseWriter, r *http.Request, c templ.Component) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := c.Render(views.WithShare(r.Context(), s.share(r)), w); err != nil {
-		s.Log.Error("render", "path", r.URL.Path, "err", err)
+		s.Log.Error("render", "path", maskPIN(r.URL.Path), "err", err)
 	}
 }
 
 func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
-	s.Log.Error("request", "path", r.URL.Path, "err", err)
+	s.Log.Error("request", "path", maskPIN(r.URL.Path), "err", err)
 	w.WriteHeader(http.StatusInternalServerError)
 	s.render(w, r, views.Error(s.site))
 }
@@ -242,42 +258,60 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	email := strings.TrimSpace(r.PostForm.Get("email"))
 	pin := r.PostForm.Get("pin")
-	reason := r.PostForm.Get("reason")
+	reason := signup.Reason(r.PostForm.Get("reason"))
 	if !pinRe.MatchString(pin) {
 		pin = ""
-	}
-	if reason != "condo-support" && reason != "unsupported" {
-		reason = "township-opens"
 	}
 	// A township page's form has no PIN, only the township's slug.
 	var township, slug string
 	if t, _, ok := resolveTownship(r.PostForm.Get("township")); ok {
 		township, slug = t, townshipSlug(t)
 	}
-	addr, err := mail.ParseAddress(email)
-	if err != nil || len(email) > 254 || addr.Address != email {
+	email, err := signup.Address(r.PostForm.Get("email"))
+	if err != nil {
 		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, reason, "That email address doesn't look right.")))
 		return
 	}
+	// A report's form sends its PIN only to find the township here. The PIN
+	// is never stored with the address.
 	if pin != "" {
 		_ = s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
 	}
-	res, err := s.App.ExecContext(r.Context(),
-		`INSERT INTO signup (email, pin, township, reason) VALUES (?, ?, ?, ?)
-		 ON CONFLICT (email, pin, township) DO NOTHING`, strings.ToLower(email), pin, township, reason)
+	if reason == signup.TownshipOpens {
+		if _, ok := bor.LookupTownship(township); !ok {
+			// Nothing could ever be sent for it.
+			s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, reason, "We couldn't find this home's township. Sign up on your township's page instead.")))
+			return
+		}
+	}
+	// An address that unsubscribed isn't stored again (Privacy says so). The
+	// reply is the same, so the form doesn't tell who unsubscribed.
+	if s.mailKeys != nil {
+		gone, err := signup.Suppressed(r.Context(), s.App, s.mailKeys.AddressKey(email))
+		if err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		if gone {
+			s.render(w, r, s.notifyResult(r, views.NotifyThanks()))
+			return
+		}
+	}
+	id, added, err := signup.Add(r.Context(), s.App, email, township, reason, time.Now())
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	// Signups are unique on (email, pin, township): the same email can sign up
-	// for several townships, but a repeat of the same one isn't stored.
-	if n, err := res.RowsAffected(); err == nil && n == 0 {
-		s.render(w, r, s.notifyResult(r, views.NotifyAlready()))
-		return
+	if !added { // asked again while unconfirmed: a new confirmation if the last one never went out
+		if err := signup.Unbatch(r.Context(), s.App, id); err != nil {
+			s.fail(w, r, err)
+			return
+		}
 	}
-	s.Log.Info("signup", "township", township, "reason", reason)
+	s.confirmSoon(email)
+	// The same reply whether the address was new or already signed up, so the
+	// form can't be used to learn who is on the list. Nothing is logged.
 	s.render(w, r, s.notifyResult(r, views.NotifyThanks()))
 }
 
@@ -326,15 +360,29 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 		sw := &statusWriter{ResponseWriter: w, status: 200}
 		defer func() {
 			if p := recover(); p != nil {
-				s.Log.Error("panic", "path", r.URL.Path, "panic", p)
+				s.Log.Error("panic", "path", maskPIN(r.URL.Path), "panic", p)
 				http.Error(w, "internal error", http.StatusInternalServerError)
 			}
 		}()
 		next.ServeHTTP(sw, r)
-		if !strings.HasPrefix(r.URL.Path, "/static/") {
-			s.Log.Info("http", "method", r.Method, "path", r.URL.Path, "status", sw.status, "dur", time.Since(start).Round(time.Millisecond))
+		if !strings.HasPrefix(r.URL.Path, "/static/") && !unlogged(r.URL.Path) {
+			s.Log.Info("http", "method", r.Method, "path", maskPIN(r.URL.Path), "status", sw.status, "dur", time.Since(start).Round(time.Millisecond))
 		}
 	})
+}
+
+// pinInPath is a PIN in a /check/ path, dashed or not.
+var pinInPath = regexp.MustCompile(`^/check/[0-9-]+`)
+
+// maskPIN keeps PINs out of the server's log: a log line with a PIN, an IP's
+// time and a signup's hour could be lined up.
+func maskPIN(path string) string { return pinInPath.ReplaceAllString(path, "/check/{pin}") }
+
+// unlogged are the email routes. A signup's time in a request log, next to
+// the page views from the same address, could tie an email to a PIN, so
+// neither this log nor Caddy's (ops/deploy/Caddyfile) records them.
+func unlogged(path string) bool {
+	return path == "/notify" || path == "/confirm" || path == "/unsubscribe"
 }
 
 // backTo is where the details page's "Back" goes: the guided-check screen the
