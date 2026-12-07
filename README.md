@@ -84,4 +84,8 @@ Templates are [templ](https://templ.guide); generated `*_templ.go` and `static/a
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Ideas that would help most: Assessor-stage appeals, tax-rate data for a dollar estimate, a Spanish translation, and other Illinois counties.
 
 ## License
-[MIT](LICENSE) © 2026 AssessGap LLC
+© 2026 AssessGap LLC. Licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
+
+You may use, change and share this code. If you run a changed version as a website or other network service, you must offer its source code to that service's users under the same license. Code published before this change was MIT-licensed, and copies taken then stay under MIT.
+
+The guides and docs may be reused with credit to AssessGap. The AssessGap name and logo aren't covered by the license; see [TRADEMARK.md](TRADEMARK.md).
