@@ -10,6 +10,24 @@ type TownshipWindow struct {
 	DaysLeft    string // "14 days left" or "last day"; only when open
 }
 
+// TownshipAssessor is a township's Assessor stage, formatted: its latest
+// posted appeal window and its triad's reassessment years.
+type TownshipAssessor struct {
+	State          string // open | upcoming | closed | not-posted
+	Year           string // the window's assessment year, "2026"
+	Open, LastFile string // "November 3, 2026"; "" when not posted
+	DaysLeft       string // only when open
+	Triad          string // "the City of Chicago"
+	Reassessed     string // "2024 and 2027": the years the Assessor's page states
+	Next           string // the next reassessment year, "2027"
+	NextDerived    bool   // Next isn't stated: it's the cycle's next year
+	NextPosted     bool   // a window for Next is posted
+	// ReassessmentYear: the window's year is one of the triad's reassessment
+	// years, when the Assessor's "missed it" rule applies.
+	ReassessmentYear bool
+	AsOf             string // when the windows were checked
+}
+
 // TownshipAppeals is one filer type's Board of Review outcomes in a township.
 type TownshipAppeals struct {
 	Appeals, Reduced, AvgCut string // "1,234", "41%", "9%"
@@ -18,10 +36,13 @@ type TownshipAppeals struct {
 
 // TownshipData is everything a township page shows.
 type TownshipData struct {
-	Name, Slug      string
-	Window          TownshipWindow
-	ScheduleAsOf    string // when the schedule was last checked against the Board's site
-	Homes           string // supported homes in AssessGap's copy of the data
+	Name, Slug   string
+	Window       TownshipWindow
+	ScheduleAsOf string // when the schedule was last checked against the Board's site
+	// Assessor is the Assessor stage. Its own goldens (township-assessor-*)
+	// keep the Board-only township goldens as they were.
+	Assessor        TownshipAssessor `json:"-"`
+	Homes           string           // supported homes in AssessGap's copy of the data
 	ProSe, Attorney *TownshipAppeals
 	Prev, Next      TownshipLink // the townships before and after it, A–Z (wrapping)
 	// Nbhds are its neighborhood pages. Not in the township goldens: the

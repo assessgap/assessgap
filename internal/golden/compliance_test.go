@@ -97,6 +97,12 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\b(build|file|submit) my appeal\b`),
 	regexp.MustCompile(`(?i)\b(your|the) appeal is ready\b`),
 	regexp.MustCompile(`(?i)\b(fixing|correcting) (the|your) (size|record)\b[^.]{0,40}\b(will|would) (put|make) you (above|over)\b`),
+	// The Assessor stage (2026-12-06): state the order of the offices and each
+	// window, never which office to file at or in what order to try them.
+	regexp.MustCompile(`(?i)\b(file|appeal)(ing)? (at|with|to) the (assessor|board of review|board)( first| instead)\b`),
+	regexp.MustCompile(`(?i)\b(should|better to|best to|it's best to|we suggest you) (file|appeal|start|go) (at|with|to) the (assessor|board)\b`),
+	regexp.MustCompile(`(?i)\b(start|begin) (with|at) the assessor\b`),
+	regexp.MustCompile(`(?i)\b(skip|don['’]t bother with) the (assessor|board)\b`),
 	// Lowercase "worth" (the capitalized Worth Township and city are fine).
 	regexp.MustCompile(`\bworth\b`),
 }
@@ -213,6 +219,11 @@ func TestViolations(t *testing.T) {
 		{"No fee. This appraisal shows the gap.", true},
 		{"Not sure? Results guaranteed.", true},
 		{"You're owed $703.90 for 2022.", true},
+		{"File at the Assessor first, then the Board.", true},
+		{"You should appeal to the Assessor before December 17.", true},
+		{"Start with the Assessor.", true},
+		{"Each year the Assessor's window comes first, then the Board of Review's.", false},
+		{"Bloom Township is open for appeals at the Cook County Assessor, a separate office from the Board of Review, until December 17, 2026.", false},
 		{"You qualify for the homeowner exemption.", true},
 		{"You may qualify for a refund.", true},
 		{"You're eligible for a refund.", true},
@@ -381,6 +392,17 @@ func TestComplianceTownshipStates(t *testing.T) {
 		pages = append(pages, views.Township(views.Site{}, d))
 		d.ProSe, d.Attorney = nil, nil
 		pages = append(pages, views.Township(views.Site{}, d))
+	}
+	// The Assessor stage in each state, with a stated and a derived next year.
+	for _, st := range []string{"open", "upcoming", "closed", "not-posted"} {
+		a := views.TownshipAssessor{State: st, Triad: "the City of Chicago", Reassessed: "2024 and 2027", Next: "2027", AsOf: "December 6, 2026"}
+		if st != "not-posted" {
+			a.Year, a.Open, a.LastFile, a.DaysLeft = "2026", "November 3, 2026", "December 17, 2026", "3 days left"
+		}
+		if st == "closed" {
+			a.Triad, a.Reassessed, a.Next, a.NextDerived = "the north suburbs", "2022 and 2025", "2028", true
+		}
+		pages = append(pages, views.Township(views.Site{}, views.TownshipData{Name: "Worth", Slug: "worth", Assessor: a}))
 	}
 	links := []views.TownshipLink{{Name: "Worth", Slug: "worth", Dates: "Closes September 1, 2026 (3 days left)"}}
 	pages = append(pages,

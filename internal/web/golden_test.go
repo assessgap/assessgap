@@ -79,6 +79,15 @@ var townshipGoldens = []struct{ township, slug, on string }{
 
 const townshipIndexOn = "2026-09-15"
 
+// assessorGoldens are the township pages' Assessor stage (views.TownshipData's
+// Assessor), goldened on their own so the Board-only township goldens above
+// stay as they were. Each is a different state and triad.
+var assessorGoldens = []struct{ township, slug, on string }{
+	{"Bloom", "bloom", "2026-12-06"},         // open; south and west, next 2029 (derived)
+	{"Jefferson", "jefferson", "2026-12-06"}, // closed; City, 2027 stated
+	{"Evanston", "evanston", "2026-03-01"},   // opening soon; north, next 2028 (derived)
+}
+
 // TestGoldenWebNoOrphans: every file in testdata/golden/web belongs to a
 // case above. A file left behind when a case is removed would look like
 // coverage and never be compared again.
@@ -89,6 +98,9 @@ func TestGoldenWebNoOrphans(t *testing.T) {
 	}
 	for _, c := range townshipGoldens {
 		want["township-"+c.slug+"-"+c.on+".txt"] = true
+	}
+	for _, c := range assessorGoldens {
+		want["township-assessor-"+c.slug+"-"+c.on+".txt"] = true
 	}
 	files, err := os.ReadDir(filepath.Join(golden.Dir, "web"))
 	if err != nil {
@@ -134,6 +146,9 @@ func TestGoldenTownships(t *testing.T) {
 	for _, c := range townshipGoldens {
 		v := townshipView(c.township, facts[c.township], day(c.on))
 		check("township-"+v.Slug+"-"+c.on, v)
+	}
+	for _, c := range assessorGoldens {
+		check("township-assessor-"+c.slug+"-"+c.on, assessorView(c.township, day(c.on)))
 	}
 	// All is bor.Townships in order, not data: left out, like the report's Window.
 	check("townships-index-"+townshipIndexOn, struct {

@@ -38,8 +38,8 @@ var allowedImports = map[string][]string{
 
 	// Presentation (the read side).
 	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
-	"internal/web/views": {"internal/bor"},
-	"internal/web": {"internal/bor", "internal/comps", "internal/format", "internal/packet", "internal/search",
+	"internal/web/views": {"internal/assessor", "internal/bor"},
+	"internal/web": {"internal/assessor", "internal/bor", "internal/comps", "internal/format", "internal/packet", "internal/search",
 		"internal/web/views"},
 
 	// The command wires everything together.
