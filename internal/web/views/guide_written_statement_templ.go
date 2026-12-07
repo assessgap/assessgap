@@ -43,7 +43,7 @@ func guideStatementBody() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<p>This lays out the facts in the order Rule 14(A) lists them. Replace everything in [brackets].</p><div class=\"space-y-3 border-l-2 border-stone-300 pl-4\"><div><p>Statement for the Board of Review, [tax year] session</p><p>PIN: [14-digit PIN]</p><p>Property: [street address], [township] Township</p><p>Complaint number: [your complaint number, once you have it]</p></div><p class=\"font-semibold text-slate-900\">The property</p><p>[Class], [building square feet] sq ft, built [year], [bedrooms] bedrooms, [bathrooms] bathrooms, as recorded by the Assessor.</p><p class=\"font-semibold text-slate-900\">Assessment history</p><div><p>[tax year]: [land], [building], [total] assessed value</p><p>[earlier tax year]: [land], [building], [total] assessed value</p></div><p class=\"font-semibold text-slate-900\">Reasons</p><p>[Your reasons, in your own words]</p><p class=\"font-semibold text-slate-900\">Similar homes (optional)</p><p>[For each similar home: address, PIN, and land, building and total assessed value]</p><p>[If you attach the evidence report:] These are listed in the attached evidence report from [date].</p><p class=\"font-semibold text-slate-900\">Photo</p><p>Exhibit A: color photo of the front of the property, taken [date].</p><p>Signed: [your name], [date]</p></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<p>This lays out the facts in the order Rule 14(A) lists them. Replace everything in [brackets].</p><div class=\"space-y-3 border-l-2 border-stone-300 pl-4\"><div><p>Statement for the Board of Review, [tax year] session</p><p>PIN: [14-digit PIN]</p><p>Property: [street address], [township] Township</p><p>Complaint number: [your complaint number, once you have it]</p></div><p class=\"font-semibold text-slate-900\">The property</p><p>[Class], [building square feet] sq ft, built [year], [bedrooms] bedrooms, [bathrooms] bathrooms, as recorded by the Assessor.</p><p class=\"font-semibold text-slate-900\">Assessment history</p><div><p>[tax year]: [land], [building], [total] assessed value</p><p>[earlier tax year]: [land], [building], [total] assessed value</p></div><p class=\"font-semibold text-slate-900\">Reasons</p><p>[Your reasons, in your own words]</p><p class=\"font-semibold text-slate-900\">Similar homes (optional)</p><p>[For each similar home: address, PIN, and land, building and total assessed value]</p><p>[For each similar home: its property record printed from the Assessor's site, attached]</p><p>[If you attach the evidence report:] These are listed in the attached evidence report from [date].</p><p class=\"font-semibold text-slate-900\">Photo</p><p>Exhibit A: color photo of the front of the property, taken [date].</p><p>Signed: [your name], [date]</p></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -76,7 +76,7 @@ func guideStatementBody() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 39, Col: 39}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 40, Col: 39}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -93,7 +93,7 @@ func guideStatementBody() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 43, Col: 35}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 44, Col: 35}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -110,13 +110,13 @@ func guideStatementBody() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 45, Col: 9}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 46, Col: 9}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "asks for each home's address, PIN and assessed value, with land, building and total, and the same for yours. Listing similar homes is optional; the Board's analysts prepare their own. Our free evidence report (<a href=\"#check\">Check your home</a>) lists homes like yours assessed lower, with these numbers.</li></ul><p>More on what to attach: <a href=\"/guides/evidence\">evidence for your appeal</a>.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "asks for each home's address, PIN and assessed value, with land, building and total, and the same for yours. Listing similar homes is optional; the Board's analysts prepare their own. Our free evidence report (<a href=\"#check\">Check your home</a>) lists the homes most like yours, whether assessed lower or higher, with these numbers.</li></ul><p>More on what to attach: <a href=\"/guides/evidence\">evidence for your appeal</a>.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -161,7 +161,7 @@ func guideStatementBody() templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 68, Col: 29}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 69, Col: 29}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -230,7 +230,7 @@ func guideStatementBody() templ.Component {
 					var templ_7745c5c3_Var13 string
 					templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 78, Col: 65}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 79, Col: 65}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 					if templ_7745c5c3_Err != nil {
@@ -247,7 +247,7 @@ func guideStatementBody() templ.Component {
 					var templ_7745c5c3_Var14 string
 					templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 80, Col: 10}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 81, Col: 10}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 					if templ_7745c5c3_Err != nil {
@@ -260,7 +260,7 @@ func guideStatementBody() templ.Component {
 					var templ_7745c5c3_Var15 string
 					templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(bor.AppealType)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 80, Col: 42}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 81, Col: 42}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 					if templ_7745c5c3_Err != nil {
@@ -317,7 +317,7 @@ func guideStatementBody() templ.Component {
 					var templ_7745c5c3_Var18 string
 					templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 88, Col: 96}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 89, Col: 96}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 					if templ_7745c5c3_Err != nil {
@@ -334,7 +334,7 @@ func guideStatementBody() templ.Component {
 					var templ_7745c5c3_Var19 string
 					templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(" ")
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 90, Col: 10}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_written_statement.templ`, Line: 91, Col: 10}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 					if templ_7745c5c3_Err != nil {

@@ -27,17 +27,15 @@ func (p *pager) summary(generated time.Time) {
 		"The property's building is assessed at %s per square foot of building area (building AV %s ÷ %s sq ft). "+
 			"The median of %d similar homes in the same Assessor neighborhood is %s per square foot, so the property is %s the median.",
 		format.PerSF(s.BldgAVPerSF), format.Money(s.BldgAV), format.Num(s.BldgSF), st.NumComps, format.PerSF(st.MedianBldgAVPerSF), gapPhrase(st.PctAboveMedian)))
-	p.body("The building part of the assessment is compared, per square foot, because the Assessor values land " +
-		"separately at a neighborhood rate per square foot of land.")
 	below := comps.CountBelow(*s, r.Comps)
-	p.body(fmt.Sprintf("%d of the %d comparable homes have a building assessed lower per square foot than the property. "+
-		"The property ranks at the %s percentile of the comparable homes by building AV per square foot.",
-		below, st.NumComps, ordinal(int(math.Round(st.SubjectPercentile)))))
+	p.body(fmt.Sprintf("%d of the %d comparable homes have a building assessed lower per square foot than the property, "+
+		"which ranks at the %s percentile of them. %s",
+		below, st.NumComps, ordinal(int(math.Round(st.SubjectPercentile))), spanOf(r).short()))
 	if r.Search != nil {
 		p.body(fmt.Sprintf("How comparable homes were chosen: %s (Assessor neighborhood %s), excluding multi-building "+
 			"parcels and homes without recorded square footage or a building assessment. The %d most similar by distance "+
-			"(weighted most), size, age, baths, lot, design and construction (the nearer home first when two are equally "+
-			"similar) are listed on page 2.", r.Search.Description, r.Nbhd, st.NumComps))
+			"(weighted most), size, age, baths, lot, design and construction are listed on page 2, most similar first.",
+			r.Search.Description, r.Nbhd, st.NumComps))
 	}
 
 	p.heading("Uniformity figure")

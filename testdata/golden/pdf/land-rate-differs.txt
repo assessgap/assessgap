@@ -27,14 +27,13 @@ Comparison with similar homes
 The property's building is assessed at $6.66 per square foot of building area (building AV $9,505 ÷ 1,428 sq
 ft). The median of 30 similar homes in the same Assessor neighborhood is $11.75 per square foot, so the
 property is 43% below the median.
-The building part of the assessment is compared, per square foot, because the Assessor values land
-separately at a neighborhood rate per square foot of land.
-0 of the 30 comparable homes have a building assessed lower per square foot than the property. The
-property ranks at the 0th percentile of the comparable homes by building AV per square foot.
+0 of the 30 comparable homes have a building assessed lower per square foot than the property, which
+ranks at the 0th percentile of them. Its 3 most similar homes are assessed $7.46 to $10.22 per square foot;
+the property is below, not above, that range.
 How comparable homes were chosen: same neighborhood, class 203, building sqft within ±25%, built within
 ±15 years (Assessor neighborhood 71280), excluding multi-building parcels and homes without recorded
 square footage or a building assessment. The 30 most similar by distance (weighted most), size, age, baths,
-lot, design and construction (the nearer home first when two are equally similar) are listed on page 2.
+lot, design and construction are listed on page 2, most similar first.
 Uniformity figure
 Applying the comparable homes' median building rate of $11.75 per square foot to the property's 1,428
 square feet, and adding the property's land AV of $13,495, gives an assessed value of $30,274, which is not
@@ -51,11 +50,12 @@ PIN 13-33-206-038-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Tax year 2026 assessed values from the Cook County Assessor, mailed stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
-building square feet), because the Assessor values land separately at a neighborhood rate. Evidence comparables are the most similar homes whose building is assessed lower per square foot than the
-subject's. Away = straight-line distance from the subject.
+building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the subject's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
+subject, whether assessed lower or higher. "vs subject" says whether a home's building is assessed lower, higher or the same per square foot as the subject's. Away = straight-line distance from the subject.
 PIN
 Address
 Away
+Nbhd
 Class
 Stories
 Construction
@@ -80,10 +80,13 @@ Total
 AV
 Bldg AV
 / sq ft
+vs
+subject
 Subject property
 13-33-206-038-0000
-4829 W Medill Av...
+4829 W Medill...
 –
+71280
 203
 1.5-story
 Frame
@@ -99,11 +102,12 @@ $9,505
 $13,495
 $23,000
 $6.66
-Evidence comparables (0): similar homes with the building assessed lower per sq ft
-Other comparable homes (30)
+
+The 3 most similar homes, most similar first, whether assessed lower or higher
 13-33-206-022-0000
-4834 W Belden Ave
+4834 W Belde...
 <0.1 mi
+71280
 203
 1.5-story
 Frame
@@ -119,9 +123,11 @@ $14,717
 $7,284
 $22,001
 $10.22
+Higher
 13-33-205-005-0000
-4943 W Medill Ave
+4943 W Medill...
 0.1 mi
+71280
 203
 1.5-story
 Frame
@@ -137,9 +143,11 @@ $13,259
 $8,741
 $22,000
 $9.82
+Higher
 13-33-211-010-0000
-2231 N Lavergne...
+2231 N Laverg...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -155,9 +163,12 @@ $9,345
 $11,655
 $21,000
 $7.46
+Higher
+Other similar homes (27), in order of similarity; the median below includes all 30
 13-33-212-036-0000
-2212 N Lamon Ave
+2212 N Lamon...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -173,9 +184,11 @@ $18,240
 $6,760
 $25,000
 $13.32
+Higher
 13-33-212-037-0000
-2210 N Lamon Ave
+2210 N Lamon...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -191,9 +204,11 @@ $15,240
 $6,760
 $22,000
 $11.12
+Higher
 13-33-213-019-0000
-2205 N Lamon Ave
+2205 N Lamon...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -209,9 +224,11 @@ $20,720
 $6,999
 $27,719
 $15.77
+Higher
 13-33-212-040-0000
-2200 N Lamon Ave...
+2200 N Lamon...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -227,9 +244,11 @@ $17,541
 $7,459
 $25,000
 $11.73
+Higher
 13-33-211-008-0000
-2237 N Lavergne...
+2237 N Laverg...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -245,9 +264,11 @@ $13,128
 $10,873
 $24,001
 $11.66
+Higher
 13-33-214-004-0000
-2249 N La Crosse...
+2249 N La Cro...
 <0.1 mi
+71280
 203
 1.5-story
 Frame
@@ -263,9 +284,11 @@ $15,814
 $8,186
 $24,000
 $11.30
+Higher
 13-33-213-021-0000
-2201 N Lamon Ave
+2201 N Lamon...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -281,9 +304,11 @@ $16,173
 $5,828
 $22,001
 $12.31
+Higher
 13-33-213-013-0000
-2221 N Lamon Ave
+2221 N Lamon...
 0.1 mi
+71280
 203
 1.5-story
 Frame
@@ -299,9 +324,11 @@ $13,173
 $5,828
 $19,001
 $11.73
+Higher
 13-33-212-038-0000
-2206 N Lamon Ave
+2206 N Lamon...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -317,9 +344,11 @@ $16,240
 $6,760
 $23,000
 $10.91
+Higher
 13-33-220-032-0000
-2124 N Lamon Ave
+2124 N Lamon...
 0.3 mi
+71280
 203
 1.5-story
 Frame
@@ -335,9 +364,11 @@ $17,007
 $6,993
 $24,000
 $12.32
+Higher
 13-33-212-039-0000
-2204 N Lamon Ave
+2204 N Lamon...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -353,9 +384,11 @@ $16,240
 $6,760
 $23,000
 $11.85
+Higher
 13-33-219-004-0000
-2149 N Lavergne...
+2149 N Laverg...
 0.3 mi
+71280
 203
 1.5-story
 Frame
@@ -371,9 +404,11 @@ $12,895
 $8,741
 $21,636
 $9.57
+Higher
 13-33-213-034-0000
-2224 N La Crosse...
+2224 N La Cro...
 0.1 mi
+71280
 203
 1.5-story
 Frame
@@ -389,9 +424,11 @@ $14,173
 $5,828
 $20,001
 $12.50
+Higher
 13-33-220-030-0000
-2130 N Lamon Ave
+2130 N Lamon...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -407,9 +444,11 @@ $15,007
 $6,993
 $22,000
 $11.09
+Higher
 13-33-206-023-0000
-4830 W Belden Av...
+4830 W Belde...
 <0.1 mi
+71280
 203
 1.5-story
 Frame
@@ -425,9 +464,11 @@ $29,717
 $7,284
 $37,001
 $18.21
+Higher
 13-33-230-011-0000
-2035 N La Crosse...
+2035 N La Cro...
 0.3 mi
+71280
 203
 1.5-story
 Frame
@@ -443,9 +484,11 @@ $16,941
 $6,059
 $23,000
 $11.76
+Higher
 13-33-219-010-0000
-2127 N Lavergne...
+2127 N Laverg...
 0.3 mi
+71280
 203
 1.5-story
 Frame
@@ -461,9 +504,11 @@ $13,259
 $8,741
 $22,000
 $9.57
+Higher
 13-33-213-017-0000
-2211 N Lamon Ave
+2211 N Lamon...
 0.1 mi
+71280
 203
 1.5-story
 Frame
@@ -479,9 +524,11 @@ $22,001
 $6,999
 $29,000
 $14.78
+Higher
 13-33-212-035-0000
-2214 N Lamon Ave
+2214 N Lamon...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -497,9 +544,11 @@ $18,194
 $6,806
 $25,000
 $13.28
+Higher
 13-33-213-018-0000
-2207 N Lamon Ave 1
+2207 N Lamon...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -515,9 +564,11 @@ $18,007
 $6,993
 $25,000
 $12.09
+Higher
 13-33-221-022-0000
-4838 W Shakespe...
+4838 W Shake...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -533,9 +584,11 @@ $14,191
 $7,809
 $22,000
 $10.33
+Higher
 13-33-211-011-0000
-2227 N Lavergne...
+2227 N Laverg...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -551,9 +604,11 @@ $16,515
 $5,828
 $22,343
 $15.35
+Higher
 13-33-219-027-0000
-2128 N Laporte Ave
+2128 N Laport...
 0.3 mi
+71280
 203
 1.5-story
 Frame
@@ -569,9 +624,11 @@ $12,232
 $7,768
 $20,000
 $9.99
+Higher
 13-33-209-034-0000
-2210 N Lawler Ave
+2210 N Lawler...
 0.3 mi
+71280
 203
 1.5-story
 Frame
@@ -587,9 +644,11 @@ $11,093
 $9,907
 $21,000
 $8.85
+Higher
 13-33-210-025-0000
-2250 N Lavergne...
+2250 N Laverg...
 0.2 mi
+71280
 203
 1.5-story
 Frame
@@ -605,9 +664,11 @@ $19,173
 $5,828
 $25,001
 $12.43
+Higher
 13-33-213-038-0000
-2214 N La Crosse...
+2214 N La Cro...
 0.1 mi
+71280
 203
 1-story
 Frame
@@ -623,9 +684,11 @@ $18,007
 $6,993
 $25,000
 $15.96
+Higher
 13-33-213-014-0000
-2219 N Lamon Ave
+2219 N Lamon...
 0.1 mi
+71280
 203
 1-story
 Frame
@@ -641,7 +704,13 @@ $18,240
 $6,760
 $25,000
 $16.52
+Higher
 Median building AV / sq ft of the 30 comparable homes: $11.75. Subject: $6.66 (43% below the median).
+The 3 most similar homes have buildings assessed from $7.46 to $10.22 per square foot. At $6.66, the subject is below that range, not above it.
+Differences of each of the most similar homes from the subject (theirs vs the subject's):
+1. 4834 W Belden Ave: under 0.1 mi away · partial basement vs full basement
+2. 4943 W Medill Ave: 0.1 mi away · 5% smaller · 2-car garage vs 1-car
+3. 2231 N Lavergne Ave: 0.2 mi away · 12% smaller · 1 more half bath · no garage vs 1-car
 Filing steps: Cook County Board of Review
 PIN 13-33-206-038-0000 · Tax year 2026
 Page 3 of 3
@@ -671,15 +740,18 @@ asked if you are a Board of Review attorney, answer No. Choose your appellant ty
 Decide whether you want a hearing. It is optional, held by phone for homeowners, and the Board
 says you are not penalized for skipping it. You choose this when you file.
 7.
-Enter comparable properties if you like (optional: the Board's analysts also pull their own). The
-evidence comparables on page 2 are the most similar homes in your Assessor neighborhood whose
-building is assessed lower per square foot than yours.
+Enter comparable properties if you like (optional: the Board's analysts pull their own and weigh them
+beside yours). Page 2 lists your home's 3 most similar homes, lower and higher alike. The
+Assessor's rules ask filers not to pick only homes assessed lower.
 8.
-Review, initial, confirm and submit before the deadline. Save your complaint number.
+For each comparable you list, print its property record from www.cookcountyassessoril.gov (search
+by PIN) and add it to your evidence.
 9.
+Review, initial, confirm and submit before the deadline. Save your complaint number.
+10.
 Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the
 evidence deadline for your township.
-10.
+11.
 Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
 https://apps.cookcountyil.gov/BORDecisionSearch/. A re-review must be requested within 3 days of
 the decision letter. If you disagree with the decision, you can appeal to the state Property Tax

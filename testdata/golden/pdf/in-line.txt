@@ -27,14 +27,13 @@ Comparison with similar homes
 The property's building is assessed at $13.87 per square foot of building area (building AV $20,175 ÷ 1,455
 sq ft). The median of 30 similar homes in the same Assessor neighborhood is $13.75 per square foot, so the
 property is about equal to the median.
-The building part of the assessment is compared, per square foot, because the Assessor values land
-separately at a neighborhood rate per square foot of land.
-19 of the 30 comparable homes have a building assessed lower per square foot than the property. The
-property ranks at the 63rd percentile of the comparable homes by building AV per square foot.
+19 of the 30 comparable homes have a building assessed lower per square foot than the property, which
+ranks at the 63rd percentile of them. Its 3 most similar homes are assessed $13.72 to $15.13 per square
+foot; the property is within, not above, that range.
 How comparable homes were chosen: same neighborhood, class 203, building sqft within ±25%, built within
 ±15 years (Assessor neighborhood 71280), excluding multi-building parcels and homes without recorded
 square footage or a building assessment. The 30 most similar by distance (weighted most), size, age, baths,
-lot, design and construction (the nearer home first when two are equally similar) are listed on page 2.
+lot, design and construction are listed on page 2, most similar first.
 Uniformity figure
 Applying the comparable homes' median building rate of $13.75 per square foot to the property's 1,455
 square feet, and adding the property's land AV of $6,825, gives an assessed value of $26,831, about the
@@ -46,11 +45,12 @@ PIN 13-33-111-021-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Tax year 2026 assessed values from the Cook County Assessor, mailed stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
-building square feet), because the Assessor values land separately at a neighborhood rate. Evidence comparables are the most similar homes whose building is assessed lower per square foot than the
-subject's. Away = straight-line distance from the subject.
+building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the subject's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
+subject, whether assessed lower or higher. "vs subject" says whether a home's building is assessed lower, higher or the same per square foot as the subject's. Away = straight-line distance from the subject.
 PIN
 Address
 Away
+Nbhd
 Class
 Stories
 Construction
@@ -75,10 +75,13 @@ Total
 AV
 Bldg AV
 / sq ft
+vs
+subject
 Subject property
 13-33-111-021-0000
-2158 N Latrobe Ave
+2158 N Latrob...
 –
+71280
 203
 1.5-story
 Masonry
@@ -94,10 +97,12 @@ $20,175
 $6,825
 $27,000
 $13.87
-Evidence comparables (6): similar homes with the building assessed lower per sq ft
+
+The 3 most similar homes, most similar first, whether assessed lower or higher
 13-33-111-022-0000
-2154 N Latrobe Ave
+2154 N Latrob...
 <0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -113,100 +118,11 @@ $20,007
 $6,993
 $27,000
 $13.72
-13-33-111-030-0000
-2130 N Latrobe Ave
-<0.1 mi
-203
-1.5-story
-Masonry
-1,455
-1927
-3 / 1.5
-Full, unfinished
-Yes
-0
-None
-3,780
-$20,007
-$6,993
-$27,000
-$13.75
-13-33-111-031-0000
-2128 N Latrobe Ave
-<0.1 mi
-203
-1.5-story
-Masonry
-1,458
-1927
-3 / 1.5
-Full, unfinished
-No
-0
-2-car
-3,780
-$20,007
-$6,993
-$27,000
-$13.72
-13-33-111-029-0000
-2134 N Latrobe Ave
-<0.1 mi
-203
-1.5-story
-Masonry
-1,553
-1927
-4 / 1.5
-Full, unfinished
-No
-0
-2-car
-3,780
-$21,338
-$6,993
-$28,331
-$13.74
-13-33-111-032-0000
-2124 N Latrobe Ave
-<0.1 mi
-203
-1.5-story
-Masonry
-1,455
-1927
-3 / 1.5
-Full, unfinished
-No
-0
-2-car
-3,780
-$20,007
-$6,993
-$27,000
-$13.75
-13-33-111-034-0000
-2118 N Latrobe Ave
-<0.1 mi
-203
-1.5-story
-Masonry
-1,458
-1927
-3 / 1.5
-Full, unfinished
-No
-0
-2-car
-3,780
-$20,007
-$6,993
-$27,000
-$13.72
-Other comparable homes (24)
+Lower
 13-33-111-023-0000
-2152 N Latrobe Ave
+2152 N Latrob...
 <0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -222,9 +138,11 @@ $22,007
 $6,993
 $29,000
 $15.13
+Higher
 13-33-111-026-0000
-2142 N Latrobe Ave
+2142 N Latrob...
 <0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -240,9 +158,12 @@ $22,007
 $6,993
 $29,000
 $14.69
+Higher
+Other similar homes (27), in order of similarity; the median below includes all 30
 13-33-111-039-0000
-2102 N Latrobe Ave
+2102 N Latrob...
 0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -258,9 +179,111 @@ $22,007
 $6,993
 $29,000
 $15.13
+Higher
+13-33-111-030-0000
+2130 N Latrob...
+<0.1 mi
+71280
+203
+1.5-story
+Masonry
+1,455
+1927
+3 / 1.5
+Full, unfinished
+Yes
+0
+None
+3,780
+$20,007
+$6,993
+$27,000
+$13.75
+Lower
+13-33-111-031-0000
+2128 N Latrob...
+<0.1 mi
+71280
+203
+1.5-story
+Masonry
+1,458
+1927
+3 / 1.5
+Full, unfinished
+No
+0
+2-car
+3,780
+$20,007
+$6,993
+$27,000
+$13.72
+Lower
+13-33-111-029-0000
+2134 N Latrob...
+<0.1 mi
+71280
+203
+1.5-story
+Masonry
+1,553
+1927
+4 / 1.5
+Full, unfinished
+No
+0
+2-car
+3,780
+$21,338
+$6,993
+$28,331
+$13.74
+Lower
+13-33-111-032-0000
+2124 N Latrob...
+<0.1 mi
+71280
+203
+1.5-story
+Masonry
+1,455
+1927
+3 / 1.5
+Full, unfinished
+No
+0
+2-car
+3,780
+$20,007
+$6,993
+$27,000
+$13.75
+Lower
+13-33-111-034-0000
+2118 N Latrob...
+<0.1 mi
+71280
+203
+1.5-story
+Masonry
+1,458
+1927
+3 / 1.5
+Full, unfinished
+No
+0
+2-car
+3,780
+$20,007
+$6,993
+$27,000
+$13.72
+Lower
 13-33-108-007-0000
-2239 N Latrobe Ave
+2239 N Latrob...
 0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -276,9 +299,11 @@ $23,007
 $6,993
 $30,000
 $15.25
+Higher
 13-33-111-035-0000
-2116 N Latrobe Ave
+2116 N Latrob...
 <0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -294,9 +319,11 @@ $20,007
 $6,993
 $27,000
 $13.75
+Lower
 13-33-108-006-0000
-2243 N Latrobe Ave
+2243 N Latrob...
 0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -312,9 +339,11 @@ $20,007
 $6,993
 $27,000
 $14.24
+Higher
 13-33-111-036-0000
-2112 N Latrobe Ave
+2112 N Latrob...
 <0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -330,9 +359,11 @@ $23,007
 $6,993
 $30,000
 $15.78
+Higher
 13-33-111-037-0000
-2110 N Latrobe Ave
+2110 N Latrob...
 <0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -348,9 +379,11 @@ $21,007
 $6,993
 $28,000
 $14.44
+Higher
 13-33-111-038-0000
-2106 N Latrobe Ave
+2106 N Latrob...
 0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -366,9 +399,11 @@ $20,007
 $6,993
 $27,000
 $13.75
+Lower
 13-33-111-028-0000
-2136 N Latrobe Ave
+2136 N Latrob...
 <0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -384,9 +419,11 @@ $23,007
 $6,993
 $30,000
 $14.82
+Higher
 13-33-114-006-0000
-2047 N Latrobe Av...
+2047 N Latrob...
 0.2 mi
+71280
 203
 1.5-story
 Masonry
@@ -402,9 +439,11 @@ $17,774
 $7,226
 $25,000
 $12.74
+Lower
 13-33-215-013-0000
-2129 N Laramie Ave
+2129 N Larami...
 0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -420,9 +459,11 @@ $18,173
 $5,828
 $24,001
 $11.80
+Lower
 13-33-114-001-0000
-2063 N Latrobe Ave
+2063 N Latrob...
 0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -438,9 +479,11 @@ $19,075
 $7,925
 $27,000
 $13.11
+Lower
 13-33-114-012-0000
-2029 N Latrobe Ave
+2029 N Latrob...
 0.2 mi
+71280
 203
 1.5-story
 Masonry
@@ -456,9 +499,11 @@ $17,831
 $7,169
 $25,000
 $12.78
+Lower
 13-33-108-002-0000
-2255 N Latrobe Ave
+2255 N Latrob...
 0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -474,9 +519,11 @@ $23,007
 $6,993
 $30,000
 $14.06
+Higher
 13-33-108-004-0000
-2249 N Latrobe Ave
+2249 N Latrob...
 0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -492,9 +539,11 @@ $20,007
 $6,993
 $27,000
 $15.57
+Higher
 13-33-215-041-0000
-2108 N Leamingto...
+2108 N Leamin...
 0.2 mi
+71280
 203
 1.5-story
 Masonry
@@ -510,9 +559,11 @@ $18,173
 $5,828
 $24,001
 $13.49
+Lower
 13-33-113-018-0000
-2038 N Latrobe Ave
+2038 N Latrob...
 0.2 mi
+71280
 203
 1.5-story
 Masonry
@@ -528,9 +579,11 @@ $20,007
 $6,993
 $27,000
 $13.67
+Lower
 13-33-111-033-0000
-2122 N Latrobe Ave
+2122 N Latrob...
 <0.1 mi
+71280
 203
 1-story
 Masonry
@@ -546,9 +599,11 @@ $20,007
 $6,993
 $27,000
 $13.75
+Lower
 13-33-207-007-0000
-2241 N Laramie Ave
+2241 N Larami...
 0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -564,9 +619,11 @@ $16,890
 $7,110
 $24,000
 $13.53
+Lower
 13-33-113-017-0000
-2040 N Latrobe Av...
+2040 N Latrob...
 0.2 mi
+71280
 203
 1.5-story
 Masonry
@@ -582,9 +639,11 @@ $20,465
 $6,993
 $27,458
 $13.10
+Lower
 13-33-207-005-0000
-2247 N Laramie Ave
+2247 N Larami...
 0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -600,9 +659,11 @@ $19,890
 $7,110
 $27,000
 $15.94
+Higher
 13-33-223-028-0000
-2026 N Leamingto...
+2026 N Leamin...
 0.2 mi
+71280
 203
 1.5-story
 Masonry
@@ -618,9 +679,11 @@ $18,479
 $6,521
 $25,000
 $12.95
+Lower
 13-33-207-004-0000
-2251 N Laramie Av...
+2251 N Larami...
 0.1 mi
+71280
 203
 1.5-story
 Masonry
@@ -636,14 +699,13 @@ $16,890
 $7,110
 $24,000
 $13.53
+Lower
 Median building AV / sq ft of the 30 comparable homes: $13.75. Subject: $13.87 (about equal to the median).
-Differences of each evidence comparable from the subject (theirs vs the subject's):
+The 3 most similar homes have buildings assessed from $13.72 to $15.13 per square foot. At $13.87, the subject is within that range, not above it: 1 of the 3 is assessed lower per square foot.
+Differences of each of the most similar homes from the subject (theirs vs the subject's):
 1. 2154 N Latrobe Ave: under 0.1 mi away · 1 more half bath
-2. 2130 N Latrobe Ave: under 0.1 mi away · 1 more half bath · central air vs none · no garage vs 1-car
-3. 2128 N Latrobe Ave: under 0.1 mi away · 1 more half bath · 2-car garage vs 1-car
-4. 2134 N Latrobe Ave: under 0.1 mi away · 7% larger · 1 more half bath · 2-car garage vs 1-car
-5. 2124 N Latrobe Ave: under 0.1 mi away · 1 more half bath · 2-car garage vs 1-car
-6. 2118 N Latrobe Ave: under 0.1 mi away · 1 more half bath · 2-car garage vs 1-car
+2. 2152 N Latrobe Ave: under 0.1 mi away · 1 more half bath · finished basement vs unfinished
+3. 2142 N Latrobe Ave: under 0.1 mi away · 1 more half bath · central air vs none · 2-car garage vs 1-car
 Filing steps: Cook County Board of Review
 PIN 13-33-111-021-0000 · Tax year 2026
 Page 3 of 3
@@ -673,15 +735,18 @@ asked if you are a Board of Review attorney, answer No. Choose your appellant ty
 Decide whether you want a hearing. It is optional, held by phone for homeowners, and the Board
 says you are not penalized for skipping it. You choose this when you file.
 7.
-Enter comparable properties if you like (optional: the Board's analysts also pull their own). The
-evidence comparables on page 2 are the most similar homes in your Assessor neighborhood whose
-building is assessed lower per square foot than yours.
+Enter comparable properties if you like (optional: the Board's analysts pull their own and weigh them
+beside yours). Page 2 lists your home's 3 most similar homes, lower and higher alike. The
+Assessor's rules ask filers not to pick only homes assessed lower.
 8.
-Review, initial, confirm and submit before the deadline. Save your complaint number.
+For each comparable you list, print its property record from www.cookcountyassessoril.gov (search
+by PIN) and add it to your evidence.
 9.
+Review, initial, confirm and submit before the deadline. Save your complaint number.
+10.
 Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the
 evidence deadline for your township.
-10.
+11.
 Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
 https://apps.cookcountyil.gov/BORDecisionSearch/. A re-review must be requested within 3 days of
 the decision letter. If you disagree with the decision, you can appeal to the state Property Tax

@@ -14,36 +14,47 @@ type column struct {
 	title string
 	w     float64
 	right bool
-	val   func(comps.Comp) string
+	val   func(gridRow) string
+}
+
+// gridRow is one home in the grid: the home, its Assessor neighborhood (every
+// comp shares the subject's) and how its building rate compares with the
+// subject's ("" on the subject's own row).
+type gridRow struct {
+	comps.Comp
+	nbhd string
+	vs   string
 }
 
 // columns are the grid's, in the order PTAB decisions describe comparables.
 // Titles may break onto a second line with "\n". Widths add up to the
-// landscape page's 720 pt content width.
+// landscape page's 732 pt content width.
 var columns = []column{
-	{"PIN", 70, false, func(c comps.Comp) string { return format.PIN(c.PIN) }},
-	{"Address", 70, false, func(c comps.Comp) string { return format.TitleCase(c.Address) }},
-	{"Away", 32, true, func(c comps.Comp) string { return milesText(c.Miles) }},
-	{"Class", 23, false, func(c comps.Comp) string { return c.Class }},
-	{"Stories", 39, false, func(c comps.Comp) string { return dash(c.Features().Stories) }},
-	{"Construction", 72, false, func(c comps.Comp) string { return dash(c.Features().Construction) }},
-	{"Bldg\nsq ft", 29, true, func(c comps.Comp) string { return format.Num(c.BldgSF) }},
-	{"Built", 24, true, func(c comps.Comp) string {
+	{"PIN", 69, false, func(c gridRow) string { return format.PIN(c.PIN) }},
+	{"Address", 58, false, func(c gridRow) string { return format.TitleCase(c.Address) }},
+	{"Away", 30, true, func(c gridRow) string { return milesText(c.Miles) }},
+	{"Nbhd", 26, false, func(c gridRow) string { return c.nbhd }},
+	{"Class", 21, false, func(c gridRow) string { return c.Class }},
+	{"Stories", 39, false, func(c gridRow) string { return dash(c.Features().Stories) }},
+	{"Construction", 72, false, func(c gridRow) string { return dash(c.Features().Construction) }},
+	{"Bldg\nsq ft", 26, true, func(c gridRow) string { return format.Num(c.BldgSF) }},
+	{"Built", 23, true, func(c gridRow) string {
 		if c.YearBuilt <= 0 {
 			return "–"
 		}
 		return fmt.Sprint(c.YearBuilt)
 	}},
-	{"Beds /\nbaths", 31, true, func(c comps.Comp) string { return fmt.Sprintf("%d / %s", c.Beds, format.Baths(c.Baths())) }},
-	{"Basement", 66, false, func(c comps.Comp) string { return dash(c.Features().Basement) }},
-	{"Central\nair", 27, false, func(c comps.Comp) string { return dash(c.Features().Air) }},
-	{"Fire-\nplaces", 25, true, func(c comps.Comp) string { return dash(c.Features().Fireplaces) }},
-	{"Garage", 31, false, func(c comps.Comp) string { return dash(c.Features().Garage) }},
-	{"Land\nsq ft", 31, true, func(c comps.Comp) string { return landSF(c.LandSF) }},
-	{"Building\nAV", 40, true, func(c comps.Comp) string { return format.Money(c.BldgAV) }},
-	{"Land\nAV", 37, true, func(c comps.Comp) string { return format.Money(c.LandAV) }},
-	{"Total\nAV", 40, true, func(c comps.Comp) string { return format.Money(c.AV) }},
-	{"Bldg AV\n/ sq ft", 33, true, func(c comps.Comp) string { return format.PerSF(c.BldgAVPerSF) }},
+	{"Beds /\nbaths", 28, true, func(c gridRow) string { return fmt.Sprintf("%d / %s", c.Beds, format.Baths(c.Baths())) }},
+	{"Basement", 66, false, func(c gridRow) string { return dash(c.Features().Basement) }},
+	{"Central\nair", 26, false, func(c gridRow) string { return dash(c.Features().Air) }},
+	{"Fire-\nplaces", 24, true, func(c gridRow) string { return dash(c.Features().Fireplaces) }},
+	{"Garage", 30, false, func(c gridRow) string { return dash(c.Features().Garage) }},
+	{"Land\nsq ft", 29, true, func(c gridRow) string { return landSF(c.LandSF) }},
+	{"Building\nAV", 36, true, func(c gridRow) string { return format.Money(c.BldgAV) }},
+	{"Land\nAV", 33, true, func(c gridRow) string { return format.Money(c.LandAV) }},
+	{"Total\nAV", 36, true, func(c gridRow) string { return format.Money(c.AV) }},
+	{"Bldg AV\n/ sq ft", 31, true, func(c gridRow) string { return format.PerSF(c.BldgAVPerSF) }},
+	{"vs\nsubject", 29, false, func(c gridRow) string { return c.vs }},
 }
 
 const (
@@ -51,7 +62,7 @@ const (
 	rowH        = 11.5
 	compactRowH = 8.4 // still clears 6.8 pt type with its descenders
 	cellPad     = 3.0
-	gridMargin  = 36.0 // 0.5 in on the landscape grid page
+	gridMargin  = 30.0 // under 0.5 in on the landscape grid page, so 20 columns fit
 )
 
 func (p *pager) grid() {
@@ -67,9 +78,10 @@ func (p *pager) grid() {
 	p.para(m, cw, regular, 8, fmt.Sprintf(
 		"Tax year %d assessed values from the Cook County Assessor, %s stage; building characteristics are the "+
 			"Assessor's records. Homes are compared on building AV per square foot (building AV ÷ building square feet), "+
-			"because the Assessor values land separately at a neighborhood rate. Evidence comparables are the most similar "+
-			"homes whose building is assessed lower per square foot than the subject's. Away = straight-line distance "+
-			"from the subject.", r.Year, r.AVStage))
+			"because the Assessor values land separately at a neighborhood rate. Every home is in the subject's Assessor "+
+			"neighborhood (Nbhd). The first rows are the homes most similar to the subject, whether assessed lower or higher. "+
+			"\"vs subject\" says whether a home's building is assessed lower, higher or the same per square foot as the subject's. "+
+			"Away = straight-line distance from the subject.", r.Year, r.AVStage))
 
 	tableW := 0.0
 	for _, c := range columns {
@@ -81,20 +93,13 @@ func (p *pager) grid() {
 	p.header(x0)
 	p.section(x0, tableW, "Subject property")
 	p.row(x0, comps.Comp{Home: *r.Subject, Miles: -1}, bold, 0.92)
-	ev := map[string]bool{}
-	p.section(x0, tableW, fmt.Sprintf("Evidence comparables (%d): similar homes with the building assessed lower per sq ft", len(r.Evidence)))
-	for _, c := range r.Evidence {
-		ev[c.PIN] = true
+	closest := Closest(r)
+	p.section(x0, tableW, fmt.Sprintf("The %d most similar homes, most similar first, whether assessed lower or higher", len(closest)))
+	for _, c := range closest {
 		p.row(x0, c, regular, -1)
 	}
-	var rest []comps.Comp
-	for _, c := range r.Comps {
-		if !ev[c.PIN] {
-			rest = append(rest, c)
-		}
-	}
-	if len(rest) > 0 {
-		p.section(x0, tableW, fmt.Sprintf("Other comparable homes (%d)", len(rest)))
+	if rest := r.Comps[len(closest):]; len(rest) > 0 {
+		p.section(x0, tableW, fmt.Sprintf("Other similar homes (%d), in order of similarity; the median below includes all %d", len(rest), len(r.Comps)))
 		for _, c := range rest {
 			p.row(x0, c, regular, -1)
 		}
@@ -108,21 +113,38 @@ func (p *pager) grid() {
 	// it printed one cent more than those two.
 	p.para(m, cw, bold, 8, fmt.Sprintf("Median building AV / sq ft of the %d comparable homes: $%.2f.  Subject: $%.2f (%s the median).",
 		st.NumComps, st.MedianBldgAVPerSF, r.Subject.BldgAVPerSF, gapPhrase(st.PctAboveMedian)))
-	if len(r.Evidence) > 0 {
-		p.y -= 3
-		p.text(m, p.y, bold, 7.5, "Differences of each evidence comparable from the subject (theirs vs the subject's):")
-		p.y += 9
-		for i, c := range r.Evidence {
-			addr := format.TitleCase(c.Address)
-			if addr == "" {
-				addr = "PIN " + format.PIN(c.PIN)
-			}
-			p.para(m, cw, regular, 7, fmt.Sprintf("%d. %s: %s", i+1, addr, c.Differences))
-			p.y -= 4
-			if p.rowH < rowH {
-				p.y-- // a long grid leaves less room below it
-			}
+	p.y -= 2
+	p.para(m, cw, bold, 8, spanOf(r).sentence())
+	p.y -= 3
+	p.text(m, p.y, bold, 7.5, "Differences of each of the most similar homes from the subject (theirs vs the subject's):")
+	p.y += 9
+	for i, c := range closest {
+		addr := format.TitleCase(c.Address)
+		if addr == "" {
+			addr = "PIN " + format.PIN(c.PIN)
 		}
+		diff := comps.Differences(*r.Subject, c)
+		if diff == "" {
+			diff = "none in the features compared"
+		}
+		p.para(m, cw, regular, 7, fmt.Sprintf("%d. %s: %s", i+1, addr, diff))
+		p.y -= 4
+		if p.rowH < rowH {
+			p.y-- // a long grid leaves less room below it
+		}
+	}
+}
+
+// vsSubject says how a home's building rate compares with the subject's,
+// to the cent as printed.
+func vsSubject(subject, c comps.Home) string {
+	switch a, b := cents(c.BldgAVPerSF), cents(subject.BldgAVPerSF); {
+	case a < b:
+		return "Lower"
+	case a > b:
+		return "Higher"
+	default:
+		return "Same"
 	}
 }
 
@@ -152,7 +174,11 @@ func (p *pager) header(x0 float64) {
 }
 
 func (p *pager) row(x0 float64, c comps.Comp, f font, gray float64) {
-	p.cells(x0, p.rowH, f, gray, func(col column) string { return col.val(c) })
+	g := gridRow{Comp: c, nbhd: p.r.Nbhd}
+	if c.PIN != p.r.Subject.PIN {
+		g.vs = vsSubject(*p.r.Subject, c.Home)
+	}
+	p.cells(x0, p.rowH, f, gray, func(col column) string { return col.val(g) })
 }
 
 // cells draws one table row of height h with column rules and a bottom rule;

@@ -402,7 +402,7 @@ func guideBORvsAssessorBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "links to it.</li><li>A Board appeal on the ground of a factual error, filed by the township's closing date. The Board lists a plat of survey, a certified architect's letter or an architect's drawing as support. See <a href=\"/guides/evidence\">evidence</a>.</li></ul><p>Our <a href=\"#check\">check</a> compares your building's assessment per square foot with similar homes. It makes a free evidence report listing similar homes assessed lower. The comparison method is in <a href=\"/how-it-works\">how it works</a>.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "links to it.</li><li>A Board appeal on the ground of a factual error, filed by the township's closing date. The Board lists a plat of survey, a certified architect's letter or an architect's drawing as support. See <a href=\"/guides/evidence\">evidence</a>.</li></ul><p>Our <a href=\"#check\">check</a> compares your building's assessment per square foot with similar homes. It makes a free evidence report that sets your home beside its most similar homes, whether assessed lower or higher. The comparison method is in <a href=\"/how-it-works\">how it works</a>.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

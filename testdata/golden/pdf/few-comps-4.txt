@@ -27,15 +27,13 @@ Comparison with similar homes
 The property's building is assessed at $23.58 per square foot of building area (building AV $51,219 ÷ 2,172
 sq ft). The median of 4 similar homes in the same Assessor neighborhood is $22.05 per square foot, so the
 property is 7% above the median.
-The building part of the assessment is compared, per square foot, because the Assessor values land
-separately at a neighborhood rate per square foot of land.
-3 of the 4 comparable homes have a building assessed lower per square foot than the property. The
-property ranks at the 75th percentile of the comparable homes by building AV per square foot.
+3 of the 4 comparable homes have a building assessed lower per square foot than the property, which ranks
+at the 75th percentile of them. Its 3 most similar homes are assessed $22.05 to $36.04 per square foot; the
+property is within, not above, that range.
 How comparable homes were chosen: same neighborhood, multi-story homes, building sqft within ±50%,
 built within ±40 years (Assessor neighborhood 71280), excluding multi-building parcels and homes without
 recorded square footage or a building assessment. The 4 most similar by distance (weighted most), size,
-age, baths, lot, design and construction (the nearer home first when two are equally similar) are listed on
-page 2.
+age, baths, lot, design and construction are listed on page 2, most similar first.
 Uniformity figure
 Applying the comparable homes' median building rate of $22.05 per square foot to the property's 2,172
 square feet, and adding the property's land AV of $5,781, gives an assessed value of $53,674. That is
@@ -47,11 +45,12 @@ PIN 13-33-225-011-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Tax year 2026 assessed values from the Cook County Assessor, mailed stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
-building square feet), because the Assessor values land separately at a neighborhood rate. Evidence comparables are the most similar homes whose building is assessed lower per square foot than the
-subject's. Away = straight-line distance from the subject.
+building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the subject's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
+subject, whether assessed lower or higher. "vs subject" says whether a home's building is assessed lower, higher or the same per square foot as the subject's. Away = straight-line distance from the subject.
 PIN
 Address
 Away
+Nbhd
 Class
 Stories
 Construction
@@ -76,10 +75,13 @@ Total
 AV
 Bldg AV
 / sq ft
+vs
+subject
 Subject property
 13-33-225-011-0000
-2023 N Leclaire Ave
+2023 N Leclair...
 –
+71280
 278
 2-story
 Frame and masonry
@@ -95,10 +97,12 @@ $51,219
 $5,781
 $57,000
 $23.58
-Evidence comparables (3): similar homes with the building assessed lower per sq ft
+
+The 3 most similar homes, most similar first, whether assessed lower or higher
 13-33-230-007-0000
-2043 N La Crosse...
+2043 N La Cro...
 0.3 mi
+71280
 278
 2-story
 Frame
@@ -114,9 +118,11 @@ $54,941
 $6,059
 $61,000
 $22.05
+Lower
 13-33-230-006-0000
-2045 N La Crosse...
+2045 N La Cro...
 0.3 mi
+71280
 278
 2-story
 Frame
@@ -132,28 +138,11 @@ $54,941
 $6,059
 $61,000
 $22.05
-13-33-102-013-0000
-2337 N Lorel Ave
-0.5 mi
-207
-2-story
-Frame
-1,708
-1990
-3 / 2
-Slab
-Yes
-0
-1-car
-3,150
-$28,173
-$5,828
-$34,001
-$16.49
-Other comparable homes (1)
+Lower
 13-33-203-027-0000
-4938 W Medill Ave
+4938 W Medill...
 0.4 mi
+71280
 207
 2-story
 Frame
@@ -169,11 +158,34 @@ $64,543
 $5,458
 $70,001
 $36.04
+Higher
+Other similar homes (1), in order of similarity; the median below includes all 4
+13-33-102-013-0000
+2337 N Lorel A...
+0.5 mi
+71280
+207
+2-story
+Frame
+1,708
+1990
+3 / 2
+Slab
+Yes
+0
+1-car
+3,150
+$28,173
+$5,828
+$34,001
+$16.49
+Lower
 Median building AV / sq ft of the 4 comparable homes: $22.05. Subject: $23.58 (7% above the median).
-Differences of each evidence comparable from the subject (theirs vs the subject's):
+The 3 most similar homes have buildings assessed from $22.05 to $36.04 per square foot. At $23.58, the subject is within that range, not above it: 2 of the 3 are assessed lower per square foot.
+Differences of each of the most similar homes from the subject (theirs vs the subject's):
 1. 2043 N La Crosse Ave: 0.3 mi away · frame vs frame and masonry · 15% larger
 2. 2045 N La Crosse Ave 1: 0.3 mi away · frame vs frame and masonry · 15% larger
-3. 2337 N Lorel Ave: 0.5 mi away · class 207 vs 278 · frame vs frame and masonry · 21% smaller · built 24 years earlier · 1 fewer full bath · 1 fewer half bath · slab vs full basement · 1-car garage vs 2-car
+3. 4938 W Medill Ave: 0.4 mi away · class 207 vs 278 · frame vs frame and masonry · 18% smaller · built 12 years later
 Filing steps: Cook County Board of Review
 PIN 13-33-225-011-0000 · Tax year 2026
 Page 3 of 3
@@ -203,15 +215,18 @@ asked if you are a Board of Review attorney, answer No. Choose your appellant ty
 Decide whether you want a hearing. It is optional, held by phone for homeowners, and the Board
 says you are not penalized for skipping it. You choose this when you file.
 7.
-Enter comparable properties if you like (optional: the Board's analysts also pull their own). The
-evidence comparables on page 2 are the most similar homes in your Assessor neighborhood whose
-building is assessed lower per square foot than yours.
+Enter comparable properties if you like (optional: the Board's analysts pull their own and weigh them
+beside yours). Page 2 lists your home's 3 most similar homes, lower and higher alike. The
+Assessor's rules ask filers not to pick only homes assessed lower.
 8.
-Review, initial, confirm and submit before the deadline. Save your complaint number.
+For each comparable you list, print its property record from www.cookcountyassessoril.gov (search
+by PIN) and add it to your evidence.
 9.
+Review, initial, confirm and submit before the deadline. Save your complaint number.
+10.
 Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the
 evidence deadline for your township.
-10.
+11.
 Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
 https://apps.cookcountyil.gov/BORDecisionSearch/. A re-review must be requested within 3 days of
 the decision letter. If you disagree with the decision, you can appeal to the state Property Tax

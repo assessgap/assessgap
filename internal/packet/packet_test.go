@@ -79,7 +79,7 @@ func TestRenderEveryHome(t *testing.T) {
 				f = bold
 			}
 			for _, col := range columns {
-				if v := col.val(c); col.title != "Address" && textWidth(f, cellSize, v) > col.w-2*cellPad {
+				if v := col.val(gridRow{Comp: c, nbhd: r.Nbhd, vs: vsSubject(*r.Subject, c.Home)}); col.title != "Address" && textWidth(f, cellSize, v) > col.w-2*cellPad {
 					t.Errorf("%s: %s column cuts %q", pin, col.title, v)
 				}
 			}
@@ -119,7 +119,7 @@ func TestGridFitsEveryValue(t *testing.T) {
 	for _, h := range homes {
 		c := comps.Comp{Home: h, Miles: 0.05}
 		for _, col := range columns {
-			if v := col.val(c); col.title != "Address" && textWidth(bold, cellSize, v) > col.w-2*cellPad {
+			if v := col.val(gridRow{Comp: c, nbhd: "99999", vs: "Higher"}); col.title != "Address" && textWidth(bold, cellSize, v) > col.w-2*cellPad {
 				t.Errorf("%s column cuts %q", col.title, v)
 			}
 		}
@@ -131,7 +131,7 @@ func TestGridFitsEveryValue(t *testing.T) {
 		YearBuilt: 2026, Beds: 18, FullBaths: 88, HalfBaths: 88, Fireplaces: 88,
 		AV: 9999999, BldgAV: 9999999, LandAV: 9999999, BldgAVPerSF: 8888.88}}
 	for _, col := range columns {
-		v := col.val(huge)
+		v := col.val(gridRow{Comp: huge, nbhd: "99999", vs: "Higher"})
 		if col.title == "Address" {
 			continue
 		}
