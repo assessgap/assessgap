@@ -16,7 +16,6 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
-	"net/mail"
 	"regexp"
 	"strconv"
 	"strings"
@@ -26,6 +25,7 @@ import (
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/packet"
+	"github.com/assessgap/assessgap/internal/signup"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -218,42 +218,32 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	email := strings.TrimSpace(r.PostForm.Get("email"))
 	pin := r.PostForm.Get("pin")
-	reason := r.PostForm.Get("reason")
+	reason := signup.Reason(r.PostForm.Get("reason"))
 	if !pinRe.MatchString(pin) {
 		pin = ""
-	}
-	if reason != "condo-support" && reason != "unsupported" {
-		reason = "township-opens"
 	}
 	// A township page's form has no PIN, only the township's slug.
 	var township, slug string
 	if t, _, ok := resolveTownship(r.PostForm.Get("township")); ok {
 		township, slug = t, townshipSlug(t)
 	}
-	addr, err := mail.ParseAddress(email)
-	if err != nil || len(email) > 254 || addr.Address != email {
+	email, err := signup.Address(r.PostForm.Get("email"))
+	if err != nil {
 		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, reason, "That email address doesn't look right.")))
 		return
 	}
+	// A report's form sends its PIN only to find the township here. The PIN
+	// is never stored with the address.
 	if pin != "" {
 		_ = s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
 	}
-	res, err := s.App.ExecContext(r.Context(),
-		`INSERT INTO signup (email, pin, township, reason) VALUES (?, ?, ?, ?)
-		 ON CONFLICT (email, pin, township) DO NOTHING`, strings.ToLower(email), pin, township, reason)
-	if err != nil {
+	if _, _, err := signup.Add(r.Context(), s.App, email, township, reason, time.Now()); err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	// Signups are unique on (email, pin, township): the same email can sign up
-	// for several townships, but a repeat of the same one isn't stored.
-	if n, err := res.RowsAffected(); err == nil && n == 0 {
-		s.render(w, r, s.notifyResult(r, views.NotifyAlready()))
-		return
-	}
-	s.Log.Info("signup", "township", township, "reason", reason)
+	// The same reply whether the address was new or already signed up, so the
+	// form can't be used to learn who is on the list. Nothing is logged.
 	s.render(w, r, s.notifyResult(r, views.NotifyThanks()))
 }
 
@@ -307,10 +297,17 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 			}
 		}()
 		next.ServeHTTP(sw, r)
-		if !strings.HasPrefix(r.URL.Path, "/static/") {
+		if !strings.HasPrefix(r.URL.Path, "/static/") && !unlogged(r.URL.Path) {
 			s.Log.Info("http", "method", r.Method, "path", r.URL.Path, "status", sw.status, "dur", time.Since(start).Round(time.Millisecond))
 		}
 	})
+}
+
+// unlogged are the email routes. A signup's time in a request log, next to
+// the page views from the same address, could tie an email to a PIN, so
+// neither this log nor Caddy's (ops/deploy/Caddyfile) records them.
+func unlogged(path string) bool {
+	return path == "/notify"
 }
 
 // backTo is where the details page's "Back" goes: the guided-check screen the

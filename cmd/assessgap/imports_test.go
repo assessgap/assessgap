@@ -28,6 +28,7 @@ var allowedImports = map[string][]string{
 	"internal/format":  nil,
 	"internal/search":  {"internal/format"},
 	"internal/socrata": nil,
+	"internal/signup":  nil, // the signup table's reads and writes; no PIN, no address in logs
 
 	// Building the database (the write side).
 	"internal/store":   {"internal/socrata"},
@@ -39,7 +40,7 @@ var allowedImports = map[string][]string{
 	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
 	"internal/web/views": {"internal/bor"},
 	"internal/web": {"internal/bor", "internal/comps", "internal/format", "internal/packet", "internal/search",
-		"internal/web/views"},
+		"internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
 	"internal/cli": {"internal/bor", "internal/comps", "internal/format", "internal/ingest", "internal/live",

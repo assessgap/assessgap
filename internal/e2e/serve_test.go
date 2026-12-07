@@ -213,7 +213,8 @@ func TestServe(t *testing.T) {
 	}
 	defer app.Close()
 	var got sql.NullString
-	if err := app.QueryRow(`SELECT email FROM signup WHERE pin = '13331030130000'`).Scan(&got); err != nil || got.String != email {
+	// The PIN found the township and wasn't kept.
+	if err := app.QueryRow(`SELECT email FROM signup WHERE township = 'Jefferson'`).Scan(&got); err != nil || got.String != email {
 		t.Errorf("signup row: %q, %v", got.String, err)
 	}
 }

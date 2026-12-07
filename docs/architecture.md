@@ -42,7 +42,8 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 | | `internal/search` | PIN parsing, address lookup |
 | | `internal/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
 | Data | `internal/socrata` | Socrata API client |
-| | `internal/store` | Opening SQLite (pragmas), loading raw CSV pages |
+| | `internal/store` | Opening SQLite (pragmas), loading raw CSV pages, the app database's schema and its migration (`app.go`) |
+| | `internal/signup` | The email signups' reads and writes in `app.db`: an address, a township and a reason, never a PIN |
 | | `internal/ingest` | Dataset list, the columns we keep, `build.sql` |
 | | `internal/refresh` | Validation and finalizing of a rebuilt database |
 | | `internal/live` | One home's data from the API, for live mode: the fetch plan in `live.go` (`Fetch` and its three rounds), the dataset plumbing in `queries.go` |
@@ -59,7 +60,7 @@ cmd/assessgap ─► cli ─► web ─► web/views
                   └─► refresh ─► ingest
 ```
 
-1. **Leaves import nothing from this module:** `comps`, `bor`, `search`, `format`, `socrata`. The one exception is `search`, which uses `format` for `FormatPIN`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
+1. **Leaves import nothing from this module:** `comps`, `bor`, `search`, `format`, `socrata`, `signup`. The one exception is `search`, which uses `format` for `FormatPIN`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
 2. **Presentation (`web`, `web/views`, `packet`) never imports the data side** (`store`, `ingest`, `refresh`, `live`, `socrata`). It reads a `comps.Report`, or the served tables through the `*sql.DB` it's given.
 3. **The data side never imports presentation or `cli`.**
 4. **Only `cli` imports `web`; only `web` imports `web/views`; only `cmd/assessgap` imports `cli`.** `fixture` and `golden` are imported only by tests; `e2e` holds only tests.
