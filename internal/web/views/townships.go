@@ -41,8 +41,10 @@ type TownshipData struct {
 	ScheduleAsOf string // when the schedule was last checked against the Board's site
 	// Assessor is the Assessor stage. Its own goldens (township-assessor-*)
 	// keep the Board-only township goldens as they were.
-	Assessor        TownshipAssessor `json:"-"`
-	Homes           string           // supported homes in AssessGap's copy of the data
+	Assessor TownshipAssessor `json:"-"`
+	// CalendarAhead: the township's calendar file has a date on or after today.
+	CalendarAhead   bool   `json:"-"`
+	Homes           string // supported homes in AssessGap's copy of the data
 	ProSe, Attorney *TownshipAppeals
 	Prev, Next      TownshipLink // the townships before and after it, A–Z (wrapping)
 	// Nbhds are its neighborhood pages. Not in the township goldens: the

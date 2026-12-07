@@ -311,6 +311,21 @@ templ townshipAssessor(t TownshipData) {
 				How the two offices differ
 			}
 		</p>
+		<p class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+			@ActionLink("/townships/"+t.Slug+".ics", "↓", "", templ.Attributes{"download": true}) {
+				if t.CalendarAhead {
+					{ t.Name }'s dates for your calendar (.ics)
+				} else {
+					{ t.Name }'s past dates (.ics)
+				}
+			}
+			@ActionLink("/deadlines", "→", "", nil) {
+				Every township's deadlines
+			}
+		</p>
+		if !t.CalendarAhead {
+			<p class="mt-1 text-sm text-slate-600">Every date in { t.Name }'s file has passed. Download it again once new dates are posted.</p>
+		}
 	}
 }
 

@@ -152,11 +152,12 @@ func appealsView(t appealTotals, has bool) *views.TownshipAppeals {
 func townshipView(name string, f townshipFacts, now time.Time) views.TownshipData {
 	v := views.TownshipData{
 		Name: name, Slug: townshipSlug(name),
-		Window:       townshipWindow(name, now),
-		ScheduleAsOf: scheduleAsOf(),
-		Assessor:     assessorView(name, now),
-		ProSe:        appealsView(f.proSe, f.hasProSe),
-		Attorney:     appealsView(f.attorney, f.hasAtt),
+		Window:        townshipWindow(name, now),
+		ScheduleAsOf:  scheduleAsOf(),
+		Assessor:      assessorView(name, now),
+		CalendarAhead: hasUpcoming(name, now),
+		ProSe:         appealsView(f.proSe, f.hasProSe),
+		Attorney:      appealsView(f.attorney, f.hasAtt),
 	}
 	if f.found { // otherwise show no count rather than a confident 0
 		v.Homes = humanize.Comma(int64(f.homes))
@@ -217,6 +218,10 @@ func (s *Server) handleTownships(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleTownship(w http.ResponseWriter, r *http.Request) {
+	if seg, ok := trimICS(r.PathValue("slug")); ok {
+		s.handleTownshipICS(w, r, seg)
+		return
+	}
 	name, canonical, ok := resolveTownship(r.PathValue("slug"))
 	if !ok {
 		w.WriteHeader(http.StatusNotFound)

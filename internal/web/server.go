@@ -95,6 +95,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /townships", s.handleTownships)
+	mux.HandleFunc("GET /deadlines", s.handleDeadlines)
 	mux.HandleFunc("GET /townships/{slug}", s.handleTownship)
 	mux.HandleFunc("GET /townships/{slug}/{nbhd}", s.handleNbhd)
 	mux.Handle("GET /townships/{$}", http.RedirectHandler("/townships", http.StatusMovedPermanently))
