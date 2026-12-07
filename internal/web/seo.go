@@ -50,7 +50,7 @@ func (s *Server) handleRobots(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, "User-agent: *\nDisallow: /\n")
 		return
 	}
-	fmt.Fprintf(w, "User-agent: *\nDisallow: /search\nDisallow: /notify\n\nSitemap: %s/sitemap.xml\n", origin(r))
+	fmt.Fprintf(w, "User-agent: *\nDisallow: /search\nDisallow: /notify\nDisallow: /confirm\nDisallow: /unsubscribe\n\nSitemap: %s/sitemap.xml\n", origin(r))
 }
 
 func (s *Server) handleSitemap(w http.ResponseWriter, r *http.Request) {

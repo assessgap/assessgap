@@ -1,0 +1,166 @@
+package web
+
+import (
+	"bytes"
+	"context"
+	"io"
+	"log/slog"
+	"mime/multipart"
+	"net/http"
+	"net/url"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/assessgap/assessgap/internal/mail"
+)
+
+type recorder struct {
+	mu   sync.Mutex
+	msgs []mail.Message
+}
+
+func (r *recorder) Send(_ context.Context, m mail.Message) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.msgs = append(r.msgs, m)
+	return nil
+}
+
+// link is the token of the first path link in text.
+func link(t *testing.T, text, path string) string {
+	t.Helper()
+	i := strings.Index(text, path+"?t=")
+	if i < 0 {
+		t.Fatalf("no %s link in:\n%s", path, text)
+	}
+	return strings.Fields(text[i+len(path)+3:])[0]
+}
+
+func post(t *testing.T, u, ctype string, body io.Reader, header map[string]string) (int, string) {
+	t.Helper()
+	req, err := http.NewRequest("POST", u, body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", ctype)
+	for k, v := range header {
+		req.Header.Set(k, v)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, string(b)
+}
+
+// TestMailFlow: a signup gets its confirmation without waiting on the
+// request; opening the link changes nothing until the button; one-click
+// unsubscribe works from another origin with either body encoding; and the
+// pages keep their token out of Referer headers, caches and logs.
+func TestMailFlow(t *testing.T) {
+	site, ts := newSite(t, false)
+	var logs bytes.Buffer
+	site.Log = slog.New(slog.NewTextHandler(&logs, nil))
+	keys, err := mail.NewKeys("web-test-secret-web-test-secret-0123456")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := &recorder{}
+	site.SetMail(&keys, &mail.Job{DB: site.App, Sender: rec, Keys: keys, Base: "https://assessgap.com",
+		Limits: mail.DefaultLimits, Log: site.Log, Now: time.Now})
+
+	if code, _ := postNotify(t, ts, url.Values{"email": {"Ann@Example.com"}, "township": {"lake"}}, nil); code != 200 {
+		t.Fatalf("signup: %d", code)
+	}
+	site.Close(context.Background())
+	if len(rec.msgs) != 1 || rec.msgs[0].To != "ann@example.com" {
+		t.Fatalf("confirmations: %+v", rec.msgs)
+	}
+	m := rec.msgs[0]
+	confirm := link(t, m.Text, "/confirm")
+	unsub := link(t, m.Text, "/unsubscribe")
+
+	confirmed := func() bool {
+		var n int
+		if err := site.App.QueryRow(`SELECT COUNT(*) FROM signup WHERE confirmed_at IS NOT NULL`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n == 1
+	}
+	code, hdr, body := get(t, ts.URL+"/confirm?t="+confirm)
+	if code != 200 || !strings.Contains(string(body), "Lake Township") || !strings.Contains(string(body), `method="post"`) {
+		t.Errorf("GET /confirm: %d\n%s", code, body)
+	}
+	if hdr.Get("Referrer-Policy") != "no-referrer" || hdr.Get("Cache-Control") != "no-store" {
+		t.Errorf("GET /confirm headers: %v", hdr)
+	}
+	if confirmed() {
+		t.Error("opening the confirm link confirmed")
+	}
+	if code, body := post(t, ts.URL+"/confirm?t="+confirm, "application/x-www-form-urlencoded", nil, nil); code != 200 || !strings.Contains(body, "Your email is confirmed") {
+		t.Errorf("POST /confirm: %d\n%s", code, body)
+	}
+	if !confirmed() {
+		t.Error("the button didn't confirm")
+	}
+
+	// A confirm token can't unsubscribe, and nonsense gets the same page.
+	for _, bad := range []string{confirm, "x", ""} {
+		_, body := post(t, ts.URL+"/unsubscribe?t="+bad, "application/x-www-form-urlencoded", strings.NewReader("List-Unsubscribe=One-Click"), nil)
+		if !strings.Contains(body, "This link doesn") {
+			t.Errorf("POST /unsubscribe?t=%q:\n%s", bad, body)
+		}
+	}
+	if _, _, body := get(t, ts.URL+"/unsubscribe?t="+unsub); !strings.Contains(string(body), "Unsubscribe") {
+		t.Errorf("GET /unsubscribe:\n%s", body)
+	}
+	// RFC 8058, posted from a webmail origin, urlencoded then multipart.
+	cross := map[string]string{"Origin": "https://mail.yahoo.com", "Sec-Fetch-Site": "cross-site"}
+	code, sbody := post(t, ts.URL+"/unsubscribe?t="+unsub, "application/x-www-form-urlencoded", strings.NewReader("List-Unsubscribe=One-Click"), cross)
+	if code != 200 || !strings.Contains(sbody, "unsubscribed</h1>") {
+		t.Errorf("one-click unsubscribe: %d\n%s", code, sbody)
+	}
+	var mp bytes.Buffer
+	mw := multipart.NewWriter(&mp)
+	if err := mw.WriteField("List-Unsubscribe", "One-Click"); err != nil {
+		t.Fatal(err)
+	}
+	if err := mw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if code, body := post(t, ts.URL+"/unsubscribe?t="+unsub, mw.FormDataContentType(), &mp, cross); code != 200 || !strings.Contains(body, "unsubscribed</h1>") {
+		t.Errorf("one-click again, multipart: %d\n%s", code, body)
+	}
+	var left int
+	if err := site.App.QueryRow(`SELECT COUNT(*) FROM signup WHERE email IS NOT NULL`).Scan(&left); err != nil || left != 0 {
+		t.Errorf("%d addresses after unsubscribing (%v)", left, err)
+	}
+	// The confirm form still refuses another origin.
+	if code, _ := post(t, ts.URL+"/confirm?t="+confirm, "application/x-www-form-urlencoded", nil, cross); code != http.StatusForbidden {
+		t.Errorf("cross-site POST /confirm: %d, want 403", code)
+	}
+	if strings.Contains(logs.String(), "ann@") || strings.Contains(logs.String(), confirm) || strings.Contains(logs.String(), unsub) {
+		t.Errorf("the server logged an address or a token:\n%s", logs.String())
+	}
+}
+
+// TestMailNotConfigured: without the secret a signup is still stored, and a
+// link gets the friendly page.
+func TestMailNotConfigured(t *testing.T) {
+	site, ts := newSite(t, false)
+	postNotify(t, ts, url.Values{"email": {"bo@example.com"}, "township": {"worth"}}, nil)
+	var n int
+	if err := site.App.QueryRow(`SELECT COUNT(*) FROM signup`).Scan(&n); err != nil || n != 1 {
+		t.Errorf("%d signups (%v), want 1", n, err)
+	}
+	for _, p := range []string{"/confirm?t=abc", "/unsubscribe?t=abc"} {
+		if code, _, body := get(t, ts.URL+p); code != 200 || !strings.Contains(string(body), "This link doesn") {
+			t.Errorf("%s: %d\n%s", p, code, body)
+		}
+	}
+
+}

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/store"
 	"github.com/assessgap/assessgap/internal/web"
 )
@@ -44,6 +45,18 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 	if err != nil {
 		return err
 	}
+	// Email: links need the signing secret; prompt confirmations need the
+	// Resend key too. Without them signups are stored and nothing is sent.
+	if keys, err := mail.NewKeys(env.Getenv("ASSESSGAP_MAIL_SECRET")); err == nil {
+		job, err := mail.FromEnv(env.Getenv, app, log)
+		if err != nil {
+			job = nil
+			log.Warn("mail not configured: signups are stored, confirmations wait for the sender")
+		}
+		site.SetMail(&keys, job)
+	} else {
+		log.Warn("mail not configured: signups are stored, nothing is sent, and email links don't work")
+	}
 
 	srv := &http.Server{
 		Addr: *addr, Handler: site.Handler(),
@@ -61,6 +74,7 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 		if err := srv.Shutdown(shut); err != nil {
 			log.Error("shutdown", "err", err)
 		}
+		site.Close(shut) // confirmations still sending record their outcome first
 	}()
 	// Bind before logging "listening", so the line means the port is taken
 	// (a bad -addr fails here instead of after a misleading log line).

@@ -19,11 +19,13 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/a-h/templ"
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/signup"
 	"github.com/assessgap/assessgap/internal/web/views"
@@ -45,11 +47,16 @@ type Server struct {
 	nbhds   map[string]*nbhdFacts // by neighborhood code
 	method  views.Methodology     // the /methodology page's data, also used by /how-it-works
 	ogImage string                // share image path with a cache-busting hash
+
+	mailKeys *mail.Keys // signs and checks email links; nil when not configured
+	mailJob  *mail.Job  // sends confirmations; nil when not configured
+	mailSem  chan struct{}
+	mailWG   sync.WaitGroup
 }
 
 // New prepares a server. It reads a few site-wide numbers once at startup.
 func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
-	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.New(cook)}
+	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.New(cook), mailSem: make(chan struct{}, 2)}
 	s.site = views.Site{Dev: dev, CSS: "/static/app.css?v=" + fileHash("static/app.css"),
 		Favicon: "/static/favicon.svg?v=" + fileHash("static/favicon.svg")}
 	err := cook.QueryRow(`
@@ -120,9 +127,18 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /check/{pin}/report.pdf", heavy.limit(s.handleReportPDF))
 	// Ten signups per client in 10 minutes, 30 a day.
 	mux.HandleFunc("POST /notify", newPerIP(30, 24*time.Hour).limit(newPerIP(10, 10*time.Minute).limit(s.handleNotify)))
+	mux.HandleFunc("GET /confirm", s.handleConfirmAsk)
+	mux.HandleFunc("POST /confirm", newPerIP(30, 10*time.Minute).limit(s.handleConfirm))
+	mux.HandleFunc("GET /unsubscribe", s.handleUnsubscribeAsk)
+	mux.HandleFunc("POST /unsubscribe", s.handleUnsubscribe)
 	mux.HandleFunc("/", s.notFound)
 
-	h := http.NewCrossOriginProtection().Handler(mux)
+	cop := http.NewCrossOriginProtection()
+	// A mail client's one-click unsubscribe (RFC 8058) may post from its own
+	// origin. The signed token is the authority, and unsubscribing is safe
+	// to repeat.
+	cop.AddInsecureBypassPattern("POST /unsubscribe")
+	h := cop.Handler(mux)
 	h = s.headers(h)
 	h = s.logRequests(h)
 	return h
@@ -246,10 +262,18 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if _, _, err := signup.Add(r.Context(), s.App, email, township, reason, time.Now()); err != nil {
+	id, added, err := signup.Add(r.Context(), s.App, email, township, reason, time.Now())
+	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
+	if !added { // asked again while unconfirmed: a new confirmation, if the guard allows
+		if err := signup.Unbatch(r.Context(), s.App, id); err != nil {
+			s.fail(w, r, err)
+			return
+		}
+	}
+	s.confirmSoon(email)
 	// The same reply whether the address was new or already signed up, so the
 	// form can't be used to learn who is on the list. Nothing is logged.
 	s.render(w, r, s.notifyResult(r, views.NotifyThanks()))
@@ -322,7 +346,7 @@ func maskPIN(path string) string { return pinInPath.ReplaceAllString(path, "/che
 // the page views from the same address, could tie an email to a PIN, so
 // neither this log nor Caddy's (ops/deploy/Caddyfile) records them.
 func unlogged(path string) bool {
-	return path == "/notify"
+	return path == "/notify" || path == "/confirm" || path == "/unsubscribe"
 }
 
 // backTo is where the details page's "Back" goes: the guided-check screen the

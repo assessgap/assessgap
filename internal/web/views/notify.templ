@@ -9,15 +9,98 @@ templ NotifyPage(s Site, result templ.Component) {
 			@Card("div", Plain, "", nil) {
 				@result
 			}
-			<p class="mt-6">
-				@TextLink("/", "", nil) {
-					Back to AssessGap
-				}
-				{ " · " }
-				@TextLink("/townships", "", nil) {
-					Appeal dates by township
-				}
-			</p>
+			@mailLinks()
 		}
+	}
+}
+
+templ mailLinks() {
+	<p class="mt-6">
+		@TextLink("/", "", nil) {
+			Back to AssessGap
+		}
+		{ " · " }
+		@TextLink("/townships", "", nil) {
+			Appeal dates by township
+		}
+	</p>
+}
+
+// mailPage is a confirm or unsubscribe page: a heading, then its body.
+templ mailPage(s Site, title string) {
+	@Layout(s, title+" · AssessGap", "") {
+		@Page() {
+			@PageHeader(nil, false) {
+				@Heading(1, Title, "", "") {
+					{ title }
+				}
+			}
+			@Card("div", Plain, "", nil) {
+				{ children... }
+			}
+			@mailLinks()
+		}
+	}
+}
+
+// ConfirmAsk is the confirm link's page. Opening a link changes nothing
+// (mail scanners open every link); the button does.
+templ ConfirmAsk(s Site, lines []string, action string) {
+	@mailPage(s, "Confirm your email") {
+		<p>You asked for:</p>
+		<ul class="mt-2 list-disc space-y-1 pl-5">
+			for _, l := range lines {
+				<li>{ l }</li>
+			}
+		</ul>
+		<form method="post" action={ templ.SafeURL(action) } class="mt-4">
+			@Button(Primary, Regular, "", templ.Attributes{"type": "submit"}) {
+				Confirm
+			}
+		</form>
+	}
+}
+
+// Confirmed says what comes next for each signup the email listed.
+templ Confirmed(s Site, lines []string) {
+	@mailPage(s, "Your email is confirmed") {
+		<ul class="list-disc space-y-1 pl-5">
+			for _, l := range lines {
+				<li>{ l }</li>
+			}
+		</ul>
+		<p class="mt-3 text-sm text-slate-600">Every email has a link to unsubscribe.</p>
+	}
+}
+
+// UnsubscribeAsk is the unsubscribe link's page: one button.
+templ UnsubscribeAsk(s Site, action string) {
+	@mailPage(s, "Stop all emails from AssessGap") {
+		<p>This stops every email to your address and deletes it from our list.</p>
+		<form method="post" action={ templ.SafeURL(action) } class="mt-4">
+			@Button(Primary, Regular, "", templ.Attributes{"type": "submit"}) {
+				Unsubscribe
+			}
+		</form>
+	}
+}
+
+// Unsubscribed is the same whether the address was on the list or not.
+templ Unsubscribed(s Site) {
+	@mailPage(s, "You're unsubscribed") {
+		<p>We deleted your address from our list. You won't get any more emails from us.</p>
+	}
+}
+
+// MailLinkInvalid answers a confirm or unsubscribe link we can't read.
+templ MailLinkInvalid(s Site) {
+	@mailPage(s, "This link doesn't work") {
+		<p>It may be cut off, or more than 30 days old: we delete signups that aren't confirmed by then.</p>
+		<p class="mt-3">
+			To sign up again, use the form on your township's page. To stop our emails, use the link at the bottom of any of them, or write to{ " " }
+			@TextLink("mailto:support@assessgap.com", "", nil) {
+				support@assessgap.com
+			}.
+		</p>
 	}
 }

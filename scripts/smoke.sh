@@ -6,7 +6,7 @@
 #   scripts/smoke.sh [base-url]        # default https://assessgap.com
 #   scripts/smoke.sh http://127.0.0.1:8121
 #
-# About 29 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
+# About 31 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
 # every check passes, 1 otherwise, printing one line per check.
 #
 # Guided check: for PIN 13331030130000 (public in testdata/golden) it walks
@@ -397,6 +397,17 @@ walk "$condo" condo "We can&#39;t check condos yet" || true
 walk "$below" "below median" "Your home is assessed [0-9]+% lower" || true
 
 expect /no-such-page 404 text/html || true
+
+# Email links with a token that isn't ours: the friendly page, never a
+# change, and no caching or Referer for a token.
+for p in /confirm /unsubscribe; do
+  if expect "$p?t=not-a-token" 200 text/html; then
+    has "$p" "This link doesn" &&
+      [ "$(header Cache-Control)" = no-store ] && [ "$(header Referrer-Policy)" = no-referrer ] &&
+      ok "$p?t=not-a-token: friendly page, no-store, no-referrer" ||
+      bad "$p?t=not-a-token: headers Cache-Control \"$(header Cache-Control)\", Referrer-Policy \"$(header Referrer-Policy)\""
+  fi
+done
 
 if [ "$failed" -ne 0 ]; then
   echo "smoke: FAILED ($gets GETs)"

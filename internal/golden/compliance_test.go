@@ -424,6 +424,12 @@ func TestComplianceTownshipStates(t *testing.T) {
 		}}),
 		views.NotifyPage(views.Site{}, views.NotifyThanks()),
 		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "worth", "township-opens", "That email address doesn't look right.")),
+		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "", "condo-support", "")),
+		views.ConfirmAsk(views.Site{}, []string{"Worth Township: an email when the Board of Review opens it for appeals, and one 7 days before it closes."}, "/confirm?t=x"),
+		views.Confirmed(views.Site{}, []string{"Worth Township opens for appeals on December 1, 2026. We'll email you that day and 7 days before it closes."}),
+		views.UnsubscribeAsk(views.Site{}, "/unsubscribe?t=x"),
+		views.Unsubscribed(views.Site{}),
+		views.MailLinkInvalid(views.Site{}),
 	)
 	tags := regexp.MustCompile(`(?s)<script.*?</script>|<style.*?</style>|<[^>]*>`)
 	for i, p := range pages {

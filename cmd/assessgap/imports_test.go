@@ -41,7 +41,7 @@ var allowedImports = map[string][]string{
 	"internal/mail":      {"internal/bor", "internal/format", "internal/signup"}, // the emails and their sender
 	"internal/web/views": {"internal/bor"},
 	"internal/web": {"internal/bor", "internal/comps", "internal/format", "internal/packet", "internal/search",
-		"internal/signup", "internal/web/views"},
+		"internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
 	"internal/cli": {"internal/bor", "internal/comps", "internal/format", "internal/ingest", "internal/live",
