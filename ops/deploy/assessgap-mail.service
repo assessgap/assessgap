@@ -11,8 +11,8 @@ Group=assessgap
 WorkingDirectory=/srv/assessgap
 # RESEND_API_KEY and ASSESSGAP_MAIL_SECRET (ops/deploy/mail.env.example;
 # root:root 0600, read by systemd before it drops privileges). Without them
-# the run logs "not configured", sends nothing and fails, which shows in
-# systemctl --failed.
+# the run only deletes unconfirmed signups past 30 days, logs "not
+# configured" and fails, which shows in systemctl --failed.
 EnvironmentFile=-/etc/assessgap/mail.env
 ExecStart=/srv/assessgap/assessgap mail send -app /srv/assessgap/data/app.db
 # The run has its own 10-minute deadline; this is the backstop.
