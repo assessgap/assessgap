@@ -28,6 +28,20 @@ type TownshipAssessor struct {
 	AsOf             string // when the windows were checked
 }
 
+// AssessorOutcomes are a township's Assessor appeal outcomes by year.
+type AssessorOutcomes struct {
+	Years []AssessorYear // newest first
+}
+
+// AssessorYear is one year's Assessor appeals. A suppressed or undecided year
+// has a Note and no figures.
+type AssessorYear struct {
+	Year                     string
+	Reassessment             bool   // the township's triad was reassessed that year
+	Appeals, Reduced, AvgCut string // "1,234", "29%", "8%"; AvgCut "" under 10 reductions
+	Note                     string // "Fewer than 10 appeals", "Decisions not all in yet"
+}
+
 // TownshipAppeals is one filer type's Board of Review outcomes in a township.
 type TownshipAppeals struct {
 	Appeals, Reduced, AvgCut string // "1,234", "41%", "9%"
@@ -43,10 +57,13 @@ type TownshipData struct {
 	// keep the Board-only township goldens as they were.
 	Assessor TownshipAssessor `json:"-"`
 	// CalendarAhead: the township's calendar file has a date on or after today.
-	CalendarAhead   bool   `json:"-"`
-	Homes           string // supported homes in AssessGap's copy of the data
-	ProSe, Attorney *TownshipAppeals
-	Prev, Next      TownshipLink // the townships before and after it, A–Z (wrapping)
+	CalendarAhead bool `json:"-"`
+	// AssessorOutcomes are past Assessor appeal outcomes; nil (no section)
+	// until they're loaded or when the database has none. Goldened apart.
+	AssessorOutcomes *AssessorOutcomes `json:"-"`
+	Homes            string            // supported homes in AssessGap's copy of the data
+	ProSe, Attorney  *TownshipAppeals
+	Prev, Next       TownshipLink // the townships before and after it, A–Z (wrapping)
 	// Nbhds are its neighborhood pages. Not in the township goldens: the
 	// neighborhood pages have their own.
 	Nbhds []NbhdLink `json:"-"`

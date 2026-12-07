@@ -370,8 +370,60 @@ templ townshipFacts(t TownshipData) {
 				} else {
 					<p class="mt-3 text-slate-700">We don't have recent Board of Review appeal records for { t.Name } Township.</p>
 				}
+				if t.AssessorOutcomes != nil {
+					@assessorOutcomes(t.AssessorOutcomes)
+				}
 			</div>
 		}
+	}
+}
+
+// assessorOutcomes is past Assessor appeal outcomes by year, folded: group
+// rates with small counts suppressed, never who filed.
+templ assessorOutcomes(o *AssessorOutcomes) {
+	@Fold(FoldTile, Text("Assessor appeal outcomes by year"), "mt-6", nil) {
+		<div class="mt-2 overflow-x-auto">
+			<table class="w-full text-sm">
+				<thead class="bg-stone-50 text-left text-slate-500">
+					<tr>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium">Year</th>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Appeals</th>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Got a reduction</th>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Average reduction</th>
+					</tr>
+				</thead>
+				<tbody class="divide-y divide-stone-100">
+					for _, y := range o.Years {
+						<tr>
+							<th scope="row" class="px-2 sm:px-3 py-2.5 text-left font-medium text-slate-900">
+								{ y.Year }
+								if y.Reassessment {
+									<span class="block text-xs font-normal text-slate-500">reassessment</span>
+								}
+							</th>
+							if y.Note != "" {
+								<td colspan="3" class="px-2 sm:px-3 py-2.5 text-right text-slate-600">{ y.Note }</td>
+							} else {
+								<td class="px-2 sm:px-3 py-2.5 text-right tabular-nums">{ y.Appeals }</td>
+								<td class="px-2 sm:px-3 py-2.5 text-right tabular-nums">{ y.Reduced }</td>
+								<td class="px-2 sm:px-3 py-2.5 text-right tabular-nums">
+									if y.AvgCut != "" {
+										{ y.AvgCut }
+									} else {
+										<span aria-hidden="true">–</span><span class="sr-only">Fewer than 10 reductions</span>
+									}
+								</td>
+							}
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+		<p class="mt-3 text-sm text-slate-500">
+			Assessor decisions from the county's open data, for the home classes above, owners and attorneys together. People who appeal usually have a reason to, so these are past results, not a prediction for any one home.
+			A reduction means the Assessor's value after the appeal was lower than before it. The average counts only those, as a share of the value before the appeal, and needs at least 10 of them (a dash means fewer). A year with fewer than 10 decided appeals shows no figures.
+			Each office starts from a different value, so this table and the Board's don't compare the two offices.
+		</p>
 	}
 }
 

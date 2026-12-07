@@ -88,6 +88,13 @@ var assessorGoldens = []struct{ township, slug, on string }{
 	{"Evanston", "evanston", "2026-03-01"},   // opening soon; north, next 2028 (derived)
 }
 
+// assessorOutcomeGoldens are the fixture's townships whose Assessor appeal
+// outcomes (loadAssessorOutcomes, assessorOutcomesView) are goldened. The
+// fixture's small counts exercise the n < 10 suppression.
+var assessorOutcomeGoldens = []struct{ township, slug string }{
+	{"Jefferson", "jefferson"}, {"Oak Park", "oak-park"}, {"Worth", "worth"},
+}
+
 // TestGoldenWebNoOrphans: every file in testdata/golden/web belongs to a
 // case above. A file left behind when a case is removed would look like
 // coverage and never be compared again.
@@ -101,6 +108,9 @@ func TestGoldenWebNoOrphans(t *testing.T) {
 	}
 	for _, c := range assessorGoldens {
 		want["township-assessor-"+c.slug+"-"+c.on+".txt"] = true
+	}
+	for _, c := range assessorOutcomeGoldens {
+		want["township-assessor-outcomes-"+c.slug+".txt"] = true
 	}
 	files, err := os.ReadDir(filepath.Join(golden.Dir, "web"))
 	if err != nil {
@@ -118,7 +128,12 @@ func TestGoldenWebNoOrphans(t *testing.T) {
 // and the figures aggregated from the fixture's neighborhoods. Dates are
 // noon in Chicago.
 func TestGoldenTownships(t *testing.T) {
-	facts, err := loadTownshipFacts(context.Background(), fixture.Open(t))
+	db := fixture.Open(t)
+	facts, err := loadTownshipFacts(context.Background(), db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outcomes, err := loadAssessorOutcomes(context.Background(), db)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -149,6 +164,9 @@ func TestGoldenTownships(t *testing.T) {
 	}
 	for _, c := range assessorGoldens {
 		check("township-assessor-"+c.slug+"-"+c.on, assessorView(c.township, day(c.on)))
+	}
+	for _, c := range assessorOutcomeGoldens {
+		check("township-assessor-outcomes-"+c.slug, assessorOutcomesView(c.township, outcomes[c.township]))
 	}
 	// All is bor.Townships in order, not data: left out, like the report's Window.
 	check("townships-index-"+townshipIndexOn, struct {

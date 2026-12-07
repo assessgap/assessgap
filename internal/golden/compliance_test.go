@@ -309,6 +309,7 @@ func TestComplianceWebsite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	<-site.Ready() // township pages with their Assessor outcomes
 	ts := httptest.NewServer(site.Handler())
 	t.Cleanup(ts.Close)
 

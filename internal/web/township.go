@@ -234,5 +234,8 @@ func (s *Server) handleTownship(w http.ResponseWriter, r *http.Request) {
 	}
 	v := townshipView(name, s.towns[name], time.Now())
 	v.Nbhds = s.nbhdLinks(name)
+	if m := s.ccao.Load(); m != nil {
+		v.AssessorOutcomes = assessorOutcomesView(name, (*m)[name])
+	}
 	s.render(w, r, views.Township(s.site, v))
 }
