@@ -110,7 +110,7 @@ func NotifyFormFor(pin, township, reason, errMsg string) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if reason == "township-opens" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "Email me when my township opens for appeals")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "Email me my township's appeal dates")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -174,7 +174,7 @@ func NotifyFormFor(pin, township, reason, errMsg string) templ.Component {
 			}
 		}
 		if reason == "township-opens" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<p class=\"text-xs opacity-80\">First a link to confirm. Then at most two emails each time your township opens for appeals: when it opens, and 7 days before it closes. Every email has a link to unsubscribe.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<p class=\"text-xs opacity-80\">First a link to confirm. Then at most two emails each time your township is open for appeals: one with its dates, and one 7 days before it closes. Every email has a link to unsubscribe.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -469,7 +469,7 @@ func NotifyThanks() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<p class=\"font-medium\">Check your email for a link to confirm.</p><p class=\"text-sm opacity-80\">It can take up to an hour. Until you confirm, we send nothing else. If you've already confirmed, there's nothing more to do.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<p class=\"font-medium\">Check your email for a link to confirm.</p><p class=\"text-sm opacity-80\">It usually comes within an hour. If we sent you one in the last day, use that one. Until you confirm, we send nothing else.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1183,7 +1183,7 @@ func HowItWorks(s Site, m Methodology) templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "The Board of Review opens each township for about 30 days, on its own schedule. See <a href=\"/townships\">appeal dates by township</a>, or leave your email on your report and we'll tell you when yours opens.")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "The Board of Review opens each township for about 30 days, on its own schedule. See <a href=\"/townships\">appeal dates by township</a>, or leave your email on your township's page and we'll send you its dates.")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -1611,7 +1611,7 @@ func Privacy(s Site) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 82, "<ul><li><strong>Searches and pages you view.</strong> Our server logs record the pages requested, including PINs, along with your IP address and browser type, for troubleshooting, blocking abuse and counting usage. Older logs are deleted automatically. The email signup, confirm and unsubscribe pages aren't logged. The property data itself is public county record.</li><li><strong>Your email address, if you sign up for reminders</strong>, with the township and the kind of reminder. We don't keep the PIN or street address of a home you looked up, and never store them with your email.</li><li><strong>Emails you send us</strong>, so we can answer them.</li></ul><p>We don't use advertising trackers or third-party analytics, and we don't set tracking cookies.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 82, "<ul><li><strong>Searches and pages you view.</strong> Our server logs record the pages requested, with PINs replaced by a placeholder, along with your IP address and browser type, for troubleshooting, blocking abuse and counting usage. Older logs are deleted automatically. The email signup, confirm and unsubscribe pages aren't logged. The property data itself is public county record.</li><li><strong>Your email address, if you sign up for reminders</strong>, with the township and the kind of reminder. We never store a PIN or street address with your email.</li><li><strong>Emails you send us</strong>, so we can answer them.</li></ul><p>We don't use advertising trackers or third-party analytics, and we don't set tracking cookies.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1633,7 +1633,7 @@ func Privacy(s Site) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 83, "<p>First, one email with a link to confirm your address. We send nothing else until you confirm, and if you don't within 30 days, we delete your address. After that, for a township, at most two emails each time the Board of Review opens it for appeals: one when it opens, and one 7 days before it closes. For a property type we can't check yet, nothing is sent automatically.</p><p>Resend (resend.com), a US email service, sends them for us. It receives your email address and what each email says: the township, its dates, and links to confirm or unsubscribe. It never receives a PIN or a street address. Our emails have no tracking images, and their links go straight to this site or the Board of Review.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 83, "<p>First, one email with a link to confirm your address. We send nothing else until you confirm, and if you don't within 30 days, we delete your address. After that, for a township, at most two emails each time the Board of Review opens it for appeals: one when it opens, and one 7 days before it closes. For a property type we can't check yet, nothing is sent automatically.</p><p>Resend (resend.com), a US email service, sends them for us. It receives your email address and what each email says: the township, its dates, and links to confirm or unsubscribe. It never receives a PIN or a street address. Resend keeps its own record of the emails it sends, under its own privacy policy. Our emails have no tracking images, and their links go straight to this site or the Board of Review.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1655,7 +1655,7 @@ func Privacy(s Site) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 84, "<p>Every email has a link to unsubscribe. It deletes your address from our list at once, for every township. We keep a scrambled code made from it (not the address itself) for a year, so no one can sign it up again. Our nightly backups are kept for 30 days, so a deleted address leaves them within 30 days.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 84, "<p>Every email has a link to unsubscribe. It deletes your address from our list at once, for every township. We keep a scrambled code made from it (not the address itself) for a year, so no one can sign it up again, you included: to get emails again within the year, write to us. Our nightly backups are kept for about a month, so a deleted address leaves them within about a month.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

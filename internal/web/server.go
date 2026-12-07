@@ -151,12 +151,12 @@ func (s *Server) page(c func(*http.Request) templ.Component) http.HandlerFunc {
 func (s *Server) render(w http.ResponseWriter, r *http.Request, c templ.Component) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := c.Render(views.WithShare(r.Context(), s.share(r)), w); err != nil {
-		s.Log.Error("render", "path", r.URL.Path, "err", err)
+		s.Log.Error("render", "path", maskPIN(r.URL.Path), "err", err)
 	}
 }
 
 func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
-	s.Log.Error("request", "path", r.URL.Path, "err", err)
+	s.Log.Error("request", "path", maskPIN(r.URL.Path), "err", err)
 	w.WriteHeader(http.StatusInternalServerError)
 	s.render(w, r, views.Error(s.site))
 }
@@ -262,12 +262,25 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// An address that unsubscribed isn't stored again (Privacy says so). The
+	// reply is the same, so the form doesn't tell who unsubscribed.
+	if s.mailKeys != nil {
+		gone, err := signup.Suppressed(r.Context(), s.App, s.mailKeys.AddressKey(email))
+		if err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		if gone {
+			s.render(w, r, s.notifyResult(r, views.NotifyThanks()))
+			return
+		}
+	}
 	id, added, err := signup.Add(r.Context(), s.App, email, township, reason, time.Now())
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	if !added { // asked again while unconfirmed: a new confirmation, if the guard allows
+	if !added { // asked again while unconfirmed: a new confirmation if the last one never went out
 		if err := signup.Unbatch(r.Context(), s.App, id); err != nil {
 			s.fail(w, r, err)
 			return
@@ -324,7 +337,7 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 		sw := &statusWriter{ResponseWriter: w, status: 200}
 		defer func() {
 			if p := recover(); p != nil {
-				s.Log.Error("panic", "path", r.URL.Path, "panic", p)
+				s.Log.Error("panic", "path", maskPIN(r.URL.Path), "panic", p)
 				http.Error(w, "internal error", http.StatusInternalServerError)
 			}
 		}()
@@ -338,8 +351,8 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 // pinInPath is a PIN in a /check/ path, dashed or not.
 var pinInPath = regexp.MustCompile(`^/check/[0-9-]+`)
 
-// maskPIN keeps PINs out of the request log: a log line with a PIN, an IP's
-// time and a signup's hour could be lined up. Errors still log the path.
+// maskPIN keeps PINs out of the server's log: a log line with a PIN, an IP's
+// time and a signup's hour could be lined up.
 func maskPIN(path string) string { return pinInPath.ReplaceAllString(path, "/check/{pin}") }
 
 // unlogged are the email routes. A signup's time in a request log, next to

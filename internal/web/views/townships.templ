@@ -120,9 +120,7 @@ templ Township(s Site, t TownshipData) {
 				@fileSteps(t)
 				@townshipFacts(t)
 				@townshipNbhds(t)
-				if t.Window.State != "open" {
-					@NotifyCard("", t.Slug, "township-opens", notifyTitle(t), "We'll write when the Board of Review opens "+t.Name+" Township for appeals.", "", true)
-				}
+				@NotifyCard("", t.Slug, "township-opens", notifyTitle(t), notifyIntro(t), "", true)
 				// Three equal columns, so "All townships" sits at the frame's centre
 				// whatever the neighbours' names.
 				<nav aria-label="Other townships" class="grid grid-cols-3 items-center gap-x-4 border-t border-stone-200 pt-4 text-sm">
@@ -143,10 +141,21 @@ templ Township(s Site, t TownshipData) {
 
 // notifyTitle is the township signup's heading.
 func notifyTitle(t TownshipData) string {
-	if t.Window.State == "closed" {
+	switch t.Window.State {
+	case "closed":
 		return "Get an email when " + t.Name + " opens again"
+	case "open":
+		return "Get " + t.Name + "'s dates by email"
 	}
 	return "Get an email when " + t.Name + " opens"
+}
+
+// notifyIntro says what the signup sends, by the window's state.
+func notifyIntro(t TownshipData) string {
+	if t.Window.State == "open" {
+		return "We'll email " + t.Name + " Township's filing dates now, and a reminder 7 days before it closes if there's still time."
+	}
+	return "We'll write when the Board of Review opens " + t.Name + " Township for appeals."
 }
 
 // windowCard is the filing window's surface: ink while it's open or coming,

@@ -94,7 +94,7 @@ func (s *Server) handleConfirmAsk(w http.ResponseWriter, r *http.Request) {
 	}
 	lines := make([]string, len(items))
 	for i, it := range items {
-		lines[i] = mail.ItemLine(it)
+		lines[i] = mail.ItemLine(it, time.Now())
 	}
 	s.render(w, r, views.ConfirmAsk(s.site, lines, selfURL("/confirm", r.URL.Query().Get("t"))))
 }
@@ -153,17 +153,20 @@ func (s *Server) handleUnsubscribe(w http.ResponseWriter, r *http.Request) {
 // next is what a confirmed signup gets, from the township's dates today.
 func next(it signup.Item, now time.Time) string {
 	if it.Reason != signup.TownshipOpens {
-		return mail.ItemLine(it)
+		return mail.ItemLine(it, now)
 	}
 	t := it.Township + " Township"
 	st := bor.StatusOf(it.Township, now)
+	evening := bor.InChicago(now).Hour() >= 20
 	switch {
-	case st.State == bor.Open && st.Group != nil && st.DaysLeft <= 7:
-		return t + " is open for appeals until " + format.LongDate(st.Group.Close) + ". We'll email its dates shortly (we send between 8 a.m. and 8 p.m.). That's the only email for this window."
+	case st.State == bor.Open && st.Group != nil && st.DaysLeft == 1 && evening:
+		return t + "'s filing closes today, " + format.LongDate(st.Group.Close) + ". We send only between 8 a.m. and 8 p.m., so there's no email for this window."
+	case st.State == bor.Open && st.Group != nil && st.DaysLeft <= mail.Last7Days:
+		return t + " is open for appeals until " + format.LongDate(st.Group.Close) + ". We'll email its dates soon (we send between 8 a.m. and 8 p.m.). That's the only email for this window."
 	case st.State == bor.Open && st.Group != nil:
-		return t + " is open for appeals until " + format.LongDate(st.Group.Close) + ". We'll email its dates shortly (we send between 8 a.m. and 8 p.m.), and once more 7 days before it closes."
+		return t + " is open for appeals until " + format.LongDate(st.Group.Close) + ". We'll email its dates soon (we send between 8 a.m. and 8 p.m.), and once more 7 days before it closes."
 	case st.State == bor.Upcoming && st.Group != nil:
-		return t + " opens for appeals on " + format.LongDate(st.Group.Open) + ". We'll email you that day and 7 days before it closes."
+		return t + " opens for appeals on " + format.LongDate(st.Group.Open) + ". We'll email you that day or soon after, and 7 days before it closes."
 	}
 	return "The Board of Review hasn't posted " + t + "'s next dates. We'll email you when it opens the township, and 7 days before it closes."
 }

@@ -139,6 +139,14 @@ func TestMailFlow(t *testing.T) {
 	if err := site.App.QueryRow(`SELECT COUNT(*) FROM signup WHERE email IS NOT NULL`).Scan(&left); err != nil || left != 0 {
 		t.Errorf("%d addresses after unsubscribing (%v)", left, err)
 	}
+	// The form doesn't store an unsubscribed address again (any spelling),
+	// and answers as it always does.
+	if code, body := postNotify(t, ts, url.Values{"email": {"ann+again@example.com"}, "township": {"lake"}}, nil); code != 200 || !strings.Contains(body, "Check your email") {
+		t.Errorf("signup after unsubscribing: %d\n%s", code, body)
+	}
+	if err := site.App.QueryRow(`SELECT COUNT(*) FROM signup WHERE email IS NOT NULL`).Scan(&left); err != nil || left != 0 {
+		t.Errorf("an unsubscribed address was stored again (%d rows, %v)", left, err)
+	}
 	// The confirm form still refuses another origin.
 	if code, _ := post(t, ts.URL+"/confirm?t="+confirm, "application/x-www-form-urlencoded", nil, cross); code != http.StatusForbidden {
 		t.Errorf("cross-site POST /confirm: %d, want 403", code)
