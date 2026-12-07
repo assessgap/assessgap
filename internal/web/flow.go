@@ -99,6 +99,8 @@ type flow struct {
 	a       answers
 	path    int
 	missing []string // tax years whose bill shows no homeowner exemption
+	// assessor states the township's Assessor window while it's open.
+	assessor string
 }
 
 func newFlow(r *comps.Report, now time.Time, a answers) flow {
@@ -107,6 +109,9 @@ func newFlow(r *comps.Report, now time.Time, a answers) flow {
 		town = t
 	}
 	f := flow{r: r, st: bor.StatusOf(town, now), a: a, missing: packet.MissingYears(r.Exemptions)}
+	if town != "" {
+		f.assessor = assessorSentence(town, now)
+	}
 	switch {
 	case r.Unsupported != "" || r.Subject == nil || r.Stats == nil:
 		f.path = pathUnsupported
@@ -456,6 +461,7 @@ func (f flow) packet() views.Packet {
 		}
 	}
 	v.Window = windowSentence(f.st)
+	v.Assessor = f.assessor
 	v.FileURL = f.url(screenFile)
 	if f.path == pathUnsupported {
 		// Rule 1 (bor-filing-facts §3); comparables optional (§5).
@@ -505,7 +511,7 @@ func closest(n int) string {
 
 func (f flow) file() views.File {
 	st := f.st
-	v := views.File{FlowHead: f.head(screenFile, f.back(screenFile)), Window: windowSentence(st), Open: st.State == bor.Open,
+	v := views.File{FlowHead: f.head(screenFile, f.back(screenFile)), Window: windowSentence(st), Assessor: f.assessor, Open: st.State == bor.Open,
 		PINFmt: format.PIN(f.r.PIN), CopyPIN: f.r.PIN, HasEvidence: f.path == pathAbove,
 		PortalText: "The Board's portal", PortalURL: bor.PortalURL, Next: f.url(screenAfter), NextText: "What happens after you file"}
 	if v.Window == "" {

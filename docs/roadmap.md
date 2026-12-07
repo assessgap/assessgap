@@ -1,17 +1,28 @@
 # Roadmap
 
-_Last updated 2026-11-28._
+_Last updated 2026-12-06._
 
-These are the next four features, in build order. Paid appeal services sell exactly this work. Every item uses public data in bulk, and every one stays inside the rules in [AGENTS.md](../AGENTS.md): accurate numbers, facts only, privacy, no per-request county API calls, and the small server.
+Paid appeal services sell exactly this work. Every item uses public data in bulk, and every one stays inside the rules in [AGENTS.md](../AGENTS.md): accurate numbers, facts only, privacy, no per-request county API calls, and the small server.
+
+## Shipped since 2026-11-28
+
+| What | PR | Notes |
+|---|---|---|
+| [Missed-exemption check](#1-missed-exemption-check) (item 1) | #23 | "Exemptions on your tax bills", from PTAXSIM, on the report and in the CLI |
+| [What the county has on file](#2-what-the-county-has-on-file) (item 2), the record check | #34 | The record table, the please-verify checks and "How to correct a record" |
+| Guide pages (`/guides`) and a page per Assessor neighborhood | #115 | For what homeowners search; each neighborhood page has its appeal outcomes |
+| The guided check | #49, #95 | One screen per step, ending at the Board's filing steps |
+| The Assessor stage: [/deadlines](../internal/web/views/deadlines.templ), calendar files, each township's Assessor window, triad and past Assessor outcomes | this stack (2026-12-06) | Facts in [assessor-filing-facts.md](assessor-filing-facts.md); no new data |
+
+## Next
 
 | # | Feature | Who it helps | Data | Size |
 |---|---|---|---|---|
-| 1 | [Missed-exemption check](#1-missed-exemption-check) | Any homeowner whose bill lacks an exemption it could have had; refunds go back up to five tax years | PTAXSIM (new) | One run |
-| 2 | [What the county has on file](#2-what-the-county-has-on-file) | Homes whose recorded size or features are wrong | `res_chars` (have) | One run |
 | 3 | [Condos](#3-condos-class-299) | About 457,000 condo units we turn away today | `condo_chars` (have), `bor_appeals` (refilter) | A spike, then one or two runs |
 | 4 | [Two-to-six-flats and mixed use](#4-two-to-six-flats-and-mixed-use-classes-211-and-212) | Small multi-family owners we turn away today | `res_chars` (have) | One run |
+| 5 | 2027 Assessor windows for the City | About half the county's homes, in the City's 2027 reassessment | the Assessor's calendar (watched daily) | One edit of `internal/assessor` per posting |
 
-Each feature is its own branch off `main`: they don't depend on each other, so they aren't a stack. Number 4 can run alongside any other.
+Each feature is its own branch off `main`: they don't depend on each other, so they aren't a stack. Number 4 can run alongside any other. Items 1 and 2 below are kept as the record of what was planned.
 
 ## 1. Missed-exemption check
 

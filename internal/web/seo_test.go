@@ -36,6 +36,17 @@ func TestSitemap(t *testing.T) {
 			t.Errorf("sitemap lists a report page: %s", l)
 		}
 	}
+	// The calendar pages carry the schedules' latest check date; others none.
+	body := rec.Body.String()
+	for _, want := range []string{
+		"<loc>https://assessgap.com/deadlines</loc><lastmod>2026-12-06</lastmod>",
+		"<loc>https://assessgap.com/townships/worth</loc><lastmod>2026-12-06</lastmod>",
+		"<loc>https://assessgap.com/about</loc></url>",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("sitemap lacks %s", want)
+		}
+	}
 }
 
 // TestSharePreview checks the link-preview tags: a report page's preview must
