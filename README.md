@@ -13,7 +13,7 @@ Filing an appeal with the Cook County Board of Review is free, and you don't nee
 > AssessGap is not affiliated with the Cook County Assessor, the Board of Review, or any government office. It is not a law firm and does not give legal advice, and it is not an appraisal. You file, sign and present your own appeal.
 
 ## Status
-Early. The website, the `assessgap` command (which can check a home straight from the county's open data API, no big download) and the free evidence report PDF work today. Planned next: configurable comparisons ([data inventory](docs/data-inventory.md)) and Assessor-stage appeals.
+Early. The website, the `assessgap` command (which can check a home straight from the county's open data API, no big download) and the free evidence report PDF work today. Planned next: configurable comparisons ([data inventory](docs/data-inventory.md)) and condos. Each township page has its Assessor and Board of Review dates, and [/deadlines](https://assessgap.com/deadlines) lists them all.
 
 ## Install the command
 
@@ -81,7 +81,7 @@ Without `-db` or `$ASSESSGAP_DB`, `check`, `report`, `serve`, `backtest`, `sampl
 Templates are [templ](https://templ.guide); generated `*_templ.go` and `static/app.css` are committed. After editing templates or styles: `scripts/tailwind.sh` once, then `go generate ./internal/web/...`.
 
 ## Contributing
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Ideas that would help most: Assessor-stage appeals, tax-rate data for a dollar estimate, a Spanish translation, and other Illinois counties.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Ideas that would help most: Assessor filing steps, tax-rate data for a dollar estimate, a Spanish translation, and other Illinois counties.
 
 ## License
 © 2026 AssessGap LLC. Licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).

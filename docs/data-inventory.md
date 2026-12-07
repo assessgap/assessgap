@@ -383,7 +383,7 @@ API rows: 2,193,381. Rows last updated 2026-11-23. Fill rates over 145,765 rows 
 | `agent_name` | text | Agent name, typically taxpayer or attorney filing appeal. Only available for 2021 and later | 63.1% | 275 | B |
 | `row_id` | text | Unique row key for API | 100.0% | 145765 | – |
 
-This is the data for Assessor-stage appeals, which aren't covered yet.
+Since 2026-12-06 the township pages show Assessor appeal outcomes by township and year from it (`web/assessor_outcomes.go`): `mailed_tot`, `certified_tot` and `change` only, never `agent_name`.
 
 ### condo_chars: Assessor - Residential Condominium Unit Characteristics (`3r7i-mrz4`)
 

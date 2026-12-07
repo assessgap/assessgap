@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/a-h/templ"
@@ -52,6 +53,11 @@ type Server struct {
 	mailJob  *mail.Job  // sends confirmations; nil when not configured
 	mailSem  chan struct{}
 	mailWG   sync.WaitGroup
+	// ccao are the Assessor appeal outcomes by township, loaded in the
+	// background (loadAssessorOutcomes scans every appeal); nil until then,
+	// and for good if the load fails. ccaoDone closes when it ends.
+	ccao     atomic.Pointer[map[string][]assessorYear]
+	ccaoDone chan struct{}
 }
 
 // New prepares a server. It reads a few site-wide numbers once at startup.
@@ -76,6 +82,18 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 	if s.nbhds, err = loadNbhdFacts(context.Background(), cook); err != nil {
 		return nil, err
 	}
+	s.ccaoDone = make(chan struct{})
+	go func() {
+		defer close(s.ccaoDone)
+		t := time.Now()
+		m, err := loadAssessorOutcomes(context.Background(), cook)
+		if err != nil {
+			log.Warn("Assessor appeal outcomes not loaded; township pages show none", "err", err)
+			return
+		}
+		s.ccao.Store(&m)
+		log.Info("Assessor appeal outcomes loaded", "townships", len(m), "took", time.Since(t).Round(time.Millisecond))
+	}()
 	for _, t := range bor.Townships {
 		if !s.towns[t].found {
 			log.Warn("township not in the parcel data; its page shows no figures", "township", t)
@@ -83,6 +101,10 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 	}
 	return s, nil
 }
+
+// Ready closes once the background startup work (the Assessor appeal
+// outcomes) has finished or failed. Tests wait on it so pages are complete.
+func (s *Server) Ready() <-chan struct{} { return s.ccaoDone }
 
 func fileHash(name string) string {
 	b, err := staticFS.ReadFile(name)
@@ -102,6 +124,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /townships", s.handleTownships)
+	mux.HandleFunc("GET /deadlines", s.handleDeadlines)
 	mux.HandleFunc("GET /townships/{slug}", s.handleTownship)
 	mux.HandleFunc("GET /townships/{slug}/{nbhd}", s.handleNbhd)
 	mux.Handle("GET /townships/{$}", http.RedirectHandler("/townships", http.StatusMovedPermanently))

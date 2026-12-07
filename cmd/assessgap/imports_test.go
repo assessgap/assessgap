@@ -23,12 +23,13 @@ var allowedImports = map[string][]string{
 	"cmd/assessgap": {"internal/cli"},
 
 	// Leaves: rules, facts and formatting, with no internal imports but format.
-	"internal/bor":     nil,
-	"internal/comps":   nil,
-	"internal/format":  nil,
-	"internal/search":  {"internal/format"},
-	"internal/socrata": nil,
-	"internal/signup":  nil, // the signup table's reads and writes; no PIN, no address in logs
+	"internal/bor":      nil,
+	"internal/assessor": nil,
+	"internal/comps":    nil,
+	"internal/format":   nil,
+	"internal/search":   {"internal/format"},
+	"internal/socrata":  nil,
+	"internal/signup":   nil, // the signup table's reads and writes; no PIN, no address in logs
 
 	// Building the database (the write side).
 	"internal/store":   {"internal/signup", "internal/socrata"}, // signup: the migration checks old addresses
@@ -39,8 +40,8 @@ var allowedImports = map[string][]string{
 	// Presentation (the read side).
 	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
 	"internal/mail":      {"internal/bor", "internal/format", "internal/signup"}, // the emails and their sender
-	"internal/web/views": {"internal/bor"},
-	"internal/web": {"internal/bor", "internal/comps", "internal/format", "internal/packet", "internal/search",
+	"internal/web/views": {"internal/assessor", "internal/bor"},
+	"internal/web": {"internal/assessor", "internal/bor", "internal/comps", "internal/format", "internal/packet", "internal/search",
 		"internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
