@@ -1,0 +1,30 @@
+# The open-only email (internal/mail), Lake Township's 2026 dates
+# Regenerate deliberately: go test ./internal/mail -run Golden -update
+Subject: Lake Township is open for appeals until December 30
+List-Unsubscribe: <https://assessgap.com/unsubscribe?t=ABEiM0RVZneImaq7zN3u_zNH0HdjZ6dUoC6us2jvDLo>
+
+--- text
+The Cook County Board of Review opened Lake Township for appeals on December 1, 2026.
+
+Filing closes: Wednesday, December 30, 2026
+Evidence due: Saturday, January 9, 2027
+
+Lake Township's dates and how to file on your own: https://assessgap.com/townships/lake
+The Board's appeal portal: https://appeals.cookcountyboardofreview.com/
+The Board's dates and deadlines: https://www.cookcountyboardofreview.com/dates-and-deadlines
+
+This is the only email for this window.
+
+--
+You asked for this at assessgap.com. To stop all our emails: https://assessgap.com/unsubscribe?t=ABEiM0RVZneImaq7zN3u_zNH0HdjZ6dUoC6us2jvDLo
+Questions? Reply to this email.
+--- html
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;padding:16px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#1c1917"><div style="max-width:560px">
+<p>The Cook County Board of Review opened Lake Township for appeals on December 1, 2026.</p>
+<p>Filing closes: <strong>Wednesday, December 30, 2026</strong><br>Evidence due: <strong>Saturday, January 9, 2027</strong></p>
+<p><a href="https://assessgap.com/townships/lake">Lake Township's dates and how to file on your own</a><br>
+<a href="https://appeals.cookcountyboardofreview.com/">The Board's appeal portal</a><br>
+<a href="https://www.cookcountyboardofreview.com/dates-and-deadlines">The Board's dates and deadlines</a></p>
+<p>This is the only email for this window.</p>
+<p style="margin-top:32px;font-size:14px;color:#57534e">You asked for this at assessgap.com. <a href="https://assessgap.com/unsubscribe?t=ABEiM0RVZneImaq7zN3u_zNH0HdjZ6dUoC6us2jvDLo">Unsubscribe from all our emails</a>. Questions? Reply to this email.</p></div></body></html>

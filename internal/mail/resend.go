@@ -57,6 +57,9 @@ type SendError struct {
 	// Stop means every later send would fail the same way (a bad key, an
 	// unverified domain, the rate limit): end the run.
 	Stop bool
+	// Final is a refusal of this email itself (400, 422: a bad address, say)
+	// that a retry would only repeat.
+	Final bool
 }
 
 func (e *SendError) Error() string {
@@ -144,6 +147,8 @@ func classify(status int, body []byte, retryAfter string) error {
 		e.Stop = true
 	case status >= 500:
 		e.Outcome = Unclear
+	case status == http.StatusBadRequest || status == http.StatusUnprocessableEntity:
+		e.Final = true
 	}
 	return e
 }

@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/golden"
@@ -23,12 +24,15 @@ func sampleEmails() map[string]Message {
 	confirm, _ := RenderConfirm("delivered@resend.dev", Confirm{
 		Items: []signup.Item{{Township: "Lake", Reason: signup.TownshipOpens}, {Township: "Lake View", Reason: signup.TownshipOpens},
 			{Township: "Lake", Reason: signup.CondoSupport}, {Township: "Lake", Reason: signup.Unsupported}},
+		Now:         bor.Schedule[4].Open.Add(36 * time.Hour), // December 2, 2026, noon in Chicago
 		ConfirmURL:  base + "/confirm?t=" + k.Token(PurposeConfirm, "ffeeddccbbaa99887766554433221100"),
 		Unsubscribe: unsub,
 	})
 	open, _ := RenderOpen("delivered@resend.dev", w)
 	last7, _ := RenderLast7("delivered@resend.dev", w)
-	return map[string]Message{"confirm": confirm, "open": open, "last7": last7}
+	w.Only = true
+	only, _ := RenderOpen("delivered@resend.dev", w)
+	return map[string]Message{"confirm": confirm, "open": open, "open-only": only, "last7": last7}
 }
 
 // TestGoldenEmails: each email's subject, headers, text and HTML. Rewrite

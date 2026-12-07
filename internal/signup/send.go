@@ -27,6 +27,11 @@ const (
 // MaxTries is how many times one email is attempted.
 const MaxTries = 3
 
+// UnclearFor is how long an email whose outcome was unclear (it may have gone
+// out) is retried: Resend keeps an Idempotency-Key for 24 hours, so a retry
+// after that could send it twice.
+const UnclearFor = 20 * time.Hour
+
 // Confirmation limits per address (by its guard key).
 const (
 	ConfirmGap      = 24 * time.Hour // between confirmation emails
@@ -64,6 +69,16 @@ type Claim struct {
 
 // Item is one signup a confirmation lists.
 type Item struct{ Township, Reason string }
+
+// Allowed returns ErrLimit if one more email of kind would pass a limit.
+func Allowed(ctx context.Context, db *sql.DB, kind string, lim Limits, now time.Time) error {
+	tx, err := db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	return checkLimits(ctx, tx, kind, lim, now)
+}
 
 // checkLimits returns ErrLimit if one more email of kind would pass a limit.
 // In-flight claims count too, so the website and the sender can't overshoot
@@ -135,7 +150,7 @@ func ClaimConfirm(ctx context.Context, db *sql.DB, email, guard string, idem fun
 	switch {
 	case unsub.Valid:
 		return nil, ErrSuppressed
-	case confirms >= ConfirmsPerAddr, last.Valid && last.String > Hour(now.Add(-ConfirmGap)):
+	case confirms >= ConfirmsPerAddr, last.Valid && last.String >= Hour(now.Add(-ConfirmGap)):
 		return nil, ErrThrottled
 	}
 	c := &Claim{Kind: KindConfirm, Email: email}
@@ -158,8 +173,8 @@ func ClaimConfirm(ctx context.Context, db *sql.DB, email, guard string, idem fun
 			return nil, err
 		}
 	}
-	err = tx.QueryRowContext(ctx, `INSERT INTO send (signup_id, kind, win, state, idem, at) VALUES (?, ?, ?, 'claimed', ?, ?) RETURNING id`,
-		ids[0], KindConfirm, c.Win, c.Idem, Hour(now)).Scan(&c.SendID)
+	err = tx.QueryRowContext(ctx, `INSERT INTO send (signup_id, kind, win, state, idem, claimed_at, at) VALUES (?, ?, ?, 'claimed', ?, ?, ?) RETURNING id`,
+		ids[0], KindConfirm, c.Win, c.Idem, Hour(now), Hour(now)).Scan(&c.SendID)
 	if err != nil {
 		return nil, err
 	}
@@ -216,7 +231,7 @@ func ClaimNotice(ctx context.Context, db *sql.DB, kind, win, township string, sk
 		  AND NOT EXISTS (SELECT 1 FROM send d WHERE d.signup_id = s.id AND d.kind = ? AND d.win = ?)`
 	args := []any{township, kind, win}
 	if kind == KindLast7 {
-		q += ` AND EXISTS (SELECT 1 FROM send d WHERE d.signup_id = s.id AND d.kind = 'open' AND d.win = ?)`
+		q += ` AND EXISTS (SELECT 1 FROM send d WHERE d.signup_id = s.id AND d.kind = 'open' AND d.win = ? AND d.state IN ('sent', 'gave-up'))`
 		args = append(args, win)
 	}
 	q += ` ORDER BY s.id LIMIT 1`
@@ -233,26 +248,55 @@ func ClaimNotice(ctx context.Context, db *sql.DB, kind, win, township string, sk
 		return nil, err
 	}
 	c.Idem = idem(c.Nonce)
-	err = tx.QueryRowContext(ctx, `INSERT INTO send (signup_id, kind, win, state, idem, at) VALUES (?, ?, ?, 'claimed', ?, ?) RETURNING id`,
-		id, kind, win, c.Idem, Hour(now)).Scan(&c.SendID)
+	err = tx.QueryRowContext(ctx, `INSERT INTO send (signup_id, kind, win, state, idem, claimed_at, at) VALUES (?, ?, ?, 'claimed', ?, ?, ?) RETURNING id`,
+		id, kind, win, c.Idem, Hour(now), Hour(now)).Scan(&c.SendID)
 	if err != nil {
 		return nil, err
 	}
 	if kind == KindOpen && skipLast7 {
-		_, err = tx.ExecContext(ctx, `INSERT INTO send (signup_id, kind, win, state, idem, at) VALUES (?, 'last7', ?, 'skipped', '', ?)
-			ON CONFLICT DO NOTHING`, id, win, Hour(now))
-		if err != nil {
+		if err := skipLast7In(ctx, tx, id, win, now); err != nil {
 			return nil, err
 		}
 	}
 	return c, tx.Commit()
 }
 
+func skipLast7In(ctx context.Context, tx *sql.Tx, signupID int64, win string, now time.Time) error {
+	_, err := tx.ExecContext(ctx, `INSERT INTO send (signup_id, kind, win, state, idem, claimed_at, at) VALUES (?, 'last7', ?, 'skipped', '', ?, ?)
+		ON CONFLICT DO NOTHING`, signupID, win, Hour(now), Hour(now))
+	return err
+}
+
+// SkipLast7 marks the "7 days left" email of an "open" send's signup as not
+// due: the opening email went out in the last week (a retry, say) and says
+// it is the only one.
+func SkipLast7(ctx context.Context, db *sql.DB, openSendID int64, now time.Time) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var id int64
+	var win string
+	if err := tx.QueryRowContext(ctx, `SELECT signup_id, win FROM send WHERE id = ?`, openSendID).Scan(&id, &win); err != nil {
+		return err
+	}
+	if err := skipLast7In(ctx, tx, id, win, now); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
 // Retries lists sends to try again: refused, or with an unclear outcome,
 // from an earlier hour (so not one the website is sending right now), and
 // under MaxTries. Their keys are unchanged, so a retry of an email that did
-// go out isn't sent twice.
+// go out isn't sent twice. An unclear one first claimed more than UnclearFor
+// ago is given up instead: its key may have expired.
 func Retries(ctx context.Context, db *sql.DB, now time.Time) ([]Claim, error) {
+	if _, err := db.ExecContext(ctx, `UPDATE send SET state = 'gave-up', error = 'unclear past the key''s lifetime'
+		WHERE state = 'claimed' AND claimed_at < ?`, Hour(now.Add(-UnclearFor))); err != nil {
+		return nil, err
+	}
 	rows, err := db.QueryContext(ctx, `
 		SELECT d.id, d.kind, d.win, d.idem, d.tries, s.email, s.nonce, s.township
 		FROM send d JOIN signup s ON s.id = d.signup_id
@@ -291,10 +335,11 @@ func Drop(ctx context.Context, db *sql.DB, sendID int64, now time.Time) error {
 	return err
 }
 
-// Finish records a send's outcome: state "sent", "failed" (refused) or
-// "claimed" (unclear). A try counts unless counted is false (the run stopped
-// for a reason that wasn't this email's: the rate limit, a bad key). errName
-// is the provider's status and error name.
+// Finish records a send's outcome: state "sent", "failed" (refused, to
+// retry), "gave-up" (refused for good) or "claimed" (unclear). A try counts
+// unless counted is false (the run stopped for a reason that wasn't this
+// email's: the rate limit, a bad key). errName is the provider's status and
+// error name. A send skipped meanwhile (an unsubscribe) stays skipped.
 func Finish(ctx context.Context, db *sql.DB, c Claim, state string, counted bool, errName string, now time.Time) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -308,7 +353,7 @@ func Finish(ctx context.Context, db *sql.DB, c Claim, state string, counted bool
 	if state != StateSent && tries >= MaxTries {
 		state = StateGaveUp
 	}
-	if _, err := tx.ExecContext(ctx, `UPDATE send SET state = ?, tries = ?, at = ?, error = ? WHERE id = ?`,
+	if _, err := tx.ExecContext(ctx, `UPDATE send SET state = ?, tries = ?, at = ?, error = ? WHERE id = ? AND state <> 'skipped'`,
 		state, tries, Hour(now), errName, c.SendID); err != nil {
 		return err
 	}
@@ -395,8 +440,16 @@ func Unsubscribe(ctx context.Context, db *sql.DB, nonce string, guard func(email
 	if !email.Valid {
 		return true, nil // already unsubscribed
 	}
-	if _, err := tx.ExecContext(ctx, `UPDATE signup SET email = NULL, unsubscribed_at = ? WHERE email = ?`, Date(now), email.String); err != nil {
+	// Every spelling that reaches the same inbox ("ann+x@", Gmail's dots).
+	key := guard(email.String)
+	spellings, err := spellingsOf(ctx, tx, key, guard)
+	if err != nil {
 		return false, err
+	}
+	for _, e := range spellings {
+		if _, err := tx.ExecContext(ctx, `UPDATE signup SET email = NULL, unsubscribed_at = ? WHERE email = ?`, Date(now), e); err != nil {
+			return false, err
+		}
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE send SET state = 'skipped' WHERE state IN ('claimed', 'failed')
 		AND signup_id IN (SELECT id FROM signup WHERE email IS NULL AND unsubscribed_at IS NOT NULL)`); err != nil {
@@ -405,11 +458,50 @@ func Unsubscribe(ctx context.Context, db *sql.DB, nonce string, guard func(email
 	_, err = tx.ExecContext(ctx, `
 		INSERT INTO address_guard (key, unsubscribed_at, touched) VALUES (?, ?, ?)
 		ON CONFLICT (key) DO UPDATE SET unsubscribed_at = excluded.unsubscribed_at, touched = excluded.touched`,
-		guard(email.String), Date(now), Date(now))
+		key, Date(now), Date(now))
 	if err != nil {
 		return false, err
 	}
-	return true, tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return false, err
+	}
+	Compact(ctx, db)
+	return true, nil
+}
+
+// spellingsOf lists the stored addresses whose guard key is key. A scan of
+// every address: the list is small, and the key needs the secret.
+func spellingsOf(ctx context.Context, tx *sql.Tx, key string, guard func(string) string) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT DISTINCT email FROM signup WHERE email IS NOT NULL`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var e string
+		if err := rows.Scan(&e); err != nil {
+			return nil, err
+		}
+		if guard(e) == key {
+			out = append(out, e)
+		}
+	}
+	return out, rows.Err()
+}
+
+// Suppressed reports whether the address with guard key unsubscribed (in
+// the last GuardDays). The form doesn't store such an address again.
+func Suppressed(ctx context.Context, db *sql.DB, key string) (bool, error) {
+	var n int
+	err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM address_guard WHERE key = ? AND unsubscribed_at IS NOT NULL`, key).Scan(&n)
+	return n > 0, err
+}
+
+// Compact empties the WAL into the file, so a deleted address isn't left in
+// it. Best effort: a busy checkpoint is caught up by a later one.
+func Compact(ctx context.Context, db *sql.DB) {
+	_, _ = db.ExecContext(ctx, `PRAGMA wal_checkpoint(TRUNCATE)`)
 }
 
 // Retention.
@@ -419,12 +511,15 @@ const (
 	LogDays         = 400 // mail_log rows
 )
 
-// Purge deletes unconfirmed signups older than UnconfirmedDays (with their
-// sends), stale address guards and old mail_log rows. It returns the number
-// of signups deleted.
+// Purge deletes unconfirmed signups (with their sends) UnconfirmedDays after
+// the signup, or after its confirmation email if that went later (the
+// limits can hold one back), and stale address guards and old mail_log
+// rows. It returns the number of signups deleted.
 func Purge(ctx context.Context, db *sql.DB, now time.Time) (int64, error) {
 	day := func(n int) string { return Date(now.AddDate(0, 0, -n)) }
-	res, err := db.ExecContext(ctx, `DELETE FROM signup WHERE confirmed_at IS NULL AND email IS NOT NULL AND created_at < ?`, day(UnconfirmedDays))
+	res, err := db.ExecContext(ctx, `DELETE FROM signup WHERE confirmed_at IS NULL AND email IS NOT NULL AND created_at < ?
+		AND NOT EXISTS (SELECT 1 FROM send d WHERE d.kind = 'confirm' AND d.win = signup.confirm_batch AND d.claimed_at >= ?)`,
+		day(UnconfirmedDays), Hour(now.AddDate(0, 0, -UnconfirmedDays)))
 	if err != nil {
 		return 0, err
 	}
@@ -437,6 +532,9 @@ func Purge(ctx context.Context, db *sql.DB, now time.Time) (int64, error) {
 	}
 	if _, err := db.ExecContext(ctx, `DELETE FROM mail_log WHERE at < ?`, day(LogDays)); err != nil {
 		return n, err
+	}
+	if n > 0 {
+		Compact(ctx, db)
 	}
 	return n, nil
 }
@@ -486,10 +584,11 @@ func Stats(ctx context.Context, db *sql.DB, now time.Time) ([]Count, error) {
 }
 
 // Unbatch asks for a new confirmation for a signup someone submitted again
-// while unconfirmed, once its last confirmation is finished (sent or given
-// up). The address guard still spaces confirmations a day apart.
+// while unconfirmed, but only when its last one never went out (given up or
+// skipped). A confirmation that was sent keeps its link working: unbatching
+// it would let anyone who knows the address void it.
 func Unbatch(ctx context.Context, db *sql.DB, id int64) error {
 	_, err := db.ExecContext(ctx, `UPDATE signup SET confirm_batch = NULL WHERE id = ? AND confirmed_at IS NULL AND confirm_batch IN
-		(SELECT win FROM send WHERE kind = 'confirm' AND state IN ('sent', 'gave-up', 'skipped'))`, id)
+		(SELECT win FROM send WHERE kind = 'confirm' AND state IN ('gave-up', 'skipped'))`, id)
 	return err
 }

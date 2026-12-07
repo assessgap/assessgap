@@ -161,8 +161,9 @@ func TestJobWindow(t *testing.T) {
 		{"2026-12-01", 7, ""},  // open, but before 8 a.m. in Chicago
 		{"2026-12-01", 8, "ann@example.com: Lake Township is open for appeals until December 30"},
 		{"2026-12-10", 12, ""},
-		{"2026-12-23", 12, ""}, // 8 days left counting today
-		{"2026-12-24", 12, "ann@example.com: Lake Township appeals close December 30"},
+		{"2026-12-22", 12, ""}, // 9 days left counting today
+		{"2026-12-23", 12, "ann@example.com: Lake Township appeals close December 30"}, // 7 days before the 30th
+		{"2026-12-24", 12, ""},
 		{"2026-12-29", 12, ""},
 		{"2026-12-31", 12, ""}, // closed
 	}
@@ -195,8 +196,12 @@ func TestJobLateSignup(t *testing.T) {
 	tj.confirmAll(t, tj.fake.take())
 	tj.now = tj.now.Add(time.Hour)
 	tj.run(t)
-	if got := subjects(tj.fake.take()); got != "bo@example.com: Proviso Township is open for appeals until December 30" {
-		t.Errorf("after confirming: %q", got)
+	got := tj.fake.take()
+	if subjects(got) != "bo@example.com: Proviso Township is open for appeals until December 30" {
+		t.Fatalf("after confirming: %q", subjects(got))
+	}
+	if !strings.Contains(got[0].Text, "This is the only email for this window.") || strings.Contains(got[0].Text, "one more") {
+		t.Errorf("a late opening email promises another:\n%s", got[0].Text)
 	}
 	tj.now = chicago(t, "2026-12-27", 12)
 	tj.run(t)
@@ -406,14 +411,14 @@ func TestJobPurge(t *testing.T) {
 }
 
 // TestJobDaysLeftBoundary pins the "7 days left" email to bor's count: it
-// goes the day DaysLeft reaches 7 (the close date six days on), never on the
-// last day.
+// goes the day DaysLeft reaches 8 (the close date seven days on), never on
+// the last day.
 func TestJobDaysLeftBoundary(t *testing.T) {
 	for _, tt := range []struct {
 		day   string
 		left  int
 		last7 bool
-	}{{"2026-12-23", 8, false}, {"2026-12-24", 7, true}, {"2026-12-29", 2, true}, {"2026-12-30", 1, false}} {
+	}{{"2026-12-22", 9, false}, {"2026-12-23", 8, true}, {"2026-12-29", 2, true}, {"2026-12-30", 1, false}} {
 		tj := newTestJob(t)
 		tj.now = chicago(t, "2026-11-20", 12)
 		tj.add(t, "jo@example.com", "Worth", signup.TownshipOpens)
@@ -430,5 +435,69 @@ func TestJobDaysLeftBoundary(t *testing.T) {
 		if got := len(tj.fake.take()) == 1; got != tt.last7 {
 			t.Errorf("%s: sent %v, want %v", tt.day, got, tt.last7)
 		}
+	}
+}
+
+// TestJobUnsubscribeSpellings: unsubscribing stops every spelling that
+// reaches the same inbox, not only the one the email went to.
+func TestJobUnsubscribeSpellings(t *testing.T) {
+	tj := newTestJob(t)
+	tj.now = chicago(t, "2026-11-20", 12)
+	tj.add(t, "john.smith@gmail.com", "Lake", signup.TownshipOpens)
+	tj.run(t)
+	first := tj.fake.take()
+	tj.confirmAll(t, first)
+	tj.add(t, "johnsmith+tax@gmail.com", "Worth", signup.TownshipOpens)
+	tj.now = tj.now.Add(25 * time.Hour)
+	tj.run(t)
+	tj.confirmAll(t, tj.fake.take())
+	i := strings.Index(first[0].Unsubscribe, "?t=")
+	nonce, err := tj.Keys.Nonce(PurposeUnsub, first[0].Unsubscribe[i+3:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := signup.Unsubscribe(context.Background(), tj.db, nonce, tj.Keys.AddressKey, tj.now); err != nil {
+		t.Fatal(err)
+	}
+	tj.now = chicago(t, "2026-12-02", 12)
+	tj.run(t)
+	if got := tj.fake.take(); len(got) > 0 {
+		t.Errorf("after unsubscribing one spelling: %s", subjects(got))
+	}
+}
+
+// TestJobRetryRules: township retries wait for daytime; a refusal of the
+// email itself (422) isn't retried; an unclear send isn't retried once its
+// key may have expired.
+func TestJobRetryRules(t *testing.T) {
+	tj := newTestJob(t)
+	tj.now = chicago(t, "2026-11-20", 12)
+	tj.add(t, "ki@example.com", "Lake", signup.TownshipOpens)
+	tj.run(t)
+	tj.confirmAll(t, tj.fake.take())
+
+	tj.now = chicago(t, "2026-12-02", 19) // 7 p.m.: the opening email is unclear
+	tj.fake.errs = []error{&SendError{Status: 503, Name: "error", Outcome: Unclear}}
+	tj.run(t)
+	tj.fake.take()
+	tj.now = chicago(t, "2026-12-02", 21) // 9 p.m.: no township email, not even a retry
+	tj.run(t)
+	if got := tj.fake.take(); len(got) > 0 {
+		t.Errorf("a retry at 9 p.m.: %s", subjects(got))
+	}
+	tj.now = chicago(t, "2026-12-03", 16) // 21 hours on: past the key's safe life
+	tj.run(t)
+	if got := tj.fake.take(); len(got) > 0 {
+		t.Errorf("an unclear send retried after its key could expire: %s", subjects(got))
+	}
+
+	tj.add(t, "lu@example.com", "Worth", signup.TownshipOpens)
+	tj.fake.errs = []error{&SendError{Status: 422, Name: "validation_error", Outcome: Refused, Final: true}}
+	tj.run(t)
+	tj.fake.take()
+	tj.now = tj.now.Add(2 * time.Hour)
+	tj.run(t)
+	if got := confirmations(tj.fake.take()); len(got) > 0 {
+		t.Errorf("a final refusal was retried: %s", subjects(got))
 	}
 }

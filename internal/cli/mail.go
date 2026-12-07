@@ -44,18 +44,23 @@ func runMail(ctx context.Context, env *Env, args []string) error {
 }
 
 // mailSend runs the sender once. It logs counts only: never an address or a
-// link. Without the key or the secret it sends nothing and exits 1.
+// link. Without the key or the secret it sends nothing and exits 1, but
+// still deletes unconfirmed signups past 30 days, as Privacy says.
 func mailSend(ctx context.Context, env *Env, appPath string) error {
 	log := slog.New(slog.NewTextHandler(env.Stderr, nil))
-	if _, err := mail.FromEnv(env.Getenv, nil, log); err != nil {
-		log.Error("mail not configured; nothing sent")
-		return &exitError{code: 1}
-	}
 	db, err := store.OpenAppCurrent(appPath)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
+	if _, err := mail.FromEnv(env.Getenv, nil, log); err != nil {
+		n, perr := signup.Purge(ctx, db, time.Now())
+		log.Error("mail not configured; nothing sent", "purged", n)
+		if perr != nil {
+			return perr
+		}
+		return &exitError{code: 1}
+	}
 	job, err := mail.FromEnv(env.Getenv, db, log)
 	if err != nil {
 		return err

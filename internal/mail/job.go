@@ -122,8 +122,15 @@ func (c *Counts) LogAttrs() []any {
 		"deferred", c.Deferred, "throttled", c.Throttled, "purged", c.Purged)
 }
 
-// WindowID is a Board of Review window's id in the outbox: "2026-5".
-func WindowID(g *bor.Group) string { return strconv.Itoa(bor.SessionYear) + "-" + g.Name }
+// WindowID is a Board of Review window's id in the outbox: its opening date
+// and group, "2026-12-01-5", so next year's windows are new ids even if
+// someone forgets to change bor.SessionYear.
+func WindowID(g *bor.Group) string { return g.Open.Format(time.DateOnly) + "-" + g.Name }
+
+// Last7Days is when the "7 days left" email goes: bor's DaysLeft counts
+// today, so 8 is the day exactly 7 days before the close date. An opening
+// email sent on or after that day is the only one for the window.
+const Last7Days = 8
 
 // Township emails go out between 8 a.m. and 8 p.m. in Chicago; a run outside
 // those hours leaves them for a later one. Confirmations go any time.
@@ -159,6 +166,17 @@ func (j *Job) run(ctx context.Context, c *Counts) error {
 		return err
 	}
 	for _, r := range retries {
+		// Township emails keep to daytime, retried or not; every retry
+		// counts against the limits like a first try.
+		if r.Kind != signup.KindConfirm && !j.daytime(j.Now()) {
+			continue
+		}
+		if err := signup.Allowed(ctx, j.DB, r.Kind, j.Limits, j.Now()); errors.Is(err, signup.ErrLimit) {
+			c.Deferred++
+			continue
+		} else if err != nil {
+			return err
+		}
 		if err := j.deliver(ctx, c, r); err != nil {
 			return err
 		}
@@ -173,7 +191,9 @@ func (j *Job) run(ctx context.Context, c *Counts) error {
 		return err
 	}
 	for _, a := range addrs {
-		if err := j.confirm(ctx, c, a); err != nil {
+		if err := j.confirm(ctx, c, a); errors.Is(err, signup.ErrLimit) {
+			break // the rest wait for a later run
+		} else if err != nil {
 			return err
 		}
 	}
@@ -188,15 +208,14 @@ func (j *Job) notices(ctx context.Context, c *Counts) error {
 			continue
 		}
 		win := WindowID(st.Group)
-		// "7 days left" counts today: DaysLeft 7 is the close date six days
-		// on. Below 2 it would arrive on the last day, too late to help.
-		last7 := st.DaysLeft <= 7 && st.DaysLeft >= 2
+		// Below 2 it would arrive on the last day, too late to help.
+		last7 := st.DaysLeft <= Last7Days && st.DaysLeft >= 2
 		for _, kind := range []string{signup.KindOpen, signup.KindLast7} {
 			if kind == signup.KindLast7 && !last7 {
 				continue
 			}
 			for {
-				claim, err := signup.ClaimNotice(ctx, j.DB, kind, win, t, st.DaysLeft <= 7,
+				claim, err := signup.ClaimNotice(ctx, j.DB, kind, win, t, st.DaysLeft <= Last7Days,
 					func(nonce string) string { return j.Keys.Idem(kind, nonce, win) }, j.Limits, j.Now())
 				if errors.Is(err, signup.ErrLimit) {
 					c.Deferred++
@@ -230,8 +249,8 @@ func (j *Job) ConfirmAddress(ctx context.Context, email string) error {
 	c := newCounts()
 	err := j.confirm(ctx, c, email)
 	var stop errStop
-	if errors.As(err, &stop) {
-		return nil // recorded; the next run retries
+	if errors.As(err, &stop) || errors.Is(err, signup.ErrLimit) {
+		return nil // recorded or left for a later run
 	}
 	return err
 }
@@ -242,7 +261,7 @@ func (j *Job) confirm(ctx context.Context, c *Counts, email string) error {
 	switch {
 	case errors.Is(err, signup.ErrLimit):
 		c.Deferred++
-		return nil
+		return err
 	case errors.Is(err, signup.ErrThrottled), errors.Is(err, signup.ErrSuppressed):
 		c.Throttled++
 		return nil
@@ -256,7 +275,8 @@ func (j *Job) confirm(ctx context.Context, c *Counts, email string) error {
 
 // deliver renders and sends one claimed email and records the outcome.
 func (j *Job) deliver(ctx context.Context, c *Counts, cl signup.Claim) error {
-	m, ok, err := j.message(cl)
+	r, ok, err := j.message(cl)
+	m := r.Message
 	if err != nil {
 		return err
 	}
@@ -273,10 +293,14 @@ func (j *Job) deliver(ctx context.Context, c *Counts, cl signup.Claim) error {
 		c.Sent[cl.Kind]++
 	case errors.As(sendErr, &se):
 		name = se.Error()
-		if se.Outcome == Unclear {
+		switch {
+		case se.Outcome == Unclear:
 			state = signup.StateClaimed
 			c.Unclear[cl.Kind]++
-		} else {
+		case se.Final:
+			state = signup.StateGaveUp
+			c.Refused[cl.Kind]++
+		default:
 			state = signup.StateFailed
 			c.Refused[cl.Kind]++
 		}
@@ -288,6 +312,12 @@ func (j *Job) deliver(ctx context.Context, c *Counts, cl signup.Claim) error {
 	// The outcome is recorded even if the run's context has ended.
 	if err := signup.Finish(context.WithoutCancel(ctx), j.DB, cl, state, counted, name, j.Now()); err != nil {
 		return err
+	}
+	if sendErr == nil && cl.Kind == signup.KindOpen && r.final {
+		// It said it was the only email; make it so.
+		if err := signup.SkipLast7(context.WithoutCancel(ctx), j.DB, cl.SendID, j.Now()); err != nil {
+			return err
+		}
 	}
 	if se != nil && se.Stop {
 		return errStop{se}
@@ -302,25 +332,32 @@ func (j *Job) deliver(ctx context.Context, c *Counts, cl signup.Claim) error {
 	return nil
 }
 
+// rendered is a message and whether it is an opening email that says it is
+// the only one for its window.
+type rendered struct {
+	Message
+	final bool
+}
+
 // message renders a claim, or reports false when it is no longer due: a
 // confirmation whose signups were all unsubscribed, or a township email whose
 // window has closed or changed.
-func (j *Job) message(cl signup.Claim) (Message, bool, error) {
+func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 	unsub := j.Base + "/unsubscribe?t=" + j.Keys.Token(PurposeUnsub, cl.Nonce)
 	if cl.Kind == signup.KindConfirm {
 		if len(cl.Items) == 0 {
-			return Message{}, false, nil
+			return rendered{}, false, nil
 		}
-		m, err := RenderConfirm(cl.Email, Confirm{Items: cl.Items, Unsubscribe: unsub,
+		m, err := RenderConfirm(cl.Email, Confirm{Items: cl.Items, Now: j.Now(), Unsubscribe: unsub,
 			ConfirmURL: j.Base + "/confirm?t=" + j.Keys.Token(PurposeConfirm, cl.Win)})
-		return m, err == nil, err
+		return rendered{Message: m}, err == nil, err
 	}
 	st := bor.StatusOf(cl.Township, j.Now())
 	if !dated(st) || WindowID(st.Group) != cl.Win || (cl.Kind == signup.KindLast7 && st.DaysLeft < 2) {
-		return Message{}, false, nil
+		return rendered{}, false, nil
 	}
 	w := Window{Township: cl.Township, Opened: st.Group.Open, Closes: st.Group.Close, EvidenceDue: st.Group.EvidenceDue,
-		TownshipURL: j.Base + "/townships/" + bor.Slug(cl.Township), Unsubscribe: unsub}
+		TownshipURL: j.Base + "/townships/" + bor.Slug(cl.Township), Unsubscribe: unsub, Only: st.DaysLeft <= Last7Days}
 	var m Message
 	var err error
 	if cl.Kind == signup.KindOpen {
@@ -328,5 +365,5 @@ func (j *Job) message(cl signup.Claim) (Message, bool, error) {
 	} else {
 		m, err = RenderLast7(cl.Email, w)
 	}
-	return m, err == nil, err
+	return rendered{Message: m, final: cl.Kind == signup.KindOpen && w.Only}, err == nil, err
 }
