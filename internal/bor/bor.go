@@ -29,6 +29,9 @@ type Group struct {
 	Townships   []string
 	Open, Close time.Time // filing window, inclusive dates
 	EvidenceDue time.Time
+	// Reopened marks a window the Board reopened after it first closed. None
+	// is posted for the 2026 session (docs/assessor-filing-facts.md §6).
+	Reopened bool
 }
 
 var chicago = mustLoc("America/Chicago")
@@ -57,15 +60,15 @@ func d(s string) time.Time {
 // Schedule is the 2026 session as posted in 2026TOWNSHIPOPEN-CLOSE.pdf.
 var Schedule = []Group{
 	{"1", []string{"Evanston", "New Trier", "Norwood Park", "Oak Park", "River Forest", "Riverside", "Rogers Park"},
-		d("2026-08-03"), d("2026-09-01"), d("2026-09-11")},
+		d("2026-08-03"), d("2026-09-01"), d("2026-09-11"), false},
 	{"2", []string{"Berwyn", "Cicero", "Elk Grove", "Lake View", "Maine", "Palos"},
-		d("2026-08-31"), d("2026-09-29"), d("2026-10-09")},
+		d("2026-08-31"), d("2026-09-29"), d("2026-10-09"), false},
 	{"3", []string{"Lyons", "Northfield", "Stickney", "West Chicago"},
-		d("2026-10-08"), d("2026-11-06"), d("2026-11-16")},
+		d("2026-10-08"), d("2026-11-06"), d("2026-11-16"), false},
 	{"4", []string{"Barrington", "Bremen", "Calumet", "Lemont", "Hyde Park"},
-		d("2026-11-09"), d("2026-12-08"), d("2026-12-18")},
+		d("2026-11-09"), d("2026-12-08"), d("2026-12-18"), false},
 	{"5", []string{"Lake", "Leyden", "Proviso", "Wheeling", "Worth"},
-		d("2026-12-01"), d("2026-12-30"), d("2027-01-09")},
+		d("2026-12-01"), d("2026-12-30"), d("2027-01-09"), false},
 }
 
 // Townships are Cook County's 38 assessment townships, spelled as the

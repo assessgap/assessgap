@@ -2,6 +2,7 @@ package views
 
 import (
 	"fmt"
+	"github.com/assessgap/assessgap/internal/assessor"
 	"github.com/assessgap/assessgap/internal/bor"
 )
 
@@ -95,8 +96,8 @@ templ townshipAZ(all []TownshipLink) {
 }
 
 templ Township(s Site, t TownshipData) {
-	@Layout(s, t.Name+" Township property tax appeal deadline (Board of Review) · AssessGap",
-		t.Name+" Township, Cook County: Board of Review appeal dates and evidence deadline (when posted), recent appeal outcomes, and how to file on your own.") {
+	@Layout(s, t.Name+" Township property tax appeal deadlines (Assessor and Board of Review) · AssessGap",
+		t.Name+" Township, Cook County: Assessor and Board of Review appeal dates and the evidence deadline (when posted), its reassessment years, recent appeal outcomes, and how to file at the Board on your own.") {
 		@Page() {
 			<div class="space-y-8">
 				@PageHeader(TownshipCrumbs(t.Name, t.Slug), true) {
@@ -104,13 +105,14 @@ templ Township(s Site, t TownshipData) {
 						{ t.Name } Township property tax appeals
 					}
 					<p class="mt-3 text-slate-600">
-						Cook County Board of Review dates for { t.Name } Township, recent appeal outcomes, and how to file on your own.{ " " }
+						Cook County Assessor and Board of Review dates for { t.Name } Township, recent appeal outcomes, and how to file at the Board on your own.{ " " }
 						@TextLink("/townships", "whitespace-nowrap", nil) {
 							Not { t.Name }? All townships →
 						}
 					</p>
 				}
 				@townshipWindow(t)
+				@townshipAssessor(t)
 				@Card("section", Plain, "", nil) {
 					@Heading(2, CardHead, "", "mb-3") {
 						Check a home in { t.Name }
@@ -180,6 +182,11 @@ templ townshipWindow(t TownshipData) {
 				The Board hasn't posted dates yet (as of { t.ScheduleAsOf }). The Board opens a township once the Assessor finishes it, and doesn't set dates in advance.
 			}
 		}
+		if s := nextAfterBoard(t); s != "" {
+			@Measure("p", "mt-3") {
+				{ s }
+			}
+		}
 		<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 			switch w.State {
 				case "open":
@@ -195,6 +202,130 @@ templ townshipWindow(t TownshipData) {
 				The Board's dates and deadlines
 			}
 		</p>
+	}
+}
+
+// assessorHeading names the window and its assessment year.
+func assessorHeading(a TownshipAssessor) string {
+	if a.Year == "" {
+		return "Cook County Assessor appeal window"
+	}
+	return "Cook County Assessor appeal window, " + a.Year
+}
+
+// openedLabel is the opening date's label: "Opens" until the day it opens.
+func openedLabel(a TownshipAssessor) string {
+	if a.State == "upcoming" {
+		return "Opens"
+	}
+	return "Opened"
+}
+
+// assessorLabel is the Assessor window's state in a few words.
+func assessorLabel(a TownshipAssessor) string {
+	switch a.State {
+	case "open":
+		return "Open until " + a.LastFile
+	case "upcoming":
+		return "Opens " + a.Open
+	case "closed":
+		return "Closed " + a.LastFile
+	}
+	return "Dates not posted yet"
+}
+
+// triadSentence names the township's triad and its reassessment years. A
+// next year the Assessor doesn't state is said to come from the three-year
+// cycle; a stated one gets what happens then (docs/assessor-filing-facts.md
+// §1, §2).
+func triadSentence(name string, a TownshipAssessor) string {
+	if a.Triad == "" {
+		return ""
+	}
+	s := name + " is in " + a.Triad + ". Its reassessment years are " + a.Reassessed + "."
+	if a.NextDerived {
+		return s + " The Assessor reassesses each area every three years, which puts the next one in " + a.Next + "."
+	}
+	if !a.NextPosted {
+		s += " When " + name + " opens in " + a.Next + ", owners get a reassessment notice in the mail, and the last day to file is printed on it."
+	}
+	return s
+}
+
+// nextAfterBoard is what comes after a closed Board window, while neither
+// office has posted the next year's dates.
+func nextAfterBoard(t TownshipData) string {
+	next := fmt.Sprint(bor.SessionYear + 1)
+	if t.Window.State != "closed" || t.Assessor.Year == next {
+		return ""
+	}
+	return "Next for " + t.Name + ": the Cook County Assessor's " + next + " window, then the Board's " + next +
+		" session. Neither office has posted " + next + " dates yet."
+}
+
+// townshipAssessor is the Assessor stage: its window, the triad and where it
+// sits in the order of appeals (docs/assessor-filing-facts.md).
+templ townshipAssessor(t TownshipData) {
+	{{ a := t.Assessor }}
+	@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "assessor"}) {
+		<h2 id="assessor" class="text-sm font-medium text-slate-600">{ assessorHeading(a) }</h2>
+		<p class="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900">
+			{ assessorLabel(a) }
+			if a.DaysLeft != "" {
+				<span class="font-normal">· { a.DaysLeft }</span>
+			}
+		</p>
+		if a.Open != "" {
+			<dl class="mt-4 grid gap-4 sm:grid-cols-3">
+				<div><dt class="text-sm text-slate-600">{ openedLabel(a) }</dt><dd class="font-semibold">{ a.Open }</dd></div>
+				<div><dt class="text-sm text-slate-600">Last day to file</dt><dd class="font-semibold">{ a.LastFile }</dd></div>
+			</dl>
+		}
+		if s := triadSentence(t.Name, a); s != "" {
+			@Measure("p", "mt-3 text-slate-700") {
+				{ s }
+			}
+		}
+		if a.State == "closed" && !a.NextPosted {
+			@Measure("p", "mt-3 text-slate-700") {
+				The Assessor hasn't posted { t.Name }'s next dates yet. It opens every township for appeals once a year.
+				if a.ReassessmentYear {
+					The Assessor says that if you miss your window in a reassessment year, you can appeal the following year when your township opens.
+				}
+			}
+		}
+		@Measure("p", "mt-3 text-slate-700") {
+			Each year the Assessor's window comes first, then the Board of Review's. You don't have to appeal at the Assessor before the Board: the Board says you're at no disadvantage whether the Assessor granted or denied a reduction. After a Board decision, you can go on to the state Property Tax Appeal Board or the circuit court.
+		}
+		<p class="mt-2 text-sm text-slate-600">From the Assessor's calendar, checked { a.AsOf }.</p>
+		<p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+			if a.State == "open" {
+				@ActionLink(assessor.FileURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+					The Assessor's online appeals
+				}
+			}
+			@ActionLink(assessor.CalendarURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+				The Assessor's calendar
+			}
+			@ActionLink("/guides/board-of-review-vs-assessor", "→", "", nil) {
+				How the two offices differ
+			}
+		</p>
+		<p class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+			@ActionLink("/townships/"+t.Slug+".ics", "↓", "", templ.Attributes{"download": true}) {
+				if t.CalendarAhead {
+					{ t.Name }'s dates for your calendar (.ics)
+				} else {
+					{ t.Name }'s past dates (.ics)
+				}
+			}
+			@ActionLink("/deadlines", "→", "", nil) {
+				Every township's deadlines
+			}
+		</p>
+		if !t.CalendarAhead {
+			<p class="mt-1 text-sm text-slate-600">Every date in { t.Name }'s file has passed. Download it again once new dates are posted.</p>
+		}
 	}
 }
 
@@ -239,8 +370,60 @@ templ townshipFacts(t TownshipData) {
 				} else {
 					<p class="mt-3 text-slate-700">We don't have recent Board of Review appeal records for { t.Name } Township.</p>
 				}
+				if t.AssessorOutcomes != nil {
+					@assessorOutcomes(t.AssessorOutcomes)
+				}
 			</div>
 		}
+	}
+}
+
+// assessorOutcomes is past Assessor appeal outcomes by year, folded: group
+// rates with small counts suppressed, never who filed.
+templ assessorOutcomes(o *AssessorOutcomes) {
+	@Fold(FoldTile, Text("Assessor appeal outcomes by year"), "mt-6", nil) {
+		<div class="mt-2 overflow-x-auto">
+			<table class="w-full text-sm">
+				<thead class="bg-stone-50 text-left text-slate-500">
+					<tr>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium">Year</th>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Appeals</th>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Got a reduction</th>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Average reduction</th>
+					</tr>
+				</thead>
+				<tbody class="divide-y divide-stone-100">
+					for _, y := range o.Years {
+						<tr>
+							<th scope="row" class="px-2 sm:px-3 py-2.5 text-left font-medium text-slate-900">
+								{ y.Year }
+								if y.Reassessment {
+									<span class="block text-xs font-normal text-slate-500">reassessment</span>
+								}
+							</th>
+							if y.Note != "" {
+								<td colspan="3" class="px-2 sm:px-3 py-2.5 text-right text-slate-600">{ y.Note }</td>
+							} else {
+								<td class="px-2 sm:px-3 py-2.5 text-right tabular-nums">{ y.Appeals }</td>
+								<td class="px-2 sm:px-3 py-2.5 text-right tabular-nums">{ y.Reduced }</td>
+								<td class="px-2 sm:px-3 py-2.5 text-right tabular-nums">
+									if y.AvgCut != "" {
+										{ y.AvgCut }
+									} else {
+										<span aria-hidden="true">–</span><span class="sr-only">Fewer than 10 reductions</span>
+									}
+								</td>
+							}
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+		<p class="mt-3 text-sm text-slate-500">
+			Assessor decisions from the county's open data, for the home classes above, owners and attorneys together. People who appeal usually have a reason to, so these are past results, not a prediction for any one home.
+			A reduction means the Assessor's value after the appeal was lower than before it. The average counts only those, as a share of the value before the appeal, and needs at least 10 of them (a dash means fewer). A year with fewer than 10 decided appeals shows no figures.
+			Each office starts from a different value, so this table and the Board's don't compare the two offices.
+		</p>
 	}
 }
 
@@ -270,7 +453,7 @@ templ fileSteps(t TownshipData) {
 	@Card("section", Plain, "", templ.Attributes{"id": "file"}) {
 		@Columns(Sidehead, "") {
 			@Heading(2, CardHead, "", "") {
-				How to file on your own
+				How to file at the Board of Review on your own
 			}
 			<div class="lg:[&>:first-child]:mt-0">
 				@Measure("p", "mt-2 text-slate-600") {
@@ -278,7 +461,7 @@ templ fileSteps(t TownshipData) {
 				}
 				<ol class="mt-4 space-y-4 text-slate-700 lg:columns-2 lg:gap-x-12 lg:space-y-0 lg:[&>li]:mb-4 lg:[&>li]:break-inside-avoid">
 					@fileStep("1", "Find your 14-digit PIN. It's on your tax bill, and the search above shows it too.")
-					@fileStep("2", "While "+t.Name+" is open, go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “"+bor.AppealType+"”. You can file with an account or as a guest; guests get the decision by mail only.")
+					@fileStep("2", "While the Board has "+t.Name+" open, go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “"+bor.AppealType+"”. You can file with an account or as a guest; guests get the decision by mail only.")
 					@fileStep("3", evidenceStep(t))
 					@fileStep("4", "You can ask for a hearing when you file. Hearings for people filing on their own are by phone, and you aren't penalized for skipping one. The Board says decisions come "+bor.DecisionWeeks+" weeks after the township closes.")
 					@fileStep("5", fmt.Sprintf("If you disagree with the decision, you have two options. You can ask the Board for a re-review within %d days of the date on the decision letter, on one of the grounds in Board Rule 26 (no new arguments). Or you can appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReviewDays, bor.PTABDays))

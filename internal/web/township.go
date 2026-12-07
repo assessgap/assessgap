@@ -152,10 +152,12 @@ func appealsView(t appealTotals, has bool) *views.TownshipAppeals {
 func townshipView(name string, f townshipFacts, now time.Time) views.TownshipData {
 	v := views.TownshipData{
 		Name: name, Slug: townshipSlug(name),
-		Window:       townshipWindow(name, now),
-		ScheduleAsOf: scheduleAsOf(),
-		ProSe:        appealsView(f.proSe, f.hasProSe),
-		Attorney:     appealsView(f.attorney, f.hasAtt),
+		Window:        townshipWindow(name, now),
+		ScheduleAsOf:  scheduleAsOf(),
+		Assessor:      assessorView(name, now),
+		CalendarAhead: hasUpcoming(name, now),
+		ProSe:         appealsView(f.proSe, f.hasProSe),
+		Attorney:      appealsView(f.attorney, f.hasAtt),
 	}
 	if f.found { // otherwise show no count rather than a confident 0
 		v.Homes = humanize.Comma(int64(f.homes))
@@ -179,13 +181,7 @@ func townshipLinks() []views.TownshipLink {
 }
 
 // scheduleAsOf renders bor.ScheduleAsOf ("2026-11-24") as "November 24, 2026".
-func scheduleAsOf() string {
-	t, err := time.Parse("2006-01-02", bor.ScheduleAsOf)
-	if err != nil {
-		return bor.ScheduleAsOf
-	}
-	return format.LongDate(t)
-}
+func scheduleAsOf() string { return longISODate(bor.ScheduleAsOf) }
 
 // townshipIndex groups every township by its window's state at now.
 func townshipIndex(now time.Time) views.TownshipIndex {
@@ -222,6 +218,10 @@ func (s *Server) handleTownships(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleTownship(w http.ResponseWriter, r *http.Request) {
+	if seg, ok := trimICS(r.PathValue("slug")); ok {
+		s.handleTownshipICS(w, r, seg)
+		return
+	}
 	name, canonical, ok := resolveTownship(r.PathValue("slug"))
 	if !ok {
 		w.WriteHeader(http.StatusNotFound)
@@ -234,5 +234,8 @@ func (s *Server) handleTownship(w http.ResponseWriter, r *http.Request) {
 	}
 	v := townshipView(name, s.towns[name], time.Now())
 	v.Nbhds = s.nbhdLinks(name)
+	if m := s.ccao.Load(); m != nil {
+		v.AssessorOutcomes = assessorOutcomesView(name, (*m)[name])
+	}
 	s.render(w, r, views.Township(s.site, v))
 }

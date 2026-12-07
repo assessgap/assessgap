@@ -57,3 +57,30 @@ func TestWindow(t *testing.T) {
 		})
 	}
 }
+
+// TestAssessorSentence pins the guided check's Assessor line: said only while
+// the township's Assessor window is open, with its last day. Bloom's 2026
+// window is November 3 – December 17; Rich's closed December 4. Update with
+// assessor.Windows.
+func TestAssessorSentence(t *testing.T) {
+	chicago, err := time.LoadLocation("America/Chicago")
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := func(m time.Month, d int) time.Time { return time.Date(2026, m, d, 15, 0, 0, 0, chicago) }
+	tests := []struct {
+		township string
+		now      time.Time
+		want     string
+	}{
+		{"Bloom", at(time.December, 6), "Bloom Township is open for appeals at the Cook County Assessor, a separate office from the Board of Review, until December 17, 2026 (12 days left)."},
+		{"Bloom", at(time.December, 18), ""},
+		{"Bloom", at(time.November, 2), ""},
+		{"Rich", at(time.December, 6), ""},
+	}
+	for _, tt := range tests {
+		if got := assessorSentence(tt.township, tt.now); got != tt.want {
+			t.Errorf("assessorSentence(%s, %s) = %q; want %q", tt.township, tt.now.Format(time.DateOnly), got, tt.want)
+		}
+	}
+}
