@@ -136,4 +136,5 @@ Every report, for any residential PIN (condos and other properties we can't comp
 
 ## Known gaps
 - No dollar estimate of the tax effect of an assessment reduction yet. PTAXSIM now gives the rates and equalizers it needs (2021–2025); the estimate itself isn't built.
-- Board of Review only; Assessor-stage appeals aren't covered yet.
+- The comparison, the evidence report and the guided check's filing steps are for the Board of Review. For the Assessor stage (since 2026-12-06) the site shows each township's posted Assessor window, its reassessment triad and past Assessor appeal outcomes by year ([sources](assessor-filing-facts.md)), but no Assessor filing steps.
+- Assessor appeal outcomes on the township pages are by assessment year for the classes we check, from `ccao_appeal`: a reduction is a certified value below the mailed one, years under 10 decided appeals are suppressed, and there is no split by who filed (the dataset's agent field is free text and mostly blank).

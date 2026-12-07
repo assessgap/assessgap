@@ -6,7 +6,7 @@
 #   scripts/smoke.sh [base-url]        # default https://assessgap.com
 #   scripts/smoke.sh http://127.0.0.1:8121
 #
-# About 29 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
+# About 31 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
 # every check passes, 1 otherwise, printing one line per check.
 #
 # Guided check: for PIN 13331030130000 (public in testdata/golden) it walks
@@ -253,6 +253,17 @@ expect /townships/jefferson 200 text/html || true
 expect /townships/jefferson/71280 200 text/html || true
 expect /guides 200 text/html || true
 expect /guides/written-statement 200 text/html || true
+# Every posted deadline, and one township's calendar file.
+if expect /deadlines 200 text/html; then
+  has /deadlines "<h1[^>]*>Cook County property tax appeal deadlines" && ok "/deadlines: heading"
+fi
+if expect /townships/jefferson.ics 200 text/calendar; then
+  if [ "$(head -c 15 "$tmp/body")" = "BEGIN:VCALENDAR" ] && grep -q 'UID:20[0-9][0-9]-assessor-' "$tmp/body"; then
+    ok "/townships/jefferson.ics: a calendar with the Assessor's dates"
+  else
+    bad "/townships/jefferson.ics: not a calendar with Assessor events"
+  fi
+fi
 expect_redirect /townships/ 301 /townships
 expect_redirect "/search?q=$pin" 303 "/check/$pin"
 
