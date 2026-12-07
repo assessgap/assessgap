@@ -152,8 +152,8 @@ func notifyTitle(t TownshipData) string {
 
 // notifyIntro says what the signup sends, by the window's state.
 func notifyIntro(t TownshipData) string {
-	if t.Window.State == "open" {
-		return "We'll email " + t.Name + " Township's filing dates now, and a reminder 7 days before it closes if there's still time."
+	if t.Window.State == "open" && t.Window.Close != "" {
+		return t.Name + " Township is open for appeals until " + t.Window.Close + "."
 	}
 	return "We'll write when the Board of Review opens " + t.Name + " Township for appeals."
 }
