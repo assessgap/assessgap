@@ -39,7 +39,7 @@ func TestStatusOf(t *testing.T) {
 func TestDaysLeftAcrossDST(t *testing.T) {
 	saved := Schedule
 	t.Cleanup(func() { Schedule = saved })
-	Schedule = []Group{{"test", []string{"Worth"}, d("2027-02-22"), d("2027-03-23"), d("2027-04-02")}}
+	Schedule = []Group{{"test", []string{"Worth"}, d("2027-02-22"), d("2027-03-23"), d("2027-04-02"), false}}
 	got := StatusOf("Worth", d("2027-03-01").Add(15*time.Hour))
 	if got.State != Open || got.DaysLeft != 23 {
 		t.Errorf("StatusOf on 2027-03-01 = %s, %d days left; want open, 23", got.State.Slug(), got.DaysLeft)

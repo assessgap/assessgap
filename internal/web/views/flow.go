@@ -92,6 +92,7 @@ type Packet struct {
 	Nothing        string // said when the checks turned up nothing to do
 	Note           string
 	Window         string // the township's dates, for "If you decide to appeal"
+	Assessor       string // the township's Assessor window, only while it's open
 	FileText       string
 	FileURL        string
 	Notify         string // the email form's reason; "" for none
@@ -103,6 +104,7 @@ type Packet struct {
 type File struct {
 	FlowHead
 	Window      string
+	Assessor    string // the township's Assessor window, only while it's open
 	Due         string // the evidence date, when it's posted
 	Open        bool
 	Wait        string // what to do while the window isn't open
