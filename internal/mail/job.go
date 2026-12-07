@@ -1,0 +1,332 @@
+// Package mail sends AssessGap's few emails through Resend: the confirmation
+// a signup asks for, and for township reminders, one email when the Board of
+// Review opens the township and one 7 days before it closes. Dates come from
+// internal/bor only; a township without posted dates gets nothing.
+//
+// Every email is claimed in the app database's outbox before it is sent,
+// once per signup, kind and window, and carries a fixed Idempotency-Key, so
+// running the job twice, or the job and the website at once, sends nothing
+// twice. Addresses and link tokens are never logged.
+package mail
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/signup"
+)
+
+// Defaults: Resend's free plan allows 100 emails a day and 3,000 a month.
+const (
+	DefaultFrom    = "AssessGap <notices@assessgap.com>"
+	DefaultReplyTo = "support@assessgap.com"
+	DefaultBase    = "https://assessgap.com"
+)
+
+// DefaultLimits stay under that quota.
+var DefaultLimits = signup.Limits{Day: 90, ConfirmDay: 40, Month: 2900}
+
+// ErrNotConfigured means the environment lacks RESEND_API_KEY or
+// ASSESSGAP_MAIL_SECRET.
+var ErrNotConfigured = errors.New("mail not configured: set RESEND_API_KEY and ASSESSGAP_MAIL_SECRET (32+ bytes)")
+
+// Sender sends one message (Resend, or a fake in tests).
+type Sender interface {
+	Send(ctx context.Context, m Message) error
+}
+
+// Job sends what is due. The website uses it for prompt confirmations, and
+// "assessgap mail send" runs it from a timer.
+type Job struct {
+	DB     *sql.DB
+	Sender Sender
+	Keys   Keys
+	Base   string // the site's origin, for links
+	Limits signup.Limits
+	Log    *slog.Logger
+	Pace   time.Duration // between sends, under Resend's rate limit
+	Now    func() time.Time
+}
+
+// FromEnv builds a Job from the environment: RESEND_API_KEY,
+// ASSESSGAP_MAIL_SECRET, and optionally ASSESSGAP_BASE_URL, MAIL_FROM and
+// MAIL_DAILY_LIMIT, MAIL_CONFIRM_LIMIT, MAIL_MONTHLY_LIMIT. Without the key
+// or the secret it returns ErrNotConfigured.
+func FromEnv(getenv func(string) string, db *sql.DB, log *slog.Logger) (*Job, error) {
+	key, secret := getenv("RESEND_API_KEY"), getenv("ASSESSGAP_MAIL_SECRET")
+	if key == "" || secret == "" {
+		return nil, ErrNotConfigured
+	}
+	keys, err := NewKeys(secret)
+	if err != nil {
+		return nil, fmt.Errorf("%w (%w)", ErrNotConfigured, err)
+	}
+	from := getenv("MAIL_FROM")
+	if from == "" {
+		from = DefaultFrom
+	}
+	base := strings.TrimRight(getenv("ASSESSGAP_BASE_URL"), "/")
+	if base == "" {
+		base = DefaultBase
+	}
+	lim := DefaultLimits
+	for _, l := range []struct {
+		env string
+		n   *int
+	}{{"MAIL_DAILY_LIMIT", &lim.Day}, {"MAIL_CONFIRM_LIMIT", &lim.ConfirmDay}, {"MAIL_MONTHLY_LIMIT", &lim.Month}} {
+		if v := getenv(l.env); v != "" {
+			n, err := strconv.Atoi(v)
+			if err != nil || n < 0 {
+				return nil, fmt.Errorf("%s: not a count", l.env)
+			}
+			*l.n = n
+		}
+	}
+	url := getenv("RESEND_API_URL") // tests only
+	if url == "" {
+		url = ResendURL
+	}
+	return &Job{
+		DB: db, Keys: keys, Base: base, Limits: lim, Log: log, Pace: 600 * time.Millisecond, Now: time.Now,
+		Sender: &Resend{Key: key, URL: url, From: from, ReplyTo: DefaultReplyTo, HTTP: &http.Client{Timeout: 15 * time.Second}},
+	}, nil
+}
+
+// Counts is what a run did, by kind: the only thing it logs.
+type Counts struct {
+	Sent, Refused, Unclear, Skipped map[string]int
+	Deferred                        int // not sent because of a limit; the next run picks them up
+	Throttled                       int // addresses spaced out or unsubscribed
+	Purged                          int64
+}
+
+func newCounts() *Counts {
+	return &Counts{Sent: map[string]int{}, Refused: map[string]int{}, Unclear: map[string]int{}, Skipped: map[string]int{}}
+}
+
+// LogAttrs are the counts as log attributes.
+func (c *Counts) LogAttrs() []any {
+	var a []any
+	for _, k := range []string{signup.KindConfirm, signup.KindOpen, signup.KindLast7} {
+		a = append(a, k+"_sent", c.Sent[k], k+"_refused", c.Refused[k], k+"_unclear", c.Unclear[k])
+	}
+	return append(a, "skipped", c.Skipped[signup.KindConfirm]+c.Skipped[signup.KindOpen]+c.Skipped[signup.KindLast7],
+		"deferred", c.Deferred, "throttled", c.Throttled, "purged", c.Purged)
+}
+
+// WindowID is a Board of Review window's id in the outbox: "2026-5".
+func WindowID(g *bor.Group) string { return strconv.Itoa(bor.SessionYear) + "-" + g.Name }
+
+// Township emails go out between 8 a.m. and 8 p.m. in Chicago; a run outside
+// those hours leaves them for a later one. Confirmations go any time.
+const quietFrom, quietTo = 20, 8
+
+func (j *Job) daytime(now time.Time) bool {
+	h := bor.InChicago(now).Hour()
+	return h >= quietTo && h < quietFrom
+}
+
+// errStop ends a run early: the provider refused in a way every later email
+// would share.
+type errStop struct{ err *SendError }
+
+func (e errStop) Error() string { return "stopped: " + e.err.Error() }
+
+// Run sends everything due: retries first, then township emails, then
+// confirmations, then deletes unconfirmed signups past 30 days.
+func (j *Job) Run(ctx context.Context) (*Counts, error) {
+	c := newCounts()
+	err := j.run(ctx, c)
+	if n, perr := signup.Purge(ctx, j.DB, j.Now()); perr == nil {
+		c.Purged = n
+	} else if err == nil {
+		err = perr
+	}
+	return c, err
+}
+
+func (j *Job) run(ctx context.Context, c *Counts) error {
+	retries, err := signup.Retries(ctx, j.DB, j.Now())
+	if err != nil {
+		return err
+	}
+	for _, r := range retries {
+		if err := j.deliver(ctx, c, r); err != nil {
+			return err
+		}
+	}
+	if j.daytime(j.Now()) {
+		if err := j.notices(ctx, c); err != nil {
+			return err
+		}
+	}
+	addrs, err := signup.PendingAddresses(ctx, j.DB)
+	if err != nil {
+		return err
+	}
+	for _, a := range addrs {
+		if err := j.confirm(ctx, c, a); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// notices claims and sends the township emails due now, one at a time.
+func (j *Job) notices(ctx context.Context, c *Counts) error {
+	for _, t := range bor.Townships {
+		st := bor.StatusOf(t, j.Now())
+		if !dated(st) {
+			continue
+		}
+		win := WindowID(st.Group)
+		// "7 days left" counts today: DaysLeft 7 is the close date six days
+		// on. Below 2 it would arrive on the last day, too late to help.
+		last7 := st.DaysLeft <= 7 && st.DaysLeft >= 2
+		for _, kind := range []string{signup.KindOpen, signup.KindLast7} {
+			if kind == signup.KindLast7 && !last7 {
+				continue
+			}
+			for {
+				claim, err := signup.ClaimNotice(ctx, j.DB, kind, win, t, st.DaysLeft <= 7,
+					func(nonce string) string { return j.Keys.Idem(kind, nonce, win) }, j.Limits, j.Now())
+				if errors.Is(err, signup.ErrLimit) {
+					c.Deferred++
+					return nil
+				}
+				if err != nil {
+					return err
+				}
+				if claim == nil {
+					break
+				}
+				if err := j.deliver(ctx, c, *claim); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// dated is an open window with every date posted. A township the Board
+// opened without dates in internal/bor gets nothing: we never guess a date.
+func dated(st bor.Status) bool {
+	return st.State == bor.Open && st.Group != nil && !st.Group.Open.IsZero() && !st.Group.Close.IsZero() && !st.Group.EvidenceDue.IsZero()
+}
+
+// ConfirmAddress sends email's confirmation now if one is due, as the
+// website does right after a signup. Throttling and the limits apply as in
+// Run; when they hold it back, Run sends it later.
+func (j *Job) ConfirmAddress(ctx context.Context, email string) error {
+	c := newCounts()
+	err := j.confirm(ctx, c, email)
+	var stop errStop
+	if errors.As(err, &stop) {
+		return nil // recorded; the next run retries
+	}
+	return err
+}
+
+func (j *Job) confirm(ctx context.Context, c *Counts, email string) error {
+	claim, err := signup.ClaimConfirm(ctx, j.DB, email, j.Keys.AddressKey(email),
+		func(batch string) string { return j.Keys.Idem(signup.KindConfirm, batch, "") }, j.Limits, j.Now())
+	switch {
+	case errors.Is(err, signup.ErrLimit):
+		c.Deferred++
+		return nil
+	case errors.Is(err, signup.ErrThrottled), errors.Is(err, signup.ErrSuppressed):
+		c.Throttled++
+		return nil
+	case err != nil:
+		return err
+	case claim == nil:
+		return nil
+	}
+	return j.deliver(ctx, c, *claim)
+}
+
+// deliver renders and sends one claimed email and records the outcome.
+func (j *Job) deliver(ctx context.Context, c *Counts, cl signup.Claim) error {
+	m, ok, err := j.message(cl)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		c.Skipped[cl.Kind]++
+		return signup.Drop(ctx, j.DB, cl.SendID, j.Now())
+	}
+	m.Idem = cl.Idem
+	sendErr := j.Sender.Send(ctx, m)
+	state, counted, name := signup.StateSent, true, ""
+	var se *SendError
+	switch {
+	case sendErr == nil:
+		c.Sent[cl.Kind]++
+	case errors.As(sendErr, &se):
+		name = se.Error()
+		if se.Outcome == Unclear {
+			state = signup.StateClaimed
+			c.Unclear[cl.Kind]++
+		} else {
+			state = signup.StateFailed
+			c.Refused[cl.Kind]++
+		}
+		counted = !se.Stop
+	default:
+		state, name = signup.StateClaimed, "send error"
+		c.Unclear[cl.Kind]++
+	}
+	// The outcome is recorded even if the run's context has ended.
+	if err := signup.Finish(context.WithoutCancel(ctx), j.DB, cl, state, counted, name, j.Now()); err != nil {
+		return err
+	}
+	if se != nil && se.Stop {
+		return errStop{se}
+	}
+	if j.Pace > 0 {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(j.Pace):
+		}
+	}
+	return nil
+}
+
+// message renders a claim, or reports false when it is no longer due: a
+// confirmation whose signups were all unsubscribed, or a township email whose
+// window has closed or changed.
+func (j *Job) message(cl signup.Claim) (Message, bool, error) {
+	unsub := j.Base + "/unsubscribe?t=" + j.Keys.Token(PurposeUnsub, cl.Nonce)
+	if cl.Kind == signup.KindConfirm {
+		if len(cl.Items) == 0 {
+			return Message{}, false, nil
+		}
+		m, err := RenderConfirm(cl.Email, Confirm{Items: cl.Items, Unsubscribe: unsub,
+			ConfirmURL: j.Base + "/confirm?t=" + j.Keys.Token(PurposeConfirm, cl.Win)})
+		return m, err == nil, err
+	}
+	st := bor.StatusOf(cl.Township, j.Now())
+	if !dated(st) || WindowID(st.Group) != cl.Win || (cl.Kind == signup.KindLast7 && st.DaysLeft < 2) {
+		return Message{}, false, nil
+	}
+	w := Window{Township: cl.Township, Opened: st.Group.Open, Closes: st.Group.Close, EvidenceDue: st.Group.EvidenceDue,
+		TownshipURL: j.Base + "/townships/" + bor.Slug(cl.Township), Unsubscribe: unsub}
+	var m Message
+	var err error
+	if cl.Kind == signup.KindOpen {
+		m, err = RenderOpen(cl.Email, w)
+	} else {
+		m, err = RenderLast7(cl.Email, w)
+	}
+	return m, err == nil, err
+}

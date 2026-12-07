@@ -1,0 +1,31 @@
+# The confirm email (internal/mail), Lake Township's 2026 dates
+# Regenerate deliberately: go test ./internal/mail -run Golden -update
+Subject: Confirm your email
+List-Unsubscribe: <https://assessgap.com/unsubscribe?t=ABEiM0RVZneImaq7zN3u_zNH0HdjZ6dUoC6us2jvDLo>
+
+--- text
+Please confirm your email address. We'll send nothing else until you do.
+
+You asked for:
+
+- Lake Township: an email when the Board of Review opens it for appeals, and one 7 days before it closes.
+- Lake View Township: an email when the Board of Review opens it for appeals, and one 7 days before it closes.
+- Condos: we can't check them yet, and there's no date. Nothing is sent automatically for this. If we add condos, we'll write once.
+- Your property type: we can't check it yet, and there's no date. Nothing is sent automatically for this. If we add it, we'll write once.
+
+Confirm: https://assessgap.com/confirm?t=_-7dzLuqmYh3ZlVEMyIRAOdLirp-MqrwR7dZ3HmB_pY
+
+If you didn't ask, ignore this email. We delete unconfirmed addresses after 30 days.
+
+--
+You asked for this at assessgap.com. To stop all our emails: https://assessgap.com/unsubscribe?t=ABEiM0RVZneImaq7zN3u_zNH0HdjZ6dUoC6us2jvDLo
+Questions? Reply to this email.
+--- html
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;padding:16px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#1c1917"><div style="max-width:560px">
+<p>Please confirm your email address. We'll send nothing else until you do.</p>
+<p>You asked for:</p>
+<ul><li>Lake Township: an email when the Board of Review opens it for appeals, and one 7 days before it closes.</li><li>Lake View Township: an email when the Board of Review opens it for appeals, and one 7 days before it closes.</li><li>Condos: we can&#39;t check them yet, and there&#39;s no date. Nothing is sent automatically for this. If we add condos, we&#39;ll write once.</li><li>Your property type: we can&#39;t check it yet, and there&#39;s no date. Nothing is sent automatically for this. If we add it, we&#39;ll write once.</li></ul>
+<p><a href="https://assessgap.com/confirm?t=_-7dzLuqmYh3ZlVEMyIRAOdLirp-MqrwR7dZ3HmB_pY" style="font-weight:600">Confirm your email</a></p>
+<p>If you didn't ask, ignore this email. We delete unconfirmed addresses after 30 days.</p>
+<p style="margin-top:32px;font-size:14px;color:#57534e">You asked for this at assessgap.com. <a href="https://assessgap.com/unsubscribe?t=ABEiM0RVZneImaq7zN3u_zNH0HdjZ6dUoC6us2jvDLo">Unsubscribe from all our emails</a>. Questions? Reply to this email.</p></div></body></html>

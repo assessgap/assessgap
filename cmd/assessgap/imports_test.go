@@ -38,13 +38,14 @@ var allowedImports = map[string][]string{
 
 	// Presentation (the read side).
 	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
+	"internal/mail":      {"internal/bor", "internal/format", "internal/signup"}, // the emails and their sender
 	"internal/web/views": {"internal/bor"},
 	"internal/web": {"internal/bor", "internal/comps", "internal/format", "internal/packet", "internal/search",
 		"internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
 	"internal/cli": {"internal/bor", "internal/comps", "internal/format", "internal/ingest", "internal/live",
-		"internal/packet", "internal/refresh", "internal/search", "internal/store", "internal/web"},
+		"internal/mail", "internal/packet", "internal/refresh", "internal/search", "internal/signup", "internal/store", "internal/web"},
 
 	// Test support, imported only from _test.go files. internal/e2e holds only
 	// tests (it runs the command as a subprocess) and a doc.go.

@@ -43,7 +43,8 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 | | `internal/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
 | Data | `internal/socrata` | Socrata API client |
 | | `internal/store` | Opening SQLite (pragmas), loading raw CSV pages, the app database's schema and its migration (`app.go`) |
-| | `internal/signup` | The email signups' reads and writes in `app.db`: an address, a township and a reason, never a PIN |
+| | `internal/signup` | The email signups' reads and writes in `app.db`: an address, a township and a reason, never a PIN; the outbox, the per-address guard, the counts |
+| Email | `internal/mail` | The emails (`message.go`, plain text and HTML), signed link tokens (`token.go`), the Resend client (`resend.go`) and the job that sends what is due (`job.go`), run by `assessgap mail send` and by the website for a prompt confirmation |
 | | `internal/ingest` | Dataset list, the columns we keep, `build.sql` |
 | | `internal/refresh` | Validation and finalizing of a rebuilt database |
 | | `internal/live` | One home's data from the API, for live mode: the fetch plan in `live.go` (`Fetch` and its three rounds), the dataset plumbing in `queries.go` |
@@ -54,8 +55,8 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 
 ```
 cmd/assessgap ─► cli ─► web ─► web/views
-                  │      └───► packet ─┐
-                  │                    ├─► comps, bor, search, format   (leaves)
+                  │      ├───► packet ─┐
+                  ├──────┴───► mail ───┼─► comps, bor, search, format, signup   (leaves)
                   ├─► live ─► ingest ─► store ─► socrata        (leaf)
                   └─► refresh ─► ingest
 ```
@@ -63,7 +64,7 @@ cmd/assessgap ─► cli ─► web ─► web/views
 1. **Leaves import nothing from this module:** `comps`, `bor`, `search`, `format`, `socrata`, `signup`. The one exception is `search`, which uses `format` for `FormatPIN`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
 2. **Presentation (`web`, `web/views`, `packet`) never imports the data side** (`store`, `ingest`, `refresh`, `live`, `socrata`). It reads a `comps.Report`, or the served tables through the `*sql.DB` it's given.
 3. **The data side never imports presentation or `cli`.**
-4. **Only `cli` imports `web`; only `web` imports `web/views`; only `cmd/assessgap` imports `cli`.** `fixture` and `golden` are imported only by tests; `e2e` holds only tests.
+4. **Only `cli` imports `web`; only `web` imports `web/views`; only `cmd/assessgap` imports `cli`.** `mail` imports only the leaves (`bor`, `format`, `signup`); `web` and `cli` use it. `fixture` and `golden` are imported only by tests; `e2e` holds only tests.
 5. **`tools/*` may import only `comps`, `ingest` and `store`.**
 
 `cmd/assessgap/imports_test.go` enforces these as an allow-list per package, so a new import edge or a new package fails `go test` until the list (and this page) says so.
@@ -104,7 +105,11 @@ Counts are source files you edit, not counting generated files (`*_templ.go`, `a
 6. `web/views/types.go`, `web/report.go` (`homeRow`), `web/views/report.templ`: the web grid.
 7. Rebuild the fixture from a full database (`tools/fixture`) and update the goldens, explaining each change.
 
-**Township-open emails:** signups are in `app.db` (`store/open.go` for the schema, `web/server.go` `handleNotify` for the insert). A sender needs `bor.StatusOf` for the window, a new `cli` subcommand run by a timer, unsubscribe and confirm routes in `web`, and send state in the schema. Put the signup reads and writes in their own package before a second user appears. The township name→slug helpers are in `web/township.go`.
+**Another email** (say "the Assessor has opened your township", once the Assessor's stage is in `internal/bor` or its own package), about 4 files:
+1. `mail/message.go`: a template and a `Render…` function; its golden in `mail/message_test.go`.
+2. `signup/send.go`: a kind constant. `ClaimNotice` already claims one email per signup, kind and window; the window id for an Assessor stage could be `"<year>-assessor-<township>"`.
+3. `mail/job.go`: in `notices`, when it is due (from the stage's dates, never guessed) and `message` to render it.
+4. The site copy that promises it (`NotifyFormFor` in `web/views/pages.templ`) and Privacy. Each email kind added is one more a signup gets per window, so the "at most two" line changes with it.
 
 **A nightly refresh:** the steps exist (`db sync`, `db validate`, `db finalize`, `ops/refresh.sh`, `ops/deploy/sync-data.sh`). What's missing is a scheduler entry and the hand-off from refresh to sync. The served-table list lives only in `sync-data.sh`.
 

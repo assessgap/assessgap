@@ -17,9 +17,7 @@ import (
 )
 
 // townshipSlug is a township's URL path segment: "Lake View" → "lake-view".
-func townshipSlug(name string) string {
-	return strings.ReplaceAll(strings.ToLower(name), " ", "-")
-}
+func townshipSlug(name string) string { return bor.Slug(name) }
 
 func townshipPath(name string) string { return "/townships/" + townshipSlug(name) }
 
