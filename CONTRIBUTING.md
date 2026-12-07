@@ -10,6 +10,8 @@ Thanks for helping. A few ground rules keep this useful and safe for homeowners:
 
 Bigger changes: open an issue first so we can agree on the approach.
 
+**License of contributions.** By opening a pull request, you agree that your contribution is licensed under the project's license, the [AGPL-3.0](LICENSE). There's no separate agreement to sign.
+
 ## The flow
 
 1. **Branch** from `main`.
