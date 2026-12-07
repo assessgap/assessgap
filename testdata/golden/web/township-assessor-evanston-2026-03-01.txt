@@ -1,0 +1,14 @@
+# Township page data (web.townshipView, web.townshipIndex) on a fixed date
+# Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
+AsOf = "December 6, 2026"
+DaysLeft = ""
+LastFile = "June 4, 2026"
+Next = "2028"
+NextDerived = true
+NextPosted = false
+Open = "April 22, 2026"
+Reassessed = "2022 and 2025"
+ReassessmentYear = false
+State = "upcoming"
+Triad = "the north suburbs"
+Year = "2026"

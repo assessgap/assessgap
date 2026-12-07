@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/assessgap/assessgap/internal/assessor"
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
@@ -13,7 +14,7 @@ import (
 // indexedPaths are the pages listed in the sitemap. Report pages (/check/{pin})
 // stay out: there are over a million, generated on demand, and near-identical.
 var indexedPaths = func() []string {
-	ps := []string{"/", "/how-it-works", "/methodology", "/about", "/terms", "/privacy", "/townships"}
+	ps := []string{"/", "/how-it-works", "/methodology", "/about", "/terms", "/privacy", "/townships", "/deadlines"}
 	for _, t := range bor.Townships {
 		ps = append(ps, townshipPath(t))
 	}
@@ -53,6 +54,17 @@ func (s *Server) handleRobots(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "User-agent: *\nDisallow: /search\nDisallow: /notify\n\nSitemap: %s/sitemap.xml\n", origin(r))
 }
 
+// datedPage reports whether page p shows the filing calendars (/deadlines
+// and the township and neighborhood pages), so its sitemap entry gets their
+// check date as lastmod.
+func datedPage(p string) bool {
+	return p == "/deadlines" || p == "/townships" || strings.HasPrefix(p, "/townships/")
+}
+
+// scheduleLastmod is the latest day the Assessor's or the Board's dates were
+// checked: when those pages last changed for a reason a search engine cares about.
+func scheduleLastmod() string { return max(assessor.ScheduleAsOf, bor.ScheduleAsOf) }
+
 func (s *Server) handleSitemap(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
 	o := origin(r)
@@ -60,6 +72,10 @@ func (s *Server) handleSitemap(w http.ResponseWriter, r *http.Request) {
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
 	b.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` + "\n")
 	for _, p := range append(slices.Clone(indexedPaths), s.nbhdPaths()...) {
+		if datedPage(p) {
+			fmt.Fprintf(&b, "  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n", o, p, scheduleLastmod())
+			continue
+		}
 		fmt.Fprintf(&b, "  <url><loc>%s%s</loc></url>\n", o, p)
 	}
 	b.WriteString("</urlset>\n")

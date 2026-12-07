@@ -39,6 +39,7 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 | | `internal/packet` | The evidence report PDF: one file per page (`summary.go`, `grid.go`, `steps.go`), the homeowner's answers as added sentences (`owner.go`), with its own minimal PDF writer (`pdf.go`) |
 | Engine and facts | `internal/comps` | The comparison: types (`types.go`), loading (`load.go`), selection (`select.go`), statistics and reasons (`analyze.go`), wording of differences (`describe.go`), scope (`scope.go`) |
 | | `internal/bor` | Board of Review calendar and filing facts, township names, Chicago time |
+| | `internal/assessor` | Assessor appeal windows and reassessment triads (sources in `docs/assessor-filing-facts.md`) |
 | | `internal/search` | PIN parsing, address lookup |
 | | `internal/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
 | Data | `internal/socrata` | Socrata API client |
@@ -55,12 +56,12 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 ```
 cmd/assessgap ─► cli ─► web ─► web/views
                   │      └───► packet ─┐
-                  │                    ├─► comps, bor, search, format   (leaves)
+                  │                    ├─► comps, bor, assessor, search, format   (leaves)
                   ├─► live ─► ingest ─► store ─► socrata        (leaf)
                   └─► refresh ─► ingest
 ```
 
-1. **Leaves import nothing from this module:** `comps`, `bor`, `search`, `format`, `socrata`, `signup`. The one exception is `search`, which uses `format` for `FormatPIN`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
+1. **Leaves import nothing from this module:** `comps`, `bor`, `assessor`, `search`, `format`, `socrata`, `signup`. The one exception is `search`, which uses `format` for `FormatPIN`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
 2. **Presentation (`web`, `web/views`, `packet`) never imports the data side** (`store`, `ingest`, `refresh`, `live`, `socrata`). It reads a `comps.Report`, or the served tables through the `*sql.DB` it's given.
 3. **The data side never imports presentation or `cli`.**
 4. **Only `cli` imports `web`; only `web` imports `web/views`; only `cmd/assessgap` imports `cli`.** `fixture` and `golden` are imported only by tests; `e2e` holds only tests.
@@ -82,6 +83,7 @@ cmd/assessgap ─► cli ─► web ─► web/views
 | What the Assessor has on file: the rows, their peers, the checks against peers and their thresholds | `comps/onfile.go` (`onFile`, `peerFlags`); backtest in `tools/tune/onfile.go` |
 | The published routes to correct a record, with their check date | `bor/correct.go` (`CorrectionRoutes`; sources in `docs/bor-filing-facts.md` §9) |
 | Filing windows, deadlines, portal URLs | `bor/bor.go` (one hand-edited session a year). `bor.StatusOf` decides the state and `State.Slug()` names it. Each surface words it: `web/window.go`, `cli/format.go` (`windowText`), `packet/steps.go` (`windowStep`) |
+| Assessor appeal windows, triads and reassessment years | `assessor/assessor.go` (edit `Windows` when the Assessor's calendar changes). `assessor.StatusOf` decides the state |
 | The Certificate of Error window (tax years covered for missed exemptions) and its source | `comps/exempt.go` (`CertificateOfError`, one edit a year), with `Engine.Exemptions`. The report gets it for every PIN, supported or not |
 | Datasets, columns kept, year floors | `ingest/ingest.go`; PTAXSIM's in `ingest/ptaxsim.go` |
 | Typed schema | `ingest/build.sql` |

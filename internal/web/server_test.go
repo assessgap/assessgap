@@ -32,6 +32,7 @@ func newSite(t *testing.T, dev bool) (*Server, *httptest.Server) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	<-site.Ready()
 	ts := httptest.NewServer(site.Handler())
 	t.Cleanup(ts.Close)
 	return site, ts

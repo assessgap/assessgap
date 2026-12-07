@@ -2,6 +2,7 @@ package views
 
 import (
 	"fmt"
+	"github.com/assessgap/assessgap/internal/assessor"
 	"strings"
 )
 
@@ -238,6 +239,9 @@ templ PacketPage(s Site, v Packet) {
 						if v.Window != "" {
 							<p class="mt-1 text-slate-800">{ v.Window }</p>
 						}
+						if v.Assessor != "" {
+							<p class="mt-1 text-slate-800">{ v.Assessor }</p>
+						}
 						<p class="mt-1 text-sm text-slate-700">{ v.FileText }</p>
 						@ActionLink(v.FileURL, "→", "", nil) {
 							How to file
@@ -340,6 +344,17 @@ templ FilePage(s Site, v File) {
 					<p class="mt-3">
 						@ActionLink(v.PortalURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 							{ v.PortalText }
+						}
+					</p>
+				}
+				if v.Assessor != "" {
+					// The Assessor stage, stated beside the Board's (docs/assessor-filing-facts.md §5).
+					@Measure("p", "mt-4 text-slate-700") {
+						{ v.Assessor } It takes appeals on its own site. The steps here are the Board's.
+					}
+					<p class="mt-1">
+						@ActionLink(assessor.FileURL, "↗", "text-sm", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+							The Assessor's online appeals
 						}
 					</p>
 				}
