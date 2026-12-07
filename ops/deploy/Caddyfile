@@ -5,6 +5,12 @@ assessgap.com {
 	# network can't strip TLS from the address someone types. No includeSubDomains.
 	header Strict-Transport-Security "max-age=31536000"
 	reverse_proxy 127.0.0.1:8080
+	# The email routes aren't logged: their links carry tokens, and a
+	# signup's time next to the page views from the same address could tie
+	# an email to a PIN. (log_skip is Caddy 2.8+; earlier versions call it
+	# skip_log. deploy.sh validates this file before anything restarts.)
+	@email path /notify /confirm /unsubscribe
+	log_skip @email
 	log {
 		output file /var/log/caddy/access.log {
 			roll_size 20MiB

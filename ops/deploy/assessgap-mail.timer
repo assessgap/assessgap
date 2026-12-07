@@ -1,0 +1,12 @@
+[Unit]
+Description=Send AssessGap's due emails every hour
+
+[Timer]
+# Hourly, a few minutes past. systemd never starts a second run while one is
+# still going, and the outbox makes a repeat run send nothing twice.
+OnCalendar=*-*-* *:05:00
+RandomizedDelaySec=3min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -78,10 +78,8 @@ for line in lines():
         c["reports viewed"] += 1
     if method == "GET" and status == 200 and PDF.match(path):
         c["PDFs downloaded"] += 1
-    if method == "POST" and path == "/notify" and status < 400:
-        c["email signups"] += 1
 
-cols = ["visitors", "page views", "searchers", "reports viewed", "PDFs downloaded", "email signups", "5xx", "busy (503)", "bot hits"]
+cols = ["visitors", "page views", "searchers", "reports viewed", "PDFs downloaded", "5xx", "busy (503)", "bot hits"]
 print(f"{'day':<11}" + "".join(f"{k:>16}" for k in cols))
 tot = collections.Counter()
 for i in range(days):
