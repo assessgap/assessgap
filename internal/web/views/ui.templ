@@ -417,7 +417,7 @@ templ StepNav(h FlowHead) {
 		<div class="flex items-center justify-between gap-4 text-sm">
 			if h.Back != "" {
 				@BackLink(h.Back, "shrink-0", nil) {
-					Back
+					{ backLabel(h.BackText) }
 				}
 			}
 			<span class="min-w-0 truncate text-slate-600">{ h.Name }</span>
@@ -489,12 +489,12 @@ templ StepBody() {
 // under the content, full width, with Back at the left (desktop only; a phone
 // has Back at the top) and the main action (children, a StepMain) at the
 // right.
-templ StepActions(back string) {
+templ StepActions(back, backText string) {
 	<div class="mt-8 flex items-center gap-3 lg:mt-10 lg:border-t lg:border-stone-200 lg:pt-8">
 		if back != "" {
 			<div class="hidden lg:block">
 				@LinkButton(back, Secondary, Large, "", nil) {
-					<span aria-hidden="true">‹</span>{ " " }Back
+					<span aria-hidden="true">‹</span>{ " " }{ backLabel(backText) }
 				}
 			</div>
 		}

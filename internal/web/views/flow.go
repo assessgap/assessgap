@@ -12,17 +12,28 @@ import (
 
 // FlowHead is what every screen of the guided check shares.
 type FlowHead struct {
-	PIN     string
-	Name    string // the address, or "PIN 13-…" when there's none
-	Step    int    // this screen's number; 0 for a screen off the numbered path
-	Total   int
-	Label   string   // this screen's name, for the progress line
-	Back    string   // the previous screen, with the answers
-	Details string   // the full report
-	Steps   []string // every numbered screen's name, in order, for the desktop step bar
+	PIN   string
+	Name  string // the address, or "PIN 13-…" when there's none
+	Step  int    // this screen's number; 0 for a screen off the numbered path
+	Total int
+	Label string // this screen's name, for the progress line
+	Back  string // the previous screen, with the answers
+	// BackText names Back when it doesn't go to the previous step ("Check
+	// another home" on step 1); "" is "Back".
+	BackText string
+	Details  string   // the full report
+	Steps    []string // every numbered screen's name, in order, for the desktop step bar
 	// Optional replaces the step count on a screen off the numbered path
 	// that the homeowner chose to open ("If you decide to appeal").
 	Optional string
+}
+
+// backLabel is a Back link's words: text, or "Back".
+func backLabel(text string) string {
+	if text == "" {
+		return "Back"
+	}
+	return text
 }
 
 // Progress is "Step 2 of 5", the Optional line off the numbered path, or "".
@@ -142,6 +153,9 @@ type FileStep struct {
 	// LinkText and LinkURL, when set, are a page on this site that helps with
 	// the step (the written-statement guide for the upload).
 	LinkText, LinkURL string
+	// DatesText and DatesURL, when set, are the Board's dates page, where an
+	// evidence deadline not yet posted will be.
+	DatesText, DatesURL string
 }
 
 // After is what happens once the appeal is filed.

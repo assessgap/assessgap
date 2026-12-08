@@ -34,11 +34,7 @@ templ detailsPanel(h FlowHead) {
 	@Sheet("details-panel", "details-panel-h") {
 		<div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-stone-200 bg-white/95 px-5 py-1 backdrop-blur">
 			@BackButton(templ.Attributes{"data-panel-close": true}) {
-				if h.Step > 0 {
-					Back to step { fmt.Sprint(h.Step) }
-				} else {
-					Back
-				}
+				Back to your steps
 			}
 			<h2 id="details-panel-h" class="text-sm font-semibold text-slate-600">All the details</h2>
 		</div>
@@ -48,8 +44,8 @@ templ detailsPanel(h FlowHead) {
 
 // flowNext is the screen's main action: one big button, with Back beside it
 // on a desktop (on a phone Back is at the top).
-templ flowNext(back, href, text string) {
-	@StepActions(back) {
+templ flowNext(h FlowHead, href, text string) {
+	@StepActions(h.Back, h.BackText) {
 		@StepMain(href, Primary) {
 			{ text } <span aria-hidden="true">→</span>
 		}
@@ -106,7 +102,7 @@ templ StandPage(s Site, v Stand) {
 				@flowStatus(v.Status, v.Assessor)
 			</div>
 		</div>
-		@flowNext(v.Back, v.Next, v.NextText)
+		@flowNext(v.FlowHead, v.Next, v.NextText)
 		@detailsLink(v.Details)
 	}
 }
@@ -209,7 +205,7 @@ templ ChecksPage(s Site, v Checks) {
 					}
 				</div>
 			}
-			@StepActions(v.Back) {
+			@StepActions(v.Back, v.BackText) {
 				@StepSubmit() {
 					Continue <span aria-hidden="true">→</span>
 				}
@@ -281,9 +277,9 @@ templ PacketPage(s Site, v Packet) {
 		}
 		// The last screen of a short path still gets Back and a way out.
 		if v.Next != "" {
-			@flowNext(v.Back, v.Next, v.NextText)
+			@flowNext(v.FlowHead, v.Next, v.NextText)
 		} else {
-			@flowNext(v.Back, "/", "Check another home")
+			@flowNext(v.FlowHead, "/", "Check another home")
 		}
 		@detailsLink(v.Details)
 	}
@@ -409,6 +405,11 @@ templ FilePage(s Site, v File) {
 								if st.After != "" {
 									<p class="text-sm text-slate-600">{ st.After }</p>
 								}
+								if st.DatesURL != "" {
+									@ActionLink(st.DatesURL, "↗", "text-sm", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+										{ st.DatesText }
+									}
+								}
 								if st.LinkURL != "" {
 									@ActionLink(st.LinkURL, "→", "text-sm", nil) {
 										{ st.LinkText }
@@ -435,36 +436,26 @@ templ FilePage(s Site, v File) {
 			</div>
 		}
 		if v.Open {
-			@StepActions(v.Back) {
+			@StepActions(v.Back, v.BackText) {
 				@StepMain(v.Next, Secondary) {
 					{ v.NextText } <span aria-hidden="true">→</span>
 				}
 			}
 		} else {
-			@flowNext(v.Back, v.Next, v.NextText)
+			@flowNext(v.FlowHead, v.Next, v.NextText)
 		}
 		@detailsLink(v.Details)
 	}
 }
 
-// AfterPage is what happens once the appeal is in, in three lines.
+// AfterPage is what happens once the appeal is in, in step 3's cards (#110).
 templ AfterPage(s Site, v After) {
 	@flowPage(s, v.FlowHead, "After you file") {
 		@Heading(1, Title, "", "") {
 			After you file
 		}
-		<ul class={ "mt-4 space-y-3 lg:mt-8 lg:grid lg:gap-4 lg:space-y-0", todoCols(len(v.Lines)) }>
-			for _, l := range v.Lines {
-				@Card("li", Plain, "text-slate-800", nil) {
-					{ l.Text }
-					if l.LinkText != "" {
-						<br/>
-						@todoLink(l)
-					}
-				}
-			}
-		</ul>
-		@flowNext(v.Back, "/", "Check another home")
+		@todoList(v.Lines, false)
+		@flowNext(v.FlowHead, "/", "Check another home")
 		@detailsLink(v.Details)
 	}
 }

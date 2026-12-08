@@ -119,6 +119,10 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\b(attorneys?|lawyers?|owners?|homeowners?|self-filers?) (do|does|did|get|gets|got|win|wins|won|fare|fares|fared) (better|worse|more|less)\b`),
 	regexp.MustCompile(`(?i)\b(better|worse) off (with|without) an? (attorney|lawyer)\b`),
 	regexp.MustCompile(`(?i)\b(your|this) home['’]s (reduction )?rate\b`),
+	// After you file (2026-12-08, #141): "A change shows up on the following
+	// year's tax bill" read as a change that is coming. Only "if the Board
+	// lowers it" may lead to a change.
+	regexp.MustCompile(`(?i)(^|[.!?]\s+)(a|the|your) (change|reduction|lower assessment) (shows|will show|appears|will appear) (up )?on\b`),
 	// Lowercase "worth" (the capitalized Worth Township and city are fine).
 	regexp.MustCompile(`\bworth\b`),
 }
@@ -256,6 +260,8 @@ func TestViolations(t *testing.T) {
 		{"Not sure? Results guaranteed.", true},
 		{"You're owed $703.90 for 2022.", true},
 		{"File at the Assessor first, then the Board.", true},
+		{"The Board decides in 8–16 weeks. A change shows up on the following year's tax bill.", true},
+		{"If the Board lowers your assessment, the change shows up on the following year's tax bill.", false},
 		{"You should appeal to the Assessor before December 17.", true},
 		{"Start with the Assessor.", true},
 		{"Each year the Assessor's window comes first, then the Board of Review's.", false},

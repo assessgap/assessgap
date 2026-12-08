@@ -290,7 +290,7 @@ func guideOnYourOwnBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</span>. A change shows on the following year's tax bill. More in <a href=\"/guides/after-you-file\">after you file</a>.</p>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</span>. If the Board lowers your assessment, the change shows on the following year's tax bill. More in <a href=\"/guides/after-you-file\">after you file</a>.</p>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

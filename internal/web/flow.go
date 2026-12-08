@@ -227,6 +227,7 @@ func (f flow) back(screen string) string {
 func (f flow) stand() views.Stand {
 	r := f.r
 	v := views.Stand{FlowHead: f.head(screenStand, "/"), Status: f.status(), Assessor: f.assessor}
+	v.BackText = "Check another home" // its Back leaves the check (#63)
 	v.Next = f.next(screenStand)
 	v.NextText = "Next: a few quick checks"
 	switch f.path {
@@ -582,18 +583,23 @@ func (f flow) file() views.File {
 		v.Window = "Check your township's dates on the Board of Review's website."
 	}
 	evidence := "by your township's evidence deadline"
+	// Until the Board posts the township's dates there is no deadline to
+	// state, so the upload step says where it will be posted (#141).
+	posted := false
 	dates := false // the township's dates by email
 	switch st.State {
 	case bor.Open:
 		v.StepsLead = "On the Board's portal"
 		v.PortalText = "Open the Board's portal"
 		evidence = "by " + format.LongDate(st.Group.EvidenceDue)
+		posted = true
 		v.Due = "Evidence is due " + evidence + ". You can file now and upload the statement and photo later."
 		dates = true // its dates by email, and a reminder before it closes
 	case bor.Upcoming:
 		v.StepsLead = "When it opens, on the Board's portal"
 		dates = true
 		evidence = "by " + format.LongDate(st.Group.EvidenceDue)
+		posted = true
 		v.Due = "Evidence is due " + evidence + "."
 	case bor.Closed:
 		v.StepsLead = "When it opens again, on the Board's portal"
@@ -645,6 +651,12 @@ func (f flow) file() views.File {
 		{Text: "Review it, add your initials, tick the confirmation box and submit.", After: "Write down your complaint number."},
 		{Text: upload, After: condoPhoto(f.r.Class), LinkText: "What goes in the statement, with a template", LinkURL: "/guides/written-statement"},
 	}
+	if !posted {
+		// bor-filing-facts §5: each group's deadline is in the Board's dates.
+		up := &v.Steps[len(v.Steps)-1]
+		up.After = strings.TrimSpace(up.After + " The Board posts each township's evidence deadline with its filing dates.")
+		up.DatesText, up.DatesURL = "The Board's dates by township", bor.DatesURL
+	}
 	return v
 }
 
@@ -669,11 +681,11 @@ func (f flow) after() views.After {
 	v := views.After{FlowHead: f.head(screenAfter, f.back(screenAfter))}
 	var remind []views.Todo
 	if (f.st.State == bor.Open || f.st.State == bor.Upcoming) && f.st.Group != nil {
-		remind = append(remind, views.Todo{Text: "Upload your statement and photo by " +
+		remind = append(remind, views.Todo{Title: "Upload your evidence", Text: "Upload your statement and photo by " +
 			format.LongDate(f.st.Group.EvidenceDue) + " if you haven't yet. The Board doesn't accept late evidence."})
 	}
 	if f.a.home == "yes" && len(f.missing) > 0 {
-		remind = append(remind, views.Todo{Text: "Separately from the appeal, the missing homeowner exemption is a " +
+		remind = append(remind, views.Todo{Title: "The missing exemption", Text: "Separately from the appeal, the missing homeowner exemption is a " +
 			"Certificate of Error with the Assessor.", LinkText: "The Assessor's Certificate of Error page",
 			LinkURL: f.r.Exemptions.URL, External: true})
 	}
@@ -686,10 +698,13 @@ func (f flow) after() views.After {
 		decides = s
 	}
 	v.Lines = []views.Todo{
-		{Text: decides + " It mails the decision, and emails it too if you filed with an account.",
+		{Title: "The decision", Text: decides + " It mails the decision, and emails it too if you filed with an account.",
 			LinkText: "Check the status", LinkURL: bor.DecisionsURL, External: true},
-		{Text: "A change shows up on the following year's tax bill."},
-		{Text: bor.ReReview + fmt.Sprintf(" Or you can appeal to the state Property Tax Appeal "+
+		// The Board's how-to: "Decisions will be reflected in the following
+		// year's tax bill" (bor-filing-facts §7). Worded as a condition, so it
+		// doesn't read as a change that is coming (#141).
+		{Title: "Your tax bill", Text: "If the Board lowers your assessment, the change shows up on the following year's tax bill."},
+		{Title: "If you disagree", Text: bor.ReReview + fmt.Sprintf(" Or you can appeal to the state Property Tax Appeal "+
 			"Board within %d days of the Board's written decision.", bor.PTABDays),
 			LinkText: "The Board's posted re-review dates by township (PDF)", LinkURL: bor.ReReviewDatesURL, External: true},
 	}
