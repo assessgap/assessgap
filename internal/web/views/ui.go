@@ -1,7 +1,5 @@
 package views
 
-import "github.com/a-h/templ"
-
 // The site's shared look. Every width, corner, shadow, focus ring, link and
 // button style lives here and in ui.templ; pages compose the components and
 // add only spacing and text color. TestNoRawStyles (ui_test.go) fails when a
@@ -235,14 +233,6 @@ const (
 	menuSummaryClass = "flex h-11 cursor-pointer list-none items-center gap-2 rounded-control px-3 text-sm font-medium text-slate-800 ring-1 ring-stone-300 [&::-webkit-details-marker]:hidden"
 	menuPanelClass   = "absolute inset-x-0 top-full border-b border-stone-200 bg-white shadow-popover"
 )
-
-// ariaCurrent is aria-current="cur", or nothing for "".
-func ariaCurrent(cur string) templ.Attributes {
-	if cur == "" {
-		return nil
-	}
-	return templ.Attributes{"aria-current": cur}
-}
 
 // footerLinkClass is a link in the footer, on ink.
 const footerLinkClass = "inline-flex min-h-11 items-center [overflow-wrap:anywhere] hover:text-white hover:underline sm:min-h-8"

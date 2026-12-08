@@ -13,7 +13,7 @@ templ siteHeader(path string) {
 				for _, l := range navLinks {
 					{{ cur := navCurrent(l.Section, path) }}
 					if l.Section == "check" {
-						@LinkButton(l.Href, Primary, Regular, "order-last ml-2", ariaCurrent(cur)) {
+						@LinkButton(l.Href, Primary, Regular, "order-last ml-2", nil) {
 							{ l.Label }
 						}
 					} else {
@@ -72,7 +72,7 @@ templ siteFooter() {
 						@footerLink("/deadlines", "All appeal deadlines")
 						@footerLink("/how-it-works", "How it works")
 						@footerLink("/guides", "Guides to appealing")
-						@footerLink("/methodology", "Methodology and accuracy")
+						@footerLink("/methodology", "Methodology")
 						@footerLink("/data", "Appeal results data")
 					</ul>
 				</nav>

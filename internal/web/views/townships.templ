@@ -110,8 +110,9 @@ templ Township(s Site, t TownshipData) {
 					}
 					<p class="mt-3 text-slate-600">
 						Assessor and Board of Review dates for { t.Name } Township, recent appeal outcomes, and how to file at the Board on your own.{ " " }
+						Not { t.Name }?{ " " }
 						@TextLink("/townships", "whitespace-nowrap", nil) {
-							Not { t.Name }? All townships →
+							Appeal dates by township →
 						}
 					</p>
 				}
@@ -134,7 +135,7 @@ templ Township(s Site, t TownshipData) {
 						{ t.Prev.Name }
 					}
 					@ActionLink("/townships", "", "justify-self-center text-center", nil) {
-						All townships
+						Appeal dates by township
 					}
 					@ActionLink("/townships/"+t.Next.Slug, "→", "justify-self-end text-right", templ.Attributes{"rel": "next"}) {
 						{ t.Next.Name }
@@ -500,7 +501,7 @@ templ fileSteps(t TownshipData) {
 						The brief, with a template
 					}
 					@ActionLink("/how-it-works", "", "", nil) {
-						How our comparison works
+						How it works
 					}
 					@ActionLink("https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md", "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 						Our filing notes, with sources

@@ -178,13 +178,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /deadlines", s.handleDeadlines)
 	mux.HandleFunc("GET /townships/{slug}", s.handleTownship)
 	mux.HandleFunc("GET /townships/{slug}/{nbhd}", s.handleNbhd)
-	mux.Handle("GET /townships/{$}", http.RedirectHandler("/townships", http.StatusMovedPermanently))
 	mux.HandleFunc("GET /data", s.handleData)
 	mux.HandleFunc("GET /data/{file}", s.handleDataCSV)
-	mux.Handle("GET /data/{$}", http.RedirectHandler("/data", http.StatusMovedPermanently))
 	mux.HandleFunc("GET /guides", s.handleGuides)
 	mux.HandleFunc("GET /guides/{slug}", s.handleGuide)
-	mux.Handle("GET /guides/{$}", http.RedirectHandler("/guides", http.StatusMovedPermanently))
 
 	mux.HandleFunc("GET /{$}", s.page(func(r *http.Request) templ.Component { return views.Home(s.site) }))
 	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.method) }))
@@ -216,6 +213,7 @@ func (s *Server) Handler() http.Handler {
 	// to repeat.
 	cop.AddInsecureBypassPattern("POST /unsubscribe")
 	h := cop.Handler(mux)
+	h = canonical(h) // trailing slashes and dashed PINs, as every /x/ was (#73)
 	h = s.headers(h)
 	h = s.logRequests(h)
 	return h
@@ -263,8 +261,18 @@ func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) *comps.Repor
 }
 
 func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
+	s.renderNotFound(w, r, views.NotFound(s.site))
+}
+
+// renderNotFound writes a 404 page, whose header marks no page current (#69).
+func (s *Server) renderNotFound(w http.ResponseWriter, r *http.Request, c templ.Component) {
+	sh := s.share(r)
+	sh.NotFound = true
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusNotFound)
-	s.render(w, r, views.NotFound(s.site))
+	if err := c.Render(views.WithShare(r.Context(), sh), w); err != nil {
+		s.Log.Error("render", "path", maskPIN(r.URL.Path), "err", err)
+	}
 }
 
 // handleDetails is the full report: every figure, the chart, the record, the

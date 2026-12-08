@@ -236,7 +236,7 @@ func guideExemptionBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " .</p><p>For how the two offices split the work, see <a href=\"/guides/board-of-review-vs-assessor\">the Board of Review and the Assessor</a>. For this year's appeal dates, see <a href=\"/townships\">dates by township</a>.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " .</p><p>For how the two offices split the work, see <a href=\"/guides/board-of-review-vs-assessor\">the Board of Review and the Assessor</a>. For this year's appeal dates, see <a href=\"/townships\">appeal dates by township</a>.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

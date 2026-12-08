@@ -1900,7 +1900,7 @@ func MethodologyPage(s Site, m Methodology) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 150, "Check your home")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 150, "Check my home")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

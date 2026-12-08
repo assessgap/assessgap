@@ -11,21 +11,18 @@ type navLink struct{ Href, Label, Section string }
 
 var navLinks = []navLink{
 	{"/#check", "Check my home", "check"},
+	// The one label kept short: "Appeal dates by township", the label
+	// everywhere else, wraps onto two lines in the header at 640 px (#76).
 	{"/townships", "Townships", "townships"},
 	{"/how-it-works", "How it works", "how"},
 }
 
 // navCurrent is the header link's aria-current on path: "page" on the page
-// itself, "true" elsewhere in its section (a report, a township), else "".
+// itself, "true" elsewhere in its section (a township), else "". "Check my
+// home" is the site's main action, not a section, so it is never current:
+// it had aria-current with no visible state (#69). A 404 passes path "".
 func navCurrent(section, path string) string {
 	switch section {
-	case "check":
-		if path == "/" {
-			return "page"
-		}
-		if strings.HasPrefix(path, "/check/") || path == "/search" {
-			return "true"
-		}
 	case "townships":
 		if path == "/townships" {
 			return "page"

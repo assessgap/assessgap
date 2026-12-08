@@ -19,12 +19,14 @@ func TestHeaderNav(t *testing.T) {
 		status  int
 		current map[string]string // header link → aria-current; others have none
 	}{
-		{"/", 200, map[string]string{"/#check": "page"}},
+		{"/", 200, nil}, // Check my home is an action, never current (#69)
 		{"/townships", 200, map[string]string{"/townships": "page"}},
 		{"/townships/jefferson", 200, map[string]string{"/townships": "true"}},
 		{"/how-it-works", 200, map[string]string{"/how-it-works": "page"}},
 		{"/methodology", 200, map[string]string{"/how-it-works": "true"}},
-		{"/check/13331030130000", 200, map[string]string{"/#check": "true"}},
+		{"/check/13331030130000", 200, nil},
+		{"/check/99999999999999", 404, nil},
+		{"/townships/springfield", 404, nil},
 		{"/terms", 200, nil},
 		{"/no-such-page", 404, nil},
 	}

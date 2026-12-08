@@ -279,7 +279,7 @@ func guideStatementBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "”. Your complaint number is proof you filed. Dates by township are on <a href=\"/townships\">our township pages</a>.</p>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "”. Your complaint number is proof you filed. Your township's dates are on our <a href=\"/townships\">appeal dates by township</a> page.</p>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

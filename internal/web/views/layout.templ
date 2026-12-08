@@ -25,7 +25,7 @@ templ Layout(s Site, title, desc string) {
 		</head>
 		<body class="min-h-full flex flex-col bg-stone-50 text-slate-800 antialiased has-[dialog[open]]:overflow-hidden">
 			@SkipLink()
-			@siteHeader(shareFrom(ctx).Path)
+			@siteHeader(headerPath(ctx))
 			<main id="main" tabindex="-1" class="flex-1">
 				{ children... }
 			</main>
@@ -231,7 +231,7 @@ templ NotFoundTownship(s Site, all []TownshipLink) {
 				<p class="mt-3 text-slate-600">
 					Cook County has 38 townships. Pick yours below, or see{ " " }
 					@TextLink("/townships", "", nil) {
-						all townships and their appeal dates
+						appeal dates by township
 					}.
 				</p>
 			}

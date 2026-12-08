@@ -18,6 +18,9 @@ type Share struct {
 	// third parties, so a shared report link must never carry an address or PIN.
 	Private bool
 	Path    string // the request path, for marking the current page in the header
+	// NotFound marks a 404, whose header marks no page current: the path
+	// names a page that isn't there (#69).
+	NotFound bool
 }
 
 type shareKey struct{}
@@ -30,6 +33,14 @@ func WithShare(ctx context.Context, sh Share) context.Context {
 func shareFrom(ctx context.Context) Share {
 	sh, _ := ctx.Value(shareKey{}).(Share)
 	return sh
+}
+
+// headerPath is the path the header marks its current item by: none on a 404.
+func headerPath(ctx context.Context) string {
+	if sh := shareFrom(ctx); !sh.NotFound {
+		return sh.Path
+	}
+	return ""
 }
 
 // usesHTMX reports whether a page loads htmx. The guided check's pages don't:

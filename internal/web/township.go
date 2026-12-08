@@ -224,8 +224,7 @@ func (s *Server) handleTownship(w http.ResponseWriter, r *http.Request) {
 	}
 	name, canonical, ok := resolveTownship(r.PathValue("slug"))
 	if !ok {
-		w.WriteHeader(http.StatusNotFound)
-		s.render(w, r, views.NotFoundTownship(s.site, townshipLinks()))
+		s.renderNotFound(w, r, views.NotFoundTownship(s.site, townshipLinks()))
 		return
 	}
 	if !canonical {
