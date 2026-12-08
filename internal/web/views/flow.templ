@@ -243,7 +243,7 @@ templ PacketPage(s Site, v Packet) {
 					}
 					<p class="mt-1 text-sm text-slate-700">{ v.FileText }</p>
 					@ActionLink(v.FileURL, "→", "", nil) {
-						How to file
+						{ v.FileLink }
 					}
 				}
 				if v.Report.LinkURL != "" {

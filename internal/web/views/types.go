@@ -57,8 +57,10 @@ func notifySends(reasons []string) string {
 			s += " Appeal dates: at most two emails each time your township is open for appeals, one with its dates and one 7 days before it closes."
 		case len(reasons) == 1:
 			s += " There's no date for this, and nothing is sent automatically. If we add it, we'll write once."
+		case r == reasonCondo:
+			s += " Condos: there's no date for this, and nothing is sent automatically. If we add it, we'll write once."
 		default:
-			s += " Property type: there's no date for this, and nothing is sent automatically. If we add it, we'll write once."
+			s += " This property type: there's no date for this, and nothing is sent automatically. If we add it, we'll write once."
 		}
 	}
 	return s + " Every email has a link to unsubscribe."

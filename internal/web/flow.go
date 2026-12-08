@@ -481,12 +481,14 @@ func (f flow) packet() views.Packet {
 	}
 	v.Window = windowSentence(f.st)
 	v.Assessor = f.assessor
-	v.FileURL = f.url(screenFile)
+	v.FileURL, v.FileLink = f.url(screenFile), "How to file"
 	if f.path == pathUnsupported {
 		// Rule 1 (bor-filing-facts §3); comparables optional (§5). The email
 		// signup is on How to file, one form for both lists (#88).
 		v.FileText = "You can appeal to the Board of Review for a home in your own name. You don't need a list of " +
 			"other homes: the Board's analysts pull their own for every appeal."
+		// The one email form is there now, so the link says so (persona read).
+		v.FileLink = "How to file, and email updates"
 		return v
 	}
 	v.FileText = "You don't need a list of other homes to appeal. The Board's analysts pull their own for every appeal."
@@ -502,8 +504,8 @@ func (f flow) packet() views.Packet {
 // (packet.Available).
 func (f flow) reportTodo() views.Todo {
 	t := views.Todo{Title: "Your evidence report",
-		Text: fmt.Sprintf("A PDF setting your home beside its %s, whether assessed lower or higher, with the Board's filing steps.",
-			closest(len(packet.Closest(f.r)))),
+		Text: fmt.Sprintf("A PDF setting your home beside its %s (%s), with the Board's filing steps.",
+			closest(len(packet.Closest(f.r))), f.closestLower()),
 		LinkText: "Download the PDF", LinkURL: "/check/" + f.r.PIN + "/report.pdf" + f.a.query(), Download: true}
 	if f.a.rec == "no" || (f.a.home == "yes" && len(f.missing) > 0) {
 		t.Text += " It includes what you told us."
@@ -531,6 +533,20 @@ func (f flow) whenToUpload() string {
 func (f flow) recap() string {
 	s := f.stand()
 	return strings.TrimSpace(s.Pre + s.Gap + s.Post)
+}
+
+// closestLower says how many of the evidence report's homes are assessed
+// lower per sq ft, so a home below its neighbors isn't left to guess that its
+// report's homes are assessed higher (2026-12-07 persona read, #57).
+func (f flow) closestLower() string {
+	cs := packet.Closest(f.r)
+	n := 0
+	for _, c := range cs {
+		if c.BldgAVPerSF < f.r.Subject.BldgAVPerSF {
+			n++
+		}
+	}
+	return fmt.Sprintf("%d of %d assessed lower per sq ft than yours", n, len(cs))
 }
 
 // closest is the evidence report's list: the most similar homes, lower and
@@ -595,7 +611,8 @@ func (f flow) file() views.File {
 		upload = "Upload your statement with the photo " + evidence
 	}
 	if v.HasEvidence {
-		comparables = "The Board's analysts pull their own either way. If you enter some, these are the homes in your evidence report:"
+		comparables = "The Board's analysts pull their own either way. If you enter some, these are the homes in your evidence report (" +
+			f.closestLower() + "):"
 		for _, c := range packet.Closest(f.r) {
 			pins = append(pins, format.PIN(c.PIN))
 		}

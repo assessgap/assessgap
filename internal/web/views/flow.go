@@ -96,6 +96,7 @@ type Packet struct {
 	Assessor       string // the township's Assessor window, only while it's open
 	FileText       string
 	FileURL        string
+	FileLink       string // the link's words
 	Next, NextText string
 }
 
