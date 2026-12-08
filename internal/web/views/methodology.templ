@@ -94,8 +94,8 @@ templ MethodologyPage(s Site, m Methodology) {
 				The report then states the median building rate of those homes, how far yours is from it, and how many of them have a building
 				assessed lower per square foot than yours. Any home with { strconv.Itoa(m.MinComparable) } or more similar homes gets the free
 				evidence report, which lists the most similar of them, lower and higher. When yours is at least { m.InLine } above the median and
-				at least { strconv.Itoa(m.MinEvidence) } of them are assessed lower, the guided check goes on to the filing steps; otherwise they're
-				one link away.
+				at least { strconv.Itoa(m.MinEvidence) } of them are assessed lower, the guided check goes on to the filing steps; otherwise the
+				filing steps are one link away.
 			</p>
 		}
 		@ProseSection("accuracy", "How the method did on past appeals") {

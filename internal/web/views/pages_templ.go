@@ -164,7 +164,7 @@ func NotifyFormFor(pin, township string, reasons, chosen []string, errMsg string
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = Input(emailAttrs(errMsg)).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Input(emailAttrs(emailError(errMsg))).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -118,7 +119,7 @@ func TestReportPageOffersPDF(t *testing.T) {
 			if isPDF := status == 200 && bytes.HasPrefix(body, []byte("%PDF-")); isPDF != tt.offer {
 				t.Errorf("report.pdf: status %d, PDF %v, want PDF %v", status, isPDF, tt.offer)
 			}
-			if !tt.offer && (!bytes.Contains(body, []byte("no evidence report for this home")) ||
+			if !tt.offer && (!bytes.Contains(body, []byte("so there's none for this one")) ||
 				bytes.Contains(body, []byte("couldn't find")) || !bytes.Contains(body, []byte(`href="/check/`+tt.pin+`"`))) {
 				t.Errorf("report.pdf for a home without one doesn't say so, or lacks the link to its check:\n%s", body)
 			}
@@ -268,6 +269,18 @@ func TestNotifyInput(t *testing.T) {
 				t.Errorf("stored %q, want %q", got, tt.stored)
 			}
 		})
+	}
+}
+
+// TestNotifyNoneTicked: the two-list form sent with no box ticked comes back
+// with the boxes as they were, and the error isn't pinned on the address.
+func TestNotifyNoneTicked(t *testing.T) {
+	_, ts := newSite(t, false)
+	_, body := postNotify(t, ts, url.Values{"email": {"hu@example.com"}, "pin": {"13331120411001"},
+		"offer": {"township-opens", "condo-support"}}, nil)
+	ticked := regexp.MustCompile(`<input [^>]*\schecked[\s>]`)
+	if !strings.Contains(body, "Choose at least one") || ticked.MatchString(body) || strings.Contains(body, `aria-invalid`) {
+		t.Errorf("none-ticked reply re-ticks a box or marks the address wrong:\n%s", body)
 	}
 }
 

@@ -283,7 +283,8 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, offered, chosen, msg)))
 	}
 	if len(chosen) == 0 {
-		again("Choose at least one of the emails.")
+		chosen = []string{} // not nil: the form shows the boxes as they were, unticked
+		again(views.NotifyChooseOne)
 		return
 	}
 	email, err := signup.Address(r.PostForm.Get("email"))

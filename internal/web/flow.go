@@ -75,7 +75,7 @@ func (a answers) owner() packet.Owner {
 
 // What kind of path a home gets.
 const (
-	pathAbove       = iota // an evidence report is offered: the full path to filing
+	pathAbove       = iota // the two upper tiers: the full path to filing
 	pathOther              // in line, below, too few, or above without enough homes assessed lower
 	pathUnsupported        // condos, 2–6 flats and other properties we can't compare
 )
@@ -137,6 +137,11 @@ func (f flow) screens() []string {
 	default:
 		return []string{screenStand, screenPacket}
 	}
+}
+
+// answered: every question the checks asked has an answer.
+func (f flow) answered() bool {
+	return (f.path == pathUnsupported || f.a.rec != "") && (len(f.missing) == 0 || f.a.home != "")
 }
 
 // hasChecks: there's a question to ask. A supported home always has its
@@ -464,15 +469,14 @@ func (f flow) packet() views.Packet {
 	v.Intro = f.recap()
 	v.Todos = fixes
 	if len(fixes) == 0 {
-		v.Nothing = "Nothing to fix from these checks."
-		if f.path == pathUnsupported {
-			// At most the exemption check ran: state its result when every
-			// bill shows the exemption, else nothing; never "nothing to fix"
-			// under "we can't check" (#108).
-			v.Nothing = ""
-			if len(f.missing) == 0 {
-				v.Nothing = exemptOK(r.Exemptions)
-			}
+		switch {
+		case f.report && f.answered():
+			v.Nothing = "Nothing to fix from these checks."
+		case len(f.missing) == 0:
+			// A home we can't compare, or checks left unanswered: state only
+			// what the bills show, never "nothing to fix" under "we can't
+			// check" or "too few to compare" (#108).
+			v.Nothing = exemptOK(r.Exemptions)
 		}
 	}
 	v.Window = windowSentence(f.st)
@@ -583,17 +587,21 @@ func (f flow) file() views.File {
 	comparables := "The Board's analysts pull their own for every appeal."
 	var pins []string
 	// Rule 14: a brief with a color photo of the front, from the last 12
-	// months. Homes off the path haven't seen the packet screen that says so.
+	// months. Homes off the full path haven't seen the packet screen that
+	// says so, so they get the whole description (#57 review).
 	upload := "Upload your evidence " + evidence + ": a short written statement (the Board calls it a brief) with a color " +
-		"photo of the front of your home from the last 12 months. The Board doesn't accept late evidence."
+		"photo of the front of your home from the last 12 months"
+	if f.path == pathAbove {
+		upload = "Upload your statement with the photo " + evidence
+	}
 	if v.HasEvidence {
 		comparables = "The Board's analysts pull their own either way. If you enter some, these are the homes in your evidence report:"
 		for _, c := range packet.Closest(f.r) {
 			pins = append(pins, format.PIN(c.PIN))
 		}
-		upload = "Upload your statement with the photo " + evidence + ", and the evidence report if you want to use it. " +
-			"The Board doesn't accept late evidence."
+		upload += ", and the evidence report if you want to use it"
 	}
+	upload += ". The Board doesn't accept late evidence."
 	// The Board's "How to File an Appeal Online", in order (bor-filing-facts §2, §5, §7).
 	v.Steps = []views.FileStep{
 		{Text: "Choose", Value: "Submit an Appeal", After: "Then sign in, make an account, or continue as a guest. Guests get the decision by mail only."},

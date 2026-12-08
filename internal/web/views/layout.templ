@@ -196,14 +196,14 @@ templ NotFound(s Site) {
 // NoReport answers report.pdf for a home with no evidence report: the home
 // exists, so it says why there's no report and leads back to its check (#57).
 templ NoReport(s Site, name, why, check string) {
-	@Layout(s, "No evidence report · "+name+" · AssessGap", "") {
+	@Layout(s, "Evidence report · "+name+" · AssessGap", "") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
-					There's no evidence report for this home
+					{ why }
 				}
 				@Measure("p", "mt-3 text-slate-700") {
-					{ why } The evidence report sets a home beside similar homes nearby, so it needs a comparison.
+					The evidence report compares a home with similar homes nearby, so there's none for this one. You can still appeal: the Board's analysts pull their own similar homes for every appeal.
 				}
 			}
 			<p>

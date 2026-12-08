@@ -626,7 +626,7 @@ func backToSteps(href string, report bool) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if report {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<p class=\"mt-1\">Your township's dates, the filing steps and your evidence report (a PDF), one screen at a time.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<p class=\"mt-1\">Your township's dates and the filing steps, one screen at a time, with the evidence report (a PDF) if you decide to appeal.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

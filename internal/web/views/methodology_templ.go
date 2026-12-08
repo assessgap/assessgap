@@ -467,7 +467,7 @@ func MethodologyPage(s Site, m Methodology) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, " of them are assessed lower, the guided check goes on to the filing steps; otherwise they're one link away.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, " of them are assessed lower, the guided check goes on to the filing steps; otherwise the filing steps are one link away.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

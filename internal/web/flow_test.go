@@ -169,12 +169,23 @@ var downloadButton = regexp.MustCompile(`<a [^>]*\sdata-download[\s>]`)
 // "every bill shows it" would be false too, whatever the answer.
 func TestPacketCantCheck(t *testing.T) {
 	ts := newTestServer(t)
-	for _, q := range []string{"", "?home=no"} {
-		_, _, body := get(t, ts.URL+"/check/13331120411001/packet"+q)
-		for _, bad := range []string{"Nothing to fix", "Every tax bill we have"} {
-			if strings.Contains(string(body), bad) {
-				t.Errorf("condo packet%s says %q", q, bad)
+	// A condo, and a home with too few similar homes (whose 2022–2024 bills
+	// show no exemption): neither says the checks found nothing.
+	for _, pin := range []string{"13331120411001", "13332280060000"} {
+		for _, q := range []string{"", "?home=no", "?rec=yes&home=no"} {
+			_, _, body := get(t, ts.URL+"/check/"+pin+"/packet"+q)
+			for _, bad := range []string{"Nothing to fix", "Every tax bill we have"} {
+				if strings.Contains(string(body), bad) {
+					t.Errorf("%s packet%s says %q", pin, q, bad)
+				}
 			}
+		}
+	}
+	// A home we can compare says it once every question is answered, not before.
+	for q, want := range map[string]bool{"": false, "?rec=yes": true} {
+		_, _, body := get(t, ts.URL+"/check/13331110210000/packet"+q)
+		if got := strings.Contains(string(body), "Nothing to fix"); got != want {
+			t.Errorf("in-line packet%s: 'Nothing to fix' = %v, want %v", q, got, want)
 		}
 	}
 }

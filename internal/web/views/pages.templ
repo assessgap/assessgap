@@ -35,7 +35,7 @@ templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg strin
 			<label for="email" class="sr-only">Email address</label>
 		}
 		<div class="flex gap-2">
-			@Input(emailAttrs(errMsg))
+			@Input(emailAttrs(emailError(errMsg)))
 			@Button(Secondary, Regular, "", templ.Attributes{"type": "submit"}) {
 				Notify me
 			}

@@ -50,13 +50,30 @@ func notifyChoice(reason string) string {
 func notifySends(reasons []string) string {
 	s := "First a link to confirm."
 	for _, r := range reasons {
-		if r == reasonTownship {
+		switch {
+		case r == reasonTownship && len(reasons) == 1:
+			s += " Then at most two emails each time your township is open for appeals: one with its dates, and one 7 days before it closes."
+		case r == reasonTownship:
 			s += " Appeal dates: at most two emails each time your township is open for appeals, one with its dates and one 7 days before it closes."
-		} else {
+		case len(reasons) == 1:
+			s += " There's no date for this, and nothing is sent automatically. If we add it, we'll write once."
+		default:
 			s += " Property type: there's no date for this, and nothing is sent automatically. If we add it, we'll write once."
 		}
 	}
 	return s + " Every email has a link to unsubscribe."
+}
+
+// NotifyChooseOne is the two-list form's error when no list is ticked; it is
+// about the boxes, not the address.
+const NotifyChooseOne = "Choose at least one of the emails."
+
+// emailError is errMsg when it is about the address.
+func emailError(errMsg string) string {
+	if errMsg == NotifyChooseOne {
+		return ""
+	}
+	return errMsg
 }
 
 // notifyLabel names a NotifyCard by its heading, when it has one.
