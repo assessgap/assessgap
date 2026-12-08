@@ -17,16 +17,16 @@ func TestCityFacts(t *testing.T) {
 		"Worth":     {found: true, homes: 999}, // a suburb
 	}}
 	got := s.cityFacts()
-	if got == nil || got.HasAppeals || got.Homes != "1,500" || len(got.Rows) != 2 || got.Rows[0] != (views.CityRow{Name: "Jefferson", Slug: "jefferson", Homes: "1,200"}) {
+	if got == nil || got.HasAppeals || got.Homes != "1,500" || got.TotalLabel != "These 2" || len(got.Rows) != 2 || got.Rows[0] != (views.CityRow{Name: "Jefferson", Slug: "jefferson", Homes: "1,200"}) {
 		t.Fatalf("before the outcomes load: %+v", got)
 	}
 	s.ccao.Store(&map[string][]assessorYear{
 		"Jefferson": {{year: 2023, appeals: 7}, {year: 2024, appeals: 40}},
-		"Lake View": {{year: 2024, appeals: 2}},
+		"Lake View": {{year: 2023, appeals: 2}}, // none in 2024: blank, not 0
 		"Worth":     {{year: 2024, appeals: 500}},
 	})
 	got = s.cityFacts()
-	if !got.HasAppeals || got.Year != "2024" || got.Appeals != "42" || got.Rows[0].Appeals != "40" {
+	if !got.HasAppeals || got.Year != "2024" || got.Appeals != "40" || got.Rows[0].Appeals != "40" || got.Rows[1].Appeals != "" {
 		t.Errorf("with outcomes: %+v", got)
 	}
 	if (&Server{towns: map[string]townshipFacts{"Worth": {found: true}}}).cityFacts() != nil {

@@ -127,14 +127,14 @@ var Guides = []Guide{
 		Slug:   ChicagoSlug,
 		Title:  "Chicago's 2027 reassessment: Cook County property tax appeals, Assessor then Board of Review",
 		H1:     "Chicago is reassessed in 2027: what that means for an appeal",
-		Desc:   "The Cook County Assessor reassesses the City of Chicago's 8 townships in 2027. Owners get a notice with the last day to file an Assessor appeal, then the Board of Review opens each township. No 2027 dates are posted yet.",
+		Desc:   "The Cook County Assessor reassesses the City of Chicago's 8 townships in 2027. Owners get a notice with the last day to file an Assessor appeal, then the Board of Review opens each township. Neither office had posted a 2027 appeal window as of December 8, 2026.",
 		Crumb:  "Chicago in 2027",
 		Short:  "The City's 8 townships, the Assessor's notice, then the Board, and what our check covers.",
-		Answer: "The Cook County Assessor reassesses the City of Chicago's 8 townships in 2027, as it does every three years (the last was 2024). When a City township opens, owners get a reassessment notice in the mail with the last day to file an Assessor appeal. After the Assessor, the Board of Review opens the township for its own appeals. Neither office has posted 2027 dates yet (checked December 8, 2026).",
+		Answer: "The Cook County Assessor reassesses the City of Chicago's 8 townships in 2027, as it does every three years (the last was 2024). When a City township opens, owners get a reassessment notice in the mail with the last day to file an Assessor appeal. After the Assessor, the Board of Review opens the township for its own appeals. Neither office has posted a 2027 appeal window yet (checked December 8, 2026).",
 		Body:   guideChicagoBody(),
 		FAQ: []QA{
 			{"Is Chicago reassessed in 2027?", "Yes. The Cook County Assessor lists the City of Chicago's reassessment years as 2024 and 2027, and reassesses each part of the county once every three years."},
-			{"When do 2027 appeals open in Chicago?", "Neither the Assessor nor the Board of Review has posted a 2027 date for any township yet (checked December 8, 2026). In a reassessment year the Assessor mails each owner a notice when the township opens, with the last day to file printed on it."},
+			{"When do 2027 appeals open in Chicago?", "Neither the Assessor nor the Board of Review has posted a 2027 appeal window for any township yet (checked December 8, 2026). In a reassessment year the Assessor mails each owner a notice when the township opens, with the last day to file printed on it."},
 			{"Can I appeal at the Board of Review if I appealed to the Assessor?", "Yes. The Board's FAQ says it is not bound by the Assessor's final determination, and that you're at no disadvantage if the Assessor granted or denied a request to reduce the assessment."},
 		},
 		Sources: []Source{

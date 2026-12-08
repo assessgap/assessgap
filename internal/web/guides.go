@@ -38,14 +38,14 @@ func (s *Server) cityFacts() *views.CityFacts {
 		row := views.CityRow{Name: t, Slug: townshipSlug(t), Homes: humanize.Comma(int64(f.homes))}
 		homes += f.homes
 		if m != nil {
-			n := 0
+			// A township with no entry for the year shows a blank, not a
+			// confident 0.
 			for _, y := range (*m)[t] {
 				if y.year == year {
-					n = y.appeals
+					row.Appeals = humanize.Comma(int64(y.appeals))
+					appeals += y.appeals
 				}
 			}
-			row.Appeals = humanize.Comma(int64(n))
-			appeals += n
 		}
 		c.Rows = append(c.Rows, row)
 	}
@@ -53,6 +53,11 @@ func (s *Server) cityFacts() *views.CityFacts {
 		return nil
 	}
 	c.Homes, c.Appeals = humanize.Comma(int64(homes)), humanize.Comma(int64(appeals))
+	// The total names what it adds up: all 8 only when all 8 are here.
+	c.TotalLabel = fmt.Sprintf("These %d", len(c.Rows))
+	if len(c.Rows) == 8 {
+		c.TotalLabel = "All 8"
+	}
 	return c
 }
 

@@ -46,7 +46,8 @@ const ChicagoSlug = "chicago-2027-reassessment"
 // CityFacts are the Chicago guide's calculated figures, per City township.
 type CityFacts struct {
 	Year           string // the City's last reassessment year, "2024"
-	Homes, Appeals string // the 8 townships' totals
+	Homes, Appeals string // the totals of Rows
+	TotalLabel     string // "All 8", or "These N" when the data lacks some
 	HasAppeals     bool   // the Assessor outcomes are loaded
 	Rows           []CityRow
 }

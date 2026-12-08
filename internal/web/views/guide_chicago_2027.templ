@@ -28,7 +28,7 @@ templ guideChicagoBody() {
 		@GuideSteps() {
 			@GuideStep("1") {
 				<p>
-					The Assessor opens each township in turn. In a reassessment year, the Assessor's calendar says owners “will receive a Reassessment Notice in the mail” when their township opens, and its appeals page says the last date to file “is printed on your notice.” It adds: “Typically, you have 30 days.” The Assessor says filing is free and you don't need to hire anyone.
+					The Assessor opens each township in turn. In a reassessment year, the Assessor's calendar says owners “will receive a Reassessment Notice in the mail” when their township opens, and its appeals page says the last date to file “is printed on your notice.” It adds: “Typically, you have 30 days to file an appeal after receiving your reassessment notice.” The Assessor says filing is free and you don't need to hire anyone.
 				</p>
 			}
 			@GuideStep("2") {
@@ -43,9 +43,9 @@ templ guideChicagoBody() {
 			}
 		}
 	}
-	@ProseSection("dates", "2027 dates: not posted yet") {
+	@ProseSection("dates", "2027 appeal windows: not posted yet") {
 		<p>
-			Neither office has posted a 2027 date for any township. The Assessor's{ " " }
+			Neither office has posted a 2027 appeal window for any township: no Assessor reassessment notice dates, and no Board of Review 2027 session. The Assessor's{ " " }
 			@ext("https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines", "calendar")
 			{ " " }shows 2026 only (checked December 8, 2026). We don't predict dates from past years. Each City township's page shows its dates once they're posted, and takes an email address to tell you when the Board opens it.
 		</p>
@@ -86,7 +86,7 @@ templ CityNumbers(c *CityFacts) {
 						</tr>
 					}
 					<tr>
-						<th scope="row" class="px-2 py-2 text-left font-semibold">All 8</th>
+						<th scope="row" class="px-2 py-2 text-left font-semibold">{ c.TotalLabel }</th>
 						<td class="px-2 py-2 text-right font-semibold tabular-nums">{ c.Homes }</td>
 						if c.HasAppeals {
 							<td class="px-2 py-2 text-right font-semibold tabular-nums">{ c.Appeals }</td>
