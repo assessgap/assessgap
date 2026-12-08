@@ -552,6 +552,14 @@ func closestLower(r *comps.Report) string {
 			n++
 		}
 	}
+	// "0 of 3 assessed lower" read as a puzzle to a home below its neighbors
+	// (2026-12-08 persona read): say none or all outright.
+	switch {
+	case n == 0:
+		return "none of them assessed lower per sq ft than yours"
+	case n == len(cs) && n > 1:
+		return fmt.Sprintf("all %d assessed lower per sq ft than yours", n)
+	}
 	return fmt.Sprintf("%d of %d assessed lower per sq ft than yours", n, len(cs))
 }
 
