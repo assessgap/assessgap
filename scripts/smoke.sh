@@ -6,7 +6,7 @@
 #   scripts/smoke.sh [base-url]        # default https://assessgap.com
 #   scripts/smoke.sh http://127.0.0.1:8121
 #
-# About 33 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
+# About 34 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
 # every check passes, 1 otherwise, printing one line per check.
 #
 # Guided check: for PIN 13331030130000 (public in testdata/golden) it walks
@@ -285,6 +285,10 @@ expect_redirect "/search?q=$pin" 303 "/check/$pin"
 
 if expect /robots.txt 200 text/plain; then
   grep -q '^Sitemap: ' "$tmp/body" || bad "/robots.txt: no Sitemap line (dev mode disallows everything)"
+fi
+# The IndexNow key file: exactly the key (assessgap indexnow submits with it).
+if expect /71f79f7dcca64ed3958e614f1b2aea00.txt 200 text/plain; then
+  [ "$(cat "$tmp/body")" = 71f79f7dcca64ed3958e614f1b2aea00 ] && ok "IndexNow key file: the key only" || bad "IndexNow key file: body isn't exactly the key"
 fi
 if expect /sitemap.xml 200 application/xml; then
   n=$(grep -o '<loc>' "$tmp/body" | wc -l | tr -d ' ')

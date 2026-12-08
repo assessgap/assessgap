@@ -141,6 +141,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /static/", cacheForever(http.StripPrefix("/static/", http.FileServerFS(static))))
 	mux.HandleFunc("GET /robots.txt", s.handleRobots)
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
+	mux.HandleFunc("GET "+IndexNowKeyPath, handleIndexNowKey)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /townships", s.handleTownships)
 	mux.HandleFunc("GET /deadlines", s.handleDeadlines)

@@ -11,6 +11,20 @@ import (
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
+// IndexNowKey is the maintainer's IndexNow key. It's public by design: the
+// site serves it at IndexNowKeyPath, which proves to the engines that
+// whoever submits URLs with it controls the host (assessgap indexnow).
+const (
+	IndexNowKey     = "71f79f7dcca64ed3958e614f1b2aea00"
+	IndexNowKeyPath = "/" + IndexNowKey + ".txt"
+)
+
+// handleIndexNowKey serves the key file: the key and nothing else.
+func handleIndexNowKey(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Write([]byte(IndexNowKey))
+}
+
 // indexedPaths are the pages listed in the sitemap. Report pages (/check/{pin})
 // stay out: there are over a million, generated on demand, and near-identical.
 var indexedPaths = func() []string {

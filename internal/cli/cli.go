@@ -40,6 +40,7 @@ func init() {
 		{"db", "build or refresh the county database (sync, fetch, load, build, validate, finalize)", runDB},
 		{"serve", "run the website", runServe},
 		{"mail", "send the emails that are due, or count signups (send, stats)", runMail},
+		{"indexnow", "tell IndexNow search engines which pages changed (a URL list or a sitemap's changes)", runIndexNow},
 		{"backtest", "compare the method with actual Board of Review outcomes (full database)", runBacktest},
 		{"sample", "coverage and comparison mix on a random sample of homes (full database)", runSample},
 		{"live-eval", "compare live (API) reports with a full local database", runLiveEval},
