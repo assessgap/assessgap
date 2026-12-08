@@ -1,6 +1,7 @@
 package web
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -32,14 +33,19 @@ func TestTownshipMeta(t *testing.T) {
 		{"Jefferson", at(time.November, 24),
 			"Jefferson Township (Cook County) appeal dates not posted yet · Board of Review",
 			"The Cook County Board of Review hasn't posted Jefferson Township's 2026 appeal dates yet (checked " + scheduleAsOf() + "). You can pre-register with the Board now."},
+		// Only the Assessor is open (South Chicago's 2026 window runs to
+		// December 15): its last day leads, with no day count.
+		{"South Chicago", at(time.December, 8),
+			"South Chicago Township (Cook County) Assessor appeal deadline: Dec 15, 2026 · Board of Review dates not posted yet",
+			"South Chicago Township, Cook County, is open for appeals at the Cook County Assessor until December 15, 2026. The Cook County Board of Review hasn't posted South Chicago Township's 2026 appeal dates yet (checked " + scheduleAsOf() + "). You can pre-register with the Board now."},
 	}
 	for _, tt := range tests {
 		title, desc, lead := townshipMeta(tt.town, tt.now)
 		if title != tt.title || lead != tt.lead {
 			t.Errorf("%s on %s:\n title %q\n  want %q\n lead %q\n  want %q", tt.town, tt.now.Format(time.DateOnly), title, tt.title, lead, tt.lead)
 		}
-		if len(desc) < len(lead) || desc[:len(lead)] != lead {
-			t.Errorf("%s: description %q doesn't start with the lead", tt.town, desc)
+		if len(desc) < len(lead) || desc[:len(lead)] != lead || strings.Contains(desc, "left") {
+			t.Errorf("%s: description %q doesn't start with the lead, or counts days", tt.town, desc)
 		}
 	}
 
@@ -48,6 +54,7 @@ func TestTownshipMeta(t *testing.T) {
 		want string
 	}{
 		{at(time.December, 8), "As of December 8, 2026, open for Cook County Board of Review appeals: Barrington, Bremen, Calumet, Hyde Park, Lake, Lemont, Leyden, Proviso, Wheeling and Worth. The next last day to file is December 8, 2026."},
+		{at(time.November, 7), "As of November 7, 2026, no Cook County township is open for Board of Review appeals. The next opens on November 9, 2026. The Board hasn't posted dates for 11 of the 38 yet."},
 		{at(time.December, 31), "As of December 31, 2026, no Cook County township is open for Board of Review appeals. The Board hasn't posted dates for 11 of the 38 yet."},
 	}
 	for _, tt := range leads {

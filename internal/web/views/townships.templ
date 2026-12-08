@@ -193,7 +193,7 @@ templ townshipWindow(t TownshipData) {
 			<p class="mt-4 text-sm opacity-80">From the Board's posted schedule (group { w.Group }), checked { t.ScheduleAsOf }.</p>
 		} else {
 			@Measure("p", "mt-3") {
-				The Board hasn't posted dates yet (as of { t.ScheduleAsOf }). The Board opens a township once the Assessor finishes it, and doesn't set dates in advance.
+				The Board opens a township once the Assessor finishes it, and doesn't set dates in advance.
 			}
 		}
 		if s := nextAfterBoard(t); s != "" {
