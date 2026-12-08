@@ -37,7 +37,17 @@ ssh "$host" 'set -euo pipefail
   sudo systemctl restart assessgap
   sudo -u caddy caddy validate --config /etc/caddy/Caddyfile >/dev/null
   sudo systemctl reload caddy
-  sleep 1; curl -fsS --retry 15 --retry-connrefused --retry-delay 1 -o /dev/null -w "healthz %{http_code}\n" http://127.0.0.1:8080/healthz
+  # /healthz answers 503 with the reason when a table is missing or a
+  # background load fails. /data answers 503 until its tables load (up to a
+  # couple of minutes) and for good if they fail, so wait for it, then ask again.
+  health() {
+    curl -sS --retry 15 --retry-connrefused --retry-delay 1 -o /tmp/healthz.out -w "%{http_code}" http://127.0.0.1:8080/healthz >/tmp/healthz.code || true
+    echo "healthz $(cat /tmp/healthz.code)"
+    [ "$(cat /tmp/healthz.code)" = 200 ] || { cat /tmp/healthz.out; exit 1; }
+  }
+  sleep 1; health
+  curl -fsS --retry 36 --retry-delay 5 -o /dev/null -w "data %{http_code}\n" http://127.0.0.1:8080/data || true
+  health
   sudo systemctl enable -q assessgap-mail.timer
   sudo systemctl restart assessgap-mail.timer
   if sudo test -s /etc/assessgap/mail.env; then echo "mail: configured"; else echo "mail: NOT configured (no /etc/assessgap/mail.env); nothing is sent"; fi'

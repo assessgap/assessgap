@@ -282,6 +282,14 @@ if expect /data/board-of-review-townships.csv 200 text/csv; then
   fi
 fi
 retry=""
+# Background loading has ended once /data answers, so a load that failed (or
+# a missing table) shows on /healthz now: 503 with the reason.
+get /healthz
+if [ "$status" = 200 ] && [ "$(cat "$tmp/body")" = ok ]; then
+  ok "/healthz after loading: ok"
+else
+  bad "/healthz after loading: $status $(head -c 300 "$tmp/body" | tr '\n' ';')"
+fi
 expect_redirect "/search?q=$pin" 303 "/check/$pin"
 
 if expect /robots.txt 200 text/plain; then
