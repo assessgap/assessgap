@@ -295,13 +295,14 @@ templ Terms(s Site) {
 
 templ Privacy(s Site) {
 	@prose(s, "Privacy", "Privacy", "What AssessGap collects and why.", nil) {
-		<p class="text-sm text-slate-500">Last updated December 6, 2026.</p>
+		<p class="text-sm text-slate-500">Last updated December 8, 2026.</p>
 		@ProseSection("", "What we collect") {
 			<ul>
 				<li>
 					<strong>Searches and pages you view.</strong> Our server logs record the pages requested, with PINs replaced by a placeholder,
-					along with your IP address and browser type, for troubleshooting, blocking abuse and counting usage. Older logs are deleted
-					automatically. The email signup, confirm and unsubscribe pages aren't logged. The property data itself is public county record.
+					along with your IP address, your browser type and the page you came from (the address your browser sends as the referring page,
+					with PINs replaced the same way), for troubleshooting, blocking abuse and counting usage. We keep these logs for 30 days, then
+					delete them. The email signup, confirm and unsubscribe pages aren't logged. The property data itself is public county record.
 				</li>
 				<li>
 					<strong>Your email address, if you sign up for reminders</strong>, with the township and the kind of reminder. We never store a
