@@ -89,7 +89,8 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if r.Header.Get("HX-Request") == "true" {
-		s.render(w, r, views.SearchResults(q, results, f))
+		// htmx names the element it fills: /search's own list, or a dropdown.
+		s.render(w, r, views.SearchResults(q, results, f, r.Header.Get("HX-Target") == views.PageResults))
 		return
 	}
 	// A full-page submit of an exact match goes straight to the report, or

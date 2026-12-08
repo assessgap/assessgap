@@ -5,6 +5,7 @@ package views
 import (
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/a-h/templ"
 )
@@ -118,7 +119,43 @@ const (
 const SearchParam, SearchTownship = "find", "township"
 
 // searchFieldAttrs are the search box's input attributes for the given mode.
-func searchFieldAttrs(q string, autofocus bool, f SearchFor) templ.Attributes {
+// The elements a search box's typing fills (searchForm's target).
+const (
+	DropdownResults = "results"
+	PageResults     = "page-results"
+)
+
+// searchMiss is what a search with no match says: a hint under 3
+// characters (on /search only; the dropdown stays shut), a PIN's words for
+// digits, else the address's. "" for an empty query.
+func searchMiss(q string, inPage bool) string {
+	n := utf8.RuneCountInString(q)
+	switch {
+	case n == 0:
+		return ""
+	case n < 3:
+		if inPage {
+			return "Type at least 3 characters: the start of your address, or the 14-digit PIN from your tax bill."
+		}
+		return ""
+	}
+	digits := 0
+	for _, r := range q {
+		switch {
+		case r >= '0' && r <= '9':
+			digits++
+		case r == '-' || r == ' ':
+		default:
+			return "No Cook County address starts with “" + q + "”. Try the street number and name, like “1234 W Main”."
+		}
+	}
+	if digits == 14 {
+		return "No home in our data has the PIN “" + q + "”. Check it against your tax bill."
+	}
+	return fmt.Sprintf("No Cook County address starts with “%s”, and it isn't a PIN: a PIN has 14 digits, and this has %d.", q, digits)
+}
+
+func searchFieldAttrs(q string, autofocus bool, f SearchFor, target string) templ.Attributes {
 	a := templ.Attributes{
 		"id":               "q",
 		"name":             "q",
@@ -128,10 +165,10 @@ func searchFieldAttrs(q string, autofocus bool, f SearchFor) templ.Attributes {
 		"autofocus":        autofocus,
 		"placeholder":      "e.g. 1234 W Main St",
 		"aria-describedby": "q-help",
-		"aria-controls":    "results",
+		"aria-controls":    target,
 		"hx-get":           "/search",
 		"hx-trigger":       "input changed delay:200ms, search",
-		"hx-target":        "#results",
+		"hx-target":        "#" + target,
 		"hx-sync":          "this:replace",
 	}
 	if f == ForTownship {
