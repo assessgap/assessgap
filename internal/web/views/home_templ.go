@@ -276,7 +276,7 @@ func Home(s Site) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = stat(s.WinRate(), "of homeowners who appealed on their own at the Board of Review, "+s.Years()+", got a reduction in assessed value, of any size", "Board of Review decisions on houses, not condos, from Cook County's open data").Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = stat(s.WinRate(), "of homeowners who appealed on their own at the Board of Review, "+s.Years()+", got a reduction in assessed value, of any size", "Board of Review decisions on homes other than condos, from Cook County's open data").Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

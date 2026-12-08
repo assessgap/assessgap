@@ -486,7 +486,7 @@ func GuidePage(s Site, g Guide, outcome string) templ.Component {
 								}
 								return nil
 							})
-							templ_7745c5c3_Err = ProseSection("results", "How self-filed appeals turned out").Render(templ.WithChildren(ctx, templ_7745c5c3_Var24), templ_7745c5c3_Buffer)
+							templ_7745c5c3_Err = ProseSection("results", "How self-filed Board of Review appeals turned out").Render(templ.WithChildren(ctx, templ_7745c5c3_Var24), templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}

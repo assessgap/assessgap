@@ -26,7 +26,7 @@ func TestBoardData(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := d.page
-	want := "Of the 210 Cook County Board of Review appeals that owners filed on their own for homes other than condos in tax years 2023–2025, 57% got a reduction; of the 270 filed by attorneys, 36% did."
+	want := "In Cook County's open data on Board of Review decisions for tax years 2023–2025, 57% of the 210 appeals that owners filed on their own for homes other than condos got a reduction."
 	if p.Lead != want {
 		t.Errorf("lead = %q\nwant %q", p.Lead, want)
 	}

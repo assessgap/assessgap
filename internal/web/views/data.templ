@@ -37,7 +37,7 @@ templ Data(s Site, p DataPage) {
 						@Heading(2, CardHead, "by-class", "") {
 							By class
 						}
-						<p class="mt-1 text-sm text-slate-600">The Assessor's property classes, grouped. AssessGap's check covers the first group.</p>
+						<p class="mt-1 text-sm text-slate-600">The Assessor's property classes, grouped. Our check covers the first group.</p>
 						for i, y := range p.ByClass {
 							if i == 0 {
 								@Heading(3, Minor, "", "mt-4") {
@@ -73,7 +73,7 @@ templ Data(s Site, p DataPage) {
 							</li>
 						</ul>
 						@Measure("p", "mt-3 text-sm text-slate-600") {
-							One row per group, tax year and filer, with the number of appeals, how many the Board reduced, and the share. A row with fewer than 50 appeals shows its count only. No row describes a single property. Each file starts with lines beginning with # that give the source and this caveat.
+							One row per group, tax year and filer, with the number of appeals, how many the Board reduced, and the share. Each file starts with lines beginning with # that give the source and this caveat.
 						}
 					}
 					@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "method"}) {
@@ -81,11 +81,11 @@ templ Data(s Site, p DataPage) {
 							Where the numbers come from
 						}
 						@Measure("p", "mt-3 text-slate-700") {
-							Every Board of Review decision on a residential property other than a condo (class 299), tax years { p.Years }, from{ " " }
+							Every Board of Review decision on a residential property other than a condo (classes 299 and 399), tax years { p.Years }, from{ " " }
 							@TextLink(BoardDatasetURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 								Cook County's open data
 								@newTab()
-							}, joined to the Assessor's parcel data for the township and neighborhood. A reduction is a Board decision of "Decrease", of any size. Filed on their own means the Board recorded the appeal as filed by the taxpayer; the rest were filed by attorneys. Rates under 50 appeals aren't shown. These are the same appeals behind the home page's figure and each township's and neighborhood's page.
+							}, for properties in the Assessor's parcel data, which gives the township and neighborhood. A reduction is a Board decision of "Decrease", of any size. Filed on their own means the Board recorded the appeal as filed by the taxpayer; the rest, including a few with no filer recorded, count as filed by an attorney. A group with fewer than 50 appeals shows its count but no rate. These are the same appeals behind the home page's figure and each township's and neighborhood's page.
 						}
 						@Heading(3, Minor, "", "mt-6") {
 							How to cite
@@ -103,17 +103,12 @@ templ Data(s Site, p DataPage) {
 templ dataTable(first string, rows []DataRow) {
 	<div class="mt-3 overflow-x-auto">
 		<table class="w-full text-sm">
+			<caption class="pb-2 text-left text-xs text-slate-500">Each cell: the share that got a reduction, of the appeals filed.</caption>
 			<thead class="bg-stone-50 text-left text-slate-500">
 				<tr>
-					<th scope="col" rowspan="2" class="px-2 sm:px-3 py-2 font-medium align-bottom">{ first }</th>
-					<th scope="colgroup" colspan="2" class="px-2 sm:px-3 pt-2 font-medium text-right">Filed on their own</th>
-					<th scope="colgroup" colspan="2" class="px-2 sm:px-3 pt-2 font-medium text-right">Filed by an attorney</th>
-				</tr>
-				<tr>
-					<th scope="col" class="px-2 sm:px-3 pb-2 font-medium text-right">Appeals</th>
-					<th scope="col" class="px-2 sm:px-3 pb-2 font-medium text-right">Got a reduction</th>
-					<th scope="col" class="px-2 sm:px-3 pb-2 font-medium text-right">Appeals</th>
-					<th scope="col" class="px-2 sm:px-3 pb-2 font-medium text-right">Got a reduction</th>
+					<th scope="col" class="px-2 sm:px-3 py-2 font-medium">{ first }</th>
+					<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Filed on their own</th>
+					<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Filed by an attorney</th>
 				</tr>
 			</thead>
 			<tbody class="divide-y divide-stone-100">
@@ -127,17 +122,17 @@ templ dataTable(first string, rows []DataRow) {
 			</tbody>
 		</table>
 	</div>
-	// Each table keeps its caveat in reach, folded or not (#59).
+	// Each table keeps its caveat in reach, folded or not (#59; the
+	// /data exception in docs/writing.md).
 	<p class="mt-2 text-xs text-slate-500">{ PastResults }</p>
 }
 
 templ dataCells(c DataCell) {
-	<td class="px-2 sm:px-3 py-2.5 text-right tabular-nums">{ c.Appeals }</td>
 	<td class="px-2 sm:px-3 py-2.5 text-right tabular-nums">
 		if c.Reduced != "" {
-			{ c.Reduced }
+			<span class="font-semibold text-slate-900">{ c.Reduced }</span> of { c.Appeals }
 		} else {
-			<span aria-hidden="true">–</span><span class="sr-only">Fewer than 50 appeals</span>
+			{ c.Appeals } <span class="block text-xs text-slate-500">too few for a rate</span>
 		}
 	</td>
 }
@@ -147,5 +142,5 @@ func dataDesc(p DataPage) string {
 	if p.Lead == "" {
 		return "Cook County Board of Review appeal results by year, class, township and neighborhood, self-filed and attorney-filed, with CSVs."
 	}
-	return p.Lead + " " + PastResults + " Tables by year and class, and CSVs by township and neighborhood."
+	return p.Lead + " " + PastResults + " Tables by year and class, self-filed and attorney-filed, and CSVs by township and neighborhood."
 }

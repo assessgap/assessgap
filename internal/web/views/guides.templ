@@ -62,7 +62,7 @@ templ GuidePage(s Site, g Guide, outcome string) {
 					@Prose() {
 						@g.Body
 						if outcome != "" {
-							@ProseSection("results", "How self-filed appeals turned out") {
+							@ProseSection("results", "How self-filed Board of Review appeals turned out") {
 								<p>
 									{ outcome } { PastResults } <a href="/data">Results by year, class, township and neighborhood</a>.
 								</p>

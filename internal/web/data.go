@@ -153,9 +153,11 @@ func buildBoardData(all []boardRow) (*boardData, error) {
 	}
 	p := views.DataPage{Ready: true, Years: span, First: fmt.Sprint(first), Last: fmt.Sprint(last),
 		Classes: csvClasses, Townships: csvTownships, Nbhds: csvNbhds}
-	p.Lead = fmt.Sprintf("Of the %s Cook County Board of Review appeals that owners filed on their own for homes other than condos "+
-		"in tax years %s, %s got a reduction; of the %s filed by attorneys, %s did.",
-		humanize.Comma(int64(total[1].appeals)), span, rate(total[1]), humanize.Comma(int64(total[0].appeals)), rate(total[0]))
+	// One fact, with its source, group and years; the attorney-filed rate
+	// sits in the tables, beside the caveat that they don't compare.
+	p.Lead = fmt.Sprintf("In Cook County's open data on Board of Review decisions for tax years %s, %s of the %s appeals that owners "+
+		"filed on their own for homes other than condos got a reduction.",
+		span, rate(total[1]), humanize.Comma(int64(total[1].appeals)))
 	for _, y := range years {
 		p.ByYear = append(p.ByYear, dataRow(fmt.Sprint(y), county, y))
 		dy := views.DataYear{Year: fmt.Sprint(y)}
@@ -256,9 +258,9 @@ func boardCSV[K comparable](span string, cols []string, keys []K, counts func(K)
 	var b bytes.Buffer
 	for _, l := range []string{
 		"AssessGap: Cook County Board of Review appeal results, tax years " + span + ". https://assessgap.com/data",
-		"Source: Cook County open data, Board of Review appeals (" + views.BoardDatasetURL + "), residential classes other than condos (299), joined to the Assessor's parcel data.",
+		"Source: Cook County open data, Board of Review appeals (" + views.BoardDatasetURL + "), residential classes other than condos (299 and 399), for properties in the Assessor's parcel data. filed_by is attorney unless the Board recorded the taxpayer as the filer.",
 		views.PastResults + " " + views.DataCaveat,
-		fmt.Sprintf("reduced and reduction_rate_pct are blank where a row has fewer than %d appeals. No row describes a single property.", dataFloor),
+		fmt.Sprintf("reduced and reduction_rate_pct are blank where a row has fewer than %d appeals, too few for a rate.", dataFloor),
 	} {
 		b.WriteString("# " + l + "\n")
 	}
