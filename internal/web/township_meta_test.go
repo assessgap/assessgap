@@ -22,21 +22,21 @@ func TestTownshipMeta(t *testing.T) {
 		title, lead string
 	}{
 		{"Hyde Park", at(time.November, 24),
-			"Hyde Park Township (Cook County) appeal deadline: Dec 8, 2026 · Board of Review",
+			"Hyde Park Township appeal deadline: Dec 8, 2026",
 			"Hyde Park Township, Cook County, is open for Board of Review appeals until December 8, 2026. Evidence is due December 18, 2026."},
 		{"Hyde Park", at(time.November, 8),
-			"Hyde Park Township (Cook County) appeals open Nov 9, 2026, deadline Dec 8, 2026 · Board of Review",
+			"Hyde Park Township appeals open Nov 9, deadline Dec 8, 2026",
 			"Hyde Park Township, Cook County, opens for Board of Review appeals on November 9, 2026. The last day to file is December 8, 2026."},
 		{"Hyde Park", at(time.December, 9),
-			"Hyde Park Township (Cook County) appeals closed Dec 8, 2026 · Board of Review",
+			"Hyde Park Township (Cook County) appeals closed Dec 8, 2026",
 			"Hyde Park Township, Cook County: the Board of Review's 2026 appeal window closed on December 8, 2026."},
 		{"Jefferson", at(time.November, 24),
-			"Jefferson Township (Cook County) appeal dates not posted yet · Board of Review",
+			"Jefferson Township Board of Review dates not posted yet",
 			"The Cook County Board of Review hasn't posted Jefferson Township's 2026 appeal dates yet (checked " + scheduleAsOf() + "). You can pre-register with the Board now."},
 		// Only the Assessor is open (South Chicago's 2026 window runs to
 		// December 15): its last day leads, with no day count.
 		{"South Chicago", at(time.December, 8),
-			"South Chicago Township (Cook County) Assessor appeal deadline: Dec 15, 2026 · Board of Review dates not posted yet",
+			"South Chicago Township Assessor appeals due Dec 15, 2026",
 			"South Chicago Township, Cook County, is open for appeals at the Cook County Assessor until December 15, 2026. The Cook County Board of Review hasn't posted South Chicago Township's 2026 appeal dates yet (checked " + scheduleAsOf() + "). You can pre-register with the Board now."},
 	}
 	for _, tt := range tests {
@@ -44,8 +44,8 @@ func TestTownshipMeta(t *testing.T) {
 		if title != tt.title || lead != tt.lead {
 			t.Errorf("%s on %s:\n title %q\n  want %q\n lead %q\n  want %q", tt.town, tt.now.Format(time.DateOnly), title, tt.title, lead, tt.lead)
 		}
-		if len(desc) < len(lead) || desc[:len(lead)] != lead || strings.Contains(desc, "left") {
-			t.Errorf("%s: description %q doesn't start with the lead, or counts days", tt.town, desc)
+		if !strings.Contains(desc, "Cook County") || strings.Contains(desc, "left") {
+			t.Errorf("%s: description %q lacks Cook County, or counts days", tt.town, desc)
 		}
 	}
 

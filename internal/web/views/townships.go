@@ -111,4 +111,5 @@ type TownshipIndex struct {
 	Groups       []TownshipGroup
 	ScheduleAsOf string
 	Lead         string // the townships open now and the next last day to file
+	Desc         string `json:"-"` // the meta description; tested in TestTownshipTitlesAllStates
 }

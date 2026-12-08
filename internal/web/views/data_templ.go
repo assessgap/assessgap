@@ -752,7 +752,7 @@ func Data(s Site, p DataPage) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = Layout(s, DataTitle(p)+" · AssessGap", dataDesc(p)).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Layout(s, dataTabTitle(p), dataDesc(p)).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -917,12 +917,22 @@ func dataCells(c DataCell) templ.Component {
 	})
 }
 
-// dataDesc is /data's description: its lead, or what it holds while loading.
+// dataTabTitle is /data's search title: DataTitle, shortened to fit.
+func dataTabTitle(p DataPage) string {
+	if p.Years == "" {
+		return DataTitle(p)
+	}
+	return "Cook County Board of Review appeal results, " + p.Years
+}
+
+// dataDesc is /data's description: what it holds, with the years once loaded.
+// The lead's figures stay on the page, where the caveat is beside them.
 func dataDesc(p DataPage) string {
-	if p.Lead == "" {
+	if p.Years == "" {
 		return "Cook County Board of Review appeal results by year, class, township and neighborhood, self-filed and attorney-filed, with CSVs."
 	}
-	return p.Lead + " " + PastResults + " Tables by year and class, self-filed and attorney-filed, and CSVs by township and neighborhood."
+	return "Cook County Board of Review appeal results for tax years " + p.Years +
+		" by year and class, self-filed and attorney-filed, with CSVs by township and neighborhood."
 }
 
 var _ = templruntime.GeneratedTemplate

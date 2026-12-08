@@ -10,7 +10,7 @@ import (
 // guided check, for the few who want it. What to do next is the guided
 // check's job, so the page links back to it instead of repeating the steps.
 templ Report(s Site, r ReportData) {
-	@Layout(s, r.Address+" · AssessGap", "How "+r.Address+"'s assessment compares with similar homes.") {
+	@Layout(s, r.Address, "How "+r.Address+"'s assessment compares with similar homes.") {
 		@Page() {
 			if r.FromFlow {
 				<p data-flow-back class="-mt-2 mb-2 text-sm">

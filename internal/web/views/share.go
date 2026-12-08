@@ -3,6 +3,7 @@ package views
 import (
 	"context"
 	"strings"
+	"unicode/utf8"
 )
 
 // Share is the link-preview (Open Graph, Twitter card) and canonical-URL
@@ -40,6 +41,53 @@ func shareFrom(ctx context.Context) Share {
 // JavaScript as a plain form, which gets the full result page).
 func usesHTMX(path string) bool {
 	return path != "/check" && !strings.HasPrefix(path, "/check/")
+}
+
+// MaxTitle is the longest page title, in characters: Bing and Google cut
+// search-result titles at about 60.
+const MaxTitle = 60
+
+const titleSuffix = " · AssessGap"
+
+// TabTitle is a page's <title>: t, with " · AssessGap" when that still fits
+// in MaxTitle. On a long title the place and date matter more than the name.
+func TabTitle(t string) string {
+	if utf8.RuneCountInString(t+titleSuffix) <= MaxTitle {
+		return t + titleSuffix
+	}
+	return t
+}
+
+// FitTitle is the first of titles, most detailed first, that fits in
+// MaxTitle, or the last one.
+func FitTitle(titles ...string) string { return first(MaxTitle, titles) }
+
+func first(limit int, ss []string) string {
+	for _, s := range ss {
+		if utf8.RuneCountInString(s) <= limit {
+			return s
+		}
+	}
+	return ss[len(ss)-1]
+}
+
+// FirstDesc is the first of descs, most detailed first, that fits in
+// MaxDesc, or the last one.
+func FirstDesc(descs ...string) string { return first(MaxDesc, descs) }
+
+// MaxDesc is the longest meta description, in characters, before search
+// results cut it.
+const MaxDesc = 160
+
+// FitDesc is base followed by the first of alts, longest first, that still
+// fits in MaxDesc, or base alone: detail a long description can lose.
+func FitDesc(base string, alts ...string) string {
+	for _, a := range alts {
+		if utf8.RuneCountInString(base+a) <= MaxDesc {
+			return base + a
+		}
+	}
+	return base
 }
 
 const (

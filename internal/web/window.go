@@ -83,47 +83,101 @@ func longISODate(s string) string {
 func titleDate(t time.Time) string { return t.Format("Jan 2, 2006") }
 
 // townshipMeta is a township page's title, description and first sentence:
-// "Cook County", the window's state and its date, so a search result or a
-// link preview answers "when is the deadline" by itself (growth plan §5 item
-// 2). While only the Assessor is taking appeals, its last day leads, so "the
-// Board hasn't posted dates" never reads as "you can't appeal now". From bor
-// and assessor alone: no date is ever guessed, and no day count, since
-// engines keep a copy.
+// the place, the window's state and its date, so a search result or a link
+// preview answers "when is the deadline" by itself (growth plan §5 item 2).
+// The title keeps "(Cook County)" where it fits in views.MaxTitle; the
+// description and the first sentence always say it. While only the Assessor
+// is taking appeals, its last day leads, so "the Board hasn't posted dates"
+// never reads as "you can't appeal now". From bor and assessor alone: no
+// date is ever guessed, and no day count, since engines keep a copy.
 func townshipMeta(name string, now time.Time) (title, desc, lead string) {
 	st := bor.StatusOf(name, now)
-	title, lead = boardMeta(name, st)
+	t := name + " Township"
+	title, desc, lead = boardMeta(t, st)
 	if a := assessor.StatusOf(name, now); a.State == assessor.Open && st.State != bor.Open {
-		t := name + " Township"
-		board := "dates not posted yet"
+		last := a.Window.LastFile
+		title = views.FitTitle(
+			fmt.Sprintf("%s (Cook County) Assessor appeal deadline: %s", t, titleDate(last)),
+			fmt.Sprintf("%s Assessor appeal deadline: %s", t, titleDate(last)),
+			fmt.Sprintf("%s Assessor appeals due %s", t, titleDate(last)))
+		lead = fmt.Sprintf("%s, Cook County, is open for appeals at the Cook County Assessor until %s. ", t, day(last)) + lead
+		open := fmt.Sprintf("%s, Cook County, is open for appeals at the Assessor until %s.", t, day(last))
+		board := fmt.Sprintf(" The Board of Review hasn't posted its %d dates yet.", bor.SessionYear)
 		switch st.State {
 		case bor.Upcoming:
-			board = "opens " + titleDate(st.Group.Open)
+			board = fmt.Sprintf(" Board of Review appeals open %s.", day(st.Group.Open))
 		case bor.Closed:
-			board = "closed " + titleDate(st.Group.Close)
+			board = fmt.Sprintf(" The Board of Review's %d window closed on %s.", bor.SessionYear, day(st.Group.Close))
 		}
-		title = fmt.Sprintf("%s (Cook County) Assessor appeal deadline: %s · Board of Review %s", t, titleDate(a.Window.LastFile), board)
-		lead = fmt.Sprintf("%s, Cook County, is open for appeals at the Cook County Assessor until %s. ", t, day(a.Window.LastFile)) + lead
+		desc = open + board
 	}
-	return title, lead + " Past appeal outcomes, and how to file on your own.", lead
+	return title, views.FitDesc(desc, " Past appeal outcomes, and how to file on your own.", " Past appeal outcomes."), lead
 }
 
-// boardMeta is the title and first sentence for the Board's window alone.
-func boardMeta(name string, st bor.Status) (title, lead string) {
-	t := name + " Township"
+// boardMeta is the title, the start of the description and the first
+// sentence for the Board's window alone, for township t ("Lake Township").
+func boardMeta(t string, st bor.Status) (title, desc, lead string) {
 	switch g := st.Group; st.State {
 	case bor.Open:
-		return fmt.Sprintf("%s (Cook County) appeal deadline: %s · Board of Review", t, titleDate(g.Close)),
-			fmt.Sprintf("%s, Cook County, is open for Board of Review appeals until %s. Evidence is due %s.", t, day(g.Close), day(g.EvidenceDue))
+		lead = fmt.Sprintf("%s, Cook County, is open for Board of Review appeals until %s. Evidence is due %s.", t, day(g.Close), day(g.EvidenceDue))
+		return views.FitTitle(
+			fmt.Sprintf("%s (Cook County) appeal deadline: %s", t, titleDate(g.Close)),
+			fmt.Sprintf("%s appeal deadline: %s", t, titleDate(g.Close))), lead, lead
 	case bor.Upcoming:
-		return fmt.Sprintf("%s (Cook County) appeals open %s, deadline %s · Board of Review", t, titleDate(g.Open), titleDate(g.Close)),
-			fmt.Sprintf("%s, Cook County, opens for Board of Review appeals on %s. The last day to file is %s.", t, day(g.Open), day(g.Close))
+		// The opening day drops its year when the window opens and closes in one.
+		opens := titleDate(g.Open)
+		if g.Open.Year() == g.Close.Year() {
+			opens = g.Open.Format("Jan 2")
+		}
+		lead = fmt.Sprintf("%s, Cook County, opens for Board of Review appeals on %s. The last day to file is %s.", t, day(g.Open), day(g.Close))
+		return views.FitTitle(
+			fmt.Sprintf("%s (Cook County) appeals open %s, deadline %s", t, opens, titleDate(g.Close)),
+			fmt.Sprintf("%s appeals open %s, deadline %s", t, opens, titleDate(g.Close)),
+			fmt.Sprintf("%s appeals: %s to %s", t, opens, titleDate(g.Close))), lead, lead
 	case bor.Closed:
-		return fmt.Sprintf("%s (Cook County) appeals closed %s · Board of Review", t, titleDate(g.Close)),
-			fmt.Sprintf("%s, Cook County: the Board of Review's %d appeal window closed on %s.", t, bor.SessionYear, day(g.Close))
+		lead = fmt.Sprintf("%s, Cook County: the Board of Review's %d appeal window closed on %s.", t, bor.SessionYear, day(g.Close))
+		return views.FitTitle(
+			fmt.Sprintf("%s (Cook County) appeals closed %s", t, titleDate(g.Close)),
+			fmt.Sprintf("%s appeals closed %s", t, titleDate(g.Close))), lead, lead
 	}
-	return fmt.Sprintf("%s (Cook County) appeal dates not posted yet · Board of Review", t),
-		fmt.Sprintf("The Cook County Board of Review hasn't posted %s's %d appeal dates yet (checked %s). You can pre-register with the Board now.",
-			t, bor.SessionYear, scheduleAsOf())
+	desc = fmt.Sprintf("The Cook County Board of Review hasn't posted %s's %d appeal dates yet (checked %s).", t, bor.SessionYear, scheduleAsOf())
+	return views.FitTitle(
+			fmt.Sprintf("%s (Cook County) Board of Review dates not posted yet", t),
+			fmt.Sprintf("%s Board of Review dates not posted yet", t)),
+		views.FitDesc(desc, " You can pre-register with the Board now."),
+		desc + " You can pre-register with the Board now."
+}
+
+// townshipsDesc is /townships' description: townshipsLead, short enough for
+// a search result, with every open township counted instead of named.
+func townshipsDesc(now time.Time) string {
+	var open int
+	var next, opens time.Time
+	for _, t := range bor.Townships {
+		st := bor.StatusOf(t, now)
+		switch st.State {
+		case bor.Open:
+			open++
+			if next.IsZero() || st.Group.Close.Before(next) {
+				next = st.Group.Close
+			}
+		case bor.Upcoming:
+			if opens.IsZero() || st.Group.Open.Before(opens) {
+				opens = st.Group.Open
+			}
+		}
+	}
+	asOf := day(bor.InChicago(now))
+	all := " Board of Review appeal dates for all 38 townships."
+	if open == 0 {
+		s := fmt.Sprintf("As of %s, no Cook County township is open for Board of Review appeals.", asOf)
+		if !opens.IsZero() {
+			s += fmt.Sprintf(" The next opens on %s.", day(opens))
+		}
+		return views.FitDesc(s, all)
+	}
+	return views.FitDesc(fmt.Sprintf("As of %s, %s open for Cook County Board of Review appeals. The next last day to file is %s.",
+		asOf, plural(open, "township is", "townships are"), day(next)), all)
 }
 
 // townshipsLead is /townships' first sentence: which townships are open at

@@ -707,7 +707,7 @@ func Deadlines(s Site, x DeadlinesData) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = Layout(s, "Cook County property tax appeal deadlines by township: Assessor and Board of Review · AssessGap",
+		templ_7745c5c3_Err = Layout(s, "Cook County Assessor and Board of Review appeal deadlines",
 			"Every Cook County Assessor and Board of Review appeal deadline posted so far, by township, with the official source. The Assessor hasn't posted "+x.NextAssessorYear+" dates yet.").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err

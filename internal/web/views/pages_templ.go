@@ -679,7 +679,7 @@ func prose(s Site, title, h1, desc string, toc templ.Component) templ.Component 
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = Layout(s, title+" · AssessGap", desc).Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Layout(s, title, desc).Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -1299,7 +1299,7 @@ func HowItWorks(s Site, m Methodology) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = prose(s, "How it works", "How it works", "How AssessGap compares your assessment with similar homes.", howToc()).Render(templ.WithChildren(ctx, templ_7745c5c3_Var36), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = prose(s, "How it works", "How it works", "How AssessGap compares a Cook County home's assessment with similar homes nearby, step by step, using the county's public data.", howToc()).Render(templ.WithChildren(ctx, templ_7745c5c3_Var36), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -1451,7 +1451,7 @@ func About(s Site) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = prose(s, "About", "About", "Who runs AssessGap and how to reach us.", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var70), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = prose(s, "About", "About", "Who runs AssessGap, a free and open-source Cook County property tax appeal check, how to check our work and how to reach us.", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var70), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -1604,7 +1604,7 @@ func Terms(s Site) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = prose(s, "Terms of use", "Terms of use", "AssessGap terms of use.", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var74), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = prose(s, "Terms of use", "Terms of use", "AssessGap's terms of use: what the site is and isn't, your decisions, no warranty, acceptable use and how to contact us.", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var74), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -1757,7 +1757,7 @@ func Privacy(s Site) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = prose(s, "Privacy", "Privacy", "What AssessGap collects and why.", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var81), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = prose(s, "Privacy", "Privacy", "What AssessGap collects and why: server logs kept about 30 days, reminder emails, and no third-party analytics or tracking cookies.", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var81), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

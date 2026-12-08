@@ -210,7 +210,7 @@ func townshipIndex(now time.Time) views.TownshipIndex {
 			}
 		}
 	}
-	return views.TownshipIndex{All: townshipLinks(), Groups: groups, ScheduleAsOf: scheduleAsOf(), Lead: townshipsLead(now)}
+	return views.TownshipIndex{All: townshipLinks(), Groups: groups, ScheduleAsOf: scheduleAsOf(), Lead: townshipsLead(now), Desc: townshipsDesc(now)}
 }
 
 func (s *Server) handleTownships(w http.ResponseWriter, r *http.Request) {
