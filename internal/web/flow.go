@@ -232,13 +232,10 @@ func (f flow) stand() views.Stand {
 	switch f.path {
 	case pathUnsupported:
 		v.Pre = r.Unsupported
-		// Only promises we keep (launch gate 2): condos aren't coming this
-		// season, and the exemption check works for them today.
-		if r.Class == "299" {
-			v.Detail = "That won't change this season."
-			if r.Exemptions != nil {
-				v.Detail += " We can still show whether its tax bills have the homeowner exemption."
-			}
+		// Only promises we keep (launch gate 2): no word on when condos come,
+		// and what the check does for them today.
+		if r.Class == "299" && r.Exemptions != nil {
+			v.Detail = "We can still show whether this home's tax bills have the homeowner exemption."
 		}
 		v.NextText = "See what you can still do"
 		return v
