@@ -420,7 +420,7 @@ func Home(s Site) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = step("03", "File it yourself", "If similar homes are assessed lower, you can appeal to the Board of Review on your own, for free. The report lists those homes.", true).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = step("03", "File it yourself", "If similar homes are assessed lower, you can appeal to the Board of Review on your own, for free. Listing similar homes is optional; our evidence report lists the closest ones, lower and higher.", true).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -562,7 +562,7 @@ func Home(s Site) templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "Cook Viewer and the Assessor's site show one home at a time. The Board's analysts do pick their own comparables, but you don't see them before you decide to file. We find the similar homes and show you which ones are assessed lower. You see them before you file, and you can bring them with you.")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "Cook Viewer and the Assessor's site show one home at a time. You don't need a list of other homes to appeal: the Board's analysts pull their own for every appeal, but you don't see them before you decide to file. We find the similar homes and show you how yours compares before you decide. Listing them when you file is optional.")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

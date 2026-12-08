@@ -101,6 +101,24 @@ func TestMethodologyPageShowsResults(t *testing.T) {
 
 // TestBuildMethodologyRejects: the page refuses to describe rules it wasn't
 // written for, rather than showing old figures under new thresholds.
+// TestMethodologyCommandsOnOwnLines: copying a "Check it yourself" block
+// into a terminal runs each command, not one long broken one (#107).
+func TestMethodologyCommandsOnOwnLines(t *testing.T) {
+	ts := newTestServer(t)
+	_, _, body := get(t, ts.URL+"/methodology")
+	blocks := regexp.MustCompile(`(?s)<code>([^<]*go run[^<]*)</code>`).FindAllStringSubmatch(string(body), -1)
+	if len(blocks) < 2 {
+		t.Fatalf("found %d command blocks, want 2", len(blocks))
+	}
+	for _, b := range blocks {
+		for i, line := range strings.Split(b[1], "\n") {
+			if !strings.HasPrefix(line, "go run ") || strings.Count(line, "go run") != 1 {
+				t.Errorf("command block line %d is %q, want one command starting at the line's start", i+1, line)
+			}
+		}
+	}
+}
+
 func TestBuildMethodologyRejects(t *testing.T) {
 	tests := []struct {
 		name   string

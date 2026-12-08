@@ -39,6 +39,11 @@ func TestExternalLinksNewTab(t *testing.T) {
 			switch {
 			case strings.HasPrefix(h[1], "http://") || strings.HasPrefix(h[1], "https://"):
 				externals++
+				// One Assessor domain: the old one redirects, and two sites both
+				// calling themselves the Assessor read as a look-alike (#89).
+				if strings.Contains(h[1], "cookcountyassessor.com") {
+					t.Errorf("%s: link to the Assessor's old domain %s; use www.cookcountyassessoril.gov", p, h[1])
+				}
 				if !newTab || !strings.Contains(attrs, `rel="noopener"`) || !strings.Contains(text, "(opens in a new tab)") || !strings.Contains(text, "↗") {
 					t.Errorf("%s: link to %s doesn't open in a new tab with ↗ and \"(opens in a new tab)\": <a %s>", p, h[1], attrs)
 				}

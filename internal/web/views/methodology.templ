@@ -281,18 +281,21 @@ templ MethodologyPage(s Site, m Methodology) {
 			</ul>
 			<p>To rerun the backtest, download the whole county's public data (about 45 minutes and 9 GB), then run it for each period:</p>
 			@CodeBlock() {
+				// templ collapses the line breaks between text lines (and puts a
+				// space between expressions), so each block is one string with
+				// explicit newlines (#107).
 				<code>
-					go run ./cmd/assessgap db sync
-					go run ./cmd/assessgap backtest -years { strconv.Itoa(m.HoldoutYear) }
-					go run ./cmd/assessgap backtest -years { m.TuningYearsCSV }
+					{ "go run ./cmd/assessgap db sync\n" +
+						"go run ./cmd/assessgap backtest -years " + strconv.Itoa(m.HoldoutYear) + "\n" +
+						"go run ./cmd/assessgap backtest -years " + m.TuningYearsCSV }
 				</code>
 			}
 			<p>The please-verify tables come from the tuning tool, on the same download:</p>
 			@CodeBlock() {
 				<code>
-					go run ./tools/tune prep -db data/cook.db
-					go run ./tools/tune onfile
-					go run ./tools/tune onfile -holdout
+					{ "go run ./tools/tune prep -db data/cook.db\n" +
+						"go run ./tools/tune onfile\n" +
+						"go run ./tools/tune onfile -holdout" }
 				</code>
 			}
 			<p>

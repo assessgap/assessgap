@@ -53,7 +53,7 @@ The PDF also lists hearing dates: Group 1 on 10/5â€“10/7/2026, Group 2 on 11/2â€
 - **Portal:** "BOR Portal" / "BOR Appeals Portal" at https://appeals.cookcountyboardofreview.com/. Login is at `/Account/LoginPage` and filing is at `/SubmitAppeal/AppealPage1`, both linked from the BOR homepage. The 2026 attorney deck calls the back-end system "Digital Appeals Processing System (DAPS)" (AttyDeck).
 - **Account required? No.** HowTo step 2: "Create an online account, log in to your existing account, or submit as a guest." If you file as a guest, the decision is mailed only (see item 7).
 - **Steps (HowTo, verbatim summary):**
-  1. Find your 14-digit PIN (tax bill or cookcountyassessor.com/address-search).
+  1. Find your 14-digit PIN (tax bill or the Assessor's address search; the how-to prints cookcountyassessor.com/address-search, which 301-redirects to https://www.cookcountyassessoril.gov/address-search, checked 2026-12-07).
   2. On cookcountyboardofreview.com, click "Submit an Appeal". Then create an account, log in, or continue as guest.
   3. Select "Submit an Appeal." Choose **"Property Over-Assessed"** from the 'Type of Appeal' drop-down. Enter the PIN, answer whether you are a BOR attorney ("usually 'No'"), and complete the CAPTCHA.
   4. Enter any added PINs, your phone and email, and your **appellant type (owner, beneficiary, executor, etc.)**. Choose whether you want a formal hearing and give the purchase year (or "Older").
@@ -122,7 +122,7 @@ The PDF also lists hearing dates: Group 1 on 10/5â€“10/7/2026, Group 2 on 11/2â€
 
 Checked **2026-11-30**, one fetch of each page below. These are the routes `bor.CorrectionRoutes` lists under "How to correct a record" (the report page and `assessgap check`).
 
-**Assessor: "Correct Property Characteristics"** (https://www.cookcountyassessor.com/online-appeals, the Assessor's "File an Appeal Online" page)
+**Assessor: "Correct Property Characteristics"** (https://www.cookcountyassessoril.gov/online-appeals, the Assessor's "File an Appeal Online" page)
 - Verbatim: "Correct Property Characteristics. This filing allows a residential property owner to fix the "Property Characteristics" that are on file with the Assessor's Office. This can be done year-round and is not an appeal filing."
 - The filing itself is on `propertytaxfilings.cookcountyil.gov`, under a name that carries the year (`CCAO_VALUE_RESPROPCHAR_2026`), so the report links the Assessor's page, not the filing.
 - The same page says an appeal "can only be filed during certain timeframes" and links the Assessor's calendar for when a township is open.
