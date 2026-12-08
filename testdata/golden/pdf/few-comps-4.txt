@@ -80,7 +80,7 @@ vs
 property
 The property
 13-33-225-011-0000
-2023 N Leclair...
+2023 N Lecl...
 –
 71280
 278
@@ -101,7 +101,7 @@ $23.58
 
 The 3 most similar homes, most similar first, whether assessed lower or higher
 13-33-230-007-0000
-2043 N La Cro...
+2043 N La C...
 0.3 mi
 71280
 278
@@ -121,7 +121,7 @@ $61,000
 $22.05
 Lower
 13-33-230-006-0000
-2045 N La Cro...
+2045 N La C...
 0.3 mi
 71280
 278
@@ -141,7 +141,7 @@ $61,000
 $22.05
 Lower
 13-33-203-027-0000
-4938 W Medill...
+4938 W Me...
 0.4 mi
 71280
 207
@@ -162,7 +162,7 @@ $36.04
 Higher
 Other similar homes (1), in order of similarity; the median below includes all 4
 13-33-102-013-0000
-2337 N Lorel A...
+2337 N Lore...
 0.5 mi
 71280
 207

@@ -31,7 +31,7 @@ type gridRow struct {
 // landscape page's 732 pt content width.
 var columns = []column{
 	{"PIN", 69, false, func(c gridRow) string { return format.PIN(c.PIN) }},
-	{"Address", 58, false, func(c gridRow) string { return format.TitleCase(c.Address) }},
+	{"Address", 50, false, func(c gridRow) string { return format.TitleCase(c.Address) }},
 	{"Away", 30, true, func(c gridRow) string { return milesText(c.Miles) }},
 	{"Nbhd", 26, false, func(c gridRow) string { return c.nbhd }},
 	{"Class", 21, false, func(c gridRow) string { return c.Class }},
@@ -54,7 +54,9 @@ var columns = []column{
 	{"Land\nAV", 33, true, func(c gridRow) string { return format.Money(c.LandAV) }},
 	{"Total\nAV", 36, true, func(c gridRow) string { return format.Money(c.AV) }},
 	{"Bldg AV\n/ sq ft", 31, true, func(c gridRow) string { return format.PerSF(c.BldgAVPerSF) }},
-	{"vs\nproperty", 29, false, func(c gridRow) string { return c.vs }},
+	// Wide enough for "property" in its header; Address, the one column that
+	// may be shortened, gave up the room.
+	{"vs\nproperty", 37, false, func(c gridRow) string { return c.vs }},
 }
 
 const (

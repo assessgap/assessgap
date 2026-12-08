@@ -80,7 +80,7 @@ vs
 property
 The property
 16-17-119-035-0000
-741 S Lombar...
+741 S Lomb...
 –
 27080
 207
@@ -101,7 +101,7 @@ $28.96
 
 The 3 most similar homes, most similar first, whether assessed lower or higher
 16-17-119-032-0000
-745 S Lombar...
+745 S Lomb...
 <0.1 mi
 27080
 205
@@ -121,7 +121,7 @@ $44,000
 $23.16
 Lower
 16-17-106-007-0000
-518 S Lyman...
+518 S Lyma...
 0.3 mi
 27080
 207
@@ -141,7 +141,7 @@ $45,000
 $25.03
 Lower
 16-17-304-008-0000
-914 S Lombar...
+914 S Lomb...
 0.2 mi
 27080
 207
