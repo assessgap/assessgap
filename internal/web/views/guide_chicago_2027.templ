@@ -1,0 +1,99 @@
+package views
+
+import "github.com/assessgap/assessgap/internal/assessor"
+
+// guideChicagoBody is the body of /guides/chicago-2027-reassessment. Every
+// stated fact is from docs/assessor-filing-facts.md (re-checked 2026-12-08);
+// the figures under it are calculated, and say so (CityNumbers).
+templ guideChicagoBody() {
+	@ProseSection("townships", "The 8 City townships") {
+		<p>
+			The Assessor's{ " " }
+			@ext(assessor.TriadURL, "property tax system page")
+			{ " " }lists the City of Chicago's reassessment years as 2024 and 2027, and these townships:
+		</p>
+		<ul>
+			<li><a href="/townships/hyde-park">Hyde Park</a></li>
+			<li><a href="/townships/jefferson">Jefferson</a></li>
+			<li><a href="/townships/lake">Lake</a></li>
+			<li><a href="/townships/lake-view">Lake View</a></li>
+			<li><a href="/townships/north-chicago">North Chicago</a> (the Assessor's “North”)</li>
+			<li><a href="/townships/rogers-park">Rogers Park</a></li>
+			<li><a href="/townships/south-chicago">South Chicago</a> (“South”)</li>
+			<li><a href="/townships/west-chicago">West Chicago</a> (“West”)</li>
+		</ul>
+		<p>The Assessor reassesses each part of the county once every three years. The north suburbs and the south and west suburbs take the other two years.</p>
+	}
+	@ProseSection("order", "The order: the Assessor, then the Board of Review") {
+		@GuideSteps() {
+			@GuideStep("1") {
+				<p>
+					The Assessor opens each township in turn. In a reassessment year, the Assessor's calendar says owners “will receive a Reassessment Notice in the mail” when their township opens, and its appeals page says the last date to file “is printed on your notice.” It adds: “Typically, you have 30 days.” The Assessor says filing is free and you don't need to hire anyone.
+				</p>
+			}
+			@GuideStep("2") {
+				<p>
+					After the Assessor has assessed each property in a township, the Board of Review opens it for its own appeals, for at least 30 days. The Board's FAQ says it “is not bound by the final determination of the Assessor” and that you're “at no disadvantage if the Assessor has granted or denied a request to reduce the assessment.”
+				</p>
+			}
+			@GuideStep("3") {
+				<p>
+					The Board's decision sets the final county value for the year. The steps for filing there are in <a href="/guides/appeal-on-your-own">appealing on your own</a>, and how the two offices differ is in <a href="/guides/board-of-review-vs-assessor">Board of Review vs Assessor</a>.
+				</p>
+			}
+		}
+	}
+	@ProseSection("dates", "2027 dates: not posted yet") {
+		<p>
+			Neither office has posted a 2027 date for any township. The Assessor's{ " " }
+			@ext("https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines", "calendar")
+			{ " " }shows 2026 only (checked December 8, 2026). We don't predict dates from past years. Each City township's page shows its dates once they're posted, and takes an email address to tell you when the Board opens it.
+		</p>
+	}
+	@ProseSection("covers", "What our check covers today") {
+		<p>
+			Our check compares a house or townhome's assessment per square foot with similar homes nearby (classes 202–210, 234, 278 and 295). It doesn't cover condos or 2–6 flats. For any home, the guided check shows whether its tax bills have the homeowner exemption.
+		</p>
+	}
+}
+
+// CityNumbers is the calculated part of the Chicago guide: homes the check
+// covers and the last reassessment year's Assessor appeals, per township.
+templ CityNumbers(c *CityFacts) {
+	@ProseSection("numbers", "By the numbers, calculated from county data") {
+		<p>
+			We counted these from the county's open data, not from an Assessor or Board statement. Homes are the houses and townhomes our check covers. Assessor appeals are those filed on those homes in { c.Year }, the City's last reassessment year, by owners and attorneys together.
+		</p>
+		<div class="overflow-x-auto">
+			<table class="w-full text-sm">
+				<thead>
+					<tr>
+						<th scope="col" class="px-2 py-2 text-left font-medium">Township</th>
+						<th scope="col" class="px-2 py-2 text-right font-medium">Homes we check</th>
+						if c.HasAppeals {
+							<th scope="col" class="px-2 py-2 text-right font-medium">Assessor appeals, { c.Year }</th>
+						}
+					</tr>
+				</thead>
+				<tbody>
+					for _, r := range c.Rows {
+						<tr>
+							<th scope="row" class="px-2 py-2 text-left font-medium"><a href={ templ.SafeURL("/townships/" + r.Slug) }>{ r.Name }</a></th>
+							<td class="px-2 py-2 text-right tabular-nums">{ r.Homes }</td>
+							if c.HasAppeals {
+								<td class="px-2 py-2 text-right tabular-nums">{ r.Appeals }</td>
+							}
+						</tr>
+					}
+					<tr>
+						<th scope="row" class="px-2 py-2 text-left font-semibold">All 8</th>
+						<td class="px-2 py-2 text-right font-semibold tabular-nums">{ c.Homes }</td>
+						if c.HasAppeals {
+							<td class="px-2 py-2 text-right font-semibold tabular-nums">{ c.Appeals }</td>
+						}
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	}
+}

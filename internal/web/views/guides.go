@@ -33,6 +33,29 @@ type Guide struct {
 	Outcome bool
 }
 
+// GuideData is what a guide shows from the county data, filled per request:
+// "" or nil for none (a guide without it, or while the data loads).
+type GuideData struct {
+	Outcome string     // the latest year's self-filed Board result (Guide.Outcome)
+	City    *CityFacts // the Chicago guide's calculated figures
+}
+
+// ChicagoSlug is the Chicago 2027 guide's slug.
+const ChicagoSlug = "chicago-2027-reassessment"
+
+// CityFacts are the Chicago guide's calculated figures, per City township.
+type CityFacts struct {
+	Year           string // the City's last reassessment year, "2024"
+	Homes, Appeals string // the 8 townships' totals
+	HasAppeals     bool   // the Assessor outcomes are loaded
+	Rows           []CityRow
+}
+
+// CityRow is one City township's figures.
+type CityRow struct {
+	Name, Slug, Homes, Appeals string
+}
+
 // QA is one question and its plain-text answer.
 type QA struct{ Q, A string }
 

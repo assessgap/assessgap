@@ -1,7 +1,12 @@
 package web
 
 import (
+	"fmt"
 	"net/http"
+
+	"github.com/assessgap/assessgap/internal/assessor"
+	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/dustin/go-humanize"
 
 	"github.com/assessgap/assessgap/internal/web/views"
 )
@@ -15,6 +20,42 @@ func guidePaths() []string {
 	return ps
 }
 
+// cityFacts are the Chicago guide's figures: the homes the check covers in
+// each City township (townshipFacts) and their Assessor appeals in the City's
+// last reassessment year (the Assessor outcomes, once loaded). nil when the
+// parcel data has none of the City's townships.
+func (s *Server) cityFacts() *views.CityFacts {
+	year := assessor.City.Stated[0]
+	c := &views.CityFacts{Year: fmt.Sprint(year)}
+	m := s.ccao.Load()
+	c.HasAppeals = m != nil
+	homes, appeals := 0, 0
+	for _, t := range bor.Townships {
+		f := s.towns[t]
+		if assessor.TriadOf(t) != &assessor.City || !f.found {
+			continue
+		}
+		row := views.CityRow{Name: t, Slug: townshipSlug(t), Homes: humanize.Comma(int64(f.homes))}
+		homes += f.homes
+		if m != nil {
+			n := 0
+			for _, y := range (*m)[t] {
+				if y.year == year {
+					n = y.appeals
+				}
+			}
+			row.Appeals = humanize.Comma(int64(n))
+			appeals += n
+		}
+		c.Rows = append(c.Rows, row)
+	}
+	if len(c.Rows) == 0 {
+		return nil
+	}
+	c.Homes, c.Appeals = humanize.Comma(int64(homes)), humanize.Comma(int64(appeals))
+	return c
+}
+
 func (s *Server) handleGuides(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, views.GuidesIndex(s.site, views.Guides))
 }
@@ -22,11 +63,14 @@ func (s *Server) handleGuides(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleGuide(w http.ResponseWriter, r *http.Request) {
 	for _, g := range views.Guides {
 		if g.Slug == r.PathValue("slug") {
-			outcome := ""
+			var gd views.GuideData
 			if d := s.board.Load(); d != nil && g.Outcome {
-				outcome = d.outcome
+				gd.Outcome = d.outcome
 			}
-			s.render(w, r, views.GuidePage(s.site, g, outcome))
+			if g.Slug == views.ChicagoSlug {
+				gd.City = s.cityFacts()
+			}
+			s.render(w, r, views.GuidePage(s.site, g, gd))
 			return
 		}
 	}
