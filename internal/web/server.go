@@ -64,28 +64,57 @@ type Server struct {
 	// until then, and for good if the load fails. boardDone closes when it ends.
 	board     atomic.Pointer[boardData]
 	boardDone chan struct{}
+
+	// problems are what /healthz reports (unhealthy, health).
+	healthMu sync.Mutex
+	problems []string
 }
 
 // New prepares a server. It reads a few site-wide numbers once at startup.
+//
+// It first checks that the database has every ServingTables table. If one is
+// missing it logs an error, /healthz answers 503 naming it, and the startup
+// reads that fail on it are reported the same way instead of stopping the
+// server, so the deploy's health check says which table to ship.
 func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.New(cook), mailSem: make(chan struct{}, 2)}
 	s.site = views.Site{Dev: dev, CSS: "/static/app.css?v=" + fileHash("static/app.css"),
 		Favicon: "/static/favicon.svg?v=" + fileHash("static/favicon.svg")}
-	err := cook.QueryRow(`
+	missing, err := MissingTables(context.Background(), cook)
+	if err != nil {
+		return nil, err
+	}
+	if len(missing) > 0 {
+		log.Error("the county database lacks tables the site reads; /healthz answers 503", "missing", strings.Join(missing, ", "))
+		s.unhealthy("missing tables: " + strings.Join(missing, ", "))
+	}
+	// startup is a startup read's error: fatal on a complete database, and
+	// on one with tables missing, reported by /healthz.
+	startup := func(what string, err error) error {
+		if err == nil || len(missing) == 0 {
+			return err
+		}
+		log.Error(what+" not loaded", "err", err)
+		s.unhealthy(what + " not loaded: " + err.Error())
+		return nil
+	}
+	err = cook.QueryRow(`
 		SELECT SUM(n_decrease) * 1.0 / SUM(n_appeals), SUM(n_appeals), MIN(first_year), MAX(last_year)
 		FROM nbhd_bor_stats WHERE pro_se = 1`).
 		Scan(&s.site.ProSeWinRate, &s.site.ProSeAppeals, &s.site.FirstYear, &s.site.LastYear)
-	if err != nil {
+	if err := startup("site-wide appeal figures", err); err != nil {
 		return nil, err
 	}
 	s.ogImage = "/static/og.png?v=" + fileHash("static/og.png")
 	if s.method, err = loadMethodology(); err != nil {
 		return nil, err
 	}
-	if s.towns, err = loadTownshipFacts(context.Background(), cook); err != nil {
+	s.towns, err = loadTownshipFacts(context.Background(), cook)
+	if err := startup("township figures", err); err != nil {
 		return nil, err
 	}
-	if s.nbhds, err = loadNbhdFacts(context.Background(), cook); err != nil {
+	s.nbhds, err = loadNbhdFacts(context.Background(), cook)
+	if err := startup("neighborhood pages", err); err != nil {
 		return nil, err
 	}
 	s.ccaoDone, s.boardDone = make(chan struct{}), make(chan struct{})
@@ -94,7 +123,8 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 		t := time.Now()
 		m, err := loadAssessorOutcomes(context.Background(), cook)
 		if err != nil {
-			log.Warn("Assessor appeal outcomes not loaded; township pages show none", "err", err)
+			log.Error("Assessor appeal outcomes not loaded; township pages show none", "err", err)
+			s.unhealthy("Assessor appeal outcomes not loaded: " + err.Error())
 			return
 		}
 		s.ccao.Store(&m)
@@ -106,7 +136,8 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 		t := time.Now()
 		d, err := loadBoardData(context.Background(), cook)
 		if err != nil {
-			log.Warn("Board appeal tables not loaded; /data says so", "err", err)
+			log.Error("Board appeal tables not loaded; /data says so", "err", err)
+			s.unhealthy("Board appeal tables (/data) not loaded: " + err.Error())
 			return
 		}
 		s.board.Store(d)
@@ -142,7 +173,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /robots.txt", s.handleRobots)
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
 	mux.HandleFunc("GET "+IndexNowKeyPath, handleIndexNowKey)
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /healthz", s.handleHealthz)
 	mux.HandleFunc("GET /townships", s.handleTownships)
 	mux.HandleFunc("GET /deadlines", s.handleDeadlines)
 	mux.HandleFunc("GET /townships/{slug}", s.handleTownship)
@@ -317,7 +348,11 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	// A report's form sends its PIN only to find the township here. The PIN
 	// is never stored with the address.
 	if pin != "" {
-		_ = s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
+		err := s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			// Logged without the PIN or the address: this route is never logged.
+			s.Log.Error("notify: the home's township", "err", err)
+		}
 	}
 	if slices.Contains(chosen, signup.TownshipOpens) {
 		if _, ok := bor.LookupTownship(township); !ok {

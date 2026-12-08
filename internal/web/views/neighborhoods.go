@@ -4,6 +4,7 @@ package views
 // Assessor neighborhood's Board of Review appeals and where its homes are.
 type NbhdData struct {
 	Code, Place            string
+	Title, Desc            string // for search results: nbhdMeta in package web
 	Township, TownshipSlug string
 	Window                 TownshipWindow
 	Homes                  string // houses and townhomes on record

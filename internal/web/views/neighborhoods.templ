@@ -9,8 +9,7 @@ import (
 // appeals went there, in words first, the township's dates, and the check.
 // The figures are the same rows the report's "Your neighborhood" shows.
 templ Neighborhood(s Site, n NbhdData) {
-	@Layout(s, n.Place+" property tax appeals: neighborhood "+n.Code+", "+n.Township+" Township · AssessGap",
-		nbhdDesc(n)) {
+	@Layout(s, n.Title, n.Desc) {
 		@Page() {
 			<div class="space-y-8">
 				@PageHeader(NbhdCrumbs(n), true) {
@@ -157,11 +156,6 @@ templ placeRow(p PlaceRow) {
 		<td class="px-2 sm:px-3 py-2.5 text-right tabular-nums">{ p.Homes }</td>
 		<td class="px-2 sm:px-3 py-2.5 text-right tabular-nums">{ p.Share }</td>
 	</tr>
-}
-
-func nbhdDesc(n NbhdData) string {
-	return fmt.Sprintf("Cook County Board of Review appeals in Assessor neighborhood %s (%s, %s Township): %s appeals by homeowners on their own in %s, and the share that were reduced.",
-		n.Code, n.Place, n.Township, n.ProSe.Appeals, n.ProSe.Years)
 }
 
 // nbhdWindowSentence is the township's filing window in one sentence.

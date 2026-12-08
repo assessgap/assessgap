@@ -7,8 +7,7 @@ import (
 )
 
 templ Townships(s Site, x TownshipIndex) {
-	@Layout(s, "Cook County property tax appeal deadlines by township (Board of Review) · AssessGap",
-		x.Lead+" Board of Review appeal dates for all 38 Cook County townships.") {
+	@Layout(s, "Cook County property tax appeal dates by township", x.Desc) {
 		@Page() {
 			<div class="space-y-8">
 				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}}, true) {

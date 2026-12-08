@@ -94,7 +94,7 @@ templ NotifyThanks() {
 
 // prose is a page of long text: title is the tab's, h1 the page's heading.
 templ prose(s Site, title, h1, desc string, toc templ.Component) {
-	@Layout(s, title+" · AssessGap", desc) {
+	@Layout(s, title, desc) {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
@@ -127,7 +127,7 @@ templ howToc() {
 }
 
 templ HowItWorks(s Site, m Methodology) {
-	@prose(s, "How it works", "How it works", "How AssessGap compares your assessment with similar homes.", howToc()) {
+	@prose(s, "How it works", "How it works", "How AssessGap compares a Cook County home's assessment with similar homes nearby, step by step, using the county's public data.", howToc()) {
 		<p>
 			In Cook County, your property tax bill depends on your home's assessed value. The Assessor sets it with a model that
 			values every home in the county, and the Board of Review hears appeals from owners who think theirs is too high.
@@ -236,7 +236,7 @@ templ faq(q string) {
 }
 
 templ About(s Site) {
-	@prose(s, "About", "About", "Who runs AssessGap and how to reach us.", nil) {
+	@prose(s, "About", "About", "Who runs AssessGap, a free and open-source Cook County property tax appeal check, how to check our work and how to reach us.", nil) {
 		@templ.Raw(siteJSON(ctx))
 		<p>
 			We compare a Cook County home's assessment with similar homes nearby, using the county's public data, and build the evidence
@@ -262,7 +262,7 @@ templ About(s Site) {
 }
 
 templ Terms(s Site) {
-	@prose(s, "Terms of use", "Terms of use", "AssessGap terms of use.", nil) {
+	@prose(s, "Terms of use", "Terms of use", "AssessGap's terms of use: what the site is and isn't, your decisions, no warranty, acceptable use and how to contact us.", nil) {
 		<p class="text-sm text-slate-500">Last updated December 2, 2026.</p>
 		<p>AssessGap is run by AssessGap LLC ("we"). By using AssessGap you agree to these terms.</p>
 		@ProseSection("", "What AssessGap is") {
@@ -294,7 +294,7 @@ templ Terms(s Site) {
 }
 
 templ Privacy(s Site) {
-	@prose(s, "Privacy", "Privacy", "What AssessGap collects and why.", nil) {
+	@prose(s, "Privacy", "Privacy", "What AssessGap collects and why: server logs kept about 30 days, reminder emails, and no third-party analytics or tracking cookies.", nil) {
 		<p class="text-sm text-slate-500">Last updated December 8, 2026.</p>
 		@ProseSection("", "What we collect") {
 			<ul>

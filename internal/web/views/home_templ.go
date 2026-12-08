@@ -601,8 +601,8 @@ func Home(s Site) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = Layout(s, "Is your Cook County assessment higher than your neighbors'? | AssessGap",
-			"See how your home's assessed value compares with similar homes nearby. Free, from the county's public data.").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Layout(s, "Free Cook County property tax appeal check",
+			"Is your Cook County assessment higher than your neighbors'? Compare your home's assessed value with similar homes nearby. Free, from public county data.").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

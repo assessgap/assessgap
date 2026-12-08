@@ -12,7 +12,7 @@ import (
 // screen. Narrow enough to read on a phone and laid out to fit one phone
 // screen where the content allows.
 templ flowPage(s Site, h FlowHead, title string) {
-	@Layout(s, title+" · "+h.Name+" · AssessGap", "") {
+	@Layout(s, title+" · "+h.Name, "") {
 		@Page() {
 			@StepNav(h)
 			@StepBody() {

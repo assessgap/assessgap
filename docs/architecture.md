@@ -113,7 +113,7 @@ Counts are source files you edit, not counting generated files (`*_templ.go`, `a
 3. `mail/job.go`: in `notices`, when it is due (from the stage's dates, never guessed) and `message` to render it.
 4. The site copy that promises it (`NotifyFormFor` in `web/views/pages.templ`) and Privacy. Each email kind added is one more a signup gets per window, so the "at most two" line changes with it.
 
-**A nightly refresh:** the steps exist (`db sync`, `db validate`, `db finalize`, `ops/refresh.sh`, `ops/deploy/sync-data.sh`). What's missing is a scheduler entry and the hand-off from refresh to sync. The served-table list lives only in `sync-data.sh`.
+**A nightly refresh:** the steps exist (`db sync`, `db validate`, `db finalize`, `ops/refresh.sh`, `ops/deploy/sync-data.sh`). What's missing is a scheduler entry and the hand-off from refresh to sync. The served tables are `web.ServingTables` (`assessgap db serving-tables`); `sync-data.sh` ships exactly those, the server checks them at startup and `/healthz` answers 503 naming any that are missing.
 
 **A page:** route in `web/server.go`, the template in `web/views/pages.templ` (or a new `.templ`), `indexedPaths` in `web/seo.go` for the sitemap, the header or footer in `web/views/nav.go` and `nav.templ`, and `PAGES` in `ops/stats.py`.
 

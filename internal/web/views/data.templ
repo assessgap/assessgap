@@ -5,7 +5,7 @@ import "fmt"
 // Data is /data: the Board of Review's appeal results by year and class, and
 // the CSVs by class, township and neighborhood (growth plan §5 item 3).
 templ Data(s Site, p DataPage) {
-	@Layout(s, DataTitle(p)+" · AssessGap", dataDesc(p)) {
+	@Layout(s, dataTabTitle(p), dataDesc(p)) {
 		@Page() {
 			<div class="space-y-8">
 				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Data", Path: "/data"}}, true) {
@@ -137,10 +137,20 @@ templ dataCells(c DataCell) {
 	</td>
 }
 
-// dataDesc is /data's description: its lead, or what it holds while loading.
+// dataTabTitle is /data's search title: DataTitle, shortened to fit.
+func dataTabTitle(p DataPage) string {
+	if p.Years == "" {
+		return DataTitle(p)
+	}
+	return "Cook County Board of Review appeal results, " + p.Years
+}
+
+// dataDesc is /data's description: what it holds, with the years once loaded.
+// The lead's figures stay on the page, where the caveat is beside them.
 func dataDesc(p DataPage) string {
-	if p.Lead == "" {
+	if p.Years == "" {
 		return "Cook County Board of Review appeal results by year, class, township and neighborhood, self-filed and attorney-filed, with CSVs."
 	}
-	return p.Lead + " " + PastResults + " Tables by year and class, self-filed and attorney-filed, and CSVs by township and neighborhood."
+	return "Cook County Board of Review appeal results for tax years " + p.Years +
+		" by year and class, self-filed and attorney-filed, with CSVs by township and neighborhood."
 }

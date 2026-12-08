@@ -146,7 +146,7 @@ func TestNbhdRoutes(t *testing.T) {
 	}
 	_, _, body := get(t, ts.URL+"/townships/worth/39082")
 	title := regexp.MustCompile(`<title>([^<]*)</title>`).FindStringSubmatch(string(body))
-	if want := "Alsip (ZIP 60463, 60803) property tax appeals: neighborhood 39082, Worth Township · AssessGap"; len(title) < 2 || title[1] != want {
+	if want := "Alsip property tax appeals, neighborhood 39082 · AssessGap"; len(title) < 2 || title[1] != want {
 		t.Errorf("title %q, want %q", title, want)
 	}
 	if !strings.Contains(string(body), `rel="canonical" href="`+ts.URL+`/townships/worth/39082"`) {

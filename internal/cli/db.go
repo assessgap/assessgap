@@ -9,11 +9,13 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/assessgap/assessgap/internal/ingest"
 	"github.com/assessgap/assessgap/internal/refresh"
 	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/internal/web"
 )
 
 const dbUsage = `usage: assessgap db <step> [flags]
@@ -26,6 +28,7 @@ Steps:
   build     turn raw_* tables into the typed, indexed tables the engine reads
   validate  compare a freshly built database with the one in service (ops/refresh.sh)
   finalize  checkpoint and switch a built database to a single file (ops/refresh.sh)
+  serving-tables  list the tables the website reads (ops/deploy/sync-data.sh ships them)
 
 Run "assessgap db <step> -h" for its flags.`
 
@@ -49,6 +52,8 @@ func runDB(ctx context.Context, env *Env, args []string) error {
 		return dbValidate(ctx, env, args)
 	case "finalize":
 		return dbFinalize(ctx, env, args)
+	case "serving-tables":
+		return dbServingTables(ctx, env, args)
 	}
 	fmt.Fprintf(env.Stderr, "unknown step %q\n\n%s\n", step, dbUsage)
 	return errUsage
@@ -268,6 +273,36 @@ func dbFinalize(ctx context.Context, env *Env, args []string) error {
 		return err
 	}
 	return db.Close()
+}
+
+// dbServingTables prints web.ServingTables, one per line, for
+// ops/deploy/sync-data.sh. With -check it prints nothing and fails unless
+// the database has every one of them.
+func dbServingTables(ctx context.Context, env *Env, args []string) error {
+	fl := newFlags(env, "db serving-tables", "[-check DB]")
+	check := fl.String("check", "", "database that must hold every serving table")
+	if _, err := parseArgs(fl, args); err != nil {
+		return err
+	}
+	if *check == "" {
+		for _, t := range web.ServingTables {
+			fmt.Fprintln(env.Stdout, t)
+		}
+		return nil
+	}
+	db, err := openExisting(*check)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	missing, err := web.MissingTables(ctx, db)
+	if err != nil {
+		return err
+	}
+	if len(missing) > 0 {
+		return fmt.Errorf("%s lacks tables the website reads: %s", *check, strings.Join(missing, ", "))
+	}
+	return nil
 }
 
 // openExisting opens a database read-only, failing (with fs.ErrNotExist)

@@ -168,7 +168,13 @@ func topPlaces(counts map[string]int, homes int) []placeCount {
 // ZIP codes too where the municipality doesn't tell it apart: in Chicago (one
 // city, many neighborhoods) and where a tenth or more of the homes have no
 // municipality on record.
-func placeLabel(f nbhdFacts) string {
+func placeLabel(f nbhdFacts) string { return placeLabels(f)[0] }
+
+// placeLabels are placeLabel and shorter names for the same place, for a
+// title with less room: without the ZIP codes, then the first municipality's
+// area ("Chicago 60625 area", "Arlington Heights area"). Each stays true of
+// the neighborhood; the code in the title still tells it apart.
+func placeLabels(f nbhdFacts) []string {
 	var names []string
 	for _, m := range f.munis {
 		names = append(names, m.name)
@@ -179,16 +185,46 @@ func placeLabel(f nbhdFacts) string {
 	}
 	switch {
 	case len(names) == 0 && len(zs) > 0:
-		return "ZIP " + strings.Join(zs, ", ")
+		return []string{"ZIP " + strings.Join(zs, ", "), "ZIP " + zs[0] + " area"}
 	case len(names) == 0:
-		return "Neighborhood " + f.code
+		return []string{"Neighborhood " + f.code}
 	}
 	label := format.List(names, "and")
 	chicago := len(names) == 1 && names[0] == "Chicago"
-	if len(zs) > 0 && (chicago || float64(f.noMuni)/float64(f.homes) >= placeShare) {
-		label += " (ZIP " + strings.Join(zs, ", ") + ")"
+	if len(zs) > 0 && chicago {
+		return []string{label + " (ZIP " + strings.Join(zs, ", ") + ")", "Chicago " + zs[0] + " area"}
 	}
-	return label
+	var out []string
+	if len(zs) > 0 && float64(f.noMuni)/float64(f.homes) >= placeShare {
+		out = append(out, label+" (ZIP "+strings.Join(zs, ", ")+")")
+	}
+	out = append(out, label)
+	if len(names) > 1 {
+		out = append(out, names[0]+" area")
+	}
+	return out
+}
+
+// nbhdMeta is a neighborhood page's title and description. The title leads
+// with the place and keeps the code, the one thing no two pages share; the
+// description carries the full place, the township and "Cook County".
+func nbhdMeta(f nbhdFacts, appeals, years string) (title, desc string) {
+	// A shorter place name before a shorter topic: "property tax appeal" is
+	// what people search.
+	var titles []string
+	for _, topic := range []string{" property tax appeals, neighborhood ", " tax appeals, neighborhood "} {
+		for _, p := range placeLabels(f) {
+			titles = append(titles, p+topic+f.code)
+		}
+	}
+	title = views.FitTitle(append(titles, "Neighborhood "+f.code+" property tax appeals")...)
+	var descs []string
+	for _, p := range placeLabels(f) {
+		where := fmt.Sprintf("%s, %s Township, Cook County, neighborhood %s: %s self-filed Board of Review appeals in %s",
+			p, f.township, f.code, appeals, years)
+		descs = append(descs, where+", and the share that were reduced.", where+".")
+	}
+	return title, views.FirstDesc(descs...)
 }
 
 func nbhdView(f nbhdFacts, now time.Time) views.NbhdData {
@@ -202,6 +238,7 @@ func nbhdView(f nbhdFacts, now time.Time) views.NbhdData {
 	}
 	if f.hasProSe {
 		v.ProSeReduced = f.proSe.reduced
+		v.Title, v.Desc = nbhdMeta(f, v.ProSe.Appeals, v.ProSe.Years)
 	}
 	for _, m := range f.munis {
 		v.Munis = append(v.Munis, views.PlaceRow{Name: m.name, Homes: humanize.Comma(int64(m.n)), Share: format.Pct(float64(m.n) / float64(f.homes))})

@@ -1,8 +1,8 @@
 package views
 
 templ Home(s Site) {
-	@Layout(s, "Is your Cook County assessment higher than your neighbors'? | AssessGap",
-		"See how your home's assessed value compares with similar homes nearby. Free, from the county's public data.") {
+	@Layout(s, "Free Cook County property tax appeal check",
+		"Is your Cook County assessment higher than your neighbors'? Compare your home's assessed value with similar homes nearby. Free, from public county data.") {
 		@templ.Raw(siteJSON(ctx))
 		<section id="check" class="relative overflow-visible border-b border-stone-200 bg-white">
 			<div class="bg-blueprint absolute inset-0" aria-hidden="true"></div>

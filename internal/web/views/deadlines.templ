@@ -9,7 +9,7 @@ import (
 // Deadlines is /deadlines: every posted Assessor and Board of Review window
 // and evidence deadline in one list, current and upcoming first.
 templ Deadlines(s Site, x DeadlinesData) {
-	@Layout(s, "Cook County property tax appeal deadlines by township: Assessor and Board of Review · AssessGap",
+	@Layout(s, "Cook County Assessor and Board of Review appeal deadlines",
 		"Every Cook County Assessor and Board of Review appeal deadline posted so far, by township, with the official source. The Assessor hasn't posted "+x.NextAssessorYear+" dates yet.") {
 		@Page() {
 			<div class="space-y-8">

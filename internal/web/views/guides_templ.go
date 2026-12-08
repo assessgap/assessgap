@@ -257,8 +257,8 @@ func GuidesIndex(s Site, gs []Guide) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = Layout(s, "Cook County property tax appeal guides: forms, steps and evidence · AssessGap",
-			"Plain answers on appealing a Cook County property assessment yourself: the forms, the written statement, the steps, evidence, exemptions and what happens after you file.").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Layout(s, "Cook County property tax appeal guides",
+			"Appealing a Cook County assessment yourself: the forms, the written statement, the steps, evidence, exemptions and what happens after you file.").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -645,7 +645,7 @@ func GuidePage(s Site, g Guide, d GuideData) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = Layout(s, g.Title+" · AssessGap", g.Desc).Render(templ.WithChildren(ctx, templ_7745c5c3_Var15), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Layout(s, g.Title, g.Desc).Render(templ.WithChildren(ctx, templ_7745c5c3_Var15), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

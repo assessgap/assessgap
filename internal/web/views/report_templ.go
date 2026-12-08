@@ -310,7 +310,7 @@ func Report(s Site, r ReportData) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = Layout(s, r.Address+" · AssessGap", "How "+r.Address+"'s assessment compares with similar homes.").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Layout(s, r.Address, "How "+r.Address+"'s assessment compares with similar homes.").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

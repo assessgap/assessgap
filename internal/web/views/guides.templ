@@ -2,8 +2,8 @@ package views
 
 // GuidesIndex lists every guide.
 templ GuidesIndex(s Site, gs []Guide) {
-	@Layout(s, "Cook County property tax appeal guides: forms, steps and evidence · AssessGap",
-		"Plain answers on appealing a Cook County property assessment yourself: the forms, the written statement, the steps, evidence, exemptions and what happens after you file.") {
+	@Layout(s, "Cook County property tax appeal guides",
+		"Appealing a Cook County assessment yourself: the forms, the written statement, the steps, evidence, exemptions and what happens after you file.") {
 		@Page() {
 			<div class="space-y-8">
 				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Guides", Path: "/guides"}}, true) {
@@ -40,7 +40,7 @@ templ GuidesIndex(s Site, gs []Guide) {
 // (folded) and the one next action.
 // GuidePage is a guide, with what it shows from the county data.
 templ GuidePage(s Site, g Guide, d GuideData) {
-	@Layout(s, g.Title+" · AssessGap", g.Desc) {
+	@Layout(s, g.Title, g.Desc) {
 		@templ.Raw(articleJSON(ctx, g))
 		if len(g.FAQ) > 0 {
 			@templ.Raw(faqJSON(ctx, g.FAQ))

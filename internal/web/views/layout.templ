@@ -2,15 +2,17 @@ package views
 
 import "fmt"
 
+// Layout is every page's frame. title is the page's own title, without the
+// site name: TabTitle adds it where it fits.
 templ Layout(s Site, title, desc string) {
 	<!DOCTYPE html>
 	<html lang="en" class="h-full scroll-pt-20">
 		<head>
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
-			<title>{ title }</title>
+			<title>{ TabTitle(title) }</title>
 			<meta name="description" content={ desc }/>
-			@shareTags(title, desc)
+			@shareTags(TabTitle(title), desc)
 			if s.Dev {
 				<meta name="robots" content="noindex, nofollow"/>
 			}
@@ -160,7 +162,7 @@ templ matchAddress(m Match) {
 }
 
 templ SearchPage(s Site, q string, ms []Match, f SearchFor) {
-	@Layout(s, "Search · AssessGap", "Find your Cook County home.") {
+	@Layout(s, "Search", "Find your Cook County home.") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
@@ -181,7 +183,7 @@ templ SearchPage(s Site, q string, ms []Match, f SearchFor) {
 
 // NotFound is the 404 for any path that isn't a page or a known PIN.
 templ NotFound(s Site) {
-	@Layout(s, "Not found · AssessGap", "") {
+	@Layout(s, "Not found", "") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
@@ -198,7 +200,7 @@ templ NotFound(s Site) {
 // NoReport answers report.pdf for a home with no evidence report: the home
 // exists, so it says why there's no report and leads back to its check (#57).
 templ NoReport(s Site, name, why, check string) {
-	@Layout(s, "Evidence report · "+name+" · AssessGap", "") {
+	@Layout(s, "Evidence report · "+name, "") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
@@ -220,7 +222,7 @@ templ NoReport(s Site, name, why, check string) {
 // NotFoundTownship is the 404 for /townships/<name> when no township has that
 // name. It lists them all, so the next tap can be the right one.
 templ NotFoundTownship(s Site, all []TownshipLink) {
-	@Layout(s, "Township not found · AssessGap", "") {
+	@Layout(s, "Township not found", "") {
 		@Page() {
 			@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}, {Name: "Not found"}}, false) {
 				@Heading(1, Title, "", "") {
@@ -262,7 +264,7 @@ templ pageLinks() {
 }
 
 templ Error(s Site) {
-	@Layout(s, "Something went wrong · AssessGap", "") {
+	@Layout(s, "Something went wrong", "") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
