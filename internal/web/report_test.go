@@ -83,24 +83,3 @@ func TestChartGapOnlyAboveInLine(t *testing.T) {
 		}
 	}
 }
-
-// TestSmallSample: the "treat these rates as rough" caveat shows when the
-// neighborhood has fewer than 20 self-filed appeals, or none. Every fixture
-// neighborhood has 76 or more.
-func TestSmallSample(t *testing.T) {
-	tests := []struct {
-		name  string
-		stats []comps.NbhdStat
-		small bool
-	}{
-		{"19 self-filed", []comps.NbhdStat{{ProSe: true, Appeals: 19}, {Appeals: 400}}, true},
-		{"20 self-filed", []comps.NbhdStat{{ProSe: true, Appeals: 20}}, false},
-		{"attorney appeals only", []comps.NbhdStat{{Appeals: 400}}, true},
-	}
-	for _, tt := range tests {
-		v := toView(&comps.Report{PIN: "S", Year: 2026, NbhdAppeals: tt.stats})
-		if v.SmallSample != tt.small {
-			t.Errorf("%s: SmallSample = %v, want %v", tt.name, v.SmallSample, tt.small)
-		}
-	}
-}

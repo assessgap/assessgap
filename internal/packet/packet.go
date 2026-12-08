@@ -56,6 +56,14 @@ func RenderFor(w io.Writer, r *comps.Report, generated time.Time, o Owner) error
 	return d.writeTo(w)
 }
 
+// Available reports whether r has an evidence report: the one rule the site
+// offers the PDF by and serves report.pdf by (#57). Any home we can compare
+// has one; it lists similar homes lower and higher, so it's facts for a home
+// above, in line with or below its neighbors alike.
+func Available(r *comps.Report) bool {
+	return r != nil && r.Subject != nil && r.Stats != nil && !r.Stats.TooFewToCompare()
+}
+
 func build(r *comps.Report, generated time.Time, o Owner) (*doc, error) {
 	if r == nil || r.Subject == nil || r.Stats == nil {
 		reason := "no subject"

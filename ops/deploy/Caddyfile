@@ -12,9 +12,15 @@ assessgap.com {
 	@email path /notify /confirm /unsubscribe
 	log_skip @email
 	log {
+		# Kept about 30 days, as Privacy says (decision 19): a new file at least daily
+		# (roll_interval rolls on the first write after 24h, Caddy 2.9+), each
+		# deleted 30 days after it rolls. roll_keep only bounds the disk
+		# (60 × 20 MiB); the stricter of the two limits wins.
 		output file /var/log/caddy/access.log {
 			roll_size 20MiB
-			roll_keep 5
+			roll_interval 24h
+			roll_keep_for 720h
+			roll_keep 60
 		}
 		# PINs out of the log, in the path and in the Referer of the next
 		# page: "/check/0" still counts as a report view in ops/stats.py.

@@ -17,6 +17,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -58,6 +59,11 @@ type Server struct {
 	// and for good if the load fails. ccaoDone closes when it ends.
 	ccao     atomic.Pointer[map[string][]assessorYear]
 	ccaoDone chan struct{}
+	// board is /data's tables and CSVs, loaded in the same background work
+	// after ccao (loadBoardData scans three years of Board appeals); nil
+	// until then, and for good if the load fails. boardDone closes when it ends.
+	board     atomic.Pointer[boardData]
+	boardDone chan struct{}
 }
 
 // New prepares a server. It reads a few site-wide numbers once at startup.
@@ -82,7 +88,7 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 	if s.nbhds, err = loadNbhdFacts(context.Background(), cook); err != nil {
 		return nil, err
 	}
-	s.ccaoDone = make(chan struct{})
+	s.ccaoDone, s.boardDone = make(chan struct{}), make(chan struct{})
 	go func() {
 		defer close(s.ccaoDone)
 		t := time.Now()
@@ -94,6 +100,18 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 		s.ccao.Store(&m)
 		log.Info("Assessor appeal outcomes loaded", "townships", len(m), "took", time.Since(t).Round(time.Millisecond))
 	}()
+	go func() {
+		<-s.ccaoDone // one scan at a time on the small server
+		defer close(s.boardDone)
+		t := time.Now()
+		d, err := loadBoardData(context.Background(), cook)
+		if err != nil {
+			log.Warn("Board appeal tables not loaded; /data says so", "err", err)
+			return
+		}
+		s.board.Store(d)
+		log.Info("Board appeal tables loaded", "took", time.Since(t).Round(time.Millisecond))
+	}()
 	for _, t := range bor.Townships {
 		if !s.towns[t].found {
 			log.Warn("township not in the parcel data; its page shows no figures", "township", t)
@@ -103,8 +121,9 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 }
 
 // Ready closes once the background startup work (the Assessor appeal
-// outcomes) has finished or failed. Tests wait on it so pages are complete.
-func (s *Server) Ready() <-chan struct{} { return s.ccaoDone }
+// outcomes, then /data's tables) has finished or failed. Tests wait on it so
+// pages are complete.
+func (s *Server) Ready() <-chan struct{} { return s.boardDone }
 
 func fileHash(name string) string {
 	b, err := staticFS.ReadFile(name)
@@ -122,12 +141,16 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /static/", cacheForever(http.StripPrefix("/static/", http.FileServerFS(static))))
 	mux.HandleFunc("GET /robots.txt", s.handleRobots)
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
+	mux.HandleFunc("GET "+IndexNowKeyPath, handleIndexNowKey)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /townships", s.handleTownships)
 	mux.HandleFunc("GET /deadlines", s.handleDeadlines)
 	mux.HandleFunc("GET /townships/{slug}", s.handleTownship)
 	mux.HandleFunc("GET /townships/{slug}/{nbhd}", s.handleNbhd)
 	mux.Handle("GET /townships/{$}", http.RedirectHandler("/townships", http.StatusMovedPermanently))
+	mux.HandleFunc("GET /data", s.handleData)
+	mux.HandleFunc("GET /data/{file}", s.handleDataCSV)
+	mux.Handle("GET /data/{$}", http.RedirectHandler("/data", http.StatusMovedPermanently))
 	mux.HandleFunc("GET /guides", s.handleGuides)
 	mux.HandleFunc("GET /guides/{slug}", s.handleGuide)
 	mux.Handle("GET /guides/{$}", http.RedirectHandler("/guides", http.StatusMovedPermanently))
@@ -227,9 +250,9 @@ func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleReportPDF serves the free evidence report as a download, with the
-// answers from the guided check (in the query) added as sentences.
-// Unsupported properties have no comparison to print, so they get 404 like
-// unknown PINs.
+// answers from the guided check (in the query) added as sentences. A home
+// with no report (packet.Available: unsupported, or too few similar homes)
+// gets a page saying so, with a link to its check, not "PIN not found" (#57).
 func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
 	rep := s.loadReport(w, r)
 	if rep == nil {
@@ -238,7 +261,8 @@ func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
 	var buf bytes.Buffer // render fully first so an error never sends half a PDF
 	err := packet.RenderFor(&buf, rep, time.Now(), parseAnswers(r.URL.Query()).owner())
 	if errors.Is(err, packet.ErrUnsupported) {
-		s.notFound(w, r)
+		w.WriteHeader(http.StatusNotFound)
+		s.render(w, r, views.NoReport(s.site, flowName(rep), noReportWhy(rep), "/check/"+rep.PIN))
 		return
 	}
 	if err != nil {
@@ -259,18 +283,35 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	pin := r.PostForm.Get("pin")
-	reason := signup.Reason(r.PostForm.Get("reason"))
 	if !pinRe.MatchString(pin) {
 		pin = ""
+	}
+	// A form offers one list (a hidden reason) or two (checkboxes, with the
+	// offered lists in "offer" so an error can show the same form again, #88).
+	offered, chosen := reasonsOf(r.PostForm["offer"]), reasonsOf(r.PostForm["reason"])
+	if len(offered) == 0 {
+		// A one-list form; without a reason it is the township's, as before.
+		if len(chosen) == 0 {
+			chosen = []string{signup.TownshipOpens}
+		}
+		offered = chosen
 	}
 	// A township page's form has no PIN, only the township's slug.
 	var township, slug string
 	if t, _, ok := resolveTownship(r.PostForm.Get("township")); ok {
 		township, slug = t, townshipSlug(t)
 	}
+	again := func(msg string) {
+		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, offered, chosen, msg)))
+	}
+	if len(chosen) == 0 {
+		chosen = []string{} // not nil: the form shows the boxes as they were, unticked
+		again(views.NotifyChooseOne)
+		return
+	}
 	email, err := signup.Address(r.PostForm.Get("email"))
 	if err != nil {
-		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, reason, "That email address doesn't look right.")))
+		again("That email address doesn't look right.")
 		return
 	}
 	// A report's form sends its PIN only to find the township here. The PIN
@@ -278,10 +319,10 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	if pin != "" {
 		_ = s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
 	}
-	if reason == signup.TownshipOpens {
+	if slices.Contains(chosen, signup.TownshipOpens) {
 		if _, ok := bor.LookupTownship(township); !ok {
 			// Nothing could ever be sent for it.
-			s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, reason, "We couldn't find this home's township. Sign up on your township's page instead.")))
+			again("We couldn't find this home's township. Sign up on your township's page instead.")
 			return
 		}
 	}
@@ -298,21 +339,36 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	id, added, err := signup.Add(r.Context(), s.App, email, township, reason, time.Now())
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	if !added { // asked again while unconfirmed: a new confirmation if the last one never went out
-		if err := signup.Unbatch(r.Context(), s.App, id); err != nil {
+	// One row per list; one confirmation lists them all.
+	for _, reason := range chosen {
+		id, added, err := signup.Add(r.Context(), s.App, email, township, reason, time.Now())
+		if err != nil {
 			s.fail(w, r, err)
 			return
+		}
+		if !added { // asked again while unconfirmed: a new confirmation if the last one never went out
+			if err := signup.Unbatch(r.Context(), s.App, id); err != nil {
+				s.fail(w, r, err)
+				return
+			}
 		}
 	}
 	s.confirmSoon(email)
 	// The same reply whether the address was new or already signed up, so the
 	// form can't be used to learn who is on the list. Nothing is logged.
 	s.render(w, r, s.notifyResult(r, views.NotifyThanks()))
+}
+
+// reasonsOf maps form values to signup reasons, each once, in form order.
+// signup.Reason turns anything unknown into TownshipOpens, as before.
+func reasonsOf(vs []string) []string {
+	var out []string
+	for _, v := range vs {
+		if r := signup.Reason(v); !slices.Contains(out, r) {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 // ---- middleware

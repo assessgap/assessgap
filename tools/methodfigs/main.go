@@ -123,7 +123,7 @@ type Group struct {
 }
 
 // Offered counts the holdout year's self-filed appeals and those whose
-// report offers the evidence report (the two upper tiers).
+// guided check goes on to the filing steps (the two upper tiers).
 type Offered struct {
 	ProSeN   int `json:"pro_se_n"`
 	OfferedN int `json:"offered_n"`

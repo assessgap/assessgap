@@ -27,7 +27,7 @@ templ guideBORvsAssessorBody() {
 				<p>The Board says its decision comes { bor.DecisionWeeks } weeks after the township closes. That decision sets the final county value for the tax year.</p>
 			}
 			@GuideStep("5") {
-				<p>If you disagree, you can ask the Board in writing for a re-review within { fmt.Sprint(bor.ReReviewDays) } days of the decision letter. Past the Board, you may choose the Cook County Circuit Court or the state Property Tax Appeal Board (PTAB). A PTAB appeal is due within { fmt.Sprint(bor.PTABDays) } days of the Board's written decision. More in <a href="/guides/after-you-file">after you file</a>.</p>
+				<p>{ bor.ReReview } Past the Board, you may choose the Cook County Circuit Court or the state Property Tax Appeal Board (PTAB). A PTAB appeal is due within { fmt.Sprint(bor.PTABDays) } days of the Board's written decision. More in <a href="/guides/after-you-file">after you file</a>.</p>
 			}
 		}
 	}
@@ -88,7 +88,7 @@ templ guideBORvsAssessorBody() {
 		<ul>
 			<li>
 				The Assessor's “Correct Property Characteristics” filing. The Assessor says it “can be done year-round and is not an appeal filing.” Its{ " " }
-				@ext("https://www.cookcountyassessor.com/online-appeals", "online appeals page")
+				@ext("https://www.cookcountyassessoril.gov/online-appeals", "online appeals page")
 				{ " " }links to it.
 			</li>
 			<li>

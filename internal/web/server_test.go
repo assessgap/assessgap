@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -89,17 +90,21 @@ func TestReportPDF(t *testing.T) {
 	}
 }
 
-// TestReportPageOffersPDF checks that the guided check's packet screen
-// offers the evidence report only when the report lists lower-assessed homes
-// (any tier but the lowest).
+// TestReportPageOffersPDF checks the one rule for the evidence report (#57):
+// the packet screen offers it to every home we can compare, above, in line or
+// below, and report.pdf serves it to exactly those. A home with no report gets
+// a page that says so, never "couldn't find that page or PIN".
 func TestReportPageOffersPDF(t *testing.T) {
 	ts := newTestServer(t)
 	tests := []struct {
 		name, pin string
 		offer     bool
 	}{
-		{"lower-assessed homes to list", "13331030130000", true},
-		{"lowest tier", "13331020180000", false},
+		{"above", "13331030130000", true},
+		{"in line", "13331110210000", true},
+		{"below, lowest tier", "13331020180000", true},
+		{"too few similar homes", "13332280060000", false},
+		{"condo", "13331120411001", false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -109,6 +114,14 @@ func TestReportPageOffersPDF(t *testing.T) {
 			}
 			if got := bytes.Contains(body, []byte("/check/"+tt.pin+"/report.pdf")); got != tt.offer {
 				t.Errorf("PDF link shown = %v, want %v", got, tt.offer)
+			}
+			status, _, body = get(t, ts.URL+"/check/"+tt.pin+"/report.pdf")
+			if isPDF := status == 200 && bytes.HasPrefix(body, []byte("%PDF-")); isPDF != tt.offer {
+				t.Errorf("report.pdf: status %d, PDF %v, want PDF %v", status, isPDF, tt.offer)
+			}
+			if !tt.offer && (!bytes.Contains(body, []byte("so there's none for this one")) ||
+				bytes.Contains(body, []byte("couldn't find")) || !bytes.Contains(body, []byte(`href="/check/`+tt.pin+`"`))) {
+				t.Errorf("report.pdf for a home without one doesn't say so, or lacks the link to its check:\n%s", body)
 			}
 		})
 	}
@@ -225,6 +238,16 @@ func TestNotifyInput(t *testing.T) {
 		{"no dot in the domain", url.Values{"email": {"a@localhost"}}, 200, ""},
 		{"too long", url.Values{"email": {strings.Repeat("a", 250) + "@example.com"}}, 200, ""},
 		{"oversized body", url.Values{"email": {"d@example.com"}, "x": {strings.Repeat("x", 5000)}}, 400, ""},
+		// The one form for a home we can't check (#88): each ticked list is a
+		// row, still without the PIN.
+		{"both lists", url.Values{"email": {"gi@example.com"}, "pin": {"13331120411001"},
+			"offer": {"township-opens", "condo-support"}, "reason": {"township-opens", "condo-support"}},
+			200, "gi@example.com|Jefferson|condo-support,gi@example.com|Jefferson|township-opens"},
+		{"one list ticked", url.Values{"email": {"gi@example.com"}, "pin": {"13331120411001"},
+			"offer": {"township-opens", "condo-support"}, "reason": {"condo-support"}},
+			200, "gi@example.com|Jefferson|condo-support"},
+		{"none ticked", url.Values{"email": {"gi@example.com"}, "pin": {"13331120411001"},
+			"offer": {"township-opens", "condo-support"}}, 200, ""},
 	}
 	for i, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -237,14 +260,27 @@ func TestNotifyInput(t *testing.T) {
 				t.Fatalf("status %d, want %d", code, tt.status)
 			}
 			var got string
-			err := site.App.QueryRow(`SELECT email || '|' || township || '|' || reason FROM signup`).Scan(&got)
-			if err != nil && tt.stored != "" {
-				t.Fatalf("nothing stored: %v", err)
+			err := site.App.QueryRow(`SELECT COALESCE(group_concat(email || '|' || township || '|' || reason, ','), '')
+				FROM (SELECT * FROM signup ORDER BY reason)`).Scan(&got)
+			if err != nil {
+				t.Fatal(err)
 			}
 			if got != tt.stored {
 				t.Errorf("stored %q, want %q", got, tt.stored)
 			}
 		})
+	}
+}
+
+// TestNotifyNoneTicked: the two-list form sent with no box ticked comes back
+// with the boxes as they were, and the error isn't pinned on the address.
+func TestNotifyNoneTicked(t *testing.T) {
+	_, ts := newSite(t, false)
+	_, body := postNotify(t, ts, url.Values{"email": {"hu@example.com"}, "pin": {"13331120411001"},
+		"offer": {"township-opens", "condo-support"}}, nil)
+	ticked := regexp.MustCompile(`<input [^>]*\schecked[\s>]`)
+	if !strings.Contains(body, "Choose at least one") || ticked.MatchString(body) || strings.Contains(body, `aria-invalid`) {
+		t.Errorf("none-ticked reply re-ticks a box or marks the address wrong:\n%s", body)
 	}
 }
 

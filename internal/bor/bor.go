@@ -4,6 +4,7 @@
 package bor
 
 import (
+	"fmt"
 	"strings"
 	"time"
 	// America/Chicago must load even on a host without zoneinfo: mustLoc's
@@ -21,7 +22,31 @@ const (
 	PTABDays      = 30
 	ReReviewDays  = 3
 	DecisionWeeks = "8–16"
+	// ReReviewDatesURL is the Board's re-review and decision dates by township
+	// (Rev. 12/2/2026), linked from its historical dates page.
+	ReReviewDatesURL = "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-11/ResultsDates_26.pdf"
 )
+
+// ReReview is Board Rule 26 as a homeowner acts on it, in one place for the
+// guided check, the township pages, the guides and the evidence report
+// (docs/bor-filing-facts.md §7, checked 2026-12-07). The rule says only "3
+// days", so the day type is stated as unsaid rather than guessed (#86).
+var ReReview = fmt.Sprintf("If you disagree, you can ask the Board for a re-review within %d days of the date printed on the decision letter. "+
+	"Board Rule 26 doesn't say whether those are calendar or business days. "+
+	"Ask in writing (online, by fax or in person) with your complaint number and PIN, and name one of the grounds the rule lists. "+
+	"New arguments aren't allowed.", ReReviewDays)
+
+// ReReviewShort is ReReview in one clause, for the evidence report's full
+// filing-steps page: the same facts, without the how.
+var ReReviewShort = fmt.Sprintf("ask in writing for a re-review within %d days of the letter's date (the rule doesn't "+
+	"say which kind of days), on a Rule 26 ground with no new arguments", ReReviewDays)
+
+// CondoPhoto answers a condo owner's question about Rule 14(A)'s photo of
+// "the front of the subject property": no Board page or rule says which
+// front for a unit (docs/bor-filing-facts.md §10, checked 2026-12-07; #81).
+// The FAQ says its staff "will help you with any aspect of your appeal", and
+// gives (312) 603-5542 (§1, §10).
+const CondoPhoto = "For a condo, the Board's rules don't say whether that's the front of the building or of the unit. The Board's staff help with any part of an appeal: (312) 603-5542."
 
 // Group is one block of townships that open and close together.
 type Group struct {
@@ -69,6 +94,38 @@ var Schedule = []Group{
 		d("2026-11-09"), d("2026-12-08"), d("2026-12-18"), false},
 	{"5", []string{"Lake", "Leyden", "Proviso", "Wheeling", "Worth"},
 		d("2026-12-01"), d("2026-12-30"), d("2027-01-09"), false},
+}
+
+// Decision is the date the Board decided a township's appeals and the last
+// day of its re-review window, as the Board posts them.
+type Decision struct {
+	Date, ReReviewClose time.Time
+}
+
+const (
+	// ResultsRev is the revision of ReReviewDatesURL that Decisions copies,
+	// and ResultsAsOf the day it was last checked (docs/bor-filing-facts.md §7).
+	ResultsRev  = "2026-12-02"
+	ResultsAsOf = "2026-12-08"
+)
+
+// Decisions are the 2026 session's posted "Decision Date" and "Re-Review
+// Closing" columns of ReReviewDatesURL, by group: every township in a group
+// has the same row. A group that isn't here has none posted. Never filled in
+// from the usual gap after a close.
+var Decisions = map[string]Decision{
+	"1": {d("2026-10-26"), d("2026-10-28")},
+	"2": {d("2026-12-02"), d("2026-12-04")},
+}
+
+// DecisionOf is township t's posted decision dates, if the Board has posted them.
+func DecisionOf(t string) (Decision, bool) {
+	st := StatusOf(t, time.Time{})
+	if st.Group == nil {
+		return Decision{}, false
+	}
+	dec, ok := Decisions[st.Group.Name]
+	return dec, ok
 }
 
 // Townships are Cook County's 38 assessment townships, spelled as the

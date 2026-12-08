@@ -8,11 +8,11 @@ import (
 // Thresholds are the engine's fixed cut points. The /methodology page shows
 // them from here, so the page can't drift from the rules a report runs.
 type Thresholds struct {
-	InLine        float64 // within ±this of the median reads "in line"; from +this the evidence report may be offered
+	InLine        float64 // within ±this of the median reads "in line"; from +this the guided check may go on to the filing steps
 	StrongShare   float64 // share of similar homes assessed lower for the top group
 	LowShare      float64 // below the median, the share that splits the two lower groups
 	MinComparable int     // fewer similar homes: too few to compare
-	MinEvidence   int     // lower-assessed homes the evidence report needs
+	MinEvidence   int     // lower-assessed homes the upper tiers need
 	MaxEvidence   int     // lower-assessed homes a report lists
 	LandTolerance float64 // land rate this far from the similar homes' median asks to verify
 	MinPeers      int     // peers a please-verify check against peers needs (building size, baths, basement finish, central air)

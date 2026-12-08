@@ -1,7 +1,6 @@
 # Report page data (web.toView) for PIN 13331120411001
 # Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
 Address = "2106 N Laramie Ave 1"
-Attorney = null
 BackTo = ""
 Badge = ""
 Chart = {}
@@ -50,8 +49,10 @@ Exemptions.Rows[3].Year = "2025"
 Exemptions.Source = "Source: PTAXSIM 2025.0.0, the Assessor's tax-bill data, through tax year 2025. Your tax bill is the official record."
 Exemptions.Years = "2022–2025"
 FromFlow = false
-GapLabel = ""
+GroupRate = ""
+HasReport = false
 Headline = ""
+HeadlineGap = ""
 IsCondo = true
 Location = "Chicago · Jefferson Township"
 Mailed = true
@@ -60,12 +61,10 @@ NumComps = 0
 OnFile = null
 PIN = "13331120411001"
 PINFmt = "13-33-112-041-1001"
-ProSe = null
 Reasons = null
 Reduction = ""
 Sales = null
 SearchDesc = ""
-SmallSample = true
 StageLabel = "It uses the 2026 values the Assessor mailed. This township's certified values aren't out yet, and they can change after Assessor appeals. We update as the county publishes."
 Subject.AV = ""
 Subject.Address = ""

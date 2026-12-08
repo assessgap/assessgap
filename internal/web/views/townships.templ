@@ -8,12 +8,15 @@ import (
 
 templ Townships(s Site, x TownshipIndex) {
 	@Layout(s, "Cook County property tax appeal deadlines by township (Board of Review) · AssessGap",
-		"Board of Review appeal dates for all 38 Cook County townships: which are open now, which open soon, and where the Board hasn't posted dates yet.") {
+		x.Lead+" Board of Review appeal dates for all 38 Cook County townships.") {
 		@Page() {
 			<div class="space-y-8">
 				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}}, true) {
 					@Heading(1, Title, "", "") {
 						Board of Review appeal dates by township
+					}
+					@Measure("p", "mt-3 font-semibold text-slate-900") {
+						{ x.Lead }
 					}
 					<p class="mt-3 text-slate-600">
 						The Cook County Board of Review opens each of the county's 38 townships for appeals each session, for at least 30 days.
@@ -96,16 +99,18 @@ templ townshipAZ(all []TownshipLink) {
 }
 
 templ Township(s Site, t TownshipData) {
-	@Layout(s, t.Name+" Township property tax appeal deadlines (Assessor and Board of Review) · AssessGap",
-		t.Name+" Township, Cook County: Assessor and Board of Review appeal dates and the evidence deadline (when posted), its reassessment years, recent appeal outcomes, and how to file at the Board on your own.") {
+	@Layout(s, t.Title, t.Desc) {
 		@Page() {
 			<div class="space-y-8">
 				@PageHeader(TownshipCrumbs(t.Name, t.Slug), true) {
 					@Heading(1, Title, "", "") {
 						{ t.Name } Township property tax appeals
 					}
+					@Measure("p", "mt-3 font-semibold text-slate-900") {
+						{ t.Lead }
+					}
 					<p class="mt-3 text-slate-600">
-						Cook County Assessor and Board of Review dates for { t.Name } Township, recent appeal outcomes, and how to file at the Board on your own.{ " " }
+						Assessor and Board of Review dates for { t.Name } Township, recent appeal outcomes, and how to file at the Board on your own.{ " " }
 						@TextLink("/townships", "whitespace-nowrap", nil) {
 							Not { t.Name }? All townships →
 						}
@@ -122,7 +127,7 @@ templ Township(s Site, t TownshipData) {
 				@fileSteps(t)
 				@townshipFacts(t)
 				@townshipNbhds(t)
-				@NotifyCard("", t.Slug, "township-opens", notifyTitle(t), notifyIntro(t), "", true)
+				@NotifyCard("", t.Slug, []string{reasonTownship}, notifyTitle(t), notifyIntro(t), "", true)
 				// Three equal columns, so "All townships" sits at the frame's centre
 				// whatever the neighbours' names.
 				<nav aria-label="Other townships" class="grid grid-cols-3 items-center gap-x-4 border-t border-stone-200 pt-4 text-sm">
@@ -188,8 +193,22 @@ templ townshipWindow(t TownshipData) {
 			<p class="mt-4 text-sm opacity-80">From the Board's posted schedule (group { w.Group }), checked { t.ScheduleAsOf }.</p>
 		} else {
 			@Measure("p", "mt-3") {
-				The Board hasn't posted dates yet (as of { t.ScheduleAsOf }). The Board opens a township once the Assessor finishes it, and doesn't set dates in advance.
+				The Board opens a township once the Assessor finishes it, and doesn't set dates in advance.
 			}
+		}
+		if w.State == "closed" && w.Open != "" {
+			// The Board's posted results dates (growth plan §5 item 5).
+			<dl class="mt-4 grid gap-4 sm:grid-cols-3">
+				<div><dt class="text-sm opacity-80">Decision date</dt><dd class="font-semibold">{ orNotPosted(w.Decision) }</dd></div>
+				<div><dt class="text-sm opacity-80">Re-review closing</dt><dd class="font-semibold">{ orNotPosted(w.ReReviewClose) }</dd></div>
+			</dl>
+			<p class="mt-4 text-sm opacity-80">
+				{ ResultsSource(t.ResultsRev, t.ResultsAsOf) }{ " " }
+				@TextLink(bor.ReReviewDatesURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+					The Board's dates (PDF)
+					@newTab()
+				}
+			</p>
 		}
 		if s := nextAfterBoard(t); s != "" {
 			@Measure("p", "mt-3") {
@@ -373,8 +392,7 @@ templ townshipFacts(t TownshipData) {
 					</div>
 					<p class="mt-3 text-sm text-slate-500">
 						Board of Review decisions from the county's open data, tax years { townshipYears(t) }, for homes other than condos.
-						The average reduction counts only appeals that got one, as a share of assessed value. People who appeal usually have
-						a reason to, so these are past results, not a prediction for any one home.
+						The average reduction counts only appeals that got one, as a share of assessed value. { PastResults }
 					</p>
 				} else {
 					<p class="mt-3 text-slate-700">We don't have recent Board of Review appeal records for { t.Name } Township.</p>
@@ -429,7 +447,7 @@ templ assessorOutcomes(o *AssessorOutcomes) {
 			</table>
 		</div>
 		<p class="mt-3 text-sm text-slate-500">
-			Assessor decisions from the county's open data, for the home classes above, owners and attorneys together. People who appeal usually have a reason to, so these are past results, not a prediction for any one home.
+			Assessor decisions from the county's open data, for the home classes above, owners and attorneys together. { PastResults }
 			A reduction means the Assessor's value after the appeal was lower than before it. The average counts only those, as a share of the value before the appeal, and needs at least 10 of them (a dash means fewer). A year with fewer than 10 decided appeals shows no figures.
 			Each office starts from a different value, so this table and the Board's don't compare the two offices.
 		</p>
@@ -470,14 +488,17 @@ templ fileSteps(t TownshipData) {
 				}
 				<ol class="mt-4 space-y-4 text-slate-700 lg:columns-2 lg:gap-x-12 lg:space-y-0 lg:[&>li]:mb-4 lg:[&>li]:break-inside-avoid">
 					@fileStep("1", "Find your 14-digit PIN. It's on your tax bill, and the search above shows it too.")
-					@fileStep("2", "While the Board has "+t.Name+" open, go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “"+bor.AppealType+"”. You can file with an account or as a guest; guests get the decision by mail only.")
+					@fileStep("2", portalStep(t)+" go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “"+bor.AppealType+"”. You can file with an account or as a guest; guests get the decision by mail only.")
 					@fileStep("3", evidenceStep(t))
 					@fileStep("4", "You can ask for a hearing when you file. Hearings for people filing on their own are by phone, and you aren't penalized for skipping one. The Board says decisions come "+bor.DecisionWeeks+" weeks after the township closes.")
-					@fileStep("5", fmt.Sprintf("If you disagree with the decision, you have two options. You can ask the Board for a re-review within %d days of the date on the decision letter, on one of the grounds in Board Rule 26 (no new arguments). Or you can appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReviewDays, bor.PTABDays))
+					@fileStep("5", fmt.Sprintf("%s Or you can appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReview, bor.PTABDays))
 				</ol>
 				<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 					@ActionLink("/guides/appeal-forms", "", "", nil) {
 						The form, and what to send with it
+					}
+					@ActionLink("/guides/written-statement", "", "", nil) {
+						The brief, with a template
 					}
 					@ActionLink("/how-it-works", "", "", nil) {
 						How our comparison works
@@ -491,12 +512,28 @@ templ fileSteps(t TownshipData) {
 	}
 }
 
+// portalStep is when step 2 applies, by the township's state, so a closed or
+// unposted township's page doesn't read as open (#111).
+func portalStep(t TownshipData) string {
+	switch t.Window.State {
+	case "open":
+		return "While the Board has " + t.Name + " open,"
+	case "closed":
+		return "When the Board opens " + t.Name + " again,"
+	case "upcoming":
+		if t.Window.Open != "" {
+			return "Once the Board opens " + t.Name + " on " + t.Window.Open + ","
+		}
+	}
+	return "Once the Board opens " + t.Name + ","
+}
+
 func evidenceStep(t TownshipData) string {
 	due := "by the evidence deadline the Board posts with the township's dates"
 	if t.Window.EvidenceDue != "" && t.Window.State != "closed" {
 		due = "by the evidence deadline, " + t.Window.EvidenceDue
 	}
-	return "After you submit, upload your evidence " + due + ". The Board doesn't accept late evidence. Its Rule 14 asks for a brief (your written case) that includes a color photo of the front of the home taken within the last 12 months. Listing comparable homes is optional: the Board's analysts prepare their own."
+	return "After you submit, upload your evidence " + due + ". The Board doesn't accept late evidence. Its Rule 14 asks for a brief (your written case) that includes a color photo of the front of the home taken within the last 12 months. Listing comparable homes is optional: the Board's analysts pull their own."
 }
 
 templ fileStep(n, text string) {

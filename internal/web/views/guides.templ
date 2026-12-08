@@ -38,8 +38,10 @@ templ GuidesIndex(s Site, gs []Guide) {
 
 // GuidePage is one guide: the answer first, then the body, the sources
 // (folded) and the one next action.
-templ GuidePage(s Site, g Guide) {
+// GuidePage is a guide, with what it shows from the county data.
+templ GuidePage(s Site, g Guide, d GuideData) {
 	@Layout(s, g.Title+" · AssessGap", g.Desc) {
+		@templ.Raw(articleJSON(ctx, g))
 		if len(g.FAQ) > 0 {
 			@templ.Raw(faqJSON(ctx, g.FAQ))
 		}
@@ -59,6 +61,16 @@ templ GuidePage(s Site, g Guide) {
 				@WithSide(nil, "#check") {
 					@Prose() {
 						@g.Body
+						if d.City != nil {
+							@CityNumbers(d.City)
+						}
+						if d.Outcome != "" {
+							@ProseSection("results", "How self-filed Board of Review appeals turned out") {
+								<p>
+									{ d.Outcome } { PastResults } <a href="/data">Results by year, class, township and neighborhood</a>.
+								</p>
+							}
+						}
 						if len(g.FAQ) > 0 {
 							@ProseSection("questions", "Common questions") {
 								<div class="divide-y divide-stone-200 border-y border-stone-200">

@@ -47,7 +47,7 @@ templ Neighborhood(s Site, n NbhdData) {
 							{ " " }Appeals filed by attorneys: { n.Attorney.Appeals }, and { n.Attorney.Reduced } got a reduction.
 						}
 					</p>
-					<p class="mt-2 text-sm text-slate-600">These are past results for people who chose to appeal, not a prediction for any one home.</p>
+					<p class="mt-2 text-sm text-slate-600">{ PastResults }</p>
 				}
 				@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "when"}) {
 					@Columns(Sidehead, "") {

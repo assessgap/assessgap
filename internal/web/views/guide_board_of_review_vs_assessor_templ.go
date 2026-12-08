@@ -246,27 +246,27 @@ func guideBORvsAssessorBody() templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<p>If you disagree, you can ask the Board in writing for a re-review within ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<p>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var15 string
-					templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprint(bor.ReReviewDays))
+					templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(bor.ReReview)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_board_of_review_vs_assessor.templ`, Line: 30, Col: 110}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_board_of_review_vs_assessor.templ`, Line: 30, Col: 21}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, " days of the decision letter. Past the Board, you may choose the Cook County Circuit Court or the state Property Tax Appeal Board (PTAB). A PTAB appeal is due within ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, " Past the Board, you may choose the Cook County Circuit Court or the state Property Tax Appeal Board (PTAB). A PTAB appeal is due within ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var16 string
 					templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprint(bor.PTABDays))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_board_of_review_vs_assessor.templ`, Line: 30, Col: 304}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_board_of_review_vs_assessor.templ`, Line: 30, Col: 186}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 					if templ_7745c5c3_Err != nil {
@@ -385,7 +385,7 @@ func guideBORvsAssessorBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = ext("https://www.cookcountyassessor.com/online-appeals", "online appeals page").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = ext("https://www.cookcountyassessoril.gov/online-appeals", "online appeals page").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

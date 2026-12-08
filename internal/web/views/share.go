@@ -1,6 +1,9 @@
 package views
 
-import "context"
+import (
+	"context"
+	"strings"
+)
 
 // Share is the link-preview (Open Graph, Twitter card) and canonical-URL
 // information for one request. Package web puts it in the render context, so
@@ -26,6 +29,17 @@ func WithShare(ctx context.Context, sh Share) context.Context {
 func shareFrom(ctx context.Context) Share {
 	sh, _ := ctx.Value(shareKey{}).(Share)
 	return sh
+}
+
+// usesHTMX reports whether a page loads htmx. The guided check's pages don't:
+// htmx writes the page's path and query to sessionStorage the moment it
+// loads, whatever its history setting, and on /check/ the query holds the
+// homeowner's answers, which must live only in the URL (#92). Not loading it
+// there is the fix no later htmx version can undo. The one form those pages
+// have, the email signup, is posted in place by flow.js (and without
+// JavaScript as a plain form, which gets the full result page).
+func usesHTMX(path string) bool {
+	return path != "/check" && !strings.HasPrefix(path, "/check/")
 }
 
 const (

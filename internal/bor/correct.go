@@ -23,7 +23,7 @@ var CorrectionRoutes = []CorrectionRoute{
 		Name: "Ask the Assessor to correct it",
 		Text: "The Assessor's online filings include \"Correct Property Characteristics\" for homeowners. " +
 			"You can file it any time of year, and it isn't an appeal.",
-		URL:      "https://www.cookcountyassessor.com/online-appeals",
+		URL:      "https://www.cookcountyassessoril.gov/online-appeals",
 		LinkText: "The Assessor's online filings",
 	},
 	{

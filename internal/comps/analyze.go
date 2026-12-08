@@ -12,8 +12,8 @@ import (
 // literals. The quoted rates are groupRates, below.
 const (
 	// possibleGap: within ±1% of the median is "in line" on every surface; from
-	// +1% the reports state the value at the median rate, and the evidence
-	// report may be offered.
+	// +1% the reports state the value at the median rate, and the guided check
+	// may go on to the filing steps.
 	possibleGap = 0.01
 	// minComparable: with fewer similar homes, every surface says there are too
 	// few to compare, and there is no evidence report.
@@ -240,7 +240,7 @@ func decide(r *Report) (string, []string) {
 	}
 
 	// Facts only: no recommendation about whether to appeal. The verdict is an
-	// internal tier (styling, and whether we offer a packet), never shown as a label.
+	// internal tier (styling, and whether the guided check goes on to filing), never shown as a label.
 	if AboveMedian(gap) {
 		why = append(why, fmt.Sprintf(
 			"Assessed at the median rate, plus your land (%s), your home would be at %s, or %s less than now.",

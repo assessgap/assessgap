@@ -12,6 +12,7 @@ import (
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/packet"
+	"github.com/assessgap/assessgap/internal/signup"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -74,7 +75,7 @@ func (a answers) owner() packet.Owner {
 
 // What kind of path a home gets.
 const (
-	pathAbove       = iota // an evidence report is offered: the full path to filing
+	pathAbove       = iota // the two upper tiers: the full path to filing
 	pathOther              // in line, below, too few, or above without enough homes assessed lower
 	pathUnsupported        // condos, 2–6 flats and other properties we can't compare
 )
@@ -98,6 +99,7 @@ type flow struct {
 	st      bor.Status
 	a       answers
 	path    int
+	report  bool     // the home has an evidence report (packet.Available)
 	missing []string // tax years whose bill shows no homeowner exemption
 	// assessor states the township's Assessor window while it's open.
 	assessor string
@@ -108,7 +110,7 @@ func newFlow(r *comps.Report, now time.Time, a answers) flow {
 	if t, ok := bor.LookupTownship(r.Township); ok {
 		town = t
 	}
-	f := flow{r: r, st: bor.StatusOf(town, now), a: a, missing: packet.MissingYears(r.Exemptions)}
+	f := flow{r: r, st: bor.StatusOf(town, now), a: a, missing: packet.MissingYears(r.Exemptions), report: packet.Available(r)}
 	if town != "" {
 		f.assessor = assessorSentence(town, now)
 	}
@@ -137,6 +139,11 @@ func (f flow) screens() []string {
 	}
 }
 
+// answered: every question the checks asked has an answer.
+func (f flow) answered() bool {
+	return (f.path == pathUnsupported || f.a.rec != "") && (len(f.missing) == 0 || f.a.home != "")
+}
+
 // hasChecks: there's a question to ask. A supported home always has its
 // record to confirm; any home may have a bill without the exemption.
 func (f flow) hasChecks() bool { return f.path != pathUnsupported || len(f.missing) > 0 }
@@ -150,12 +157,26 @@ func (f flow) url(screen string) string {
 	return p + f.a.query()
 }
 
-func (f flow) head(screen, back string) views.FlowHead {
-	h := views.FlowHead{PIN: f.r.PIN, Name: format.TitleCase(f.r.Address), Back: back,
-		Details: "/check/" + f.r.PIN + "/details?from=" + url.QueryEscape(f.url(screen)), Label: screenLabels[screen]}
-	if h.Name == "" {
-		h.Name = "PIN " + format.PIN(f.r.PIN)
+// flowName is how the guided check names a home: its address, or "PIN 13-…"
+// when there's none.
+func flowName(r *comps.Report) string {
+	if n := format.TitleCase(r.Address); n != "" {
+		return n
 	}
+	return "PIN " + format.PIN(r.PIN)
+}
+
+// noReportWhy is why a home has no evidence report, in step 1's words.
+func noReportWhy(r *comps.Report) string {
+	if r.Unsupported != "" {
+		return r.Unsupported
+	}
+	return tooFewSentence
+}
+
+func (f flow) head(screen, back string) views.FlowHead {
+	h := views.FlowHead{PIN: f.r.PIN, Name: flowName(f.r), Back: back,
+		Details: "/check/" + f.r.PIN + "/details?from=" + url.QueryEscape(f.url(screen)), Label: screenLabels[screen]}
 	if f.path != pathAbove && screen == screenPacket {
 		h.Label = "What you can do"
 	}
@@ -205,55 +226,59 @@ func (f flow) back(screen string) string {
 
 func (f flow) stand() views.Stand {
 	r := f.r
-	v := views.Stand{FlowHead: f.head(screenStand, "/")}
+	v := views.Stand{FlowHead: f.head(screenStand, "/"), Status: f.status(), Assessor: f.assessor}
 	v.Next = f.next(screenStand)
 	v.NextText = "Next: a few quick checks"
 	switch f.path {
 	case pathUnsupported:
 		v.Pre = r.Unsupported
-		if r.Class == "299" {
-			v.Detail = "Condo support is next on our list."
+		// Only promises we keep (launch gate 2): no word on when condos come,
+		// and what the check does for them today.
+		if r.Class == "299" && r.Exemptions != nil {
+			v.Detail = "We can still show whether this home's tax bills have the homeowner exemption."
 		}
 		v.NextText = "See what you can still do"
 		return v
 	}
 	st := r.Stats
 	if st.TooFewToCompare() {
-		v.Pre = "We found too few similar homes nearby to compare."
+		v.Pre = tooFewSentence
 		if len(r.Reasons) > 0 {
 			v.Detail = r.Reasons[0]
 		}
 		return v
 	}
-	switch pct := st.PctAboveMedian; {
-	case comps.InLine(pct):
-		v.Pre = "Your home is assessed about the same per square foot as similar homes nearby."
-	case pct > 0:
-		v.Pre, v.Gap, v.Post = "Your home is assessed ", format.Pct(pct)+" higher", " per square foot than similar homes nearby."
-	default:
-		v.Pre = "Your home is assessed " + format.Pct(-pct) + " lower per square foot than similar homes nearby."
-	}
+	v.Pre, v.Gap, v.Post = headlineParts(st)
 	v.Fact = badge(r) + "."
 	// The gap color marks only a gap above similar homes, as on the report.
 	gap := !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
 	v.HasChart = true
 	v.Chart = newChart(*r.Subject, r.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
-	v.Rate = fmt.Sprintf("Of homeowners who appealed on their own in 2025 with a home %s, as yours is, about %d%% got a reduction.",
-		groupPlain[comps.Group(*st)], comps.GroupRate(*st))
+	v.Rate = groupRate(st)
 	return v
 }
 
-// groupPlain is each comps.Group in the fewest plain words that still
-// separate the groups (the engine's groupWords): the top quarter above the
-// median, the rest above it, within 1% of it, below it but above the bottom
-// quarter, and the bottom quarter. In round 1 of the 2026-12-04 study the
-// exact wording made every persona reread it three times.
-var groupPlain = [5]string{
-	"near the top of similar homes",
-	"above the middle of similar homes",
-	"in the middle of similar homes",
-	"below the middle of similar homes",
-	"near the bottom of similar homes",
+// status is the township's Board of Review window on step 1 (launch gate 1):
+// open with the last day to file, opening dates, not posted, or closed, from
+// bor alone. A window that isn't open gets the one email form, on File it
+// (#88). Empty when the township isn't one of the 38.
+func (f flow) status() views.FlowStatus {
+	s := views.FlowStatus{Text: windowSentence(f.st), State: f.st.State.Slug()}
+	switch {
+	case s.Text == "":
+		return s
+	case f.st.State == bor.Unscheduled:
+		s.Text += " You can pre-register with the Board now."
+		s.LinkText = "Get an email when it opens"
+	case f.st.State == bor.Upcoming:
+		s.LinkText = "Get an email when it opens"
+	case f.st.State == bor.Closed:
+		s.LinkText = "Get an email when it opens again"
+	}
+	if s.LinkText != "" {
+		s.LinkURL = f.url(screenFile)
+	}
+	return s
 }
 
 // detailNames are the record question's checkbox labels.
@@ -430,14 +455,7 @@ func (f flow) packet() views.Packet {
 		// is the one item the site can hand over, so it's the one action.
 		v.Intro = "The Board requires a photo and a short statement. Your evidence report is ready to add to them. " +
 			f.whenToUpload()
-		pdf := views.Todo{Title: "Your evidence report",
-			Text: fmt.Sprintf("A PDF setting your home beside its %s, whether assessed lower or higher, with the Board's filing steps.",
-				closest(len(packet.Closest(r)))),
-			LinkText: "Download the PDF", LinkURL: "/check/" + r.PIN + "/report.pdf" + f.a.query(), Download: true}
-		if f.a.rec == "no" || (f.a.home == "yes" && len(f.missing) > 0) {
-			pdf.Text += " It includes what you told us."
-		}
-		v.Todos = []views.Todo{pdf,
+		v.Todos = []views.Todo{f.reportTodo(),
 			{Title: "A photo of the front of your home",
 				Text: "In color, taken in the last 12 months, with the date it was taken written under it. It goes in your statement."},
 			{Title: "A short written statement",
@@ -454,27 +472,47 @@ func (f flow) packet() views.Packet {
 	v.Todos = fixes
 	if len(fixes) == 0 {
 		switch {
-		case f.hasChecks():
+		case f.report && f.answered():
 			v.Nothing = "Nothing to fix from these checks."
-		default:
+		case len(f.missing) == 0:
+			// A home we can't compare, or checks left unanswered: state only
+			// what the bills show, never "nothing to fix" under "we can't
+			// check" or "too few to compare" (#108).
 			v.Nothing = exemptOK(r.Exemptions)
 		}
 	}
 	v.Window = windowSentence(f.st)
 	v.Assessor = f.assessor
-	v.FileURL = f.url(screenFile)
+	v.FileURL, v.FileLink = f.url(screenFile), "How to file"
 	if f.path == pathUnsupported {
-		// Rule 1 (bor-filing-facts §3); comparables optional (§5).
+		// Rule 1 (bor-filing-facts §3); comparables optional (§5). The email
+		// signup is on How to file, one form for both lists (#88).
 		v.FileText = "You can appeal to the Board of Review for a home in your own name. You don't need a list of " +
 			"other homes: the Board's analysts pull their own for every appeal."
-		v.Notify, v.NotifyTitle = "unsupported", "Hear when we can check this property"
-		if r.Class == "299" {
-			v.Notify, v.NotifyTitle = "condo-support", "Hear when we can check condos"
-		}
+		// The one email form is there now, so the link says so (persona read).
+		v.FileLink = "How to file, and email updates"
 		return v
 	}
 	v.FileText = "You don't need a list of other homes to appeal. The Board's analysts pull their own for every appeal."
+	if f.report {
+		// Offered beside the filing steps, not as a step of its own: for a
+		// home in line or below, the report is there if they choose to appeal (#57).
+		v.Report = f.reportTodo()
+	}
 	return v
+}
+
+// reportTodo is the evidence report, offered to every home with one
+// (packet.Available).
+func (f flow) reportTodo() views.Todo {
+	t := views.Todo{Title: "Your evidence report",
+		Text: fmt.Sprintf("A PDF setting your home beside its %s (%s), with the Board's filing steps.",
+			closest(len(packet.Closest(f.r))), f.closestLower()),
+		LinkText: "Download the PDF", LinkURL: "/check/" + f.r.PIN + "/report.pdf" + f.a.query(), Download: true}
+	if f.a.rec == "no" || (f.a.home == "yes" && len(f.missing) > 0) {
+		t.Text += " It includes what you told us."
+	}
+	return t
 }
 
 // whenToUpload is when the photo and statement go in, by the township's
@@ -499,6 +537,20 @@ func (f flow) recap() string {
 	return strings.TrimSpace(s.Pre + s.Gap + s.Post)
 }
 
+// closestLower says how many of the evidence report's homes are assessed
+// lower per sq ft, so a home below its neighbors isn't left to guess that its
+// report's homes are assessed higher (2026-12-07 persona read, #57).
+func (f flow) closestLower() string {
+	cs := packet.Closest(f.r)
+	n := 0
+	for _, c := range cs {
+		if c.BldgAVPerSF < f.r.Subject.BldgAVPerSF {
+			n++
+		}
+	}
+	return fmt.Sprintf("%d of %d assessed lower per sq ft than yours", n, len(cs))
+}
+
 // closest is the evidence report's list: the most similar homes, lower and
 // higher alike, not all of the similar homes (round 1: "27 of 30 lower" next
 // to "6 homes" read as a mismatch).
@@ -512,49 +564,63 @@ func closest(n int) string {
 func (f flow) file() views.File {
 	st := f.st
 	v := views.File{FlowHead: f.head(screenFile, f.back(screenFile)), Window: windowSentence(st), Assessor: f.assessor, Open: st.State == bor.Open,
-		PINFmt: format.PIN(f.r.PIN), CopyPIN: f.r.PIN, HasEvidence: f.path == pathAbove,
+		PINFmt: format.PIN(f.r.PIN), CopyPIN: f.r.PIN, HasEvidence: f.report,
 		PortalText: "The Board's portal", PortalURL: bor.PortalURL, Next: f.url(screenAfter), NextText: "What happens after you file"}
 	if v.Window == "" {
 		v.Window = "Check your township's dates on the Board of Review's website."
 	}
 	evidence := "by your township's evidence deadline"
+	dates := false // the township's dates by email
 	switch st.State {
 	case bor.Open:
 		v.StepsLead = "On the Board's portal"
 		v.PortalText = "Open the Board's portal"
 		evidence = "by " + format.LongDate(st.Group.EvidenceDue)
 		v.Due = "Evidence is due " + evidence + ". You can file now and upload the statement and photo later."
-		v.Notify = true // its dates by email, and a reminder before it closes
+		dates = true // its dates by email, and a reminder before it closes
 	case bor.Upcoming:
 		v.StepsLead = "When it opens, on the Board's portal"
-		v.Notify = true
+		dates = true
 		evidence = "by " + format.LongDate(st.Group.EvidenceDue)
 		v.Due = "Evidence is due " + evidence + "."
 	case bor.Closed:
 		v.StepsLead = "When it opens again, on the Board's portal"
 		v.Wait = "The Board opens each township once a session, and doesn't set the dates in advance."
-		v.Notify = true
+		dates = true
 	default:
 		v.StepsLead = "When it opens, on the Board's portal"
 		v.Wait = "The Board opens each township for at least 30 days once the Assessor finishes it. You can pre-register on its " +
 			"portal now with your name, the address and the PIN, and file the appeal once it opens."
 		v.PortalText = "Pre-register on the Board's portal"
-		v.Notify = st.Township != ""
+		dates = st.Township != ""
+	}
+	// One form for every list this home can join (#88): its township's dates,
+	// and for a property we can't check yet, when we can.
+	if dates {
+		v.NotifyReasons = append(v.NotifyReasons, signup.TownshipOpens)
+	}
+	if f.path == pathUnsupported {
+		v.NotifyReasons = append(v.NotifyReasons, propertyReason(f.r.Class))
 	}
 	comparables := "The Board's analysts pull their own for every appeal."
 	var pins []string
 	// Rule 14: a brief with a color photo of the front, from the last 12
-	// months. Homes off the path haven't seen the packet screen that says so.
+	// months. Homes off the full path haven't seen the packet screen that
+	// says so, so they get the whole description (#57 review).
 	upload := "Upload your evidence " + evidence + ": a short written statement (the Board calls it a brief) with a color " +
-		"photo of the front of your home from the last 12 months. The Board doesn't accept late evidence."
+		"photo of the front of your home from the last 12 months"
+	if f.path == pathAbove {
+		upload = "Upload your statement with the photo " + evidence
+	}
 	if v.HasEvidence {
-		comparables = "The Board's analysts pull their own either way. If you enter some, these are the homes in your evidence report:"
+		comparables = "The Board's analysts pull their own either way. If you enter some, these are the homes in your evidence report (" +
+			f.closestLower() + "):"
 		for _, c := range packet.Closest(f.r) {
 			pins = append(pins, format.PIN(c.PIN))
 		}
-		upload = "Upload your statement with the photo " + evidence + ", and the evidence report if you want to use it. " +
-			"The Board doesn't accept late evidence."
+		upload += ", and the evidence report if you want to use it"
 	}
+	upload += ". The Board doesn't accept late evidence."
 	// The Board's "How to File an Appeal Online", in order (bor-filing-facts §2, §5, §7).
 	v.Steps = []views.FileStep{
 		{Text: "Choose", Value: "Submit an Appeal", After: "Then sign in, make an account, or continue as a guest. Guests get the decision by mail only."},
@@ -565,9 +631,26 @@ func (f flow) file() views.File {
 			"A hearing is optional and by phone, and the Board says skipping it isn't held against you."},
 		{Text: "Comparable properties:", Value: "Optional", After: comparables, PINs: pins},
 		{Text: "Review it, add your initials, tick the confirmation box and submit.", After: "Write down your complaint number."},
-		{Text: upload},
+		{Text: upload, After: condoPhoto(f.r.Class), LinkText: "What goes in the statement, with a template", LinkURL: "/guides/written-statement"},
 	}
 	return v
+}
+
+// propertyReason is the signup reason for hearing when a property type we
+// can't check yet is supported.
+func propertyReason(class string) string {
+	if class == "299" {
+		return signup.CondoSupport
+	}
+	return signup.Unsupported
+}
+
+// condoPhoto is bor.CondoPhoto for a condo (class 299), "" otherwise (#81).
+func condoPhoto(class string) string {
+	if class != "299" {
+		return ""
+	}
+	return bor.CondoPhoto
 }
 
 func (f flow) after() views.After {
@@ -586,14 +669,17 @@ func (f flow) after() views.After {
 	if f.st.Group != nil && (f.st.State == bor.Open || f.st.State == bor.Upcoming) {
 		when = fmt.Sprintf("after %s Township closes on %s", f.st.Township, format.LongDate(f.st.Group.Close))
 	}
+	decides := fmt.Sprintf("The Board decides %s weeks %s.", bor.DecisionWeeks, when)
+	if s := decisionSentence(f.st); s != "" {
+		decides = s
+	}
 	v.Lines = []views.Todo{
-		{Text: fmt.Sprintf("The Board decides %s weeks %s. It mails the decision, and emails it too if you filed with an account.",
-			bor.DecisionWeeks, when),
+		{Text: decides + " It mails the decision, and emails it too if you filed with an account.",
 			LinkText: "Check the status", LinkURL: bor.DecisionsURL, External: true},
 		{Text: "A change shows up on the following year's tax bill."},
-		{Text: fmt.Sprintf("If you disagree, you have only %d days from the date on the decision letter to ask the Board "+
-			"for a re-review, in writing: online, by fax or in person. Or you can appeal to the state Property Tax Appeal "+
-			"Board within %d days.", bor.ReReviewDays, bor.PTABDays)},
+		{Text: bor.ReReview + fmt.Sprintf(" Or you can appeal to the state Property Tax Appeal "+
+			"Board within %d days of the Board's written decision.", bor.PTABDays),
+			LinkText: "The Board's posted re-review dates by township (PDF)", LinkURL: bor.ReReviewDatesURL, External: true},
 	}
 	v.Lines = append(v.Lines, remind...)
 	return v

@@ -14,10 +14,12 @@ templ Layout(s Site, title, desc string) {
 			if s.Dev {
 				<meta name="robots" content="noindex, nofollow"/>
 			}
-			<meta name="htmx-config" content='{"includeIndicatorStyles":false}'/>
 			<link rel="icon" href={ s.Favicon } type="image/svg+xml"/>
 			<link rel="stylesheet" href={ s.CSS }/>
-			<script src="/static/htmx.min.js" defer></script>
+			if usesHTMX(shareFrom(ctx).Path) {
+				<meta name="htmx-config" content='{"includeIndicatorStyles":false}'/>
+				<script src="/static/htmx.min.js" defer></script>
+			}
 		</head>
 		<body class="min-h-full flex flex-col bg-stone-50 text-slate-800 antialiased has-[dialog[open]]:overflow-hidden">
 			@SkipLink()
@@ -189,6 +191,28 @@ templ NotFound(s Site) {
 			}
 			@SearchBox("", false)
 			@pageLinks()
+		}
+	}
+}
+
+// NoReport answers report.pdf for a home with no evidence report: the home
+// exists, so it says why there's no report and leads back to its check (#57).
+templ NoReport(s Site, name, why, check string) {
+	@Layout(s, "Evidence report · "+name+" · AssessGap", "") {
+		@Page() {
+			@PageHeader(nil, false) {
+				@Heading(1, Title, "", "") {
+					{ why }
+				}
+				@Measure("p", "mt-3 text-slate-700") {
+					The evidence report compares a home with similar homes nearby, so there's none for this one. You can still appeal: the Board's analysts pull their own similar homes for every appeal.
+				}
+			}
+			<p>
+				@ActionLink(check, "→", "", nil) {
+					See what you can do for this home
+				}
+			</p>
 		}
 	}
 }

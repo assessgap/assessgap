@@ -1,30 +1,41 @@
 package views
 
-import "strconv"
-
-templ NotifyForm(pin, reason, errMsg string) {
-	@NotifyFormFor(pin, "", reason, errMsg)
-}
+import (
+	"slices"
+	"strconv"
+)
 
 // NotifyFormFor carries a township slug when there's no PIN (township pages).
 // It sits on dark cards and on a white one, so its text inherits the card's
-// colour rather than picking one that fails contrast on the other.
-templ NotifyFormFor(pin, township, reason, errMsg string) {
+// colour rather than picking one that fails contrast on the other. With one
+// reason the form is that list's; with two (a property we can't check yet:
+// its township's dates, and when we can check it) each is a checkbox, both
+// ticked, so one form covers both (#88).
+templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg string) {
 	<form hx-post="/notify" hx-swap="outerHTML" action="/notify" method="post" class="space-y-2">
 		<input type="hidden" name="pin" value={ pin }/>
 		if township != "" {
 			<input type="hidden" name="township" value={ township }/>
 		}
-		<input type="hidden" name="reason" value={ reason }/>
-		<label for="email" class="block text-sm font-medium">
-			if reason == "township-opens" {
-				Email me my township's appeal dates
-			} else {
-				Email me when this property type is supported
-			}
-		</label>
+		if len(reasons) == 1 {
+			<input type="hidden" name="reason" value={ reasons[0] }/>
+			<label for="email" class="block text-sm font-medium">{ notifyAsk(reasons[0]) }</label>
+		} else {
+			<fieldset>
+				<legend class="text-sm font-medium">Email me:</legend>
+				<div class="mt-2 grid gap-2">
+					for _, r := range reasons {
+						<input type="hidden" name="offer" value={ r }/>
+						@CheckOptionInherit("reason", r, chosen == nil || slices.Contains(chosen, r)) {
+							{ notifyChoice(r) }
+						}
+					}
+				</div>
+			</fieldset>
+			<label for="email" class="sr-only">Email address</label>
+		}
 		<div class="flex gap-2">
-			@Input(emailAttrs(errMsg))
+			@Input(emailAttrs(emailError(errMsg)))
 			@Button(Secondary, Regular, "", templ.Attributes{"type": "submit"}) {
 				Notify me
 			}
@@ -32,11 +43,7 @@ templ NotifyFormFor(pin, township, reason, errMsg string) {
 		if errMsg != "" {
 			<p id="email-error" role="alert" class="text-sm font-semibold"><span aria-hidden="true">⚠ </span>{ errMsg }</p>
 		}
-		if reason == "township-opens" {
-			<p class="text-xs opacity-80">First a link to confirm. Then at most two emails each time your township is open for appeals: one with its dates, and one 7 days before it closes. Every email has a link to unsubscribe.</p>
-		} else {
-			<p class="text-xs opacity-80">First a link to confirm. There's no date for this, and nothing is sent automatically. If we add it, we'll write once. Every email has a link to unsubscribe.</p>
-		}
+		<p class="text-xs opacity-80">{ notifySends(reasons) }</p>
 	</form>
 }
 
@@ -45,19 +52,19 @@ templ NotifyFormFor(pin, township, reason, errMsg string) {
 // an intro line when there's one. wide is for a card that runs the page's
 // width: there the heading sits beside the form (Columns Sidehead), so the
 // field isn't a page wide.
-templ NotifyCard(pin, township, reason, title, intro, class string, wide bool) {
+templ NotifyCard(pin, township string, reasons []string, title, intro, class string, wide bool) {
 	@Card("section", Dark, class, notifyLabel(title)) {
 		if wide {
 			@Columns(Halves, "lg:items-center") {
 				@notifyHead(title, intro)
 				<div class={ "lg:mt-0", templ.KV("mt-3", title != "" || intro != "") }>
-					@NotifyFormFor(pin, township, reason, "")
+					@NotifyFormFor(pin, township, reasons, nil, "")
 				</div>
 			}
 		} else {
 			@notifyHead(title, intro)
 			<div class={ templ.KV("mt-3", title != "" || intro != "") }>
-				@NotifyFormFor(pin, township, reason, "")
+				@NotifyFormFor(pin, township, reasons, nil, "")
 			</div>
 		}
 	}
@@ -151,9 +158,8 @@ templ HowItWorks(s Site, m Methodology) {
 		@ProseSection("describe", "How we describe the comparison") {
 			<p>
 				We don't tell you whether to appeal. The report shows how your building compares with the median of similar homes, how many of
-				them are assessed lower, and how appeals have gone in your neighborhood. We offer the
-				free evidence report (a PDF) when at least { strconv.Itoa(m.MinEvidence) } similar homes have a building assessed lower per square
-				foot than yours and yours is at least { m.InLine } above the median.
+				them are assessed lower, and how appeals went for homes in the same place among similar homes (near the top, in the middle, near the bottom). We offer the free evidence report (a PDF) for any home
+				with { strconv.Itoa(m.MinComparable) } or more similar homes. It lists the most similar of them, whether assessed lower or higher.
 			</p>
 		}
 		@ProseSection("tested", "How we tested it") {
@@ -162,8 +168,7 @@ templ HowItWorks(s Site, m Methodology) {
 				tested the result once on { m.HoldoutAppeals } appeals from { strconv.Itoa(m.HoldoutYear) } that the choice never used.
 				Of homeowners who appealed on their own in { strconv.Itoa(m.HoldoutYear) } with a building { lower(m.Groups[0].Gap) } of similar
 				homes, and { m.Groups[0].Share }, about { m.Groups[0].About } got a reduction. With a building { lower(m.Groups[4].Gap) }, and
-				{ m.Groups[4].Share }, about { m.Groups[4].About } did. People who appeal usually have a reason to, so these are past results,
-				not a prediction for any one home.
+				{ m.Groups[4].Share }, about { m.Groups[4].About } did. { PastResults }
 			</p>
 			<p>
 				@ActionLink("/methodology", "→", "", nil) {
@@ -232,6 +237,7 @@ templ faq(q string) {
 
 templ About(s Site) {
 	@prose(s, "About", "About", "Who runs AssessGap and how to reach us.", nil) {
+		@templ.Raw(siteJSON(ctx))
 		<p>
 			We compare a Cook County home's assessment with similar homes nearby, using the county's public data, and build the evidence
 			report for a Board of Review appeal. AssessGap LLC runs the site. It's built by one independent developer.
@@ -289,13 +295,15 @@ templ Terms(s Site) {
 
 templ Privacy(s Site) {
 	@prose(s, "Privacy", "Privacy", "What AssessGap collects and why.", nil) {
-		<p class="text-sm text-slate-500">Last updated December 6, 2026.</p>
+		<p class="text-sm text-slate-500">Last updated December 8, 2026.</p>
 		@ProseSection("", "What we collect") {
 			<ul>
 				<li>
-					<strong>Searches and pages you view.</strong> Our server logs record the pages requested, with PINs replaced by a placeholder,
-					along with your IP address and browser type, for troubleshooting, blocking abuse and counting usage. Older logs are deleted
-					automatically. The email signup, confirm and unsubscribe pages aren't logged. The property data itself is public county record.
+					<strong>Searches and pages you view.</strong> Our server logs record each request: the page's address, your IP address, the details
+					your browser sends with it (such as its type and language) and the page you came from. In a report page's address we replace the
+					PIN with a placeholder, but a PIN or street address can still appear in a logged address, for example one you typed into the search
+					box. We use the logs for troubleshooting, blocking abuse and counting usage, and delete them after about 30 days. The email signup,
+					confirm and unsubscribe pages aren't logged. The property data itself is public county record.
 				</li>
 				<li>
 					<strong>Your email address, if you sign up for reminders</strong>, with the township and the kind of reminder. We never store a

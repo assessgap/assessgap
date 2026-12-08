@@ -1,6 +1,7 @@
 package web
 
 import (
+	"html"
 	"net/url"
 	"regexp"
 	"slices"
@@ -14,8 +15,9 @@ import (
 
 // TestFlow pins the guided check where a mistake would send a homeowner the
 // wrong way: which screens each kind of home gets, the date to file by and
-// the evidence date, the PDF only for homes that have one, and the email form
-// only while the township isn't open. Hyde Park's 2026 window is November 9 –
+// the evidence date, the PDF for every home we can compare and no other
+// (#57), and one email form on the file screen with every list the home can
+// join (#88). Hyde Park's 2026 window is November 9 –
 // December 8, evidence due December 18; Jefferson's dates aren't posted.
 // Update with bor.Schedule.
 func TestFlow(t *testing.T) {
@@ -31,6 +33,8 @@ func TestFlow(t *testing.T) {
 	}
 	below := &comps.Report{PIN: "1", Township: "Hyde Park", Verdict: comps.Weak, Subject: home,
 		Stats: &comps.Stats{NumComps: 30, PctAboveMedian: -0.2}}
+	tooFew := &comps.Report{PIN: "1", Township: "Hyde Park", Verdict: comps.Weak, Subject: home,
+		Stats: &comps.Stats{NumComps: 2, PctAboveMedian: 0.2}}
 	condo := &comps.Report{PIN: "2", Township: "Jefferson", Class: "299", Unsupported: "We can't check condos yet."}
 
 	tests := []struct {
@@ -40,27 +44,30 @@ func TestFlow(t *testing.T) {
 		screens []string
 		has     []string // in the packet and file screens' text and links
 		hasNot  []string
-		notify  bool // the file screen has the email form
+		notify  []string // the file screen's email form: its lists
 	}{
 		{"above, open: file by the close, evidence by its date", above("Hyde Park"), at(time.November, 24),
 			[]string{"", "checks", "packet", "file", "after"},
 			[]string{"until December 8", "by December 18, 2026", "/check/1/report.pdf", bor.PortalURL, bor.AppealType},
-			[]string{"pre-register"}, true},
+			[]string{"pre-register"}, []string{"township-opens"}},
 		{"above, upcoming: both dates", above("Hyde Park"), at(time.November, 8),
 			[]string{"", "checks", "packet", "file", "after"},
-			[]string{"November 9", "December 8", "by December 18, 2026", "/check/1/report.pdf"}, nil, true},
+			[]string{"November 9", "December 8", "by December 18, 2026", "/check/1/report.pdf"}, nil, []string{"township-opens"}},
 		{"above, closed: no date to meet", above("Hyde Park"), at(time.December, 9),
 			[]string{"", "checks", "packet", "file", "after"},
-			[]string{"closed on December 8"}, []string{"December 18"}, true},
+			[]string{"closed on December 8"}, []string{"December 18"}, []string{"township-opens"}},
 		{"above, not posted: pre-register", above("Jefferson"), at(time.November, 24),
 			[]string{"", "checks", "packet", "file", "after"},
-			[]string{"pre-register", "/check/1/report.pdf"}, nil, true},
-		{"below, open: no PDF, filing off the path", below, at(time.November, 24),
+			[]string{"pre-register", "/check/1/report.pdf"}, nil, []string{"township-opens"}},
+		{"below, open: the PDF offered, filing off the path", below, at(time.November, 24),
 			[]string{"", "checks", "packet"},
-			[]string{"/check/1/file", "until December 8"}, []string{"report.pdf"}, true},
+			[]string{"/check/1/file", "until December 8", "/check/1/report.pdf"}, nil, []string{"township-opens"}},
+		{"too few: no PDF", tooFew, at(time.November, 24),
+			[]string{"", "checks", "packet"},
+			[]string{"/check/1/file"}, []string{"report.pdf"}, []string{"township-opens"}},
 		{"condo: no checks without a question, no PDF", condo, at(time.November, 24),
 			[]string{"", "packet"},
-			[]string{"in your own name", "condo-support"}, []string{"report.pdf"}, true},
+			[]string{"in your own name"}, []string{"report.pdf"}, []string{"township-opens", "condo-support"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -73,7 +80,7 @@ func TestFlow(t *testing.T) {
 			for _, td := range p.Todos {
 				b.WriteString(td.Title + "\n" + td.Text + "\n" + td.LinkURL + "\n")
 			}
-			b.WriteString(p.Window + "\n" + p.FileText + "\n" + p.FileURL + "\n" + p.Notify + "\n")
+			b.WriteString(p.Window + "\n" + p.FileText + "\n" + p.FileURL + "\n" + p.Report.LinkURL + "\n")
 			b.WriteString(fl.Window + "\n" + fl.Wait + "\n" + fl.PortalText + "\n" + fl.PortalURL + "\n")
 			for _, s := range fl.Steps {
 				b.WriteString(s.Text + " " + s.Value + "\n" + s.After + "\n")
@@ -89,8 +96,8 @@ func TestFlow(t *testing.T) {
 					t.Errorf("has %q:\n%s", h, text)
 				}
 			}
-			if fl.Notify != tt.notify {
-				t.Errorf("file screen email form = %v, want %v", fl.Notify, tt.notify)
+			if !slices.Equal(fl.NotifyReasons, tt.notify) {
+				t.Errorf("file screen email form = %q, want %q", fl.NotifyReasons, tt.notify)
 			}
 			if tt.r.Verdict == comps.Weak && fl.Step != 0 {
 				t.Errorf("filing is step %d of %d for a home without an evidence report; want off the path", fl.Step, fl.Total)
@@ -152,10 +159,36 @@ func TestFlowAnswers(t *testing.T) {
 
 // TestPacketNothingToTick: the packet screen has no tick boxes, which saved
 // and gated nothing and read as a task the site was waiting on, and always
-// offers the next screen. A home with an evidence report gets the PDF as a
-// download button. Every kind of path, with every answer that adds an item.
+// offers the next screen. A home with an evidence report, above or below,
+// gets the PDF as a download button (#57). Every kind of path, with every answer that adds an item.
 // downloadButton is the packet's PDF link that flow.js marks "Downloaded".
 var downloadButton = regexp.MustCompile(`<a [^>]*\sdata-download[\s>]`)
+
+// TestPacketCantCheck: a home we can't check never reads as having passed a
+// check (#108). The fixture condo's 2024 bill has no homeowner exemption, so
+// "every bill shows it" would be false too, whatever the answer.
+func TestPacketCantCheck(t *testing.T) {
+	ts := newTestServer(t)
+	// A condo, and a home with too few similar homes (whose 2022–2024 bills
+	// show no exemption): neither says the checks found nothing.
+	for _, pin := range []string{"13331120411001", "13332280060000"} {
+		for _, q := range []string{"", "?home=no", "?rec=yes&home=no"} {
+			_, _, body := get(t, ts.URL+"/check/"+pin+"/packet"+q)
+			for _, bad := range []string{"Nothing to fix", "Every tax bill we have"} {
+				if strings.Contains(string(body), bad) {
+					t.Errorf("%s packet%s says %q", pin, q, bad)
+				}
+			}
+		}
+	}
+	// A home we can compare says it once every question is answered, not before.
+	for q, want := range map[string]bool{"": false, "?rec=yes": true} {
+		_, _, body := get(t, ts.URL+"/check/13331110210000/packet"+q)
+		if got := strings.Contains(string(body), "Nothing to fix"); got != want {
+			t.Errorf("in-line packet%s: 'Nothing to fix' = %v, want %v", q, got, want)
+		}
+	}
+}
 
 func TestPacketNothingToTick(t *testing.T) {
 	ts := newTestServer(t)
@@ -175,8 +208,35 @@ func TestPacketNothingToTick(t *testing.T) {
 		if !strings.Contains(page, tc.next) {
 			t.Errorf("%s: the packet doesn't link onward to %s", tc.pin, tc.next)
 		}
-		if pdf := downloadButton.MatchString(page); pdf != (tc.pin == "24294030030000") {
+		if pdf := downloadButton.MatchString(page); pdf != (tc.pin != "13331120411001") {
 			t.Errorf("%s: PDF download button = %v", tc.pin, pdf)
+		}
+	}
+}
+
+// TestFilingFacts: the guided check states the Board's re-review rule as
+// checked (#86) and links its dates, links the brief's guide where the upload
+// is, and tells a condo owner the Board doesn't say which front to photograph
+// (#81). Templates escape apostrophes, so compare unescaped text.
+func TestFilingFacts(t *testing.T) {
+	ts := newTestServer(t)
+	page := func(path string) string {
+		_, _, body := get(t, ts.URL+path)
+		return html.UnescapeString(string(body))
+	}
+	after := page("/check/13331030130000/after")
+	for _, want := range []string{bor.ReReview, bor.ReReviewDatesURL} {
+		if !strings.Contains(after, want) {
+			t.Errorf("after you file lacks %q", want)
+		}
+	}
+	for pin, condo := range map[string]bool{"13331120411001": true, "13331030130000": false} {
+		file := page("/check/" + pin + "/file")
+		if !strings.Contains(file, `href="/guides/written-statement"`) {
+			t.Errorf("%s: the file screen doesn't link the written-statement guide", pin)
+		}
+		if got := strings.Contains(file, bor.CondoPhoto); got != condo {
+			t.Errorf("%s: condo photo note shown = %v, want %v", pin, got, condo)
 		}
 	}
 }

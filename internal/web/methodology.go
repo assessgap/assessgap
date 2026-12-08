@@ -247,7 +247,7 @@ func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Met
 
 	s := f.Sources
 	m.Sources = []views.MethodSource{
-		{Path: s.HoldoutBacktest, What: fmt.Sprintf("Tax year %d: reduction rates by group, AUC, how often the evidence report is offered", f.HoldoutYear)},
+		{Path: s.HoldoutBacktest, What: fmt.Sprintf("Tax year %d: reduction rates by group, AUC, how often the guided check goes on to the filing steps", f.HoldoutYear)},
 		{Path: s.TuningBacktest, What: "Tax years " + m.TuningYears + " (the tuning years): the same tables"},
 		{Path: s.HoldoutAUC, What: fmt.Sprintf("Tax year %d: the AUC on that year's building records and on today's, with intervals", f.HoldoutYear)},
 		{Path: s.PreviousAUC, What: fmt.Sprintf("Tax year %d: the current method against the previous one, on today's records", f.HoldoutYear)},

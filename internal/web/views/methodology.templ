@@ -92,8 +92,10 @@ templ MethodologyPage(s Site, m Methodology) {
 			}
 			<p>
 				The report then states the median building rate of those homes, how far yours is from it, and how many of them have a building
-				assessed lower per square foot than yours. It offers the free evidence report when yours is at least { m.InLine } above the median
-				and at least { strconv.Itoa(m.MinEvidence) } of them are assessed lower.
+				assessed lower per square foot than yours. Any home with { strconv.Itoa(m.MinComparable) } or more similar homes gets the free
+				evidence report, which lists the most similar of them, lower and higher. When yours is at least { m.InLine } above the median and
+				at least { strconv.Itoa(m.MinEvidence) } of them are assessed lower, the guided check goes on to the filing steps; otherwise the
+				filing steps are one link away.
 			</p>
 		}
 		@ProseSection("accuracy", "How the method did on past appeals") {
@@ -166,7 +168,7 @@ templ MethodologyPage(s Site, m Methodology) {
 				</table>
 			</div>
 			<p>
-				People who appeal usually have a reason to, so these are past results, not a prediction for any one home. Homes assessed above
+				{ PastResults } Homes assessed above
 				most of their nearest similar homes got reductions far more often, in every year we tested and for both kinds of filer.
 			</p>
 			<p>
@@ -175,7 +177,7 @@ templ MethodologyPage(s Site, m Methodology) {
 			<div>
 				<table class="w-full text-sm">
 					<caption class="pb-2 text-left text-slate-600">
-						Share that got a reduction, by who filed, with the tuning years for comparison. Group rates, not a prediction for any one home.
+						Reduction rates by who filed, with the tuning years for comparison.
 					</caption>
 					<thead>
 						<tr class="border-b border-stone-300 text-left">
@@ -198,7 +200,7 @@ templ MethodologyPage(s Site, m Methodology) {
 				</table>
 			</div>
 			<p>
-				The evidence report would have been offered for { m.OfferedShare } of { strconv.Itoa(m.HoldoutYear) } self-filed appeals
+				The guided check would have gone on to the filing steps for { m.OfferedShare } of { strconv.Itoa(m.HoldoutYear) } self-filed appeals
 				({ m.OfferedN } of { m.OfferedOf }).
 			</p>
 		}
@@ -250,7 +252,7 @@ templ MethodologyPage(s Site, m Methodology) {
 					the Assessor mailed for the current year, which can change before the Board sees them.
 				</li>
 				<li>
-					People who appeal usually have a reason to, so the rates are not a prediction for any one home.
+					People who appeal usually have a reason to, so the homes behind these rates aren't a random sample of homes.
 				</li>
 				<li>
 					The Board doesn't record why it reduced a value. A reduction can come from something other than uniformity (a vacancy, a
@@ -279,18 +281,21 @@ templ MethodologyPage(s Site, m Methodology) {
 			</ul>
 			<p>To rerun the backtest, download the whole county's public data (about 45 minutes and 9 GB), then run it for each period:</p>
 			@CodeBlock() {
+				// templ collapses the line breaks between text lines (and puts a
+				// space between expressions), so each block is one string with
+				// explicit newlines (#107).
 				<code>
-					go run ./cmd/assessgap db sync
-					go run ./cmd/assessgap backtest -years { strconv.Itoa(m.HoldoutYear) }
-					go run ./cmd/assessgap backtest -years { m.TuningYearsCSV }
+					{ "go run ./cmd/assessgap db sync\n" +
+						"go run ./cmd/assessgap backtest -years " + strconv.Itoa(m.HoldoutYear) + "\n" +
+						"go run ./cmd/assessgap backtest -years " + m.TuningYearsCSV }
 				</code>
 			}
 			<p>The please-verify tables come from the tuning tool, on the same download:</p>
 			@CodeBlock() {
 				<code>
-					go run ./tools/tune prep -db data/cook.db
-					go run ./tools/tune onfile
-					go run ./tools/tune onfile -holdout
+					{ "go run ./tools/tune prep -db data/cook.db\n" +
+						"go run ./tools/tune onfile\n" +
+						"go run ./tools/tune onfile -holdout" }
 				</code>
 			}
 			<p>

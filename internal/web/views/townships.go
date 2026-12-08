@@ -8,6 +8,24 @@ type TownshipWindow struct {
 	Open, Close string // "November 9, 2026", "" when not posted
 	EvidenceDue string
 	DaysLeft    string // "14 days left" or "last day"; only when open
+	// Decision and ReReviewClose are the Board's posted decision date and
+	// re-review closing date, "" when not posted; shown once the window has
+	// closed.
+	Decision, ReReviewClose string
+}
+
+// orNotPosted is a posted date, or "Not posted yet".
+func orNotPosted(date string) string {
+	if date == "" {
+		return "Not posted yet"
+	}
+	return date
+}
+
+// ResultsSource is where a township's decision dates come from, for the line
+// under them.
+func ResultsSource(rev, checked string) string {
+	return "From the Board's posted re-review and decision dates (revised " + rev + "), checked " + checked + "."
 }
 
 // TownshipAssessor is a township's Assessor stage, formatted: its latest
@@ -50,9 +68,16 @@ type TownshipAppeals struct {
 
 // TownshipData is everything a township page shows.
 type TownshipData struct {
-	Name, Slug   string
-	Window       TownshipWindow
-	ScheduleAsOf string // when the schedule was last checked against the Board's site
+	Name, Slug string
+	// Title, Desc and Lead carry "Cook County", the window's state and its
+	// date, for search results, link previews and the page's first sentence
+	// (growth plan §5 item 2). Tested in TestTownshipMeta, not the goldens.
+	Title, Desc, Lead string `json:"-"`
+	Window            TownshipWindow
+	// ResultsRev and ResultsAsOf date the Board's decision dates file:
+	// "December 2, 2026".
+	ResultsRev, ResultsAsOf string `json:"-"`
+	ScheduleAsOf            string // when the schedule was last checked against the Board's site
 	// Assessor is the Assessor stage. Its own goldens (township-assessor-*)
 	// keep the Board-only township goldens as they were.
 	Assessor TownshipAssessor `json:"-"`
@@ -85,4 +110,5 @@ type TownshipIndex struct {
 	All          []TownshipLink // every township, A–Z
 	Groups       []TownshipGroup
 	ScheduleAsOf string
+	Lead         string // the townships open now and the next last day to file
 }

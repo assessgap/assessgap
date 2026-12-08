@@ -25,14 +25,14 @@ templ guideOnYourOwnBody() {
 				<p>
 					Find your 14-digit PIN. It's on your tax bill, or look up your address on the
 					<span>
-						@ext("https://www.cookcountyassessor.com/address-search", "Assessor's address search")
+						@ext("https://www.cookcountyassessoril.gov/address-search", "Assessor's address search")
 					</span>.
 				</p>
 			}
 			@GuideStep("3") {
 				<p>
 					Check what the Assessor has on file for your home, such as the living area. <a href="/guides/evidence">The evidence guide</a> shows where to look. To change a recorded characteristic, the Assessor has a year-round{ " " }
-					@ext("https://www.cookcountyassessor.com/online-appeals", "Correct Property Characteristics")
+					@ext("https://www.cookcountyassessoril.gov/online-appeals", "Correct Property Characteristics")
 					{ " " }filing, which isn't an appeal.
 				</p>
 			}
@@ -49,7 +49,7 @@ templ guideOnYourOwnBody() {
 					<li>Answer whether you're a Board of Review attorney (the how-to says this is usually No).</li>
 					<li>Enter any added PINs, your phone, email and appellant type (owner, beneficiary, executor and others).</li>
 					<li>Say whether you want a formal hearing, and give the year you bought the home (or “Older”).</li>
-					<li>Comparable homes are optional. The Board's analysts prepare their own.</li>
+					<li>Comparable homes are optional. The Board's analysts pull their own.</li>
 					<li>Review, initial, check the confirmation box and submit.</li>
 				</ul>
 				<p>
@@ -75,7 +75,7 @@ templ guideOnYourOwnBody() {
 			}
 			@GuideStep("7") {
 				<p>
-					If you disagree, you can ask the Board for a re-review within { fmt.Sprint(bor.ReReviewDays) } days of the date on the decision letter (the date printed on it, not the day it reaches you), in writing, on one of the grounds in Rule 26 (no new arguments). Or you can appeal to the state Property Tax Appeal Board within { fmt.Sprint(bor.PTABDays) } days of the Board's written decision.
+					{ bor.ReReview } Or you can appeal to the state Property Tax Appeal Board within { fmt.Sprint(bor.PTABDays) } days of the Board's written decision. More in <a href="/guides/after-you-file#disagree">after you file</a>.
 				</p>
 			}
 		}
