@@ -57,7 +57,16 @@ func toView(r *comps.Report) views.ReportData {
 	in := map[string]bool{}
 	for _, c := range closest {
 		in[c.PIN] = true
+		// Only the engine's lower-assessed list carries differences, so
+		// they're worked out here, as the PDF's page 2 does.
+		c.Differences = comps.Differences(s, c)
+		if c.Differences == "" {
+			c.Differences = "none in the features compared"
+		}
 		v.Closest = append(v.Closest, homeRow(c, true))
+	}
+	if len(closest) > 0 {
+		v.ClosestLower = closestLower(r)
 	}
 	for _, c := range r.Comps {
 		v.Comps = append(v.Comps, homeRow(c, in[c.PIN]))

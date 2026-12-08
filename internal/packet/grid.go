@@ -127,6 +127,9 @@ func (p *pager) grid() {
 		if diff == "" {
 			diff = "none in the features compared"
 		}
+		if format.TitleCase(c.Address) != "" {
+			addr += " (" + format.PIN(c.PIN) + ")" // two homes can share an address (#90)
+		}
 		p.para(m, cw, regular, 7, fmt.Sprintf("%d. %s: %s", i+1, addr, diff))
 		p.y -= 4
 		if p.rowH < rowH {

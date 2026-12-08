@@ -178,7 +178,7 @@ templ chart(wide, narrow Chart, closest int) {
 		<figcaption class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
 			<span class="flex items-center gap-1.5"><span class="size-3 rounded-full bg-ink ring-2 ring-white outline-2 outline-ink"></span>{ wide.SubjectLbl }</span>
 			if closest > 0 {
-				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-slate-600"></span>{ mostSimilar(closest) } (listed below)</span>
+				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-slate-600"></span>{ upperFirst(mostSimilar(closest)) } (listed below)</span>
 				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>Other similar homes</span>
 			} else {
 				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>Similar homes</span>
@@ -245,7 +245,7 @@ templ evidenceList(r ReportData) {
 			@Heading(3, Minor, "", "") {
 				{ upperFirst(mostSimilar(len(r.Closest))) }, in your evidence report
 			}
-			<p class="mt-1 text-sm text-slate-600">Most similar first, whether assessed lower or higher than your { r.Subject.PerSF } per sq ft, and how each differs from your home.</p>
+			<p class="mt-1 text-sm text-slate-600">Most similar first ({ r.ClosestLower }), and how each differs from your home.</p>
 			<ol class="mt-4 divide-y divide-stone-100">
 				for _, c := range r.Closest {
 					<li class="py-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">

@@ -707,9 +707,9 @@ Lower
 Median building AV / sq ft of the 30 similar homes: $25.55. The property: $26.24 (3% above the median).
 The 3 most similar homes have buildings assessed from $21.74 to $28.69 per square foot. At $26.24, the property is within that range, not above it: 2 of the 3 are assessed lower per square foot.
 Differences of each of the most similar homes from the property (theirs vs the property's):
-1. 719 S Lyman Ave: under 0.1 mi away · 21% smaller · 1 more full bath · 1 fewer half bath · central air vs none
-2. 714 S Humphrey Ave: 0.1 mi away · 8% larger · 1 more full bath · 1 fewer half bath · no garage vs 2-car
-3. 811 S Humphrey Ave: under 0.1 mi away · 1 more full bath · 1 fewer half bath
+1. 719 S Lyman Ave (16-17-121-025-0000): under 0.1 mi away · 21% smaller · 1 more full bath · 1 fewer half bath · central air vs none
+2. 714 S Humphrey Ave (16-17-123-006-0000): 0.1 mi away · 8% larger · 1 more full bath · 1 fewer half bath · no garage vs 2-car
+3. 811 S Humphrey Ave (16-17-130-019-0000): under 0.1 mi away · 1 more full bath · 1 fewer half bath
 Filing steps: Cook County Board of Review
 PIN 16-17-121-030-0000 · Tax year 2026
 Page 3 of 3

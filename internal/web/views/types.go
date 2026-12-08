@@ -179,6 +179,7 @@ type ReportData struct {
 	Reduction                             string // "" when there is none
 	Subject                               HomeRow
 	Closest                               []HomeRow // the evidence report's homes (packet.Closest)
+	ClosestLower                          string    // "2 of 3 assessed lower per sq ft than yours"
 	Comps                                 []HomeRow
 	OnFile                                []OnFileRow // the please-verify messages are on their rows
 	Verify                                int         // how many rows ask the owner to verify

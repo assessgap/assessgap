@@ -8,6 +8,7 @@ ChartLabels.Median = ""
 ChartLabels.Subject = ""
 ChartNarrow = {}
 Closest = null
+ClosestLower = ""
 Comps = null
 Corrections = null
 CorrectionsChecked = ""

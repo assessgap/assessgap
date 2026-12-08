@@ -540,11 +540,15 @@ func (f flow) recap() string {
 // closestLower says how many of the evidence report's homes are assessed
 // lower per sq ft, so a home below its neighbors isn't left to guess that its
 // report's homes are assessed higher (2026-12-07 persona read, #57).
-func (f flow) closestLower() string {
-	cs := packet.Closest(f.r)
+func (f flow) closestLower() string { return closestLower(f.r) }
+
+// closestLower is the flow's sentence part for any report: the packet step,
+// File it and the details page say it the same way (#140).
+func closestLower(r *comps.Report) string {
+	cs := packet.Closest(r)
 	n := 0
 	for _, c := range cs {
-		if c.BldgAVPerSF < f.r.Subject.BldgAVPerSF {
+		if c.BldgAVPerSF < r.Subject.BldgAVPerSF {
 			n++
 		}
 	}

@@ -65,9 +65,15 @@ func TestRenderEveryHome(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, c := range r.Comps {
-			if n := strings.Count(txt, format.PIN(c.PIN)); n != 1 {
-				t.Errorf("%s: comp %s appears %d times", pin, c.PIN, n)
+		// Every comp is in the grid once; the most similar homes are named
+		// again, with their PIN, in the differences list under it (#90).
+		for i, c := range r.Comps {
+			want := 1
+			if i < len(Closest(r)) && c.Address != "" {
+				want = 2
+			}
+			if n := strings.Count(txt, format.PIN(c.PIN)); n != want {
+				t.Errorf("%s: comp %s appears %d times, want %d", pin, c.PIN, n, want)
 			}
 		}
 		// The grid truncates a value that doesn't fit its cell. Only an

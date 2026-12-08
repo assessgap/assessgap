@@ -8,6 +8,7 @@ ChartLabels.Median = "Median $18.98/sq ft"
 ChartLabels.Subject = "Your home $17.02/sq ft"
 ChartNarrow = {}
 Closest = null
+ClosestLower = ""
 Comps[0].AV = "$30,001"
 Comps[0].Address = "2046 N Lamon Ave 1"
 Comps[0].Air = "No"
