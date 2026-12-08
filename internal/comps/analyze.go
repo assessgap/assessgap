@@ -244,7 +244,7 @@ func decide(r *Report) (string, []string) {
 	// The kind of figure comes first: without it, "$6,385 less" reads as a saving (#139).
 	if AboveMedian(gap) {
 		why = append(why, fmt.Sprintf(
-			"Assessed value, not your tax bill: at the median rate, plus your land (%s), your home would be assessed at %s, %s less than now.",
+			"These are assessed values, not your tax bill. At the median rate, plus your land (%s), your home would be assessed at %s, %s below its assessed value now.",
 			money(s.LandAV), money(st.UniformityAV), money(st.PotentialAVReduction)))
 	}
 	g := Group(*st)

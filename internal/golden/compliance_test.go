@@ -235,7 +235,7 @@ func TestUnlabeled(t *testing.T) {
 		text string
 		bad  bool
 	}{
-		{"Assessed value, not your tax bill: at their median rate, your home would be assessed at $20,615, not $27,000, a difference of $6,385.", false},
+		{"These are assessed values, not your tax bill. Your home is assessed at $27,000. At their median rate, it would be $20,615, a difference of $6,385 in assessed value.", false},
 		{"Applying the median gives an assessed value of $20,615. That is $6,385 less than the current assessed value of $27,000.", false},
 		{"At the median rate $20,615 assessed value (median × this home's sq ft + its land AV $6,294; $6,385 below this home's)", false},
 		{"Assessed at the median rate, plus your land ($6,294), your home would be at $20,615, or $6,385 less than now.", true},
