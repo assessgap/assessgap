@@ -199,8 +199,10 @@ func decisionSentence(st bor.Status) string {
 	}
 	t := st.Township + " Township"
 	if dec, ok := bor.DecisionOf(st.Township); ok {
-		return fmt.Sprintf("The Board's posted decision date for %s is %s, and its posted re-review closing date is %s.",
-			t, day(dec.Date), day(dec.ReReviewClose))
+		// The session is named: a reader here now files in a later one.
+		return fmt.Sprintf("For the %d session, the Board posted %s as %s's decision date and %s as its re-review closing date.",
+			bor.SessionYear, day(dec.Date), t, day(dec.ReReviewClose))
 	}
-	return fmt.Sprintf("The Board hasn't posted a decision date for %s yet. It decides %s weeks after a township closes.", t, bor.DecisionWeeks)
+	return fmt.Sprintf("The Board hasn't posted a decision date for %s's %d session yet. It decides %s weeks after a township closes.",
+		t, bor.SessionYear, bor.DecisionWeeks)
 }

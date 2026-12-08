@@ -24,11 +24,11 @@ func TestDecisionDates(t *testing.T) {
 		sentence           string
 	}{
 		{"Evanston", "October 26, 2026", "October 28, 2026",
-			"The Board's posted decision date for Evanston Township is October 26, 2026, and its posted re-review closing date is October 28, 2026."},
+			"For the 2026 session, the Board posted October 26, 2026 as Evanston Township's decision date and October 28, 2026 as its re-review closing date."},
 		{"Lake View", "December 2, 2026", "December 4, 2026",
-			"The Board's posted decision date for Lake View Township is December 2, 2026, and its posted re-review closing date is December 4, 2026."},
+			"For the 2026 session, the Board posted December 2, 2026 as Lake View Township's decision date and December 4, 2026 as its re-review closing date."},
 		{"Hyde Park", "", "",
-			"The Board hasn't posted a decision date for Hyde Park Township yet. It decides 8–16 weeks after a township closes."},
+			"The Board hasn't posted a decision date for Hyde Park Township's 2026 session yet. It decides 8–16 weeks after a township closes."},
 		{"Lake", "", "", ""},
 	}
 	for _, tt := range tests {
