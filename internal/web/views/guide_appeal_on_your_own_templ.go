@@ -247,7 +247,7 @@ func guideOnYourOwnBody() templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<p>Upload your evidence by the township's evidence deadline, about 10 days after it closes. The Board doesn't accept late evidence, and a hearing doesn't extend the deadline.</p><p>Board Rule 14 says every party submits a brief, and the brief must include a color photo of the front of your home taken within the last 12 months. <a href=\"/guides/written-statement\">The written statement guide</a> covers what goes in it. If you list similar homes, our free evidence report (a PDF) lists the ones most like yours, whether assessed lower or higher: start at <a href=\"#check\">Check your home</a>.</p>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<p>Upload your evidence by the township's evidence deadline, about 10 days after it closes. The Board doesn't accept late evidence, and a hearing doesn't extend the deadline.</p><p>Board Rule 14 says every party submits a brief, and the brief must include a color photo of the front of your home taken within the last 12 months. <a href=\"/guides/written-statement\">The written statement guide</a> covers what goes in it. If you list similar homes, our free evidence report (a PDF) lists the ones most like yours, whether assessed lower or higher: start at <a href=\"#check\">Check my home</a>.</p>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

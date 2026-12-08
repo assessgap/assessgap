@@ -21,7 +21,7 @@ templ Neighborhood(s Site, n NbhdData) {
 						The Assessor groups nearby homes into neighborhoods like this one, and our check compares your home with homes in the same one.
 						Not sure this is yours?{ " " }
 						@TextLink("#check", "", nil) {
-							Search your address
+							Check my home
 						}
 						{ " " }and the check uses your home's own neighborhood.
 					</p>
@@ -73,7 +73,7 @@ templ Neighborhood(s Site, n NbhdData) {
 				}
 				@Card("section", Plain, "", templ.Attributes{"id": "check", "aria-labelledby": "check-h"}) {
 					@Heading(2, CardHead, "check-h", "mb-3") {
-						Check your home
+						Check my home
 					}
 					@SearchBox("", false)
 				}

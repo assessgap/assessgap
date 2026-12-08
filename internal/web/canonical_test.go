@@ -36,14 +36,18 @@ func TestCanonicalURLs(t *testing.T) {
 			t.Errorf("%s: %d %q, want %d %q", tt.path, resp.StatusCode, resp.Header.Get("Location"), tt.status, tt.location)
 		}
 	}
-	// "//host/" would become "//host", a link to another site.
-	for _, p := range []string{"//evil.example/", "///evil.example//"} {
+	// "//host/" would become "//host", a link to another site, and so would
+	// a backslash or a tab, which browsers read as a slash or drop.
+	for _, p := range []string{"//evil.example/", "///evil.example//", `/\evil.example/`, "/%5Cevil.example/",
+		"/%5C%5Cevil.example/", "/%09/evil.example/", "/check/13331030130000%23x/"} {
 		resp, err := client.Get(ts.URL + p)
 		if err != nil {
 			t.Fatal(err)
 		}
 		resp.Body.Close()
-		if loc := resp.Header.Get("Location"); strings.HasPrefix(loc, "//") || !strings.HasPrefix(loc, "/") && loc != "" {
+		// ServeMux's own cleaning ("//x/" → "/x/") stays on the site.
+		if loc := resp.Header.Get("Location"); loc != "" && (!strings.HasPrefix(loc, "/") || strings.HasPrefix(loc, "//") ||
+			strings.ContainsAny(loc, "\\\t\r\n#")) {
 			t.Errorf("%q redirects off the site: %d %q", p, resp.StatusCode, loc)
 		}
 	}

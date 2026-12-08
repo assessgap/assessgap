@@ -6,15 +6,16 @@ import (
 	"strings"
 )
 
-// navLink is one of the header's site links.
-type navLink struct{ Href, Label, Section string }
+// navLink is one of the header's site links. Short, when set, is the label
+// in the desktop bar below lg, where Label would wrap.
+type navLink struct{ Href, Label, Short, Section string }
 
 var navLinks = []navLink{
-	{"/#check", "Check my home", "check"},
-	// The one label kept short: "Appeal dates by township", the label
-	// everywhere else, wraps onto two lines in the header at 640 px (#76).
-	{"/townships", "Townships", "townships"},
-	{"/how-it-works", "How it works", "how"},
+	{"/#check", "Check my home", "", "check"},
+	// One label everywhere (#76), but at 640 px it wraps onto two lines in
+	// the desktop bar, so up to lg the bar says "Townships".
+	{"/townships", "Appeal dates by township", "Townships", "townships"},
+	{"/how-it-works", "How it works", "", "how"},
 }
 
 // navCurrent is the header link's aria-current on path: "page" on the page

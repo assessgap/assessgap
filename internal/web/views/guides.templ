@@ -54,7 +54,7 @@ templ GuidePage(s Site, g Guide, d GuideData) {
 					<p class="mt-3 text-lg text-slate-700">{ g.Answer }</p>
 					<p class="mt-3">
 						@ActionLink("#check", "→", "", nil) {
-							Check your home
+							Check my home
 						}
 					</p>
 				}
@@ -130,7 +130,7 @@ templ guideSources(g Guide) {
 templ checkYourHome() {
 	@Card("section", Plain, "", templ.Attributes{"id": "check", "aria-labelledby": "check-h"}) {
 		@Heading(2, CardHead, "check-h", "") {
-			Check your home
+			Check my home
 		}
 		<p class="mt-1 mb-4 text-slate-600">See how your building's assessment compares with similar homes nearby, free. You file with the Board yourself.</p>
 		@SearchBox("", false)

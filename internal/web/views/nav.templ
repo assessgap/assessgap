@@ -23,7 +23,13 @@ templ siteHeader(path string) {
 								aria-current={ cur }
 							}
 							class={ navItemClass(cur != "") }
-						>{ l.Label }</a>
+						>
+							if l.Short != "" {
+								<span class="lg:hidden">{ l.Short }</span><span class="hidden lg:inline">{ l.Label }</span>
+							} else {
+								{ l.Label }
+							}
+						</a>
 					}
 				}
 			</nav>

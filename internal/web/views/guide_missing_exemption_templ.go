@@ -65,7 +65,7 @@ func guideExemptionBody() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<p>For missing exemptions, the Assessor's Certificates of Error page lists tax years 2025, 2024, 2023 and 2022 (as of November 30, 2026). The page can change, so check the years there.</p><p>Our check at <a href=\"#check\">Check your home</a> shows whether the tax bills we have for a home show a homeowner exemption.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<p>For missing exemptions, the Assessor's Certificates of Error page lists tax years 2025, 2024, 2023 and 2022 (as of November 30, 2026). The page can change, so check the years there.</p><p>Our check at <a href=\"#check\">Check my home</a> shows whether the tax bills we have for a home show a homeowner exemption.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

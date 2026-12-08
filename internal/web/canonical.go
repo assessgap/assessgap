@@ -2,6 +2,7 @@ package web
 
 import (
 	"net/http"
+	"regexp"
 	"strings"
 )
 
@@ -17,7 +18,7 @@ func canonical(next http.Handler) http.Handler {
 			return
 		}
 		p := canonicalPath(r.URL.Path)
-		if p == r.URL.Path || p == "" || strings.HasPrefix(p, "//") {
+		if p == r.URL.Path || !plainPath.MatchString(p) || strings.HasPrefix(p, "//") {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -27,6 +28,11 @@ func canonical(next http.Handler) http.Handler {
 		http.Redirect(w, r, p, http.StatusMovedPermanently)
 	})
 }
+
+// plainPath is a path made only of characters the site's own URLs use. Any
+// other path is left to 404: a backslash, a tab or an escaped "?" or "#" in
+// a Location header could send a browser off the site or to another page.
+var plainPath = regexp.MustCompile(`^/[A-Za-z0-9._~-]+(/[A-Za-z0-9._~-]+)*$`)
 
 // canonicalPath is p without trailing slashes, and with a dashed PIN after
 // /check/ written as its 14 digits. A dashed segment that isn't a PIN stays.

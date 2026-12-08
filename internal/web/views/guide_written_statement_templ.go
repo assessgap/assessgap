@@ -116,7 +116,7 @@ func guideStatementBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "asks for each home's address, PIN and assessed value, with land, building and total, and the same for yours. Listing similar homes is optional; the Board's analysts pull their own. Our free evidence report (<a href=\"#check\">Check your home</a>) lists the homes most like yours, whether assessed lower or higher, with these numbers.</li></ul><p>More on what to attach: <a href=\"/guides/evidence\">evidence for your appeal</a>.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "asks for each home's address, PIN and assessed value, with land, building and total, and the same for yours. Listing similar homes is optional; the Board's analysts pull their own. Our free evidence report (<a href=\"#check\">Check my home</a>) lists the homes most like yours, whether assessed lower or higher, with these numbers.</li></ul><p>More on what to attach: <a href=\"/guides/evidence\">evidence for your appeal</a>.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
