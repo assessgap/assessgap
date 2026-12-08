@@ -252,6 +252,8 @@ type Exemptions struct {
 	CoEURL, ExemptionsURL string
 	Note                  string // why the other exemptions aren't shown
 	Others                []OtherExemption
+	NoBill                bool // a year in the data has no bill for this PIN
+	NotMain               bool // the homeowner said it wasn't their main home those years
 }
 
 // ExemptionRow is one tax year. State is "on" (on the bill), "off" (bill on

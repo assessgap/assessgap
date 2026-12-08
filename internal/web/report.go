@@ -23,7 +23,7 @@ func toView(r *comps.Report) views.ReportData {
 	v.Location = location(r)
 	v.Window = window(r.Township, time.Now())
 	v.StageLabel = stageLabel(r)
-	v.Exemptions = exemptionsView(r.Exemptions)
+	v.Exemptions = exemptionsView(r.Exemptions, false)
 	if r.Subject == nil {
 		return v
 	}
@@ -102,8 +102,12 @@ func toView(r *comps.Report) views.ReportData {
 }
 
 // exemptionsView lays out the homeowner exemption on each tax bill. The words
-// come from the engine, so the page, the CLI and the JSON say the same.
-func exemptionsView(x *comps.Exemptions) *views.Exemptions {
+// come from the engine, so the page, the CLI and the JSON say the same, except
+// when the homeowner told the quick check it wasn't their main home on
+// January 1 of the years without one (notMain): then those years say so, with
+// no "you can apply" and no tax figure, as the guided check drops that route
+// (#138).
+func exemptionsView(x *comps.Exemptions, notMain bool) *views.Exemptions {
 	if x == nil {
 		return nil
 	}
@@ -120,9 +124,16 @@ func exemptionsView(x *comps.Exemptions) *views.Exemptions {
 			row.State, row.Label = "on", "On the bill"
 		case y.OnRecord:
 			row.State, row.Label = "off", "Not recorded"
+			if notMain {
+				row.Note = fmt.Sprintf("No homeowner exemption on the %d bill. You told us this wasn't your main home on January 1, %d.", y.Year, y.Year)
+				row.TaxNote = ""
+			}
+		case y.Year <= x.LatestYear:
+			v.NoBill = true
 		}
 		v.Rows = append(v.Rows, row)
 	}
+	v.NotMain = notMain && v.Missing > 0
 	for _, o := range comps.OtherExemptions {
 		v.Others = append(v.Others, views.OtherExemption{Name: o.Name, Who: o.Who})
 	}

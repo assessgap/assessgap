@@ -524,7 +524,14 @@ templ exemptions(x *Exemptions) {
 				</li>
 			}
 		</ul>
-		if x.Missing > 0 {
+		if x.NoBill {
+			// A PIN can be newer than the data's first years (#138).
+			@Measure("p", "mt-2 text-sm text-slate-600") {
+				No bill on record means we have no residential tax bill for this PIN that year. A PIN can be newer than the year,
+				as after a lot split or a condo conversion, and the earlier bills are under the PIN it came from.
+			}
+		}
+		if x.Missing > 0 && !x.NotMain {
 			<p class="mt-1">
 				@ActionLink(x.CoEURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 					The Assessor's Certificate of Error page

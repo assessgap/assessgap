@@ -16,6 +16,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"regexp"
 	"slices"
 	"strconv"
@@ -284,6 +285,11 @@ func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
 			v.Window.TownshipName, v.Window.TownshipURL = t, townshipPath(t)
 		}
 		v.BackTo, v.FromFlow = backTo(rep.PIN, r.URL.Query().Get("from"))
+		// The quick check's answer about the main home rides in from's query
+		// (#138); backTo has checked from is this home's own steps.
+		if u, err := url.Parse(v.BackTo); v.FromFlow && err == nil && parseAnswers(u.Query()).home == "no" {
+			v.Exemptions = exemptionsView(rep.Exemptions, true)
+		}
 		s.render(w, r, views.Report(s.site, v))
 	}
 }
