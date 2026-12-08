@@ -103,6 +103,9 @@ type flow struct {
 	missing []string // tax years whose bill shows no homeowner exemption
 	// assessor states the township's Assessor window while it's open.
 	assessor string
+	// evidenceDue: the township's evidence deadline is posted and hasn't
+	// passed, so the screens can state it, even a few days after it closed.
+	evidenceDue bool
 }
 
 func newFlow(r *comps.Report, now time.Time, a answers) flow {
@@ -113,6 +116,9 @@ func newFlow(r *comps.Report, now time.Time, a answers) flow {
 	f := flow{r: r, st: bor.StatusOf(town, now), a: a, missing: packet.MissingYears(r.Exemptions), report: packet.Available(r)}
 	if town != "" {
 		f.assessor = assessorSentence(town, now)
+	}
+	if g := f.st.Group; g != nil && f.st.State != bor.Unscheduled {
+		f.evidenceDue = bor.InChicago(now).Format(time.DateOnly) <= g.EvidenceDue.Format(time.DateOnly)
 	}
 	switch {
 	case r.Unsupported != "" || r.Subject == nil || r.Stats == nil:
@@ -605,6 +611,12 @@ func (f flow) file() views.File {
 		v.StepsLead = "When it opens again, on the Board's portal"
 		v.Wait = "The Board opens each township once a session, and doesn't set the dates in advance."
 		dates = true
+		if f.evidenceDue {
+			// Closed days ago: appeals filed in time still upload until then.
+			evidence = "by " + format.LongDate(st.Group.EvidenceDue)
+			posted = true
+			v.Due = "If you filed before it closed, evidence is due " + evidence + "."
+		}
 	default:
 		v.StepsLead = "When it opens, on the Board's portal"
 		v.Wait = "The Board opens each township for at least 30 days once the Assessor finishes it. You can pre-register on its " +
@@ -655,6 +667,10 @@ func (f flow) file() views.File {
 		// bor-filing-facts §5: each group's deadline is in the Board's dates.
 		up := &v.Steps[len(v.Steps)-1]
 		up.After = strings.TrimSpace(up.After + " The Board posts each township's evidence deadline with its filing dates.")
+		if dates {
+			// The dates email has it too (internal/mail: "Evidence due").
+			up.After += " Our email with your township's dates includes it."
+		}
 		up.DatesText, up.DatesURL = "The Board's dates by township", bor.DatesURL
 	}
 	return v
@@ -680,7 +696,7 @@ func condoPhoto(class string) string {
 func (f flow) after() views.After {
 	v := views.After{FlowHead: f.head(screenAfter, f.back(screenAfter))}
 	var remind []views.Todo
-	if (f.st.State == bor.Open || f.st.State == bor.Upcoming) && f.st.Group != nil {
+	if f.evidenceDue {
 		remind = append(remind, views.Todo{Title: "Upload your evidence", Text: "Upload your statement and photo by " +
 			format.LongDate(f.st.Group.EvidenceDue) + " if you haven't yet. The Board doesn't accept late evidence."})
 	}
@@ -700,11 +716,8 @@ func (f flow) after() views.After {
 	v.Lines = []views.Todo{
 		{Title: "The decision", Text: decides + " It mails the decision, and emails it too if you filed with an account.",
 			LinkText: "Check the status", LinkURL: bor.DecisionsURL, External: true},
-		// The Board's how-to: "Decisions will be reflected in the following
-		// year's tax bill" (bor-filing-facts §7). Worded as a condition, so it
-		// doesn't read as a change that is coming (#141).
-		{Title: "Your tax bill", Text: "If the Board lowers your assessment, the change shows up on the following year's tax bill."},
-		{Title: "If you disagree", Text: bor.ReReview + fmt.Sprintf(" Or you can appeal to the state Property Tax Appeal "+
+		{Title: "Your tax bill", Text: bor.TaxBill},
+		{Title: "Re-review or the state board", Text: bor.ReReview + fmt.Sprintf(" Or you can appeal to the state Property Tax Appeal "+
 			"Board within %d days of the Board's written decision.", bor.PTABDays),
 			LinkText: "The Board's posted re-review dates by township (PDF)", LinkURL: bor.ReReviewDatesURL, External: true},
 	}
