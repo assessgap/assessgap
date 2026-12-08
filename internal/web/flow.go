@@ -601,7 +601,7 @@ func (f flow) after() views.After {
 		{Text: "A change shows up on the following year's tax bill."},
 		{Text: bor.ReReview + fmt.Sprintf(" Or you can appeal to the state Property Tax Appeal "+
 			"Board within %d days of the Board's written decision.", bor.PTABDays),
-			LinkText: "Each township's re-review closing date (Board PDF)", LinkURL: bor.ReReviewDatesURL, External: true},
+			LinkText: "The Board's posted re-review dates by township (PDF)", LinkURL: bor.ReReviewDatesURL, External: true},
 	}
 	v.Lines = append(v.Lines, remind...)
 	return v

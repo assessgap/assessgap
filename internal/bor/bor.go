@@ -44,7 +44,9 @@ var ReReviewShort = fmt.Sprintf("ask in writing for a re-review within %d days o
 // CondoPhoto answers a condo owner's question about Rule 14(A)'s photo of
 // "the front of the subject property": no Board page or rule says which
 // front for a unit (docs/bor-filing-facts.md §10, checked 2026-12-07; #81).
-const CondoPhoto = "For a condo, the Board's rules don't say whether that's the front of the building or of the unit."
+// The FAQ says its staff "will help you with any aspect of your appeal", and
+// gives (312) 603-5542 (§1, §10).
+const CondoPhoto = "For a condo, the Board's rules don't say whether that's the front of the building or of the unit. The Board's staff help with any part of an appeal: (312) 603-5542."
 
 // Group is one block of townships that open and close together.
 type Group struct {
