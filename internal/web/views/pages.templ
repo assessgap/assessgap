@@ -158,9 +158,8 @@ templ HowItWorks(s Site, m Methodology) {
 		@ProseSection("describe", "How we describe the comparison") {
 			<p>
 				We don't tell you whether to appeal. The report shows how your building compares with the median of similar homes, how many of
-				them are assessed lower, and how appeals have gone in your neighborhood. We offer the
-				free evidence report (a PDF) when at least { strconv.Itoa(m.MinEvidence) } similar homes have a building assessed lower per square
-				foot than yours and yours is at least { m.InLine } above the median.
+				them are assessed lower, and how appeals have gone in your neighborhood. We offer the free evidence report (a PDF) for any home
+				with { strconv.Itoa(m.MinComparable) } or more similar homes. It lists the most similar of them, whether assessed lower or higher.
 			</p>
 		}
 		@ProseSection("tested", "How we tested it") {
