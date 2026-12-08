@@ -579,7 +579,8 @@ func unsupportedWords(r ReportData) (head, text string) {
 		head, text = "We can't check this property yet", r.Unsupported
 	}
 	if r.IsCondo {
-		text = strings.TrimSpace(text + " Condo support is next on our list.")
+		// Only promises we keep (launch gate 2): no condo support this season.
+		text = strings.TrimSpace(text + " That won't change this season.")
 	}
 	return head, text
 }

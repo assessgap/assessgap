@@ -45,7 +45,17 @@ type Stand struct {
 	HasChart       bool
 	Chart          Chart  // the phone-scale layout
 	Rate           string // past appeals for homes in this spot; "" for none
+	Status         FlowStatus
+	Assessor       string // the township's Assessor window while it's open; "" otherwise
 	Next, NextText string
+}
+
+// FlowStatus is the township's Board of Review window in one sentence, with
+// the email signup's link while it isn't open.
+type FlowStatus struct {
+	State             string // open | upcoming | closed | unscheduled
+	Text              string // "" when the township isn't known
+	LinkText, LinkURL string
 }
 
 // Checks is the quick checks: yes/no questions about public facts, with the

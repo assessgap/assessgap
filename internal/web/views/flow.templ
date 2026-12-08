@@ -103,10 +103,31 @@ templ StandPage(s Site, v Stand) {
 						{ v.Rate } { PastResults }
 					}
 				}
+				@flowStatus(v.Status, v.Assessor)
 			</div>
 		</div>
 		@flowNext(v.Back, v.Next, v.NextText)
 		@detailsLink(v.Details)
+	}
+}
+
+// flowStatus is step 1's one banner for the township's appeal windows: the
+// Board's, then the Assessor's while it's open (launch gate 1).
+templ flowStatus(s FlowStatus, assessor string) {
+	if s.Text != "" {
+		@Card("section", windowCard(s.State), "mt-4", templ.Attributes{"aria-label": "Your township's appeal dates"}) {
+			<p class="font-semibold">{ s.Text }</p>
+			if assessor != "" {
+				<p class="mt-2">{ assessor }</p>
+			}
+			if s.LinkURL != "" {
+				<p class="mt-2">
+					@ActionLinkInherit(s.LinkURL, "→", "", nil) {
+						{ s.LinkText }
+					}
+				</p>
+			}
+		}
 	}
 }
 

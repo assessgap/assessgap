@@ -226,14 +226,19 @@ func (f flow) back(screen string) string {
 
 func (f flow) stand() views.Stand {
 	r := f.r
-	v := views.Stand{FlowHead: f.head(screenStand, "/")}
+	v := views.Stand{FlowHead: f.head(screenStand, "/"), Status: f.status(), Assessor: f.assessor}
 	v.Next = f.next(screenStand)
 	v.NextText = "Next: a few quick checks"
 	switch f.path {
 	case pathUnsupported:
 		v.Pre = r.Unsupported
+		// Only promises we keep (launch gate 2): condos aren't coming this
+		// season, and the exemption check works for them today.
 		if r.Class == "299" {
-			v.Detail = "Condo support is next on our list."
+			v.Detail = "That won't change this season."
+			if r.Exemptions != nil {
+				v.Detail += " We can still show whether its tax bills have the homeowner exemption."
+			}
 		}
 		v.NextText = "See what you can still do"
 		return v
@@ -254,6 +259,29 @@ func (f flow) stand() views.Stand {
 	v.Chart = newChart(*r.Subject, r.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
 	v.Rate = groupRate(st)
 	return v
+}
+
+// status is the township's Board of Review window on step 1 (launch gate 1):
+// open with the last day to file, opening dates, not posted, or closed, from
+// bor alone. A window that isn't open gets the one email form, on File it
+// (#88). Empty when the township isn't one of the 38.
+func (f flow) status() views.FlowStatus {
+	s := views.FlowStatus{Text: windowSentence(f.st), State: f.st.State.Slug()}
+	switch {
+	case s.Text == "":
+		return s
+	case f.st.State == bor.Unscheduled:
+		s.Text += " You can pre-register with the Board now."
+		s.LinkText = "Get an email when it opens"
+	case f.st.State == bor.Upcoming:
+		s.LinkText = "Get an email when it opens"
+	case f.st.State == bor.Closed:
+		s.LinkText = "Get an email when it opens again"
+	}
+	if s.LinkText != "" {
+		s.LinkURL = f.url(screenFile)
+	}
+	return s
 }
 
 // detailNames are the record question's checkbox labels.
