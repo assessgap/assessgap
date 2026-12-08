@@ -1235,7 +1235,7 @@ func PacketPage(s Site, v Packet) templ.Component {
 				}
 				ctx = templ.InitializeContext(ctx)
 				if v.Above {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "Your appeal packet")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "Your evidence")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

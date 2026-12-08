@@ -71,13 +71,7 @@ func assessorSentence(township string, now time.Time) string {
 }
 
 // longISODate renders "2026-12-06" as "December 6, 2026".
-func longISODate(s string) string {
-	t, err := time.Parse("2006-01-02", s)
-	if err != nil {
-		return s
-	}
-	return format.LongDate(t)
-}
+func longISODate(s string) string { return format.LongISODate(s) }
 
 // titleDate is a date in a page title, where space is short: "Dec 30, 2026".
 func titleDate(t time.Time) string { return t.Format("Jan 2, 2006") }

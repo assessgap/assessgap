@@ -14,7 +14,7 @@ import (
 
 func (p *pager) summary(generated time.Time) {
 	r, s, st := p.r, p.r.Subject, p.r.Stats
-	p.newPage(fmt.Sprintf("Assessment comparison: tax year %d", r.Year))
+	p.newPage(fmt.Sprintf("Evidence report: tax year %d", r.Year))
 	p.para(margin, contentW, regular, 9, fmt.Sprintf(
 		"Prepared %s from public Cook County Assessor data. Figures are assessed values (AV) as published by the Assessor.",
 		format.LongDate(bor.InChicago(generated))))
@@ -28,11 +28,11 @@ func (p *pager) summary(generated time.Time) {
 			"The median of %d similar homes in the same Assessor neighborhood is %s per square foot, so the property is %s the median.",
 		format.PerSF(s.BldgAVPerSF), format.Money(s.BldgAV), format.Num(s.BldgSF), st.NumComps, format.PerSF(st.MedianBldgAVPerSF), gapPhrase(st.PctAboveMedian)))
 	below := comps.CountBelow(*s, r.Comps)
-	p.body(fmt.Sprintf("%d of the %d comparable homes have a building assessed lower per square foot than the property, "+
+	p.body(fmt.Sprintf("%d of the %d similar homes have a building assessed lower per square foot than the property, "+
 		"which ranks at the %s percentile of them. %s",
 		below, st.NumComps, ordinal(int(math.Round(st.SubjectPercentile))), spanOf(r).short()))
 	if r.Search != nil {
-		p.body(fmt.Sprintf("How comparable homes were chosen: %s (Assessor neighborhood %s), excluding multi-building "+
+		p.body(fmt.Sprintf("How similar homes were chosen: %s (Assessor neighborhood %s), excluding multi-building "+
 			"parcels and homes without recorded square footage or a building assessment. The %d most similar by distance "+
 			"(weighted most), size, age, baths, lot, design and construction are listed on page 2, most similar first.",
 			r.Search.Description, r.Nbhd, st.NumComps))
@@ -53,7 +53,8 @@ func (p *pager) summary(generated time.Time) {
 	}
 
 	p.y += 6
-	p.boxed(r.Disclaimer + " " + NotAffiliated)
+	// NotAffiliated is in every page's footer; once per page is enough (#77).
+	p.boxed(r.Disclaimer)
 }
 
 // propertyRows are page 1's property table.
@@ -97,7 +98,7 @@ func bathsWords(s comps.Home) string {
 // and compares the result with its current assessed value.
 func uniformityText(s comps.Home, st comps.Stats) string {
 	applied := fmt.Sprintf(
-		"Applying the comparable homes' median building rate of %s per square foot to the property's %s square feet, "+
+		"Applying the similar homes' median building rate of %s per square foot to the property's %s square feet, "+
 			"and adding the property's land AV of %s, gives an assessed value of %s",
 		format.PerSF(st.MedianBldgAVPerSF), format.Num(s.BldgSF), format.Money(s.LandAV), format.Money(st.UniformityAV))
 	switch {

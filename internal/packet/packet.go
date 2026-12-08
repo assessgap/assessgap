@@ -1,5 +1,5 @@
 // Package packet renders a printable filing packet (PDF) from a comps report:
-// a summary page, a comparable-property grid, and a filing checklist.
+// a summary page, a grid of similar homes, and a filing checklist.
 //
 // Like the rest of the product, it states facts about assessed values only.
 // It never states or estimates market value and never tells the homeowner
@@ -78,7 +78,7 @@ func build(r *comps.Report, generated time.Time, o Owner) (*doc, error) {
 	if r.Stats.TooFewToCompare() {
 		return nil, fmt.Errorf("%w: %s", ErrUnsupported, TooFewReason)
 	}
-	p := &pager{doc: newDoc(fmt.Sprintf("Assessment comparison, PIN %s, tax year %d", format.PIN(r.PIN), r.Year)), r: r, owner: o}
+	p := &pager{doc: newDoc(fmt.Sprintf("Evidence report, PIN %s, tax year %d", format.PIN(r.PIN), r.Year)), r: r, owner: o}
 	for _, page := range []func(){func() { p.summary(generated) }, p.grid, func() { p.steps(generated) }} {
 		page()
 		if p.y > p.bottom() {

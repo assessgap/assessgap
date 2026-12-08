@@ -178,7 +178,7 @@ type ReportData struct {
 	SubjectBldgAV, SubjectLandAV          string
 	Reduction                             string // "" when there is none
 	Subject                               HomeRow
-	Evidence                              []HomeRow
+	Closest                               []HomeRow // the evidence report's homes (packet.Closest)
 	Comps                                 []HomeRow
 	OnFile                                []OnFileRow // the please-verify messages are on their rows
 	Verify                                int         // how many rows ask the owner to verify
@@ -232,8 +232,8 @@ type HomeRow struct {
 	SqFt, YearBuilt, Beds, Baths        string
 	Basement, Air, Fireplaces, Garage   string
 	LandSqFt, BldgAV, LandAV, AV, PerSF string
-	Differences                         string // evidence comps only
-	Evidence                            bool
+	Differences                         string // the closest homes only
+	InReport                            bool   // one of the evidence report's homes
 }
 
 type SaleRow struct{ Date, Price string }
@@ -266,7 +266,7 @@ type Chart struct {
 
 type Dot struct {
 	X, Y     float64
-	Evidence bool
+	InReport bool // one of the evidence report's homes, drawn filled
 	Title    string
 }
 

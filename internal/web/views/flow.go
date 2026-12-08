@@ -91,7 +91,7 @@ type Todo struct {
 	External          bool
 }
 
-// Packet is the third screen: what's in the appeal packet as a checklist, or,
+// Packet is the third screen: the evidence that goes with the appeal, or,
 // for a home without an evidence report, what the checks turned up.
 type Packet struct {
 	FlowHead

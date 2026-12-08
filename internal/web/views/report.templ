@@ -117,7 +117,7 @@ templ backToSteps(href string, report bool) {
 }
 
 // compare is the comparison's detail: the chart, the engine's explanation
-// and the closest homes assessed lower.
+// and the evidence report's homes.
 templ compare(r ReportData) {
 	@Card("section", Plain, "", templ.Attributes{"id": "compare", "aria-labelledby": "compare-h"}) {
 		@Heading(2, CardHead, "compare-h", "") {
@@ -129,7 +129,7 @@ templ compare(r ReportData) {
 				How it works →
 			}
 		</p>
-		@chart(r.Chart, r.ChartNarrow, len(r.Evidence) > 0)
+		@chart(r.Chart, r.ChartNarrow, len(r.Closest))
 		if more := moreReasons(r); len(more) > 0 {
 			@Measure("ul", "mt-5 space-y-2 text-slate-700") {
 				for _, why := range more {
@@ -165,9 +165,9 @@ func reportName(r ReportData) string {
 	return "PIN " + r.PINFmt
 }
 
-// chart draws the strip chart. The legend lists the homes assessed lower only
-// when there are some, so it never points to a list that isn't there.
-templ chart(wide, narrow Chart, evidence bool) {
+// chart draws the strip chart. The legend names the evidence report's homes
+// only when there are some, so it never points to a list that isn't there.
+templ chart(wide, narrow Chart, closest int) {
 	<figure class="mt-5">
 		<div class="hidden sm:block">
 			@chartSVG(wide)
@@ -177,8 +177,8 @@ templ chart(wide, narrow Chart, evidence bool) {
 		</div>
 		<figcaption class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
 			<span class="flex items-center gap-1.5"><span class="size-3 rounded-full bg-ink ring-2 ring-white outline-2 outline-ink"></span>{ wide.SubjectLbl }</span>
-			if evidence {
-				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-slate-600"></span>Closest homes assessed lower (listed below)</span>
+			if closest > 0 {
+				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-slate-600"></span>{ mostSimilar(closest) } (listed below)</span>
 				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>Other similar homes</span>
 			} else {
 				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>Similar homes</span>
@@ -202,7 +202,7 @@ templ chartSVG(c Chart) {
 		for _, d := range c.Dots {
 			// Other homes are rings, not pale dots: a pale fill fell below 3:1
 			// against white, and filled against hollow reads without color.
-			<circle cx={ px(d.X) } cy={ px(d.Y) } r={ px(c.L.DotR) } class={ templ.KV("fill-slate-600", d.Evidence), templ.KV("fill-white stroke-slate-500", !d.Evidence) } stroke-width={ px(c.L.DotR * 0.3) }>
+			<circle cx={ px(d.X) } cy={ px(d.Y) } r={ px(c.L.DotR) } class={ templ.KV("fill-slate-600", d.InReport), templ.KV("fill-white stroke-slate-500", !d.InReport) } stroke-width={ px(c.L.DotR * 0.3) }>
 				<title>{ d.Title }</title>
 			</circle>
 		}
@@ -237,15 +237,17 @@ templ nbhd(r ReportData) {
 	}
 }
 
+// evidenceList is the evidence report's homes, the same few the PDF sets
+// beside this one and File it offers to copy (#140).
 templ evidenceList(r ReportData) {
-	if len(r.Evidence) > 0 {
-		<div id="lower" class="mt-6 border-t border-stone-200 pt-5">
+	if len(r.Closest) > 0 {
+		<div id="closest" class="mt-6 border-t border-stone-200 pt-5">
 			@Heading(3, Minor, "", "") {
-				The closest homes assessed lower
+				{ upperFirst(mostSimilar(len(r.Closest))) }, in your evidence report
 			}
-			<p class="mt-1 text-sm text-slate-600">The closest matches with a building assessed below your { r.Subject.PerSF } per sq ft, and how each differs from your home.</p>
+			<p class="mt-1 text-sm text-slate-600">Most similar first, whether assessed lower or higher than your { r.Subject.PerSF } per sq ft, and how each differs from your home.</p>
 			<ol class="mt-4 divide-y divide-stone-100">
-				for _, c := range r.Evidence {
+				for _, c := range r.Closest {
 					<li class="py-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
 						<div>
 							<p class="font-medium text-slate-900">{ c.Address } <span class="whitespace-nowrap text-xs font-normal text-slate-500">{ c.PINFmt }</span></p>
@@ -260,17 +262,33 @@ templ evidenceList(r ReportData) {
 }
 
 // gridCaption says exactly which rows are shaded: the subject, and the
-// evidence homes listed above (not every home assessed lower).
+// evidence report's homes listed above.
 func gridCaption(r ReportData) string {
 	c := "Matched on: " + r.SearchDesc + ". Your home is the first row."
-	switch n := len(r.Evidence); n {
+	switch n := len(r.Closest); n {
 	case 0:
 	case 1:
-		c += " The shaded row is the home listed above as assessed lower."
+		c += " The shaded row is the home in your evidence report, listed above."
 	default:
-		c += fmt.Sprintf(" Shaded rows are the %d homes listed above as assessed lower.", n)
+		c += fmt.Sprintf(" Shaded rows are the %d homes in your evidence report, listed above.", n)
 	}
 	return c + " Scroll sideways for more."
+}
+
+// mostSimilar names the evidence report's homes: "the 3 most similar homes".
+func mostSimilar(n int) string {
+	if n == 1 {
+		return "the most similar home"
+	}
+	return fmt.Sprintf("the %d most similar homes", n)
+}
+
+// upperFirst capitalizes a phrase that starts a heading or legend.
+func upperFirst(s string) string {
+	if s == "" {
+		return s
+	}
+	return strings.ToUpper(s[:1]) + s[1:]
 }
 
 // homesGrid is every similar home with every detail. It folds: on a phone
@@ -324,7 +342,7 @@ func rowBG(h HomeRow, subject bool) string {
 	switch {
 	case subject:
 		return "bg-stone-200"
-	case h.Evidence:
+	case h.InReport:
 		return "bg-stone-100"
 	default:
 		return "bg-white"
@@ -339,8 +357,8 @@ templ homeTR(h HomeRow, subject bool) {
 			} else {
 				{ h.Address }
 			}
-			if h.Evidence {
-				<span class="sr-only">(listed above as assessed lower)</span>
+			if h.InReport {
+				<span class="sr-only">(in your evidence report)</span>
 			}
 			{ " " }
 			<span class="block text-xs font-normal text-slate-500">{ h.PINFmt }</span>

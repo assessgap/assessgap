@@ -1,6 +1,6 @@
 # Evidence report text for PIN 16171210300000, prepared 2026-11-24
 # Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
-Assessment comparison: tax year 2026
+Evidence report: tax year 2026
 PIN 16-17-121-030-0000 · Tax year 2026
 Page 1 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
@@ -27,29 +27,30 @@ Comparison with similar homes
 The property's building is assessed at $26.24 per square foot of building area (building AV $43,765 ÷ 1,668
 sq ft). The median of 30 similar homes in the same Assessor neighborhood is $25.55 per square foot, so the
 property is 3% above the median.
-18 of the 30 comparable homes have a building assessed lower per square foot than the property, which
-ranks at the 60th percentile of them. Its 3 most similar homes are assessed $21.74 to $28.69 per square
-foot; the property is within, not above, that range.
-How comparable homes were chosen: same neighborhood, class 205, building sqft within ±25%, built within
-±15 years (Assessor neighborhood 27080), excluding multi-building parcels and homes without recorded
-square footage or a building assessment. The 30 most similar by distance (weighted most), size, age, baths,
-lot, design and construction are listed on page 2, most similar first.
+18 of the 30 similar homes have a building assessed lower per square foot than the property, which ranks at
+the 60th percentile of them. Its 3 most similar homes are assessed $21.74 to $28.69 per square foot; the
+property is within, not above, that range.
+How similar homes were chosen: same neighborhood, class 205, building sq ft within ±25%, built within ±15
+years (Assessor neighborhood 27080), excluding multi-building parcels and homes without recorded square
+footage or a building assessment. The 30 most similar by distance (weighted most), size, age, baths, lot,
+design and construction are listed on page 2, most similar first.
 Uniformity figure
-Applying the comparable homes' median building rate of $25.55 per square foot to the property's 1,668
-square feet, and adding the property's land AV of $8,235, gives an assessed value of $50,852. That is
-$1,148 less than the current assessed value of $52,000.
+Applying the similar homes' median building rate of $25.55 per square foot to the property's 1,668 square
+feet, and adding the property's land AV of $8,235, gives an assessed value of $50,852. That is $1,148 less
+than the current assessed value of $52,000.
 Please verify
 •
 Please verify the bathroom count. The record has no full bathrooms.
 This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
-home would sell for. AssessGap is not affiliated with Cook County. You file and sign your own appeal.
-Comparable property grid
+home would sell for.
+Similar homes, side by side
 PIN 16-17-121-030-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Tax year 2026 assessed values from the Cook County Assessor, certified stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
-building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the subject's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
-subject, whether assessed lower or higher. "vs subject" says whether a home's building is assessed lower, higher or the same per square foot as the subject's. Away = straight-line distance from the subject.
+building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the property's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
+property, whether assessed lower or higher. "vs property" says whether a home's building is assessed lower, higher or the same per square foot as the property's. Away = straight-line distance from the
+property.
 PIN
 Address
 Away
@@ -79,8 +80,8 @@ AV
 Bldg AV
 / sq ft
 vs
-subject
-Subject property
+property
+The property
 16-17-121-030-0000
 735 S Lyman...
 –
@@ -703,9 +704,9 @@ $7,938
 $55,000
 $25.09
 Lower
-Median building AV / sq ft of the 30 comparable homes: $25.55. Subject: $26.24 (3% above the median).
-The 3 most similar homes have buildings assessed from $21.74 to $28.69 per square foot. At $26.24, the subject is within that range, not above it: 2 of the 3 are assessed lower per square foot.
-Differences of each of the most similar homes from the subject (theirs vs the subject's):
+Median building AV / sq ft of the 30 similar homes: $25.55. The property: $26.24 (3% above the median).
+The 3 most similar homes have buildings assessed from $21.74 to $28.69 per square foot. At $26.24, the property is within that range, not above it: 2 of the 3 are assessed lower per square foot.
+Differences of each of the most similar homes from the property (theirs vs the property's):
 1. 719 S Lyman Ave: under 0.1 mi away · 21% smaller · 1 more full bath · 1 fewer half bath · central air vs none
 2. 714 S Humphrey Ave: 0.1 mi away · 8% larger · 1 more full bath · 1 fewer half bath · no garage vs 2-car
 3. 811 S Humphrey Ave: under 0.1 mi away · 1 more full bath · 1 fewer half bath
@@ -714,15 +715,15 @@ PIN 16-17-121-030-0000 · Tax year 2026
 Page 3 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked
-2026-12-02). Rules and dates change; the Board's website is the final word. This is general information, not legal
+December 2, 2026). Rules and dates change; the Board's website is the final word. This is general information, not legal
 advice. You file, sign and present your own appeal.
 1.
 Oak Park Township's 2026 Board of Review window closed on September 1, 2026. Check
 https://www.cookcountyboardofreview.com/dates-and-deadlines for next year's dates.
 2.
 Take a color photo of the front of your home. The Board's Rule 14 requires one, taken within the last
-12 months, in the brief you upload. Mark the date it was taken. Photos of the comparable homes are
-encouraged.
+12 months, in the brief you upload. Mark the date it was taken. Photos of the comparable properties
+you list are encouraged.
 3.
 Check the details on page 2 (square feet, year built, bedrooms, baths) against your home. If the
 Assessor has something wrong, say so in your brief.
@@ -746,12 +747,12 @@ by PIN) and add it to your evidence.
 9.
 Review, initial, confirm and submit before the deadline. Save your complaint number.
 10.
-Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the
-evidence deadline for your township.
+Upload your evidence after submitting: your brief with the photo, and this evidence report if you
+wish, by the evidence deadline for your township.
 11.
 Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
 https://apps.cookcountyil.gov/BORDecisionSearch/. If you disagree, ask in writing for a re-review
 within 3 days of the letter's date (the rule doesn't say which kind of days), on a Rule 26 ground with
 no new arguments, or appeal to the Property Tax Appeal Board within 30 days of its decision.
-AssessGap is not affiliated with Cook County. You file and sign your own appeal. This compares assessed values (AV)
-from public Assessor data. It isn't an appraisal, and it doesn't estimate what any home would sell for.
+This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for.

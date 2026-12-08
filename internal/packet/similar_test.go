@@ -27,16 +27,16 @@ func TestSpan(t *testing.T) {
 		page1End string
 	}{
 		{"above, a 4th home ignored", report(20, 10, 12, 19, 25),
-			"The 3 most similar homes have buildings assessed from $10.00 to $19.00 per square foot. At $20.00, the subject is above that range, 5.3% above the highest of them.",
+			"The 3 most similar homes have buildings assessed from $10.00 to $19.00 per square foot. At $20.00, the property is above that range, 5.3% above the highest of them.",
 			"the property is above that range."},
 		{"within", report(14, 10, 12, 19, 11, 15, 18),
-			"The 3 most similar homes have buildings assessed from $10.00 to $19.00 per square foot. At $14.00, the subject is within that range, not above it: 2 of the 3 are assessed lower per square foot.",
+			"The 3 most similar homes have buildings assessed from $10.00 to $19.00 per square foot. At $14.00, the property is within that range, not above it: 2 of the 3 are assessed lower per square foot.",
 			"the property is within, not above, that range."},
 		{"equal to the top, to the cent", report(19.304, 10, 19.30, 12),
-			"The 3 most similar homes have buildings assessed from $10.00 to $19.30 per square foot. At $19.30, the subject is within that range, not above it: 2 of the 3 are assessed lower per square foot.",
+			"The 3 most similar homes have buildings assessed from $10.00 to $19.30 per square foot. At $19.30, the property is within that range, not above it: 2 of the 3 are assessed lower per square foot.",
 			"the property is within, not above, that range."},
 		{"below", report(9, 10, 12, 19),
-			"The 3 most similar homes have buildings assessed from $10.00 to $19.00 per square foot. At $9.00, the subject is below that range, not above it.",
+			"The 3 most similar homes have buildings assessed from $10.00 to $19.00 per square foot. At $9.00, the property is below that range, not above it.",
 			"the property is below, not above, that range."},
 	}
 	for _, tc := range tests {

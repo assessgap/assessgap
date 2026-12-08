@@ -189,7 +189,9 @@ func TestSubjectRateOneRounding(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(txt, "19.31") || !strings.Contains(txt, "Subject: $19.30") {
+	// Lines wrap anywhere, so match across them.
+	txt = strings.Join(strings.Fields(txt), " ")
+	if strings.Contains(txt, "19.31") || !strings.Contains(txt, "The property: $19.30") {
 		t.Errorf("subject rate printed inconsistently; want $19.30 everywhere:\n%s", txt)
 	}
 }
@@ -203,7 +205,7 @@ func TestPercentileRounded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(txt, "at the 67th percentile") {
+	if !strings.Contains(strings.Join(strings.Fields(txt), " "), "at the 67th percentile") {
 		t.Errorf("want the 67th percentile for 66.7:\n%s", txt)
 	}
 }

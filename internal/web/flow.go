@@ -90,7 +90,7 @@ const (
 )
 
 var screenLabels = map[string]string{
-	screenStand: "Where you stand", screenChecks: "Quick checks", screenPacket: "Your packet",
+	screenStand: "Where you stand", screenChecks: "Quick checks", screenPacket: "Your evidence",
 	screenFile: "File it", screenAfter: "After you file",
 }
 
@@ -346,7 +346,7 @@ func exemptOK(x *comps.Exemptions) string {
 	}
 	for _, y := range x.Years {
 		if y.OnRecord {
-			return fmt.Sprintf("Every tax bill we have from %d to %d shows the homeowner exemption.", x.FirstYear, x.LastYear)
+			return fmt.Sprintf("Every tax bill we have for %d–%d shows the homeowner exemption.", x.FirstYear, x.LastYear)
 		}
 	}
 	return ""
