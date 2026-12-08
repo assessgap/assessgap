@@ -473,7 +473,7 @@ templ fileSteps(t TownshipData) {
 					@fileStep("2", portalStep(t)+" go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “"+bor.AppealType+"”. You can file with an account or as a guest; guests get the decision by mail only.")
 					@fileStep("3", evidenceStep(t))
 					@fileStep("4", "You can ask for a hearing when you file. Hearings for people filing on their own are by phone, and you aren't penalized for skipping one. The Board says decisions come "+bor.DecisionWeeks+" weeks after the township closes.")
-					@fileStep("5", fmt.Sprintf("If you disagree with the decision, you have two options. %s Or you can appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReview, bor.PTABDays))
+					@fileStep("5", fmt.Sprintf("%s Or you can appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReview, bor.PTABDays))
 				</ol>
 				<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 					@ActionLink("/guides/appeal-forms", "", "", nil) {

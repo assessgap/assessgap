@@ -748,8 +748,8 @@ Upload your evidence after submitting: your brief with the photo, and this repor
 evidence deadline for your township.
 11.
 Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
-https://apps.cookcountyil.gov/BORDecisionSearch/. If you disagree, ask the Board in writing for a
-re-review within 3 days of the date on the decision letter, on a ground Rule 26 lists (it doesn't say
-calendar or business days), or appeal to the state Property Tax Appeal Board within 30 days.
+https://apps.cookcountyil.gov/BORDecisionSearch/. If you disagree, ask in writing for a re-review
+within 3 days of the letter's date (the rule doesn't say which kind of days), on a Rule 26 ground with
+no new arguments, or appeal to the Property Tax Appeal Board within 30 days of its decision.
 AssessGap is not affiliated with Cook County. You file and sign your own appeal. This compares assessed values (AV)
 from public Assessor data. It isn't an appraisal, and it doesn't estimate what any home would sell for.

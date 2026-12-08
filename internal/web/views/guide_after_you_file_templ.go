@@ -382,7 +382,7 @@ func guideAfterBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</p><p>The rule lists ten grounds, among them a math or calculation error, other Board decisions on similar properties, and a sale, demolition or change of use since the decision. The Board posts each township's re-review closing date in its ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</p><p>The rule lists ten grounds, among them a math or calculation error, other Board decisions on similar properties, and an \"intervening sale, demolition, destruction or change of use of the property\". The Board posts each township's re-review closing date in its ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

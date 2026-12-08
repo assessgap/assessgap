@@ -1,6 +1,7 @@
 package web
 
 import (
+	"html"
 	"net/url"
 	"regexp"
 	"slices"
@@ -177,6 +178,33 @@ func TestPacketNothingToTick(t *testing.T) {
 		}
 		if pdf := downloadButton.MatchString(page); pdf != (tc.pin == "24294030030000") {
 			t.Errorf("%s: PDF download button = %v", tc.pin, pdf)
+		}
+	}
+}
+
+// TestFilingFacts: the guided check states the Board's re-review rule as
+// checked (#86) and links its dates, links the brief's guide where the upload
+// is, and tells a condo owner the Board doesn't say which front to photograph
+// (#81). Templates escape apostrophes, so compare unescaped text.
+func TestFilingFacts(t *testing.T) {
+	ts := newTestServer(t)
+	page := func(path string) string {
+		_, _, body := get(t, ts.URL+path)
+		return html.UnescapeString(string(body))
+	}
+	after := page("/check/13331030130000/after")
+	for _, want := range []string{bor.ReReview, bor.ReReviewDatesURL} {
+		if !strings.Contains(after, want) {
+			t.Errorf("after you file lacks %q", want)
+		}
+	}
+	for pin, condo := range map[string]bool{"13331120411001": true, "13331030130000": false} {
+		file := page("/check/" + pin + "/file")
+		if !strings.Contains(file, `href="/guides/written-statement"`) {
+			t.Errorf("%s: the file screen doesn't link the written-statement guide", pin)
+		}
+		if got := strings.Contains(file, bor.CondoPhoto); got != condo {
+			t.Errorf("%s: condo photo note shown = %v, want %v", pin, got, condo)
 		}
 	}
 }

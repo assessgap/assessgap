@@ -570,14 +570,12 @@ func (f flow) file() views.File {
 	return v
 }
 
-// condoPhoto answers a condo owner's question about Rule 14(A)'s photo of
-// "the front of the subject property": no Board page or rule says which front
-// for a unit (docs/bor-filing-facts.md §10, checked 2026-12-07; #81).
+// condoPhoto is bor.CondoPhoto for a condo (class 299), "" otherwise (#81).
 func condoPhoto(class string) string {
 	if class != "299" {
 		return ""
 	}
-	return "For a condo, the Board's rules don't say whether that's the front of the building or of your unit."
+	return bor.CondoPhoto
 }
 
 func (f flow) after() views.After {
@@ -601,7 +599,7 @@ func (f flow) after() views.After {
 			bor.DecisionWeeks, when),
 			LinkText: "Check the status", LinkURL: bor.DecisionsURL, External: true},
 		{Text: "A change shows up on the following year's tax bill."},
-		{Text: "If you disagree: " + bor.ReReview + fmt.Sprintf(" Or you can appeal to the state Property Tax Appeal "+
+		{Text: bor.ReReview + fmt.Sprintf(" Or you can appeal to the state Property Tax Appeal "+
 			"Board within %d days of the Board's written decision.", bor.PTABDays),
 			LinkText: "Each township's re-review closing date (Board PDF)", LinkURL: bor.ReReviewDatesURL, External: true},
 	}

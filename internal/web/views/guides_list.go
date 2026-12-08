@@ -1,5 +1,7 @@
 package views
 
+import "github.com/assessgap/assessgap/internal/bor"
+
 // Guides are the guide pages, in the index's order. Their facts come from
 // docs/bor-filing-facts.md (sections 1 to 10), checked on the dates there.
 var Guides = []Guide{
@@ -104,7 +106,7 @@ var Guides = []Guide{
 			{"Do I have to appeal to the Assessor before the Board of Review?", "The Board's FAQ lists no such step. It says property owners may appeal the assessment set by the Assessor at the Board, that the Board is not bound by the Assessor's final determination, and that you're at no disadvantage if the Assessor granted or denied a request to reduce the assessment."},
 			{"Can I appeal at the Board after the Assessor gave me a reduction?", "Yes. The Board's FAQ answers this question with \"Yes.\""},
 			{"Can I appeal a prior year at the Board of Review?", "No. The Board's FAQ says its jurisdiction is limited by law to the current year. A missed exemption on a past bill is a Certificate of Error filed with the Assessor."},
-			{"What comes after the Board of Review's decision?", "You can ask the Board in writing for a re-review within 3 days of the decision letter. Past the Board, you may choose the Cook County Circuit Court or the Property Tax Appeal Board (PTAB). A PTAB appeal is due within 30 days of the Board's written decision."},
+			{"What comes after the Board of Review's decision?", bor.ReReview + " Past the Board, you may choose the Cook County Circuit Court or the Property Tax Appeal Board (PTAB). A PTAB appeal is due within 30 days of the Board's written decision."},
 		},
 		Sources: []Source{
 			{"Board of Review: Frequently asked questions", "https://www.cookcountyboardofreview.com/about/frequently-asked-questions"},
@@ -141,7 +143,7 @@ var Guides = []Guide{
 			{"Board of Review official rules", "https://www.cookcountyboardofreview.com/board-review-official-rules"},
 			{"How to present a case (Board of Review)", "https://www.cookcountyboardofreview.com/how-present-case"},
 			{"Board of Review decision search", "https://apps.cookcountyil.gov/BORDecisionSearch/"},
-			{"2026 re-review and decision dates (Board of Review PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-11/ResultsDates_26.pdf"},
+			{"2026 re-review and decision dates (Board of Review PDF)", bor.ReReviewDatesURL},
 			{"2025 re-review and decision dates (Board of Review PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2025-06/ResultsDates_25.pdf"},
 			{"2026 township open and close dates (Board of Review PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-08/2026TOWNSHIPOPEN-CLOSE.pdf"},
 			{"Getting started (Property Tax Appeal Board)", "https://ptab.illinois.gov/getStarted.html"},

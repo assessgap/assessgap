@@ -43,7 +43,7 @@ func (p *pager) steps(now time.Time) {
 		"Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the " +
 			"evidence deadline for your township.",
 		fmt.Sprintf("Watch for the decision, usually %s weeks after your township closes. You can check status at %s. "+
-			"If you disagree, %s, or appeal to the state Property Tax Appeal Board within %d days.",
+			"If you disagree, %s, or appeal to the Property Tax Appeal Board within %d days of its decision.",
 			bor.DecisionWeeks, bor.DecisionsURL, bor.ReReviewShort, bor.PTABDays),
 	}
 	if s := p.owner.exemptionStep(r.Exemptions); s != "" {
