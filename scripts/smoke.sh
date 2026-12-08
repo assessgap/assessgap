@@ -6,7 +6,7 @@
 #   scripts/smoke.sh [base-url]        # default https://assessgap.com
 #   scripts/smoke.sh http://127.0.0.1:8121
 #
-# About 31 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
+# About 33 sequential GETs, nothing else (no POSTs, no load). Exits 0 when
 # every check passes, 1 otherwise, printing one line per check.
 #
 # Guided check: for PIN 13331030130000 (public in testdata/golden) it walks
@@ -42,6 +42,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 failed=0
 gets=0
+retry="" # curl flags for a page that answers 503 while it loads
 
 ok() { echo "ok    $*"; }
 bad() { echo "FAIL  $*"; failed=1; }
@@ -52,7 +53,8 @@ warn() { echo "warn  $*"; }
 get() {
   gets=$((gets + 1))
   : >"$tmp/headers"
-  status=$(curl -sS --compressed --max-time 30 -A 'assessgap-smoke' \
+  # shellcheck disable=SC2086 # $retry is curl flags, or empty
+  status=$(curl -sS --compressed --max-time 30 -A 'assessgap-smoke' $retry \
     -o "$tmp/body" -D "$tmp/headers" -w '%{http_code}' "$base$1") || status=000
   ctype=$(header Content-Type)
   location=$(header Location)
@@ -265,6 +267,20 @@ if expect /townships/jefferson.ics 200 text/calendar; then
   fi
 fi
 expect_redirect /townships/ 301 /townships
+# /data and one of its CSVs. Their tables load a few seconds after the server
+# starts, answering 503 until then, so curl retries those.
+retry="--retry 6 --retry-delay 5"
+if expect /data 200 text/html; then
+  has /data '"@type":"Dataset"' && has /data "not a prediction for any one home" && ok "/data: dataset and caveat"
+fi
+if expect /data/board-of-review-townships.csv 200 text/csv; then
+  if grep -q '^# .*not a prediction for any one home' "$tmp/body" && grep -q '^township,tax_year,filed_by,appeals,reduced,reduction_rate_pct$' "$tmp/body"; then
+    ok "/data/board-of-review-townships.csv: caveat and columns"
+  else
+    bad "/data/board-of-review-townships.csv: no caveat or wrong columns"
+  fi
+fi
+retry=""
 expect_redirect "/search?q=$pin" 303 "/check/$pin"
 
 if expect /robots.txt 200 text/plain; then

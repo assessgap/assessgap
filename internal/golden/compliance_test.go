@@ -113,6 +113,12 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\b(should|better to|best to|it's best to|we suggest you) (file|appeal|start|go) (at|with|to) the (assessor|board)\b`),
 	regexp.MustCompile(`(?i)\b(start|begin) (with|at) the assessor\b`),
 	regexp.MustCompile(`(?i)\b(skip|don['’]t bother with) the (assessor|board)\b`),
+	// /data (2026-12-08): self-filed and attorney-filed rates side by side
+	// describe the appeals filed. Never that one filer does better, or that a
+	// group's rate is a home's.
+	regexp.MustCompile(`(?i)\b(attorneys?|lawyers?|owners?|homeowners?|self-filers?) (do|does|did|get|gets|got|win|wins|won|fare|fares|fared) (better|worse|more|less)\b`),
+	regexp.MustCompile(`(?i)\b(better|worse) off (with|without) an? (attorney|lawyer)\b`),
+	regexp.MustCompile(`(?i)\b(your|this) home['’]s (reduction )?rate\b`),
 	// Lowercase "worth" (the capitalized Worth Township and city are fine).
 	regexp.MustCompile(`\bworth\b`),
 }
@@ -275,6 +281,11 @@ func TestViolations(t *testing.T) {
 		{"Last chance to appeal.", true},
 		{"Act now and lower your taxes.", true},
 		{"Filing for Lake Township at the Cook County Board of Review closes on Wednesday, December 30, 2026.", false},
+		{"Homeowners do better without a lawyer.", true},
+		{"Attorneys get more reductions.", true},
+		{"You're better off with an attorney.", true},
+		{"Your home's rate is 59%.", true},
+		{"Of the 205,305 Cook County Board of Review appeals that owners filed on their own for homes other than condos in tax years 2023–2025, 59% got a reduction; of the 516,000 filed by attorneys, 44% did.", false},
 	}
 	for _, tt := range tests {
 		if got := len(violations(tt.text)) > 0; got != tt.bad {

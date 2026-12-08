@@ -28,6 +28,9 @@ type Guide struct {
 	// Checked is when the facts were checked against the sources (from
 	// docs/bor-filing-facts.md), as the page writes dates.
 	Checked string
+	// Outcome: the page shows the latest year's self-filed Board result,
+	// with its caveat and a link to /data (growth plan §5 item 4).
+	Outcome bool
 }
 
 // QA is one question and its plain-text answer.

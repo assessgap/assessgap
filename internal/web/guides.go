@@ -22,7 +22,11 @@ func (s *Server) handleGuides(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleGuide(w http.ResponseWriter, r *http.Request) {
 	for _, g := range views.Guides {
 		if g.Slug == r.PathValue("slug") {
-			s.render(w, r, views.GuidePage(s.site, g))
+			outcome := ""
+			if d := s.board.Load(); d != nil && g.Outcome {
+				outcome = d.outcome
+			}
+			s.render(w, r, views.GuidePage(s.site, g, outcome))
 			return
 		}
 	}

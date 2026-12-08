@@ -14,7 +14,7 @@ import (
 // indexedPaths are the pages listed in the sitemap. Report pages (/check/{pin})
 // stay out: there are over a million, generated on demand, and near-identical.
 var indexedPaths = func() []string {
-	ps := []string{"/", "/how-it-works", "/methodology", "/about", "/terms", "/privacy", "/townships", "/deadlines"}
+	ps := []string{"/", "/how-it-works", "/methodology", "/about", "/terms", "/privacy", "/townships", "/deadlines", "/data"}
 	for _, t := range bor.Townships {
 		ps = append(ps, townshipPath(t))
 	}

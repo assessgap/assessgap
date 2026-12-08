@@ -38,7 +38,9 @@ templ GuidesIndex(s Site, gs []Guide) {
 
 // GuidePage is one guide: the answer first, then the body, the sources
 // (folded) and the one next action.
-templ GuidePage(s Site, g Guide) {
+// GuidePage is a guide. outcome is the guide's dated Board result sentence,
+// "" for none (a guide without one, or while /data's tables load).
+templ GuidePage(s Site, g Guide, outcome string) {
 	@Layout(s, g.Title+" · AssessGap", g.Desc) {
 		if len(g.FAQ) > 0 {
 			@templ.Raw(faqJSON(ctx, g.FAQ))
@@ -59,6 +61,13 @@ templ GuidePage(s Site, g Guide) {
 				@WithSide(nil, "#check") {
 					@Prose() {
 						@g.Body
+						if outcome != "" {
+							@ProseSection("results", "How self-filed appeals turned out") {
+								<p>
+									{ outcome } { PastResults } <a href="/data">Results by year, class, township and neighborhood</a>.
+								</p>
+							}
+						}
 						if len(g.FAQ) > 0 {
 							@ProseSection("questions", "Common questions") {
 								<div class="divide-y divide-stone-200 border-y border-stone-200">
