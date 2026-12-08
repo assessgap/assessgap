@@ -98,8 +98,8 @@ func TestTownshipTitlesAllStates(t *testing.T) {
 				state = "assessor-only"
 			}
 			seen[state]++
-			if !strings.Contains(desc, "Cook County") {
-				t.Errorf("%s: description lacks Cook County: %q", where, desc)
+			if !strings.Contains(desc, "Cook County") || !strings.Contains(title, "(Cook Co") {
+				t.Errorf("%s: title or description lacks the county: %q, %q", where, title, desc)
 			}
 		}
 		checkMeta(t, "/townships on "+now.Format(time.DateOnly), "Cook County property tax appeal dates by township", townshipsDesc(now))

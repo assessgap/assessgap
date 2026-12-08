@@ -22,21 +22,21 @@ func TestTownshipMeta(t *testing.T) {
 		title, lead string
 	}{
 		{"Hyde Park", at(time.November, 24),
-			"Hyde Park Township appeal deadline: Dec 8, 2026",
+			"Hyde Park Township (Cook Co.) appeal deadline: Dec 8, 2026",
 			"Hyde Park Township, Cook County, is open for Board of Review appeals until December 8, 2026. Evidence is due December 18, 2026."},
 		{"Hyde Park", at(time.November, 8),
-			"Hyde Park Township appeals open Nov 9, deadline Dec 8, 2026",
+			"Hyde Park Township (Cook Co.) appeals: Nov 9 to Dec 8, 2026",
 			"Hyde Park Township, Cook County, opens for Board of Review appeals on November 9, 2026. The last day to file is December 8, 2026."},
 		{"Hyde Park", at(time.December, 9),
 			"Hyde Park Township (Cook County) appeals closed Dec 8, 2026",
 			"Hyde Park Township, Cook County: the Board of Review's 2026 appeal window closed on December 8, 2026."},
 		{"Jefferson", at(time.November, 24),
-			"Jefferson Township Board of Review dates not posted yet",
+			"Jefferson Township (Cook County) appeal dates not posted yet",
 			"The Cook County Board of Review hasn't posted Jefferson Township's 2026 appeal dates yet (checked " + scheduleAsOf() + "). You can pre-register with the Board now."},
 		// Only the Assessor is open (South Chicago's 2026 window runs to
 		// December 15): its last day leads, with no day count.
 		{"South Chicago", at(time.December, 8),
-			"South Chicago Township Assessor appeals due Dec 15, 2026",
+			"South Chicago Twp (Cook Co.) Assessor deadline Dec 15, 2026",
 			"South Chicago Township, Cook County, is open for appeals at the Cook County Assessor until December 15, 2026. The Cook County Board of Review hasn't posted South Chicago Township's 2026 appeal dates yet (checked " + scheduleAsOf() + "). You can pre-register with the Board now."},
 	}
 	for _, tt := range tests {

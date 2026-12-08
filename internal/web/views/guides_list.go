@@ -99,7 +99,7 @@ var Guides = []Guide{
 		Outcome: true,
 		Title:   "Board of Review vs Assessor appeals in Cook County",
 		H1:      "Board of Review or Assessor appeal: how they differ, and filing at both",
-		Desc:    "The Cook County Assessor and Board of Review take separate appeals each tax year. The Board isn't bound by the Assessor; its decision sets the final value.",
+		Desc:    "The Cook County Assessor and Board of Review take separate appeals each tax year. The Board isn't bound by the Assessor; it sets the final county value.",
 		Crumb:   "Board of Review vs Assessor",
 		Short:   "Two offices, two appeals: the order, filing at both, and what comes after the Board.",
 		Answer:  "The Assessor and the Board of Review are separate offices, and each takes its own appeal in the same tax year. The Assessor assesses your township first, then the Board opens it for appeals. The Board's FAQ lists no Assessor appeal as a step first and says you're at no disadvantage whether the Assessor granted or denied a reduction. The Board's decision sets the final county value for that year.",
