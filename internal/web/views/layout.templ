@@ -14,10 +14,12 @@ templ Layout(s Site, title, desc string) {
 			if s.Dev {
 				<meta name="robots" content="noindex, nofollow"/>
 			}
-			<meta name="htmx-config" content='{"includeIndicatorStyles":false}'/>
 			<link rel="icon" href={ s.Favicon } type="image/svg+xml"/>
 			<link rel="stylesheet" href={ s.CSS }/>
-			<script src="/static/htmx.min.js" defer></script>
+			if usesHTMX(shareFrom(ctx).Path) {
+				<meta name="htmx-config" content='{"includeIndicatorStyles":false}'/>
+				<script src="/static/htmx.min.js" defer></script>
+			}
 		</head>
 		<body class="min-h-full flex flex-col bg-stone-50 text-slate-800 antialiased has-[dialog[open]]:overflow-hidden">
 			@SkipLink()
