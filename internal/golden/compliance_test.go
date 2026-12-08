@@ -20,6 +20,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -119,6 +120,10 @@ var banned = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\b(attorneys?|lawyers?|owners?|homeowners?|self-filers?) (do|does|did|get|gets|got|win|wins|won|fare|fares|fared) (better|worse|more|less)\b`),
 	regexp.MustCompile(`(?i)\b(better|worse) off (with|without) an? (attorney|lawyer)\b`),
 	regexp.MustCompile(`(?i)\b(your|this) home['’]s (reduction )?rate\b`),
+	// The assessed-value difference (#139): a homeowner read "$6,385 less" as
+	// money saved. It's assessed value, never a saving or a tax cut.
+	regexp.MustCompile(`(?i)\$[\d,]+ (in )?(savings?|saved|off your (tax(es)?|bill))\b`),
+	regexp.MustCompile(`(?i)\bsav(e|es|ing|ings) (of |about |up to )?\$[\d,]+`),
 	// Lowercase "worth" (the capitalized Worth Township and city are fine).
 	regexp.MustCompile(`\bworth\b`),
 }
@@ -130,6 +135,12 @@ var allowedWorth = []string{"worth double-checking", "worth a second look", "wor
 // appraisal", "nothing here is an appraisal", "never guaranteed").
 var negatable = regexp.MustCompile(`(?i)\b(apprais\w*|guarantee[ds]?)\b`)
 var negation = regexp.MustCompile(`(?i)\b(not|never|isn't|nothing here is)\s+(an?\s+|be\s+)?$`)
+
+// scan is every text check: banned phrases, rates without the caveat and
+// dollar differences without the assessed-value label.
+func scan(text string) []string {
+	return slices.Concat(violations(text), uncaveated(text), unlabeled(text))
+}
 
 // violations lists banned phrases in text, with some context.
 func violations(text string) []string {
@@ -181,6 +192,82 @@ func uncaveated(text string) []string {
 	return out
 }
 
+// A stated difference in dollars ("$6,385 less", "a difference of $6,385")
+// must say it's assessed value before the number, close enough to be read
+// first (#139). Said after it, a reader has already taken it as a saving.
+var (
+	dollarDiff = regexp.MustCompile(`(?i)\$[\d,]+ (less|lower|below|higher|above|more)\b|\bdifference of \$[\d,]+`)
+	avLabel    = regexp.MustCompile(`(?i)\bassessed values?\b|\bAV\b`)
+)
+
+// labelReach is how far before a difference, in characters of visible text,
+// the label may be: the sentence it's in and the one before.
+const labelReach = 200
+
+// unlabeled lists dollar differences in text with no assessed-value label
+// before them.
+func unlabeled(text string) []string {
+	text = strings.Join(strings.Fields(text), " ")
+	var out []string
+	for _, m := range dollarDiff.FindAllStringIndex(text, -1) {
+		if !avLabel.MatchString(text[max(0, m[0]-labelReach):m[0]]) {
+			out = append(out, "difference without \"assessed value\" before it: …"+text[max(0, m[0]-80):min(len(text), m[1]+20)]+"…")
+		}
+	}
+	return out
+}
+
+// headlined lists dollar figures set in bold or in a heading in a page's
+// HTML: a bold figure is the one a busy reader remembers, without the words
+// around it that say what kind of figure it is (#139).
+var boldMoney = regexp.MustCompile(`(?is)<(strong|b|h[1-6])\b[^>]*>[^<]*\$[\d,]+[^<]*</`)
+
+func headlined(page string) []string {
+	var out []string
+	for _, m := range boldMoney.FindAllString(page, -1) {
+		out = append(out, "dollar figure in bold or a heading: "+m)
+	}
+	return out
+}
+
+func TestUnlabeled(t *testing.T) {
+	tests := []struct {
+		text string
+		bad  bool
+	}{
+		{"Assessed value, not your tax bill: at their median rate, your home would be assessed at $20,615, not $27,000, a difference of $6,385.", false},
+		{"Applying the median gives an assessed value of $20,615. That is $6,385 less than the current assessed value of $27,000.", false},
+		{"At the median rate $20,615 assessed value (median × this home's sq ft + its land AV $6,294; $6,385 below this home's)", false},
+		{"Assessed at the median rate, plus your land ($6,294), your home would be at $20,615, or $6,385 less than now.", true},
+		{"Your home could be $6,385 lower.", true},
+		{"$6,385 less. That's assessed value, not your tax bill.", true},
+		{"Similar homes: $13.26 per sq ft.", false},
+	}
+	for _, tt := range tests {
+		if got := len(unlabeled(tt.text)) > 0; got != tt.bad {
+			t.Errorf("unlabeled(%q) = %v, want bad=%v", tt.text, unlabeled(tt.text), tt.bad)
+		}
+	}
+}
+
+func TestHeadlined(t *testing.T) {
+	tests := []struct {
+		page string
+		bad  bool
+	}{
+		{`would be $20,615, not $27,000: <strong class="font-semibold text-slate-900">$6,385 less</strong>.`, true},
+		{`<h2 id="x">You could save $6,385</h2>`, true},
+		{`<b>$6,385</b>`, true},
+		{`<strong>Board of Review</strong> closes. A difference of $6,385 in assessed value.`, false},
+		{`<p>a difference of $6,385.</p>`, false},
+	}
+	for _, tt := range tests {
+		if got := len(headlined(tt.page)) > 0; got != tt.bad {
+			t.Errorf("headlined(%q) = %v, want bad=%v", tt.page, headlined(tt.page), tt.bad)
+		}
+	}
+}
+
 func TestUncaveated(t *testing.T) {
 	tests := []struct {
 		text string
@@ -207,7 +294,7 @@ func TestComplianceCLIText(t *testing.T) {
 		var out bytes.Buffer
 		env := &cli.Env{Stdout: &out, Stderr: io.Discard, Getenv: func(string) string { return "" }}
 		cli.Run(context.Background(), env, append([]string{"check", "-db", db}, c.Args...))
-		for _, bad := range append(violations(out.String()), uncaveated(out.String())...) {
+		for _, bad := range scan(out.String()) {
 			t.Errorf("%s (%s): terminal report: %s", c.Name, c.Args[0], bad)
 		}
 	}
@@ -227,7 +314,7 @@ func TestComplianceEmails(t *testing.T) {
 			t.Fatal(err)
 		}
 		text := html.UnescapeString(tags.ReplaceAllString(string(b), " "))
-		for _, bad := range append(violations(text), uncaveated(text)...) {
+		for _, bad := range scan(text) {
 			t.Errorf("%s: %s", filepath.Base(f), bad)
 		}
 	}
@@ -313,7 +400,7 @@ func TestComplianceReportJSON(t *testing.T) {
 		}
 		for _, s := range stringsIn(v) {
 			// Each string stands alone (the CLI and others quote reasons one at a time).
-			for _, bad := range append(violations(s), uncaveated(s)...) {
+			for _, bad := range scan(s) {
 				t.Errorf("%s (%s): report text: %s", c.Name, c.Args[0], bad)
 			}
 		}
@@ -337,7 +424,7 @@ func TestCompliancePacket(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.Name, err)
 		}
-		for _, bad := range append(violations(txt), uncaveated(txt)...) {
+		for _, bad := range scan(txt) {
 			t.Errorf("%s (%s): evidence report: %s", c.Name, c.Args[0], bad)
 		}
 	}
@@ -407,6 +494,9 @@ func TestComplianceWebsite(t *testing.T) {
 		if resp.StatusCode != wantStatus {
 			t.Errorf("%s: status %d", p, resp.StatusCode)
 		}
+		for _, bad := range headlined(string(body)) {
+			t.Errorf("%s: page: %s", p, bad)
+		}
 		text := tags.ReplaceAllString(string(body), " ")
 		for _, m := range attrs.FindAllStringSubmatch(string(body), -1) {
 			if strings.HasPrefix(m[1], "https://") || strings.HasPrefix(m[1], "http://") {
@@ -415,7 +505,7 @@ func TestComplianceWebsite(t *testing.T) {
 			text += " " + m[1]
 		}
 		text = html.UnescapeString(text)
-		for _, bad := range append(violations(text), uncaveated(text)...) {
+		for _, bad := range scan(text) {
 			t.Errorf("%s: page: %s", p, bad)
 		}
 	}
@@ -474,7 +564,7 @@ func TestComplianceTownshipStates(t *testing.T) {
 			t.Fatal(err)
 		}
 		text := html.UnescapeString(tags.ReplaceAllString(b.String(), " "))
-		for _, bad := range append(violations(text), uncaveated(text)...) {
+		for _, bad := range scan(text) {
 			t.Errorf("township page %d: %s", i, bad)
 		}
 	}

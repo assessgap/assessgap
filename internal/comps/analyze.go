@@ -241,9 +241,10 @@ func decide(r *Report) (string, []string) {
 
 	// Facts only: no recommendation about whether to appeal. The verdict is an
 	// internal tier (styling, and whether the guided check goes on to filing), never shown as a label.
+	// The kind of figure comes first: without it, "$6,385 less" reads as a saving (#139).
 	if AboveMedian(gap) {
 		why = append(why, fmt.Sprintf(
-			"Assessed at the median rate, plus your land (%s), your home would be at %s, or %s less than now.",
+			"Assessed value, not your tax bill: at the median rate, plus your land (%s), your home would be assessed at %s, %s less than now.",
 			money(s.LandAV), money(st.UniformityAV), money(st.PotentialAVReduction)))
 	}
 	g := Group(*st)

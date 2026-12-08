@@ -85,10 +85,10 @@ templ resultCard(r ReportData) {
 				if r.Reduction == "" {
 					<p>Your building: { r.SubjectBldgAVPerSF }. The median (the middle) of { fmt.Sprint(r.NumComps) } similar homes nearby: { r.MedianBldgAVPerSF }.</p>
 				} else {
+					// What kind of figure comes before the figure, and the difference
+					// isn't bold: read on its own, "$6,385 less" looked like a saving (#139).
 					<p>
-						At their median rate, your home's assessed value would be { r.UniformityAV }, not { r.SubjectAV }:
-						<strong class="font-semibold text-slate-900">{ r.Reduction } less</strong>.
-						Your property tax is figured from assessed value, but this isn't your tax bill.
+						Assessed value, not your tax bill: at their median rate, your home would be assessed at { r.UniformityAV }, not { r.SubjectAV }, a difference of { r.Reduction }.
 					</p>
 				}
 			}

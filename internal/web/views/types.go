@@ -293,7 +293,7 @@ func tooFew(r ReportData) bool { return r.Badge == TooFewBadge }
 
 // moreReasons are the report's reasons that the result card doesn't already
 // state. The card gives the value at the median rate when there is one (the
-// engine's "Assessed at the median rate" reason, comps.decide), and otherwise
+// engine's "Assessed value, not your tax bill" reason, comps.decide), and otherwise
 // the building's rate against the median (its first reason); the rest (a
 // widened search, a thin match, past appeals) are left for the detail.
 func moreReasons(r ReportData) []string {
@@ -306,7 +306,7 @@ func moreReasons(r ReportData) []string {
 	}
 	var out []string
 	for _, s := range rs {
-		if !strings.HasPrefix(s, "Assessed at the median rate") && !isRate(s) {
+		if !strings.HasPrefix(s, "Assessed value, not your tax bill") && !isRate(s) {
 			out = append(out, s)
 		}
 	}
