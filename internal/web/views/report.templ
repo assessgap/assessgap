@@ -500,7 +500,13 @@ templ exemptions(x *Exemptions) {
 		@Heading(2, CardHead, "exemptions-h", "") {
 			Exemptions on your tax bills
 		}
-		<p class="mt-1 text-sm text-slate-600">Whether each tax bill from { x.Years } had a homeowner exemption. A missed one from these years can still be claimed through the Assessor's Certificate of Error process.</p>
+		<p class="mt-1 text-sm text-slate-600">
+			Whether each tax bill from { x.Years } had a homeowner exemption.
+			if !x.NotMain {
+				{ " " }
+				A missed one from these years can still be claimed through the Assessor's Certificate of Error process.
+			}
+		</p>
 		<ul class="mt-4 divide-y divide-stone-100">
 			for _, y := range x.Rows {
 				<li class="flex flex-col gap-1.5 py-3 sm:flex-row sm:gap-4">
@@ -524,11 +530,22 @@ templ exemptions(x *Exemptions) {
 				</li>
 			}
 		</ul>
+		if x.NotMain {
+			<p class="mt-2 text-slate-700">
+				if x.Missing == 1 {
+					You told us this wasn't your main home on January 1 that year.
+				} else {
+					You told us this wasn't your main home on January 1 of any of these years.
+				}
+			</p>
+		}
 		if x.NoBill {
-			// A PIN can be newer than the data's first years (#138).
+			// Why a year can have no bill (#138): the two cases the engine names
+			// for OnRecord false (comps.ExemptionYear).
 			@Measure("p", "mt-2 text-sm text-slate-600") {
-				No bill on record means we have no residential tax bill for this PIN that year. A PIN can be newer than the year,
-				as after a lot split or a condo conversion, and the earlier bills are under the PIN it came from.
+				A year with no bill on record can be one before this PIN existed, as after a lot split or a condo conversion, when
+				the bills were under the PIN it came from. Or the property wasn't taxed as a home that year, as a vacant lot before a
+				house was built.
 			}
 		}
 		if x.Missing > 0 && !x.NotMain {

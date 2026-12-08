@@ -125,11 +125,15 @@ func exemptionsView(x *comps.Exemptions, notMain bool) *views.Exemptions {
 		case y.OnRecord:
 			row.State, row.Label = "off", "Not recorded"
 			if notMain {
-				row.Note = fmt.Sprintf("No homeowner exemption on the %d bill. You told us this wasn't your main home on January 1, %d.", y.Year, y.Year)
+				// The answer is said once, under the list.
+				row.Note = fmt.Sprintf("No homeowner exemption on the %d bill.", y.Year)
 				row.TaxNote = ""
 			}
 		case y.Year <= x.LatestYear:
 			v.NoBill = true
+		default:
+			// Not a year without a bill: the data doesn't reach it yet.
+			row.Label = "Not in the data yet"
 		}
 		v.Rows = append(v.Rows, row)
 	}

@@ -21,7 +21,7 @@ func TestDetailsFollowMainHomeAnswer(t *testing.T) {
 		return string(b)
 	}
 	no, yes, plain := details("?home=no"), details("?home=yes"), details("")
-	for _, s := range []string{"you can apply", "of tax.", "Certificate of Error page"} {
+	for _, s := range []string{"you can apply", "of tax.", "Certificate of Error page", "can still be claimed"} {
 		if strings.Contains(no, s) {
 			t.Errorf("home=no: still says %q", s)
 		}
@@ -33,7 +33,7 @@ func TestDetailsFollowMainHomeAnswer(t *testing.T) {
 		t.Errorf("home=no: doesn't say what they told us")
 	}
 	for _, page := range []string{no, plain} {
-		if !strings.Contains(page, "No bill on record means we have no residential tax bill for this PIN that year.") {
+		if !strings.Contains(page, "A year with no bill on record can be one before this PIN existed") {
 			t.Errorf("no explanation for a year with no bill")
 		}
 	}
