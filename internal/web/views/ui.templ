@@ -376,10 +376,12 @@ templ ProseSection(id, title string) {
 	}
 }
 
-// OnThisPage is a long page's list of its sections.
+// OnThisPage is a long page's list of its sections. A page renders it twice
+// (the phone copy and the side column, one hidden at each width), so it is
+// named by aria-label, not by an id the two copies would share (#79).
 templ OnThisPage() {
-	@Card("nav", Tile, "text-sm", templ.Attributes{"aria-labelledby": "otp"}) {
-		<h2 id="otp" class="text-sm font-medium text-slate-600">On this page</h2>
+	@Card("nav", Tile, "text-sm", templ.Attributes{"aria-label": "On this page"}) {
+		<h2 class="text-sm font-medium text-slate-600">On this page</h2>
 		<div class="flex flex-wrap gap-x-4 lg:flex-col lg:gap-x-0">
 			{ children... }
 		</div>

@@ -144,10 +144,10 @@ templ Neighborhood(s Site, n NbhdData) {
 	}
 }
 
+// nbhdFoldSummary is a fold's summary styled as a heading, not one: a
+// heading inside <summary> loses its role (#79).
 templ nbhdFoldSummary() {
-	@Heading(2, CardHead, "", "") {
-		The numbers, and where the homes are
-	}
+	<span class={ headingClass(CardHead) }>The numbers, and where the homes are</span>
 }
 
 templ placeRow(p PlaceRow) {
@@ -195,8 +195,7 @@ templ townshipNbhds(t TownshipData) {
 	}
 }
 
+// townshipNbhdsSummary, as nbhdFoldSummary, isn't a heading (#79).
 templ townshipNbhdsSummary(t TownshipData) {
-	@Heading(2, CardHead, "", "") {
-		Neighborhoods in { t.Name } ({ fmt.Sprint(len(t.Nbhds)) })
-	}
+	<span class={ headingClass(CardHead) }>Neighborhoods in { t.Name } ({ fmt.Sprint(len(t.Nbhds)) })</span>
 }

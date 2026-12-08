@@ -12,7 +12,8 @@ import (
 // every <nav> holds a link.
 func TestLandmarks(t *testing.T) {
 	ts := newTestServer(t)
-	pages := []string{"/", "/townships", "/townships/hyde-park", "/how-it-works", "/methodology", "/guides",
+	pages := []string{"/", "/townships", "/townships/hyde-park", "/townships/jefferson", "/townships/jefferson/71280",
+		"/how-it-works", "/methodology", "/guides",
 		"/guides/written-statement", "/data", "/deadlines", "/about", "/no-such-page"}
 	for _, pin := range []string{"13331030130000", "13331020180000", "13331120411001", "24294030030000"} {
 		for _, s := range []string{"", "/checks", "/packet", "/file", "/after", "/details"} {
@@ -39,6 +40,13 @@ func TestLandmarks(t *testing.T) {
 			if regexp.MustCompile(`<h[1-6]\b`).MatchString(s) {
 				t.Errorf("%s: a heading inside <summary>: %.120s", p, s)
 			}
+		}
+		seen := map[string]bool{}
+		for _, m := range regexp.MustCompile(`\sid="([^"]+)"`).FindAllStringSubmatch(body, -1) {
+			if seen[m[1]] {
+				t.Errorf("%s: id %q twice", p, m[1])
+			}
+			seen[m[1]] = true
 		}
 		for _, n := range nav.FindAllString(body, -1) {
 			if !strings.Contains(n, "<a ") {
