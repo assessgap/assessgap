@@ -158,7 +158,7 @@ templ HowItWorks(s Site, m Methodology) {
 		@ProseSection("describe", "How we describe the comparison") {
 			<p>
 				We don't tell you whether to appeal. The report shows how your building compares with the median of similar homes, how many of
-				them are assessed lower, and how appeals have gone in your neighborhood. We offer the free evidence report (a PDF) for any home
+				them are assessed lower, and how appeals went for homes in the same spot. We offer the free evidence report (a PDF) for any home
 				with { strconv.Itoa(m.MinComparable) } or more similar homes. It lists the most similar of them, whether assessed lower or higher.
 			</p>
 		}
@@ -168,8 +168,7 @@ templ HowItWorks(s Site, m Methodology) {
 				tested the result once on { m.HoldoutAppeals } appeals from { strconv.Itoa(m.HoldoutYear) } that the choice never used.
 				Of homeowners who appealed on their own in { strconv.Itoa(m.HoldoutYear) } with a building { lower(m.Groups[0].Gap) } of similar
 				homes, and { m.Groups[0].Share }, about { m.Groups[0].About } got a reduction. With a building { lower(m.Groups[4].Gap) }, and
-				{ m.Groups[4].Share }, about { m.Groups[4].About } did. People who appeal usually have a reason to, so these are past results,
-				not a prediction for any one home.
+				{ m.Groups[4].Share }, about { m.Groups[4].About } did. { PastResults }
 			</p>
 			<p>
 				@ActionLink("/methodology", "→", "", nil) {

@@ -65,7 +65,7 @@ templ Report(s Site, r ReportData) {
 templ resultCard(r ReportData) {
 	@Card("section", Plain, "", templ.Attributes{"id": "summary", "aria-labelledby": "summary-h"}) {
 		@Heading(2, Lead, "summary-h", "") {
-			if pre, gap, post, ok := splitGap(r.Headline, r.GapLabel); ok {
+			if pre, gap, post, ok := splitGap(r.Headline, r.HeadlineGap); ok {
 				{ pre }
 				@gapWord(gap)
 				{ post }
@@ -219,40 +219,21 @@ templ chartSVG(c Chart) {
 	</svg>
 }
 
-// nbhd is past appeals: the reduction rate for homes with a gap like this
-// one (the engine's reason) and for homeowners in this neighborhood, each
-// labeled for what it counts, so the two rates don't read as competing.
+// nbhd is past appeals: step 1's one rate, for homes in the same spot among
+// similar homes, and the caveat once (#83, #59). The neighborhood's own rate
+// is on its neighborhood page, not here, so a visitor following one home sees
+// one rate, not three.
 templ nbhd(r ReportData) {
-	@Card("section", Plain, "", templ.Attributes{"id": "appeals", "aria-labelledby": "appeals-h"}) {
-		@Heading(2, CardHead, "appeals-h", "") {
-			Past appeals
-		}
-		if rates := rateReasons(r); len(rates) > 0 {
-			@Heading(3, Minor, "", "mt-4") {
-				Homes with a gap like yours
+	if r.GroupRate != "" {
+		@Card("section", Plain, "", templ.Attributes{"id": "appeals", "aria-labelledby": "appeals-h"}) {
+			@Heading(2, CardHead, "appeals-h", "") {
+				Past appeals
 			}
-			for _, why := range rates {
-				<p class="mt-1 text-slate-700">{ why }</p>
+			@Measure("p", "mt-1 text-slate-700") {
+				{ r.GroupRate }
 			}
+			<p class="mt-3 text-sm text-slate-600">{ PastResults }</p>
 		}
-		@Heading(3, Minor, "", "mt-4") {
-			Your neighborhood
-		}
-		if r.ProSe != nil {
-			<p class="mt-1 text-slate-700">
-				Of homeowners here who appealed to the Board of Review on their own, { r.ProSe.WinRate } got a reduction
-				({ fmt.Sprint(r.ProSe.Appeals) } appeals, { r.ProSe.Years }). The average cut was { r.ProSe.AvgCut } of assessed value.
-			</p>
-		} else {
-			<p class="mt-1 text-slate-700">We have no recent appeals filed by homeowners on their own in your neighborhood.</p>
-		}
-		if r.Attorney != nil {
-			<p class="mt-2 text-slate-600">Attorneys and tax firms: { r.Attorney.WinRate } got a reduction ({ fmt.Sprint(r.Attorney.Appeals) } appeals).</p>
-		}
-		if r.SmallSample {
-			<p class="mt-3 text-sm font-medium text-slate-800">Fewer than 20 homeowners here appealed on their own, so treat these rates as rough.</p>
-		}
-		<p class="mt-3 text-sm text-slate-600">People who appeal usually have a reason to, so these are past results, not a prediction for any one home.</p>
 	}
 }
 
@@ -603,11 +584,11 @@ func unsupportedWords(r ReportData) (head, text string) {
 	return head, text
 }
 
-// splitGap finds the gap label ("19% above") in the headline, so the headline
-// can draw it in the gap color. ok is false when the headline states no gap
-// above similar homes ("in line", "below", too few homes).
+// splitGap finds the gap ("19% higher") in the headline, so the headline can
+// draw it in the gap color. ok is false when the headline states no gap above
+// similar homes ("about the same", "lower", too few homes).
 func splitGap(headline, gap string) (pre, word, post string, ok bool) {
-	if !strings.HasSuffix(gap, " above") {
+	if gap == "" {
 		return "", "", "", false
 	}
 	pre, post, ok = strings.Cut(headline, gap)

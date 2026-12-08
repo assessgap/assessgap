@@ -157,16 +157,21 @@ type ReportData struct {
 	IsCondo                        bool
 	HasReport                      bool // an evidence report is offered (packet.Available)
 
-	Verdict    string // strong | possible | weak
-	Window     Window
-	Headline   string
+	Verdict  string // strong | possible | weak
+	Window   Window
+	Headline string // step 1's sentence (#58)
+	// HeadlineGap is the part of Headline drawn in the gap color ("45%
+	// higher"); "" when the home isn't above similar homes.
+	HeadlineGap string
+	// GroupRate is step 1's past-appeal rate for homes in the same spot, the
+	// only rate the page quotes (#83).
+	GroupRate  string
 	Badge      string
 	Reasons    []string
 	StageLabel string
 	Mailed     bool
 
 	SubjectBldgAVPerSF, MedianBldgAVPerSF string
-	GapLabel                              string // "12% above" / "4% below"
 	NumComps                              int
 	SearchDesc                            string
 	SubjectAV, UniformityAV               string
@@ -180,8 +185,6 @@ type ReportData struct {
 	Corrections                           []Correction
 	CorrectionsChecked                    string // "November 30, 2026"
 	Sales                                 []SaleRow
-	ProSe, Attorney                       *NbhdRow
-	SmallSample                           bool
 	Chart, ChartNarrow                    Chart
 	Exemptions                            *Exemptions // nil without PTAXSIM data: the section isn't shown
 	Disclaimer                            string
@@ -231,11 +234,6 @@ type HomeRow struct {
 	LandSqFt, BldgAV, LandAV, AV, PerSF string
 	Differences                         string // evidence comps only
 	Evidence                            bool
-}
-
-type NbhdRow struct {
-	WinRate, AvgCut, Years string
-	Appeals                int
 }
 
 type SaleRow struct{ Date, Price string }
@@ -315,19 +313,13 @@ func moreReasons(r ReportData) []string {
 	return out
 }
 
-// rateReasons are the reasons that quote a past reduction rate, which the
-// page shows under past appeals. Each carries its own caveat (comps.decide).
-func rateReasons(r ReportData) []string {
-	var out []string
-	for _, s := range r.Reasons {
-		if isRate(s) {
-			out = append(out, s)
-		}
-	}
-	return out
-}
-
+// isRate: the engine's reason that quotes a past reduction rate. The page
+// quotes GroupRate instead, in step 1's words.
 func isRate(s string) bool { return strings.Contains(s, "got a reduction") }
+
+// PastResults is the one caveat that follows a past-appeal rate, once per
+// screen, on every page (#59; docs/writing.md).
+const PastResults = "Past results for people who chose to appeal, not a prediction for any one home."
 
 // Window is the township's Board of Review filing window.
 type Window struct {

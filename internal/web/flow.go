@@ -174,8 +174,6 @@ func noReportWhy(r *comps.Report) string {
 	return tooFewSentence
 }
 
-const tooFewSentence = "We found too few similar homes nearby to compare."
-
 func (f flow) head(screen, back string) views.FlowHead {
 	h := views.FlowHead{PIN: f.r.PIN, Name: flowName(f.r), Back: back,
 		Details: "/check/" + f.r.PIN + "/details?from=" + url.QueryEscape(f.url(screen)), Label: screenLabels[screen]}
@@ -248,35 +246,14 @@ func (f flow) stand() views.Stand {
 		}
 		return v
 	}
-	switch pct := st.PctAboveMedian; {
-	case comps.InLine(pct):
-		v.Pre = "Your home is assessed about the same per square foot as similar homes nearby."
-	case pct > 0:
-		v.Pre, v.Gap, v.Post = "Your home is assessed ", format.Pct(pct)+" higher", " per square foot than similar homes nearby."
-	default:
-		v.Pre = "Your home is assessed " + format.Pct(-pct) + " lower per square foot than similar homes nearby."
-	}
+	v.Pre, v.Gap, v.Post = headlineParts(st)
 	v.Fact = badge(r) + "."
 	// The gap color marks only a gap above similar homes, as on the report.
 	gap := !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
 	v.HasChart = true
 	v.Chart = newChart(*r.Subject, r.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
-	v.Rate = fmt.Sprintf("Of homeowners who appealed on their own in 2025 with a home %s, as yours is, about %d%% got a reduction.",
-		groupPlain[comps.Group(*st)], comps.GroupRate(*st))
+	v.Rate = groupRate(st)
 	return v
-}
-
-// groupPlain is each comps.Group in the fewest plain words that still
-// separate the groups (the engine's groupWords): the top quarter above the
-// median, the rest above it, within 1% of it, below it but above the bottom
-// quarter, and the bottom quarter. In round 1 of the 2026-12-04 study the
-// exact wording made every persona reread it three times.
-var groupPlain = [5]string{
-	"near the top of similar homes",
-	"above the middle of similar homes",
-	"in the middle of similar homes",
-	"below the middle of similar homes",
-	"near the bottom of similar homes",
 }
 
 // detailNames are the record question's checkbox labels.

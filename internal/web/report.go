@@ -23,28 +23,18 @@ func toView(r *comps.Report) views.ReportData {
 	v.Location = location(r)
 	v.Window = window(r.Township, time.Now())
 	v.StageLabel = stageLabel(r)
-	for _, n := range r.NbhdAppeals {
-		row := &views.NbhdRow{WinRate: format.Pct(n.WinRate), AvgCut: format.Pct(n.AvgCutPct), Appeals: n.Appeals,
-			Years: fmt.Sprintf("%d–%d", n.FirstYear, n.LastYear)}
-		if n.ProSe {
-			v.ProSe = row
-		} else {
-			v.Attorney = row
-		}
-	}
-	v.SmallSample = v.ProSe == nil || v.ProSe.Appeals < 20
 	v.Exemptions = exemptionsView(r.Exemptions)
 	if r.Subject == nil {
 		return v
 	}
 	s, st := *r.Subject, r.Stats
 	v.Verdict, v.Reasons = r.Verdict, r.Reasons
-	v.Headline, v.Badge = headline(r), badge(r)
+	v.Headline, v.HeadlineGap = headline(r)
+	v.Badge, v.GroupRate = badge(r), groupRate(st)
 	// The subject's rate unrounded, as its comparison row and the chart label print
 	// it: st.SubjectBldgAVPerSF is already cut to the cent, so at a half cent
 	// the headline printed one cent more than those two (the PDF had the same split).
 	v.SubjectBldgAVPerSF, v.MedianBldgAVPerSF = perSF(s.BldgAVPerSF), perSF(st.MedianBldgAVPerSF)
-	v.GapLabel = format.Gap(st.PctAboveMedian, comps.InLine(st.PctAboveMedian))
 	v.NumComps = st.NumComps
 	if r.Search != nil {
 		v.SearchDesc = r.Search.Description
@@ -144,19 +134,11 @@ func homeRow(c comps.Comp, evidence bool) views.HomeRow {
 	}
 }
 
-// headline states the comparison as a fact, with no verdict.
-func headline(r *comps.Report) string {
-	st := r.Stats
-	switch {
-	case st == nil || st.TooFewToCompare():
-		return "We found too few similar homes nearby to compare."
-	case comps.InLine(st.PctAboveMedian):
-		return "Per square foot, your building is assessed about the same as similar homes nearby."
-	case st.PctAboveMedian > 0:
-		return "Per square foot, your building is assessed " + format.Pct(st.PctAboveMedian) + " above similar homes nearby."
-	default:
-		return "Per square foot, your building is assessed " + format.Pct(math.Abs(st.PctAboveMedian)) + " below similar homes nearby."
-	}
+// headline states the comparison as a fact, with no verdict: step 1's
+// sentence (headlineParts), and its gap for the gap color.
+func headline(r *comps.Report) (string, string) {
+	pre, gap, post := headlineParts(r.Stats)
+	return pre + gap + post, gap
 }
 
 // badge is the short fact shown above the headline.

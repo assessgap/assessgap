@@ -373,8 +373,7 @@ templ townshipFacts(t TownshipData) {
 					</div>
 					<p class="mt-3 text-sm text-slate-500">
 						Board of Review decisions from the county's open data, tax years { townshipYears(t) }, for homes other than condos.
-						The average reduction counts only appeals that got one, as a share of assessed value. People who appeal usually have
-						a reason to, so these are past results, not a prediction for any one home.
+						The average reduction counts only appeals that got one, as a share of assessed value. { PastResults }
 					</p>
 				} else {
 					<p class="mt-3 text-slate-700">We don't have recent Board of Review appeal records for { t.Name } Township.</p>
@@ -429,7 +428,7 @@ templ assessorOutcomes(o *AssessorOutcomes) {
 			</table>
 		</div>
 		<p class="mt-3 text-sm text-slate-500">
-			Assessor decisions from the county's open data, for the home classes above, owners and attorneys together. People who appeal usually have a reason to, so these are past results, not a prediction for any one home.
+			Assessor decisions from the county's open data, for the home classes above, owners and attorneys together. { PastResults }
 			A reduction means the Assessor's value after the appeal was lower than before it. The average counts only those, as a share of the value before the appeal, and needs at least 10 of them (a dash means fewer). A year with fewer than 10 decided appeals shows no figures.
 			Each office starts from a different value, so this table and the Board's don't compare the two offices.
 		</p>

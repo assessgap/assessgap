@@ -100,7 +100,7 @@ templ StandPage(s Site, v Stand) {
 			<div class="lg:col-start-1">
 				if v.Rate != "" {
 					@Measure("p", "mt-4 text-sm text-slate-700") {
-						{ v.Rate } Past results for people who chose to appeal, not a prediction for any one home.
+						{ v.Rate } { PastResults }
 					}
 				}
 			</div>
