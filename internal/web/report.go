@@ -9,6 +9,7 @@ import (
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -17,7 +18,7 @@ func toView(r *comps.Report) views.ReportData {
 	v := views.ReportData{
 		PIN: r.PIN, PINFmt: format.PIN(r.PIN), Address: format.TitleCase(r.Address),
 		Year: r.Year, Unsupported: r.Unsupported, IsCondo: r.Class == "299",
-		Mailed: r.AVStage != "certified", Disclaimer: r.Disclaimer,
+		Mailed: r.AVStage != "certified", Disclaimer: r.Disclaimer, HasReport: packet.Available(r),
 	}
 	v.Location = location(r)
 	v.Window = window(r.Township, time.Now())

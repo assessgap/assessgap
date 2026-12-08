@@ -849,7 +849,7 @@ func Township(s Site, t TownshipData) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = NotifyCard("", t.Slug, "township-opens", notifyTitle(t), notifyIntro(t), "", true).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = NotifyCard("", t.Slug, []string{reasonTownship}, notifyTitle(t), notifyIntro(t), "", true).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

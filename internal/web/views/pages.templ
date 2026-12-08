@@ -1,28 +1,39 @@
 package views
 
-import "strconv"
-
-templ NotifyForm(pin, reason, errMsg string) {
-	@NotifyFormFor(pin, "", reason, errMsg)
-}
+import (
+	"slices"
+	"strconv"
+)
 
 // NotifyFormFor carries a township slug when there's no PIN (township pages).
 // It sits on dark cards and on a white one, so its text inherits the card's
-// colour rather than picking one that fails contrast on the other.
-templ NotifyFormFor(pin, township, reason, errMsg string) {
+// colour rather than picking one that fails contrast on the other. With one
+// reason the form is that list's; with two (a property we can't check yet:
+// its township's dates, and when we can check it) each is a checkbox, both
+// ticked, so one form covers both (#88).
+templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg string) {
 	<form hx-post="/notify" hx-swap="outerHTML" action="/notify" method="post" class="space-y-2">
 		<input type="hidden" name="pin" value={ pin }/>
 		if township != "" {
 			<input type="hidden" name="township" value={ township }/>
 		}
-		<input type="hidden" name="reason" value={ reason }/>
-		<label for="email" class="block text-sm font-medium">
-			if reason == "township-opens" {
-				Email me my township's appeal dates
-			} else {
-				Email me when this property type is supported
-			}
-		</label>
+		if len(reasons) == 1 {
+			<input type="hidden" name="reason" value={ reasons[0] }/>
+			<label for="email" class="block text-sm font-medium">{ notifyAsk(reasons[0]) }</label>
+		} else {
+			<fieldset>
+				<legend class="text-sm font-medium">Email me:</legend>
+				<div class="mt-2 grid gap-2">
+					for _, r := range reasons {
+						<input type="hidden" name="offer" value={ r }/>
+						@CheckOptionInherit("reason", r, chosen == nil || slices.Contains(chosen, r)) {
+							{ notifyChoice(r) }
+						}
+					}
+				</div>
+			</fieldset>
+			<label for="email" class="sr-only">Email address</label>
+		}
 		<div class="flex gap-2">
 			@Input(emailAttrs(errMsg))
 			@Button(Secondary, Regular, "", templ.Attributes{"type": "submit"}) {
@@ -32,11 +43,7 @@ templ NotifyFormFor(pin, township, reason, errMsg string) {
 		if errMsg != "" {
 			<p id="email-error" role="alert" class="text-sm font-semibold"><span aria-hidden="true">⚠ </span>{ errMsg }</p>
 		}
-		if reason == "township-opens" {
-			<p class="text-xs opacity-80">First a link to confirm. Then at most two emails each time your township is open for appeals: one with its dates, and one 7 days before it closes. Every email has a link to unsubscribe.</p>
-		} else {
-			<p class="text-xs opacity-80">First a link to confirm. There's no date for this, and nothing is sent automatically. If we add it, we'll write once. Every email has a link to unsubscribe.</p>
-		}
+		<p class="text-xs opacity-80">{ notifySends(reasons) }</p>
 	</form>
 }
 
@@ -45,19 +52,19 @@ templ NotifyFormFor(pin, township, reason, errMsg string) {
 // an intro line when there's one. wide is for a card that runs the page's
 // width: there the heading sits beside the form (Columns Sidehead), so the
 // field isn't a page wide.
-templ NotifyCard(pin, township, reason, title, intro, class string, wide bool) {
+templ NotifyCard(pin, township string, reasons []string, title, intro, class string, wide bool) {
 	@Card("section", Dark, class, notifyLabel(title)) {
 		if wide {
 			@Columns(Halves, "lg:items-center") {
 				@notifyHead(title, intro)
 				<div class={ "lg:mt-0", templ.KV("mt-3", title != "" || intro != "") }>
-					@NotifyFormFor(pin, township, reason, "")
+					@NotifyFormFor(pin, township, reasons, nil, "")
 				</div>
 			}
 		} else {
 			@notifyHead(title, intro)
 			<div class={ templ.KV("mt-3", title != "" || intro != "") }>
-				@NotifyFormFor(pin, township, reason, "")
+				@NotifyFormFor(pin, township, reasons, nil, "")
 			</div>
 		}
 	}

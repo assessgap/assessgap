@@ -307,6 +307,15 @@ templ CheckOption(name, value string, checked bool) {
 	</label>
 }
 
+// CheckOptionInherit is CheckOption in the surrounding text's colour, for a
+// form that sits on dark and white cards alike (the email signup).
+templ CheckOptionInherit(name, value string, checked bool) {
+	<label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-sm ring-1 ring-current/40 has-[:checked]:ring-2 has-[:checked]:ring-current has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-current">
+		<input type="checkbox" name={ name } value={ value } checked?={ checked } class="size-4 accent-current focus-visible:outline-none"/>
+		{ children... }
+	</label>
+}
+
 // Input is a one-line text field.
 templ Input(a templ.Attributes) {
 	<input class="min-h-11 min-w-0 flex-1 rounded-control bg-white px-4 py-2.5 text-slate-900 ring-1 ring-stone-300 ring-inset" { a... }/>

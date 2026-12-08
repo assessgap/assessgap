@@ -229,27 +229,32 @@ templ PacketPage(s Site, v Packet) {
 				{ v.Note }
 			}
 		}
-		if v.FileURL != "" || v.Notify != "" {
-			<div class={ "lg:mt-6 lg:grid lg:gap-4", templ.KV("lg:grid-cols-2", v.FileURL != "" && v.Notify != "") }>
-				if v.FileURL != "" {
-					@Card("section", Plain, "mt-5 lg:mt-0", templ.Attributes{"aria-labelledby": "decide-h"}) {
-						@Heading(2, CardHead, "decide-h", "") {
-							If you decide to appeal
-						}
-						if v.Window != "" {
-							<p class="mt-1 text-slate-800">{ v.Window }</p>
-						}
-						if v.Assessor != "" {
-							<p class="mt-1 text-slate-800">{ v.Assessor }</p>
-						}
-						<p class="mt-1 text-sm text-slate-700">{ v.FileText }</p>
-						@ActionLink(v.FileURL, "→", "", nil) {
-							How to file
-						}
+		if v.FileURL != "" {
+			<div class={ "lg:mt-6 lg:grid lg:gap-4", templ.KV("lg:grid-cols-2", v.Report.LinkURL != "") }>
+				@Card("section", Plain, "mt-5 lg:mt-0", templ.Attributes{"aria-labelledby": "decide-h"}) {
+					@Heading(2, CardHead, "decide-h", "") {
+						If you decide to appeal
+					}
+					if v.Window != "" {
+						<p class="mt-1 text-slate-800">{ v.Window }</p>
+					}
+					if v.Assessor != "" {
+						<p class="mt-1 text-slate-800">{ v.Assessor }</p>
+					}
+					<p class="mt-1 text-sm text-slate-700">{ v.FileText }</p>
+					@ActionLink(v.FileURL, "→", "", nil) {
+						How to file
 					}
 				}
-				if v.Notify != "" {
-					@NotifyCard(v.PIN, "", v.Notify, v.NotifyTitle, "", "mt-4 lg:mt-0", false)
+				if v.Report.LinkURL != "" {
+					// Beside the filing card, not a step: there if they choose to appeal (#57).
+					@Card("section", Plain, "mt-4 lg:mt-0", templ.Attributes{"aria-labelledby": "report-h"}) {
+						@Heading(2, CardHead, "report-h", "") {
+							{ v.Report.Title }
+						}
+						<p class="mt-1 text-sm text-slate-700">{ v.Report.Text }</p>
+						@todoLink(v.Report)
+					}
 				}
 			</div>
 		}
@@ -337,8 +342,8 @@ templ FilePage(s Site, v File) {
 						{ v.Wait }
 					}
 				}
-				if v.Notify {
-					@NotifyCard(v.PIN, "", "township-opens", "", "", "mt-3", false)
+				if len(v.NotifyReasons) > 0 {
+					@NotifyCard(v.PIN, "", v.NotifyReasons, "", "", "mt-3", false)
 				}
 				if !v.Open {
 					<p class="mt-3">

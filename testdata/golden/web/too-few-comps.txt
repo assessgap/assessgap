@@ -86,6 +86,7 @@ Exemptions.Source = "Source: PTAXSIM 2025.0.0, the Assessor's tax-bill data, thr
 Exemptions.Years = "2022–2025"
 FromFlow = false
 GapLabel = "10% below"
+HasReport = false
 Headline = "We found too few similar homes nearby to compare."
 IsCondo = false
 Location = "Chicago · Jefferson Township"

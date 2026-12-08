@@ -61,7 +61,7 @@ Every supported report has a table of the characteristics the Assessor records f
 - The evidence report PDF keeps its "Please verify" list and has no table: it is the appeal's evidence, not a record review.
 
 ## How we describe results
-We state facts and don't tell anyone whether to appeal. Internally, a report is in one of three tiers, which only controls styling and whether the evidence report is offered:
+We state facts and don't tell anyone whether to appeal. Internally, a report is in one of three tiers, which only controls styling and whether the guided check goes on to the filing steps. The evidence report is offered for every home with 3 or more similar homes (`packet.Available`, since 2026-12-07, #57), because it lists the most similar homes, lower and higher:
 
 - at least 1% above the median, and higher than at least three quarters of the similar homes, with 8 or more similar homes and at least 3 assessed lower;
 - at least 1% above the median with at least 3 assessed lower;
@@ -95,7 +95,7 @@ By the report's groups, tax year 2025 ([backtest-2025.txt](dev/tune-2026-12-02/b
 | more than 1% below, higher than at least ¼ | 20.8% | 51.9% | 21.7% | 40.3% | 47.5% |
 | more than 1% below, higher than fewer than ¼ | 27.3% | 24.2% | 29.2% | 18.5% | 19.5% |
 
-The 2023–24 column is the same rule on the tuning years, each on its own records ([backtest-2023-24.txt](dev/tune-2026-12-02/backtest-2023-24.txt)); 2025 ran a few points higher below the median. The evidence report is offered for 38.7% of 2025 self-filed appeals (36.8% with the previous method), and those in the top tier got a reduction 92.3% of the time (89.2% with the previous method).
+The 2023–24 column is the same rule on the tuning years, each on its own records ([backtest-2023-24.txt](dev/tune-2026-12-02/backtest-2023-24.txt)); 2025 ran a few points higher below the median. The two upper tiers, where the guided check goes on to the filing steps (and which alone were offered the evidence report before 2026-12-07), cover 38.7% of 2025 self-filed appeals (36.8% with the previous method), and those in the top tier got a reduction 92.3% of the time (89.2% with the previous method).
 
 By the gap from the median, 2025, self-filed (the same comparison):
 

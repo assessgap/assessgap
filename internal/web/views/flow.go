@@ -85,9 +85,10 @@ type Todo struct {
 // for a home without an evidence report, what the checks turned up.
 type Packet struct {
 	FlowHead
-	Above          bool // the home has an evidence report
+	Above          bool // the full path: the evidence report is the packet's first item
 	Intro          string
 	Todos          []Todo
+	Report         Todo   // the evidence report beside "If you decide to appeal", off the full path; zero for none
 	Also           []Todo // separate from the appeal: what the checks turned up
 	Nothing        string // said when the checks turned up nothing to do
 	Note           string
@@ -95,29 +96,29 @@ type Packet struct {
 	Assessor       string // the township's Assessor window, only while it's open
 	FileText       string
 	FileURL        string
-	Notify         string // the email form's reason; "" for none
-	NotifyTitle    string
 	Next, NextText string
 }
 
 // File is the Board of Review's filing steps, with the values to type.
 type File struct {
 	FlowHead
-	Window      string
-	Assessor    string // the township's Assessor window, only while it's open
-	Due         string // the evidence date, when it's posted
-	Open        bool
-	Wait        string // what to do while the window isn't open
-	Notify      bool
-	StepsLead   string
-	Steps       []FileStep
-	PortalText  string
-	PortalURL   string
-	Next        string
-	NextText    string
-	PINFmt      string
-	CopyPIN     string
-	HasEvidence bool
+	Window   string
+	Assessor string // the township's Assessor window, only while it's open
+	Due      string // the evidence date, when it's posted
+	Open     bool
+	Wait     string // what to do while the window isn't open
+	// NotifyReasons are the lists the email form offers, as signup reasons;
+	// none for no form, two as choices in one form.
+	NotifyReasons []string
+	StepsLead     string
+	Steps         []FileStep
+	PortalText    string
+	PortalURL     string
+	Next          string
+	NextText      string
+	PINFmt        string
+	CopyPIN       string
+	HasEvidence   bool
 }
 
 // FileStep is one thing to do on the Board's portal. Value, when set, is what

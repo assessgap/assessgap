@@ -855,6 +855,7 @@ Exemptions.Source = "Source: PTAXSIM 2025.0.0, the Assessor's tax-bill data, thr
 Exemptions.Years = "2022–2025"
 FromFlow = false
 GapLabel = "19% above"
+HasReport = true
 Headline = "Per square foot, your building is assessed 19% above similar homes nearby."
 IsCondo = false
 Location = "Palos Heights · Worth Township"

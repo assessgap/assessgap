@@ -28,13 +28,13 @@ templ Report(s Site, r ReportData) {
 			<div class="space-y-6 sm:space-y-8">
 			if r.Unsupported != "" {
 				@unsupported(r)
-				@backToSteps(r.BackTo)
+				@backToSteps(r.BackTo, false)
 				if r.Exemptions != nil {
 					@exemptions(r.Exemptions)
 				}
 			} else {
 				@resultCard(r)
-				@backToSteps(r.BackTo)
+				@backToSteps(r.BackTo, r.HasReport)
 				// Too few homes: no chart and nothing else to compare; the result
 				// card already says so.
 				if !tooFew(r) {
@@ -97,14 +97,18 @@ templ resultCard(r ReportData) {
 }
 
 // backToSteps points from the reference back to the guided check, which has
-// the filing dates and steps.
-templ backToSteps(href string) {
+// the filing dates and steps, and the evidence report for a home with one.
+templ backToSteps(href string, report bool) {
 	@Card("section", Dark, "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between", templ.Attributes{"data-flow-back": true, "aria-labelledby": "next-h"}) {
 		<div>
 			@Heading(2, CardHeadDark, "next-h", "") {
 				What to do next
 			}
-			<p class="mt-1">Your township's dates and the filing steps, one screen at a time.</p>
+			if report {
+				<p class="mt-1">Your township's dates, the filing steps and your evidence report (a PDF), one screen at a time.</p>
+			} else {
+				<p class="mt-1">Your township's dates and the filing steps, one screen at a time.</p>
+			}
 		</div>
 		@LinkButton(href, OnDark, Regular, "", nil) {
 			Go to the steps <span aria-hidden="true">→</span>
@@ -573,21 +577,30 @@ templ sales(r ReportData) {
 // unsupported says first that there's no comparison for this property;
 // what the owner can still do is in the steps below it.
 templ unsupported(r ReportData) {
+	{{ head, text := unsupportedWords(r) }}
 	@Card("section", Plain, "", templ.Attributes{"id": "summary", "aria-labelledby": "summary-h"}) {
 		@Heading(2, Lead, "summary-h", "") {
-			if r.IsCondo {
-				We can't compare condos yet
-			} else {
-				We can't check this property yet
-			}
+			{ head }
 		}
-		<p class="mt-2 text-slate-700">
-			{ r.Unsupported }
-			if r.IsCondo {
-				{ " " }Condo support is next on our list.
-			}
-		</p>
+		if text != "" {
+			<p class="mt-2 text-slate-700">{ text }</p>
+		}
 	}
+}
+
+// unsupportedWords is the card's heading and text, in one phrase (#108): the
+// engine's own sentence as the heading when it names the type ("We can't
+// check condos yet"), so the text never says it again in other words.
+func unsupportedWords(r ReportData) (head, text string) {
+	if strings.HasPrefix(r.Unsupported, "We can't check ") {
+		head = strings.TrimSuffix(r.Unsupported, ".")
+	} else {
+		head, text = "We can't check this property yet", r.Unsupported
+	}
+	if r.IsCondo {
+		text = strings.TrimSpace(text + " Condo support is next on our list.")
+	}
+	return head, text
 }
 
 // splitGap finds the gap label ("19% above") in the headline, so the headline

@@ -122,7 +122,7 @@ templ Township(s Site, t TownshipData) {
 				@fileSteps(t)
 				@townshipFacts(t)
 				@townshipNbhds(t)
-				@NotifyCard("", t.Slug, "township-opens", notifyTitle(t), notifyIntro(t), "", true)
+				@NotifyCard("", t.Slug, []string{reasonTownship}, notifyTitle(t), notifyIntro(t), "", true)
 				// Three equal columns, so "All townships" sits at the frame's centre
 				// whatever the neighbours' names.
 				<nav aria-label="Other townships" class="grid grid-cols-3 items-center gap-x-4 border-t border-stone-200 pt-4 text-sm">

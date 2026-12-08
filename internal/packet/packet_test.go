@@ -318,6 +318,13 @@ func TestUnsupported(t *testing.T) {
 		if err := Render(&bytes.Buffer{}, tt.r, when); !errors.Is(err, ErrUnsupported) {
 			t.Errorf("%s: err = %v, want ErrUnsupported", tt.name, err)
 		}
+		// The site offers the PDF by Available, so it must agree with Render (#57).
+		if Available(tt.r) {
+			t.Errorf("%s: Available, but Render has nothing to print", tt.name)
+		}
+	}
+	if r := (&comps.Report{PIN: "S", Subject: &s, Stats: &comps.Stats{NumComps: 3}}); !Available(r) {
+		t.Errorf("3 similar homes: not Available, but every surface compares them")
 	}
 }
 

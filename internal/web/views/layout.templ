@@ -193,6 +193,28 @@ templ NotFound(s Site) {
 	}
 }
 
+// NoReport answers report.pdf for a home with no evidence report: the home
+// exists, so it says why there's no report and leads back to its check (#57).
+templ NoReport(s Site, name, why, check string) {
+	@Layout(s, "No evidence report · "+name+" · AssessGap", "") {
+		@Page() {
+			@PageHeader(nil, false) {
+				@Heading(1, Title, "", "") {
+					There's no evidence report for this home
+				}
+				@Measure("p", "mt-3 text-slate-700") {
+					{ why } The evidence report sets a home beside similar homes nearby, so it needs a comparison.
+				}
+			}
+			<p>
+				@ActionLink(check, "→", "", nil) {
+					See what you can do for this home
+				}
+			</p>
+		}
+	}
+}
+
 // NotFoundTownship is the 404 for /townships/<name> when no township has that
 // name. It lists them all, so the next tap can be the right one.
 templ NotFoundTownship(s Site, all []TownshipLink) {

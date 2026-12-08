@@ -20,6 +20,45 @@ func emailAttrs(errMsg string) templ.Attributes {
 	return a
 }
 
+// The email lists, as internal/signup names them (views can't import it).
+const (
+	reasonTownship = "township-opens"
+	reasonCondo    = "condo-support"
+)
+
+// notifyAsk is a one-list form's label.
+func notifyAsk(reason string) string {
+	if reason == reasonTownship {
+		return "Email me my township's appeal dates"
+	}
+	return "Email me when this property type is supported"
+}
+
+// notifyChoice is one list's checkbox in a form that offers two.
+func notifyChoice(reason string) string {
+	switch reason {
+	case reasonTownship:
+		return "My township's appeal dates"
+	case reasonCondo:
+		return "When you can check condos"
+	}
+	return "When you can check this property type"
+}
+
+// notifySends says what each list sends, so nobody wonders which list they
+// joined (#88).
+func notifySends(reasons []string) string {
+	s := "First a link to confirm."
+	for _, r := range reasons {
+		if r == reasonTownship {
+			s += " Appeal dates: at most two emails each time your township is open for appeals, one with its dates and one 7 days before it closes."
+		} else {
+			s += " Property type: there's no date for this, and nothing is sent automatically. If we add it, we'll write once."
+		}
+	}
+	return s + " Every email has a link to unsubscribe."
+}
+
 // notifyLabel names a NotifyCard by its heading, when it has one.
 func notifyLabel(title string) templ.Attributes {
 	if title == "" {
@@ -97,6 +136,7 @@ type ReportData struct {
 	Year                           int
 	Unsupported                    string
 	IsCondo                        bool
+	HasReport                      bool // an evidence report is offered (packet.Available)
 
 	Verdict    string // strong | possible | weak
 	Window     Window
