@@ -383,6 +383,11 @@ templ FilePage(s Site, v File) {
 								if st.After != "" {
 									<p class="text-sm text-slate-600">{ st.After }</p>
 								}
+								if st.LinkURL != "" {
+									@ActionLink(st.LinkURL, "→", "text-sm", nil) {
+										{ st.LinkText }
+									}
+								}
 								if len(st.PINs) > 0 {
 									@Fold(FoldInline, Text("Show the "+fmt.Sprint(len(st.PINs))+" PINs"), "mt-1", nil) {
 										<ul class="space-y-1 pb-1">

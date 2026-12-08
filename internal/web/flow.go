@@ -565,9 +565,19 @@ func (f flow) file() views.File {
 			"A hearing is optional and by phone, and the Board says skipping it isn't held against you."},
 		{Text: "Comparable properties:", Value: "Optional", After: comparables, PINs: pins},
 		{Text: "Review it, add your initials, tick the confirmation box and submit.", After: "Write down your complaint number."},
-		{Text: upload},
+		{Text: upload, After: condoPhoto(f.r.Class), LinkText: "What goes in the statement, with a template", LinkURL: "/guides/written-statement"},
 	}
 	return v
+}
+
+// condoPhoto answers a condo owner's question about Rule 14(A)'s photo of
+// "the front of the subject property": no Board page or rule says which front
+// for a unit (docs/bor-filing-facts.md §10, checked 2026-12-07; #81).
+func condoPhoto(class string) string {
+	if class != "299" {
+		return ""
+	}
+	return "For a condo, the Board's rules don't say whether that's the front of the building or of your unit."
 }
 
 func (f flow) after() views.After {
@@ -591,9 +601,9 @@ func (f flow) after() views.After {
 			bor.DecisionWeeks, when),
 			LinkText: "Check the status", LinkURL: bor.DecisionsURL, External: true},
 		{Text: "A change shows up on the following year's tax bill."},
-		{Text: fmt.Sprintf("If you disagree, you have only %d days from the date on the decision letter to ask the Board "+
-			"for a re-review, in writing: online, by fax or in person. Or you can appeal to the state Property Tax Appeal "+
-			"Board within %d days.", bor.ReReviewDays, bor.PTABDays)},
+		{Text: "If you disagree: " + bor.ReReview + fmt.Sprintf(" Or you can appeal to the state Property Tax Appeal "+
+			"Board within %d days of the Board's written decision.", bor.PTABDays),
+			LinkText: "Each township's re-review closing date (Board PDF)", LinkURL: bor.ReReviewDatesURL, External: true},
 	}
 	v.Lines = append(v.Lines, remind...)
 	return v

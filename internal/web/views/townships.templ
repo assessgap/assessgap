@@ -470,14 +470,17 @@ templ fileSteps(t TownshipData) {
 				}
 				<ol class="mt-4 space-y-4 text-slate-700 lg:columns-2 lg:gap-x-12 lg:space-y-0 lg:[&>li]:mb-4 lg:[&>li]:break-inside-avoid">
 					@fileStep("1", "Find your 14-digit PIN. It's on your tax bill, and the search above shows it too.")
-					@fileStep("2", "While the Board has "+t.Name+" open, go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “"+bor.AppealType+"”. You can file with an account or as a guest; guests get the decision by mail only.")
+					@fileStep("2", portalStep(t)+" go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “"+bor.AppealType+"”. You can file with an account or as a guest; guests get the decision by mail only.")
 					@fileStep("3", evidenceStep(t))
 					@fileStep("4", "You can ask for a hearing when you file. Hearings for people filing on their own are by phone, and you aren't penalized for skipping one. The Board says decisions come "+bor.DecisionWeeks+" weeks after the township closes.")
-					@fileStep("5", fmt.Sprintf("If you disagree with the decision, you have two options. You can ask the Board for a re-review within %d days of the date on the decision letter, on one of the grounds in Board Rule 26 (no new arguments). Or you can appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReviewDays, bor.PTABDays))
+					@fileStep("5", fmt.Sprintf("If you disagree with the decision, you have two options. %s Or you can appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReview, bor.PTABDays))
 				</ol>
 				<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 					@ActionLink("/guides/appeal-forms", "", "", nil) {
 						The form, and what to send with it
+					}
+					@ActionLink("/guides/written-statement", "", "", nil) {
+						The brief, with a template
 					}
 					@ActionLink("/how-it-works", "", "", nil) {
 						How our comparison works
@@ -489,6 +492,22 @@ templ fileSteps(t TownshipData) {
 			</div>
 		}
 	}
+}
+
+// portalStep is when step 2 applies, by the township's state, so a closed or
+// unposted township's page doesn't read as open (#111).
+func portalStep(t TownshipData) string {
+	switch t.Window.State {
+	case "open":
+		return "While the Board has " + t.Name + " open,"
+	case "closed":
+		return "When the Board opens " + t.Name + " again,"
+	case "upcoming":
+		if t.Window.Open != "" {
+			return "Once the Board opens " + t.Name + " on " + t.Window.Open + ","
+		}
+	}
+	return "Once the Board opens " + t.Name + ","
 }
 
 func evidenceStep(t TownshipData) string {

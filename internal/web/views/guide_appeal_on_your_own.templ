@@ -75,7 +75,7 @@ templ guideOnYourOwnBody() {
 			}
 			@GuideStep("7") {
 				<p>
-					If you disagree, you can ask the Board for a re-review within { fmt.Sprint(bor.ReReviewDays) } days of the date on the decision letter (the date printed on it, not the day it reaches you), in writing, on one of the grounds in Rule 26 (no new arguments). Or you can appeal to the state Property Tax Appeal Board within { fmt.Sprint(bor.PTABDays) } days of the Board's written decision.
+					If you disagree: { bor.ReReview } Or you can appeal to the state Property Tax Appeal Board within { fmt.Sprint(bor.PTABDays) } days of the Board's written decision. More in <a href="/guides/after-you-file#disagree">after you file</a>.
 				</p>
 			}
 		}

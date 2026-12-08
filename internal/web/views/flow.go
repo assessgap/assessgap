@@ -127,6 +127,9 @@ type FileStep struct {
 	Copy        bool // the value gets a copy button
 	After       string
 	PINs        []string // other homes' PINs to copy, folded under the step
+	// LinkText and LinkURL, when set, are a page on this site that helps with
+	// the step (the written-statement guide for the upload).
+	LinkText, LinkURL string
 }
 
 // After is what happens once the appeal is filed.

@@ -31,12 +31,12 @@ templ guideAfterBody() {
 		}
 		@Fold(FoldTile, Text("Recent decision dates"), "", nil) {
 			<div class="mt-3 space-y-3 text-sm text-slate-600">
-				<p>In the 2026 session, Group 1 closed September 1, 2026 and its decision date was October 26, 2026, about 8 weeks later. Groups 2 to 4 had no decision dates in the Board's list revised November 17, 2026.</p>
+				<p>In the 2026 session, Group 1 closed September 1, 2026 and its decision date was October 26, 2026, about 8 weeks later. Group 2 closed September 29, 2026 and its decision date was December 2, 2026. The other groups had no decision dates in the Board's list revised December 2, 2026.</p>
 				<p>In the 2025 session, decisions ran from February 3 to June 1, 2026.</p>
 				<p>
 					The Board lists each township's dates in its
 					{ " " }
-					@ext("https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-11/ResultsDates_26.pdf", "re-review and decision dates PDF")
+					@ext(bor.ReReviewDatesURL, "re-review and decision dates PDF")
 					.
 				</p>
 			</div>
@@ -72,7 +72,13 @@ templ guideAfterBody() {
 		@Heading(3, Minor, "", "mt-4") {
 			Re-review at the Board
 		}
-		<p>Ask in writing (online, by fax or in person) within { fmt.Sprint(bor.ReReviewDays) } days of the date on the decision letter. You have to state one of the grounds listed in Board Rule 26. New arguments aren't allowed.</p>
+		<p>{ bor.ReReview }</p>
+		<p>
+			The rule lists ten grounds, among them a math or calculation error, other Board decisions on similar properties, and a sale, demolition or change of use since the decision. The Board posts each township's re-review closing date in its
+			{ " " }
+			@ext(bor.ReReviewDatesURL, "re-review and decision dates PDF")
+			. In 2026 the posted windows closed 2 days after the decision date (October 26 to 28, and December 2 to 4).
+		</p>
 		@Heading(3, Minor, "", "mt-4") {
 			The state Property Tax Appeal Board (PTAB)
 		}

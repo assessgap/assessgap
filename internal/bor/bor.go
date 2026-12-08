@@ -4,6 +4,7 @@
 package bor
 
 import (
+	"fmt"
 	"strings"
 	"time"
 	// America/Chicago must load even on a host without zoneinfo: mustLoc's
@@ -21,7 +22,24 @@ const (
 	PTABDays      = 30
 	ReReviewDays  = 3
 	DecisionWeeks = "8–16"
+	// ReReviewDatesURL is the Board's re-review and decision dates by township
+	// (Rev. 12/2/2026), linked from its historical dates page.
+	ReReviewDatesURL = "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-11/ResultsDates_26.pdf"
 )
+
+// ReReview is Board Rule 26 as a homeowner acts on it, in one place for the
+// guided check, the township pages, the guides and the evidence report
+// (docs/bor-filing-facts.md §7, checked 2026-12-07). The rule says only "3
+// days", so the day type is stated as unsaid rather than guessed (#86).
+var ReReview = fmt.Sprintf("You can ask the Board for a re-review within %d days of the date printed on the decision letter. "+
+	"Board Rule 26 says %d days and doesn't say whether they're calendar or business days. "+
+	"Ask in writing (online, by fax or in person) with your complaint number and PIN, and name one of the grounds the rule lists. "+
+	"New arguments aren't allowed.", ReReviewDays, ReReviewDays)
+
+// ReReviewShort is ReReview in one clause, for the evidence report's full
+// filing-steps page: the same facts, without the how.
+var ReReviewShort = fmt.Sprintf("ask the Board in writing for a re-review within %d days of the date on the decision "+
+	"letter, on a ground Rule 26 lists (it doesn't say calendar or business days)", ReReviewDays)
 
 // Group is one block of townships that open and close together.
 type Group struct {

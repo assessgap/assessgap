@@ -1,6 +1,6 @@
 # Cook County Board of Review: pro se residential filing facts
 
-All facts checked **2026-11-24** (section 1's schedule: **2026-12-02**; section 9: **2026-11-30**) against official pages only (cookcountyboardofreview.com, its PDFs, apps.cookcountyil.gov, cookcountyassessoril.gov, ptab.illinois.gov). "Not confirmed" means no official page I could reach states it.
+All facts checked **2026-11-24** (section 1's schedule: **2026-12-02**; section 9: **2026-11-30**; section 7's re-review and section 10's condo photo: **2026-12-07**) against official pages only (cookcountyboardofreview.com, its PDFs, apps.cookcountyil.gov, cookcountyassessoril.gov, ptab.illinois.gov). "Not confirmed" means no official page I could reach states it.
 
 **Access limits:** The BOR appeals portal (`appeals.cookcountyboardofreview.com`, every page) shows a bot-check CAPTCHA to automated fetches. I did not try to get past it. The BOR "Portal Guide" pages (`/portal-guide-property-owners`, `/portal-guide-attorney`) return 403 Access Denied. So I could not see the screens inside the portal: the field labels, upload widget and dropdown options.
 
@@ -11,7 +11,7 @@ Short names for sources used below:
 - **FAQ**: https://www.cookcountyboardofreview.com/about/frequently-asked-questions
 - **Hearings**: https://www.cookcountyboardofreview.com/residential-hearings
 - **TownPDF**: 2026 session open/close PDF: https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-08/2026TOWNSHIPOPEN-CLOSE.pdf
-- **Results26**: 2026 Re-Review/Decision Dates PDF (Rev. 11/17/2026): https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-11/ResultsDates_26.pdf
+- **Results26**: 2026 Re-Review/Decision Dates PDF (Rev. 12/2/2026 as of 2026-12-07; linked from https://www.cookcountyboardofreview.com/dates/historical-dates, not from the dates page): https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-11/ResultsDates_26.pdf
 - **Results25**: 2025 Re-Review/Decision Dates PDF: https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2025-06/ResultsDates_25.pdf
 - **AttyDeck**: 2026 Attorney Presentation (July 27, 2026): https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-07/2026%20Attorney%20Presentation%20%20Audio%20Slide%20Show%20%28c%29%20%282%29.pdf
 - **CCAO cal**: https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines
@@ -99,7 +99,15 @@ The PDF also lists hearing dates: Group 1 on 10/5–10/7/2026, Group 2 on 11/2�
   - Hearings says "Taxpayers that appeal with the Board of Review have a right to a hearing however it is not mandatory… Taxpayers will not be penalized for waiving." Analysts "use the same analytical process for complaints that request a hearing as those that do not."
   - You request a hearing **at the time of filing**. Present: "The option to request a hearing is made at the time of filing a complaint." HowTo step 4: "Select whether you want a formal hearing."
   - Pro se hearings are **by telephone**. The BOR sends a hearing notice by mail with the date and time, and the Clerk's office contacts taxpayers with phone instructions. Questions go to Allen.manuel@cookcountyil.gov (Hearings; FAQ; Rule 12).
-- **Re-Review (Rule 26):** within **3 days** of the date of the decision letter, in writing (online, fax or in person). You must state one of the enumerated grounds, and new arguments are not allowed.
+- **Re-Review (Rule 26):** checked **2026-12-07** against Rules (HTML and PDF, "Last updated July 27, 2026"), Results26 (Rev. 12/2/2026) and TownPDF. `bor.ReReview` states it for every surface.
+  - **Deadline, verbatim:** "Review requests must be: a. Filed timely (i.e. within 3 days of the date of the letter from the Board of Review informing the appellant of the Board of Review's decision); b. Identify the assessment, township and complaint number and the relevant PIN numbers of the case; and c. must state the specific grounds for the review request from the list below. Failure to articulate one of the grounds for review shall result in dismissal."
+  - **Day type: not stated.** The rule says "3 days" only. The Rules have no definitions rule and no rule on counting time, weekends or holidays. The site says exactly that and doesn't guess.
+  - **Starting point:** "the date of the letter". No rule mentions a mailing, receipt or posting date. The site says "the date printed on the decision letter".
+  - **How:** "Review requests must be in writing and submitted online , via facsimile, or in person to the Board of Review." Mail isn't listed. "The 'Re-Review' process is not an opportunity for a hearing or oral presentation."
+  - **No new arguments:** "A 'Re-Review' is not the place to raise a new legal theory or factual argument. Accordingly, legal theories and factual arguments not previously made are not allowed."
+  - **The ten grounds (paraphrased in order):** (a) new evidence the Board asked for at a hearing or noted in the case file, notes or decision letter, or at its discretion for good cause; (b) changes in the law; (c) an error in the Board's application of existing law; (d) a mathematical or calculation error; (e) a relevant PTAB stipulation or tax objection order; (f) other Board decisions on similar properties; (g) evidence responding to a divided-vote decision; (h) specific evidence and argument on the method of analysis; (i) an intervening sale, demolition, destruction or change of use; (j) an Assessor's Recommendation or Certificate of Error.
+  - Rule 27: "Administrative No Change" decisions are not entitled to a re-review.
+  - **Published windows:** Results26 columns are Township, Decision Date, Re-Review Closing, Re-Review Decision, Transmittal Date, CCAO Certification. Group 1 townships: decision 10/26/2026, re-review closing 10/28/2026. Group 2 townships: decision 12/2/2026, re-review closing 12/4/2026. Others blank. TownPDF's "RE-REVIEW OPEN/CLOSED" columns agree (10/26–10/28, 12/2–12/4). Both windows are weekdays, so they don't show how the Board counts weekends.
 
 ## 8. If denied: PTAB and circuit court
 
@@ -139,6 +147,7 @@ Checked **2026-12-05**, one fetch of each page below, for the guides (`/guides`)
 **Rule 14(A), the brief** (Rules)
 - "All parties shall submit a brief as part of their evidence. In the brief, it is highly recommended that the Taxpayer provide a Summary of the Characteristics/Description of the Subject; Assessment History including the current Tax Year; the Rationale of the Requested Relief and the Valuation Evidence relied upon for said request including any and all legal arguments and the caselaw and/or statutes relied upon. The brief shall include a color photo of the front of the subject property taken within the previous twelve months that accurately shows the condition of the property as of the lien date."
 - "Note: The color photo can either be included in the body of the brief or attached as an Exhibit."
+- **Condos (class 299): which front isn't stated.** Checked **2026-12-07**: Rules, FAQ, Residential Appeals, How to Present a Case, the uniformity page and a site search for "condominium" say nothing about whether a unit's photo shows the building or the unit. The FAQ says "individual unit owners may file their own, individually signed appeal forms" (an association needs an attorney). The site says the Board doesn't specify (#81).
 - Rule 14(B), the Historical Summary Form, is for "all income producing properties other than class 2 residential subjects". The class 2 exception is for that form only, not for the brief.
 - **No official sample brief or letter.** The forms page (https://www.cookcountyboardofreview.com/forms) lists: Complaint Form; Attorney Authorization Form (2026 and 2027 sessions); Substitution of Representation Form; General Affidavit; Vacancy / Occupancy Affidavit; Short Form Affidavit; Surviving Spouse Abatement; Board of Review Reason Codes. No brief template.
 
