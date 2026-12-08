@@ -14,7 +14,7 @@ func TestLandmarks(t *testing.T) {
 	ts := newTestServer(t)
 	pages := []string{"/", "/townships", "/townships/hyde-park", "/townships/jefferson", "/townships/jefferson/71280",
 		"/how-it-works", "/methodology", "/guides",
-		"/guides/written-statement", "/data", "/deadlines", "/about", "/no-such-page"}
+		"/guides/written-statement", "/guides/appeal-on-your-own", "/data", "/deadlines", "/about", "/no-such-page"}
 	for _, pin := range []string{"13331030130000", "13331020180000", "13331120411001", "24294030030000"} {
 		for _, s := range []string{"", "/checks", "/packet", "/file", "/after", "/details"} {
 			pages = append(pages, "/check/"+pin+s)

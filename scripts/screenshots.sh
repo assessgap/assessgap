@@ -182,7 +182,7 @@ shoot() {
 	if [ -n "${TYPE:-}" ]; then
 		local typed=${TYPE//\\/\\\\}
 		typed=${typed//\'/\\\'}
-		eval_js "new Promise(done => { const q = document.querySelector('#q'), out = document.querySelector('#results');
+		eval_js "new Promise(done => { const q = document.querySelector('#q'), out = document.querySelector('#search-results');
 			if (!q || !out) return done(0); q.focus(); q.value = '$typed'; q.dispatchEvent(new Event('input', {bubbles: true}));
 			const t0 = Date.now(), poll = () => out.children.length || Date.now() - t0 > 5000 ? setTimeout(() => done(1), 150) : setTimeout(poll, 50); poll(); })" |
 			grep -q 1 || echo "warning: no search box on $url" >&2

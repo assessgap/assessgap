@@ -119,21 +119,18 @@ const (
 const SearchParam, SearchTownship = "find", "township"
 
 // searchFieldAttrs are the search box's input attributes for the given mode.
-// The elements a search box's typing fills (searchForm's target).
+// The elements a search box's typing fills (searchForm's target). Not
+// "results": a guide's section has that id, and htmx fills the first match.
 const (
-	DropdownResults = "results"
+	DropdownResults = "search-results"
 	PageResults     = "page-results"
 )
 
 // searchMiss is what a search with no match says: a hint under 3
-// characters (on /search only; the dropdown stays shut), a PIN's words for
-// digits, else the address's. "" for an empty query.
+// characters, empty included (on /search only; the dropdown stays shut), a
+// PIN's words for digits, else the address's.
 func searchMiss(q string, inPage bool) string {
-	n := utf8.RuneCountInString(q)
-	switch {
-	case n == 0:
-		return ""
-	case n < 3:
+	if utf8.RuneCountInString(q) < 3 {
 		if inPage {
 			return "Type at least 3 characters: the start of your address, or the 14-digit PIN from your tax bill."
 		}
@@ -149,7 +146,10 @@ func searchMiss(q string, inPage bool) string {
 			return "No Cook County address starts with “" + q + "”. Try the street number and name, like “1234 W Main”."
 		}
 	}
-	if digits == 14 {
+	switch digits {
+	case 0:
+		return "No Cook County address starts with “" + q + "”. Try the street number and name, like “1234 W Main”."
+	case 14, 10: // search.ParsePIN reads 10 digits as the PIN without its last 4 zeros
 		return "No home in our data has the PIN “" + q + "”. Check it against your tax bill."
 	}
 	return fmt.Sprintf("No Cook County address starts with “%s”, and it isn't a PIN: a PIN has 14 digits, and this has %d.", q, digits)
