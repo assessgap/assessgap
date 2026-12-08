@@ -838,7 +838,7 @@ func HowItWorks(s Site, m Methodology) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<p>We don't tell you whether to appeal. The report shows how your building compares with the median of similar homes, how many of them are assessed lower, and how appeals went for homes in the same spot. We offer the free evidence report (a PDF) for any home with ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<p>We don't tell you whether to appeal. The report shows how your building compares with the median of similar homes, how many of them are assessed lower, and how appeals went for homes in the same place among similar homes (near the top, in the middle, near the bottom). We offer the free evidence report (a PDF) for any home with ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

@@ -8,9 +8,11 @@ import (
 	"github.com/assessgap/assessgap/internal/format"
 )
 
-// The result in words, said once here for step 1, the details panel and the
-// details page, so opening the details from step 1 doesn't turn "home" into
-// "building" or "higher" into "above" (#58).
+// The headline and the past-appeal rate, said once here for step 1, the
+// details panel and the details page, so opening the details from step 1
+// doesn't turn "home" into "building" or "higher" into "above" in the result
+// itself (#58). The engine's explanation further down the details page keeps
+// its own words; it explains the method, not the result.
 
 // headlineParts is the one headline sentence, split so the gap ("45%
 // higher") can be drawn in the gap color: pre + gap + post. gap is "" when

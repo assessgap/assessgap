@@ -35,7 +35,7 @@ These mark text as machine-written (see Wikipedia's [Signs of AI writing](https:
 
 The scope line needs a few statements. Each appears once per page, in the place it applies, in the shortest form that's still true:
 
-- **Past outcomes:** "Past results for people who chose to appeal, not a prediction for any one home." (`views.PastResults`) It goes next to the first outcome rate on the page.
+- **Past outcomes:** "Past results for people who chose to appeal, not a prediction for any one home." (`views.PastResults`) It goes next to the first outcome rate on the page. The one exception is a township page, which shows the Board's and the Assessor's outcomes in two tables (the Assessor's folded); each gets the line after it.
 - **Not an appraisal:** once, in the report's footnote and in the footer.
 - **Not legal advice / not affiliated:** the footer covers it. Don't repeat it in the body.
 
