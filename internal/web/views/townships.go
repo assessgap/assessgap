@@ -8,6 +8,24 @@ type TownshipWindow struct {
 	Open, Close string // "November 9, 2026", "" when not posted
 	EvidenceDue string
 	DaysLeft    string // "14 days left" or "last day"; only when open
+	// Decision and ReReviewClose are the Board's posted decision date and
+	// re-review closing date, "" when not posted; shown once the window has
+	// closed.
+	Decision, ReReviewClose string
+}
+
+// orNotPosted is a posted date, or "Not posted yet".
+func orNotPosted(date string) string {
+	if date == "" {
+		return "Not posted yet"
+	}
+	return date
+}
+
+// ResultsSource is where a township's decision dates come from, for the line
+// under them.
+func ResultsSource(rev, checked string) string {
+	return "From the Board's posted re-review and decision dates (revised " + rev + "), checked " + checked + "."
 }
 
 // TownshipAssessor is a township's Assessor stage, formatted: its latest
@@ -56,7 +74,10 @@ type TownshipData struct {
 	// (growth plan §5 item 2). Tested in TestTownshipMeta, not the goldens.
 	Title, Desc, Lead string `json:"-"`
 	Window            TownshipWindow
-	ScheduleAsOf      string // when the schedule was last checked against the Board's site
+	// ResultsRev and ResultsAsOf date the Board's decision dates file:
+	// "December 2, 2026".
+	ResultsRev, ResultsAsOf string `json:"-"`
+	ScheduleAsOf            string // when the schedule was last checked against the Board's site
 	// Assessor is the Assessor stage. Its own goldens (township-assessor-*)
 	// keep the Board-only township goldens as they were.
 	Assessor TownshipAssessor `json:"-"`

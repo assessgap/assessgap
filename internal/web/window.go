@@ -180,8 +180,27 @@ func townshipWindow(township string, now time.Time) views.TownshipWindow {
 		w.Label = "Opening soon"
 	case bor.Closed:
 		w.Label = fmt.Sprintf("Closed for the %d session", bor.SessionYear)
+		if dec, ok := bor.DecisionOf(township); ok {
+			w.Decision, w.ReReviewClose = format.LongDate(dec.Date), format.LongDate(dec.ReReviewClose)
+		}
 	default:
 		w.Label = "Dates not posted yet"
 	}
 	return w
+}
+
+// decisionSentence is step 5's line on when the Board decides: its posted
+// decision and re-review closing dates once the township has them, or that
+// they aren't posted (growth plan §5 item 5). "" while the window hasn't
+// closed, where the usual 8–16 weeks is all there is to say.
+func decisionSentence(st bor.Status) string {
+	if st.State != bor.Closed {
+		return ""
+	}
+	t := st.Township + " Township"
+	if dec, ok := bor.DecisionOf(st.Township); ok {
+		return fmt.Sprintf("The Board's posted decision date for %s is %s, and its posted re-review closing date is %s.",
+			t, day(dec.Date), day(dec.ReReviewClose))
+	}
+	return fmt.Sprintf("The Board hasn't posted a decision date for %s yet. It decides %s weeks after a township closes.", t, bor.DecisionWeeks)
 }

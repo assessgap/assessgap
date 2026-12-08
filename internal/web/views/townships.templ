@@ -196,6 +196,20 @@ templ townshipWindow(t TownshipData) {
 				The Board opens a township once the Assessor finishes it, and doesn't set dates in advance.
 			}
 		}
+		if w.State == "closed" && w.Open != "" {
+			// The Board's posted results dates (growth plan §5 item 5).
+			<dl class="mt-4 grid gap-4 sm:grid-cols-3">
+				<div><dt class="text-sm opacity-80">Decision date</dt><dd class="font-semibold">{ orNotPosted(w.Decision) }</dd></div>
+				<div><dt class="text-sm opacity-80">Re-review closing</dt><dd class="font-semibold">{ orNotPosted(w.ReReviewClose) }</dd></div>
+			</dl>
+			<p class="mt-4 text-sm opacity-80">
+				{ ResultsSource(t.ResultsRev, t.ResultsAsOf) }{ " " }
+				@TextLink(bor.ReReviewDatesURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+					The Board's dates (PDF)
+					@newTab()
+				}
+			</p>
+		}
 		if s := nextAfterBoard(t); s != "" {
 			@Measure("p", "mt-3") {
 				{ s }

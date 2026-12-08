@@ -96,6 +96,38 @@ var Schedule = []Group{
 		d("2026-12-01"), d("2026-12-30"), d("2027-01-09"), false},
 }
 
+// Decision is the date the Board decided a township's appeals and the last
+// day of its re-review window, as the Board posts them.
+type Decision struct {
+	Date, ReReviewClose time.Time
+}
+
+const (
+	// ResultsRev is the revision of ReReviewDatesURL that Decisions copies,
+	// and ResultsAsOf the day it was last checked (docs/bor-filing-facts.md §7).
+	ResultsRev  = "2026-12-02"
+	ResultsAsOf = "2026-12-08"
+)
+
+// Decisions are the 2026 session's posted "Decision Date" and "Re-Review
+// Closing" columns of ReReviewDatesURL, by group: every township in a group
+// has the same row. A group that isn't here has none posted. Never filled in
+// from the usual gap after a close.
+var Decisions = map[string]Decision{
+	"1": {d("2026-10-26"), d("2026-10-28")},
+	"2": {d("2026-12-02"), d("2026-12-04")},
+}
+
+// DecisionOf is township t's posted decision dates, if the Board has posted them.
+func DecisionOf(t string) (Decision, bool) {
+	st := StatusOf(t, time.Time{})
+	if st.Group == nil {
+		return Decision{}, false
+	}
+	dec, ok := Decisions[st.Group.Name]
+	return dec, ok
+}
+
 // Townships are Cook County's 38 assessment townships, spelled as the
 // Assessor's parcel data spells them (the city's are "North Chicago",
 // "South Chicago" and so on).

@@ -158,6 +158,7 @@ func townshipView(name string, f townshipFacts, now time.Time) views.TownshipDat
 		Attorney:      appealsView(f.attorney, f.hasAtt),
 	}
 	v.Title, v.Desc, v.Lead = townshipMeta(name, now)
+	v.ResultsRev, v.ResultsAsOf = longISODate(bor.ResultsRev), longISODate(bor.ResultsAsOf)
 	if f.found { // otherwise show no count rather than a confident 0
 		v.Homes = humanize.Comma(int64(f.homes))
 	}

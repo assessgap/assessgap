@@ -669,9 +669,12 @@ func (f flow) after() views.After {
 	if f.st.Group != nil && (f.st.State == bor.Open || f.st.State == bor.Upcoming) {
 		when = fmt.Sprintf("after %s Township closes on %s", f.st.Township, format.LongDate(f.st.Group.Close))
 	}
+	decides := fmt.Sprintf("The Board decides %s weeks %s.", bor.DecisionWeeks, when)
+	if s := decisionSentence(f.st); s != "" {
+		decides = s
+	}
 	v.Lines = []views.Todo{
-		{Text: fmt.Sprintf("The Board decides %s weeks %s. It mails the decision, and emails it too if you filed with an account.",
-			bor.DecisionWeeks, when),
+		{Text: decides + " It mails the decision, and emails it too if you filed with an account.",
 			LinkText: "Check the status", LinkURL: bor.DecisionsURL, External: true},
 		{Text: "A change shows up on the following year's tax bill."},
 		{Text: bor.ReReview + fmt.Sprintf(" Or you can appeal to the state Property Tax Appeal "+
