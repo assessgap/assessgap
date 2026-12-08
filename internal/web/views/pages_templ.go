@@ -1389,6 +1389,10 @@ func About(s Site) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
+			templ_7745c5c3_Err = templ.Raw(siteJSON(ctx)).Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<p>We compare a Cook County home's assessment with similar homes nearby, using the county's public data, and build the evidence report for a Board of Review appeal. AssessGap LLC runs the site. It's built by one independent developer.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err

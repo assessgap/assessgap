@@ -237,6 +237,7 @@ templ faq(q string) {
 
 templ About(s Site) {
 	@prose(s, "About", "About", "Who runs AssessGap and how to reach us.", nil) {
+		@templ.Raw(siteJSON(ctx))
 		<p>
 			We compare a Cook County home's assessment with similar homes nearby, using the county's public data, and build the evidence
 			report for a Board of Review appeal. AssessGap LLC runs the site. It's built by one independent developer.

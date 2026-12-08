@@ -41,6 +41,7 @@ templ GuidesIndex(s Site, gs []Guide) {
 // GuidePage is a guide, with what it shows from the county data.
 templ GuidePage(s Site, g Guide, d GuideData) {
 	@Layout(s, g.Title+" · AssessGap", g.Desc) {
+		@templ.Raw(articleJSON(ctx, g))
 		if len(g.FAQ) > 0 {
 			@templ.Raw(faqJSON(ctx, g.FAQ))
 		}
