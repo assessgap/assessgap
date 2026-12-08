@@ -106,11 +106,10 @@ templ Deadlines(s Site, x DeadlinesData) {
 	}
 }
 
-// pastSummary is the folded past list's summary line.
+// pastSummary is the folded past list's summary line, styled as a heading
+// but not one: a heading inside <summary> loses its role (#79).
 templ pastSummary(n int) {
-	@Heading(2, CardHead, "", "") {
-		Past windows and deadlines ({ fmt.Sprint(n) })
-	}
+	<span class={ headingClass(CardHead) }>Past windows and deadlines ({ fmt.Sprint(n) })</span>
 }
 
 // deadlineList is a list of windows and deadlines: one row each, the date

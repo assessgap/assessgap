@@ -81,7 +81,8 @@ func emailError(errMsg string) string {
 // notifyLabel names a NotifyCard by its heading, when it has one.
 func notifyLabel(title string) templ.Attributes {
 	if title == "" {
-		return nil
+		// No heading to point at; the section still needs a name (#79).
+		return templ.Attributes{"aria-label": "Email updates"}
 	}
 	return templ.Attributes{"aria-labelledby": "notify-h"}
 }

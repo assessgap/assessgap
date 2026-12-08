@@ -195,7 +195,7 @@ templ chartSVG(c Chart) {
 		<line x1={ px(c.L.Left) } x2={ px(c.L.Right) } y1={ px(c.L.Base) } y2={ px(c.L.Base) } class="stroke-stone-300" stroke-width="1"></line>
 		for _, t := range c.Ticks {
 			<line x1={ px(t.X) } x2={ px(t.X) } y1={ px(c.L.Base) } y2={ px(c.L.Base + 5) } class="stroke-stone-300"></line>
-			<text x={ px(t.X) } y={ px(c.L.Base + c.L.Font*1.6) } text-anchor="middle" class="fill-slate-500">{ t.Label }</text>
+			<text x={ px(t.X) } y={ px(c.L.Base + c.L.Font*1.6) } text-anchor="middle" class="fill-slate-600">{ t.Label }</text>
 		}
 		<line x1={ px(c.MedianX) } x2={ px(c.MedianX) } y1={ px(c.L.Top) } y2={ px(c.L.Base) } class="stroke-slate-500" stroke-width="1.5" stroke-dasharray="4 4"></line>
 		<text x={ px(c.MedLblX) } y={ px(c.MedLblY) } text-anchor={ c.MedAnchor } class="fill-slate-600">{ c.MedLbl }</text>
@@ -250,7 +250,7 @@ templ evidenceList(r ReportData) {
 				for _, c := range r.Closest {
 					<li class="py-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
 						<div>
-							<p class="font-medium text-slate-900">{ c.Address } <span class="whitespace-nowrap text-xs font-normal text-slate-500">{ c.PINFmt }</span></p>
+							<p class="font-medium text-slate-900">{ c.Address } <span class="whitespace-nowrap text-xs font-normal text-slate-600">{ c.PINFmt }</span></p>
 							<p class="text-sm text-slate-600">{ c.Differences }</p>
 						</div>
 						<p class="shrink-0 tabular-nums font-medium text-slate-900">{ c.PerSF }{ " " }<span class="text-sm font-normal text-slate-600">per sq ft</span></p>
@@ -331,11 +331,12 @@ templ homesGrid(r ReportData) {
 	}
 }
 
-// homesSummary is the folded table's heading, its summary.
+// homesSummary is the folded table's summary, styled as the cards' headings.
+// Not an h2: a heading inside <summary> loses its role in some screen
+// readers and the summary's button role wins (#79). The table's region is
+// labelled by it.
 templ homesSummary(n int) {
-	@Heading(2, CardHead, "homes-h", "") {
-		{ allHomes(n) }
-	}
+	<span id="homes-h" class={ headingClass(CardHead) }>{ allHomes(n) }</span>
 }
 
 func rowBG(h HomeRow, subject bool) string {
@@ -361,7 +362,7 @@ templ homeTR(h HomeRow, subject bool) {
 				<span class="sr-only">(in your evidence report)</span>
 			}
 			{ " " }
-			<span class="block text-xs font-normal text-slate-500">{ h.PINFmt }</span>
+			<span class="block text-xs font-normal text-slate-600">{ h.PINFmt }</span>
 		</th>
 		<td class="px-3 py-2.5 text-right tabular-nums font-medium">{ h.PerSF }</td>
 		<td class="px-3 py-2.5 text-right tabular-nums">{ h.Away }</td>
@@ -560,8 +561,8 @@ func exemptionBadge(state string) BadgeKind {
 }
 
 templ sales(r ReportData) {
-	@Card("section", Plain, "", templ.Attributes{"id": "sales"}) {
-		@Heading(2, CardHead, "", "") {
+	@Card("section", Plain, "", templ.Attributes{"id": "sales", "aria-labelledby": "sales-h"}) {
+		@Heading(2, CardHead, "sales-h", "") {
 			Recorded sales of this property
 		}
 		<p class="mt-1 text-sm text-slate-600">From county records.</p>

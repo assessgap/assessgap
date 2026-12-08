@@ -576,7 +576,7 @@ func Neighborhood(s Site, n NbhdData) templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<div class=\"space-y-6 px-5 pb-6 sm:px-6\"><div class=\"overflow-x-auto\"><table class=\"w-full text-sm\"><caption class=\"sr-only\">Board of Review appeals by who filed</caption> <thead class=\"bg-stone-50 text-left text-slate-500\"><tr><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium\">Filed by</th><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium text-right\">Appeals</th><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium text-right\">Reduced</th><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium text-right\">Average reduction</th></tr></thead> <tbody class=\"divide-y divide-stone-100\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<div class=\"space-y-6 px-5 pb-6 sm:px-6\"><div class=\"overflow-x-auto\"><table class=\"w-full text-sm\"><caption class=\"sr-only\">Board of Review appeals by who filed</caption> <thead class=\"bg-stone-50 text-left text-slate-600\"><tr><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium\">Filed by</th><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium text-right\">Appeals</th><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium text-right\">Reduced</th><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium text-right\">Average reduction</th></tr></thead> <tbody class=\"divide-y divide-stone-100\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -588,7 +588,7 @@ func Neighborhood(s Site, n NbhdData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</tbody></table></div><div class=\"overflow-x-auto\"><table class=\"w-full text-sm\"><caption class=\"sr-only\">Where the houses and townhomes in this neighborhood are</caption> <thead class=\"bg-stone-50 text-left text-slate-500\"><tr><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium\">Place on the parcel record</th><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium text-right\">Homes</th><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium text-right\">Share</th></tr></thead> <tbody class=\"divide-y divide-stone-100\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</tbody></table></div><div class=\"overflow-x-auto\"><table class=\"w-full text-sm\"><caption class=\"sr-only\">Where the houses and townhomes in this neighborhood are</caption> <thead class=\"bg-stone-50 text-left text-slate-600\"><tr><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium\">Place on the parcel record</th><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium text-right\">Homes</th><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium text-right\">Share</th></tr></thead> <tbody class=\"divide-y divide-stone-100\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

@@ -120,7 +120,7 @@ templ homeMatch(m Match) {
 		<a href={ templ.SafeURL("/check/" + m.PIN) } class="group flex flex-1 items-center gap-3 px-5 py-3 hover:bg-stone-100">
 			<span class="min-w-0 flex-1">
 				@matchAddress(m)
-				<span class="block text-xs text-slate-500">{ m.Kind } · { m.PINFmt }</span>
+				<span class="block text-xs text-slate-600">{ m.Kind } · { m.PINFmt }</span>
 			</span>
 			<span aria-hidden="true" class="text-lg text-slate-400 group-hover:text-ink">›</span>
 		</a>

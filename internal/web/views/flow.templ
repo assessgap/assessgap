@@ -295,7 +295,7 @@ templ todoList(todos []Todo, numbered bool) {
 			for i, t := range todos {
 				@Card("li", Plain, "flex gap-3", nil) {
 					if numbered {
-						<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-500"><span class="sr-only">Item </span>{ fmt.Sprint(i + 1) }</span>
+						<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-600"><span class="sr-only">Item </span>{ fmt.Sprint(i + 1) }</span>
 					}
 					<div class="min-w-0">
 						<p class="font-semibold text-slate-900">{ t.Title }</p>
@@ -388,7 +388,7 @@ templ FilePage(s Site, v File) {
 				@Card("ol", Flush, "mt-2 divide-y divide-stone-100", nil) {
 					for i, st := range v.Steps {
 						<li class="flex gap-3 px-4 py-2.5">
-							<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-500">{ fmt.Sprint(i + 1) }</span>
+							<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-600">{ fmt.Sprint(i + 1) }</span>
 							@Measure("div", "min-w-0") {
 								<p class="text-slate-800">
 									{ st.Text }

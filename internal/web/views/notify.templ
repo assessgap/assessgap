@@ -15,12 +15,11 @@ templ NotifyPage(s Site, result templ.Component) {
 }
 
 templ mailLinks() {
-	<p class="mt-6">
-		@TextLink("/", "", nil) {
+	<p class="mt-6 flex flex-wrap gap-x-6">
+		@ActionLink("/", "", "", nil) {
 			Back to AssessGap
 		}
-		{ " · " }
-		@TextLink("/townships", "", nil) {
+		@ActionLink("/townships", "", "", nil) {
 			Appeal dates by township
 		}
 	</p>

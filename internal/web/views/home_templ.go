@@ -42,7 +42,7 @@ func Home(s Site) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section id=\"check\" class=\"relative overflow-visible border-b border-stone-200 bg-white\"><div class=\"bg-blueprint absolute inset-0\" aria-hidden=\"true\"></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section id=\"check\" class=\"relative overflow-visible border-b border-stone-200 bg-white\" aria-labelledby=\"check-h\"><div class=\"bg-blueprint absolute inset-0\" aria-hidden=\"true\"></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -150,7 +150,7 @@ func Home(s Site) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = Heading(1, Display, "", "mt-5").Render(templ.WithChildren(ctx, templ_7745c5c3_Var6), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = Heading(1, Display, "check-h", "mt-5").Render(templ.WithChildren(ctx, templ_7745c5c3_Var6), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

@@ -603,7 +603,7 @@ func Breadcrumbs(cs []Crumb, structured bool) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</a> <span aria-hidden=\"true\" class=\"px-1 text-slate-500\">›</span>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</a> <span aria-hidden=\"true\" class=\"px-1 text-slate-600\">›</span>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -2634,7 +2634,7 @@ func SearchField(a templ.Attributes) templ.Component {
 			templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
 			templ_7745c5c3_Buffer := templ.GetBuffer()
 			var templ_7745c5c3_ElementScripts []templ.ComponentScript
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 172, "<input class=\"min-w-0 flex-1 bg-transparent px-4 py-4 text-lg outline-hidden placeholder:text-slate-500 sm:px-5\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 172, "<input class=\"min-w-0 flex-1 bg-transparent px-4 py-4 text-lg outline-hidden placeholder:text-slate-600 sm:px-5\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -3367,7 +3367,7 @@ func StepNav(h FlowHead) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if h.Step > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 212, "<nav aria-label=\"Progress\" class=\"mt-4\"><ol class=\"flex items-center gap-3\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 212, "<div class=\"mt-4\"><ol aria-label=\"Progress\" class=\"flex items-center gap-3\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -3426,7 +3426,7 @@ func StepNav(h FlowHead) templ.Component {
 					}
 					var templ_7745c5c3_Var144 = []any{"flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
 						templ.KV("bg-ink text-white", i+1 <= h.Step), templ.KV("ring-4 ring-ink/15", i+1 == h.Step),
-						templ.KV("bg-white text-slate-500 ring-1 ring-stone-300", i+1 > h.Step)}
+						templ.KV("bg-white text-slate-600 ring-1 ring-stone-300", i+1 > h.Step)}
 					templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var144...)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
@@ -3480,7 +3480,7 @@ func StepNav(h FlowHead) templ.Component {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var147 = []any{"whitespace-nowrap text-sm", templ.KV("font-semibold text-ink", i+1 == h.Step),
-						templ.KV("text-slate-700", i+1 < h.Step), templ.KV("text-slate-500", i+1 > h.Step)}
+						templ.KV("text-slate-700", i+1 < h.Step), templ.KV("text-slate-600", i+1 > h.Step)}
 					templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var147...)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
@@ -3598,7 +3598,7 @@ func StepNav(h FlowHead) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 230, "</ol></nav>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 230, "</ol></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

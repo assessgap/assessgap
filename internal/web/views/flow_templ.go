@@ -1713,7 +1713,7 @@ func todoList(todos []Todo, numbered bool) templ.Component {
 					}
 					ctx = templ.InitializeContext(ctx)
 					if numbered {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 88, "<span class=\"w-4 shrink-0 text-right font-semibold tabular-nums text-slate-500\"><span class=\"sr-only\">Item </span>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 88, "<span class=\"w-4 shrink-0 text-right font-semibold tabular-nums text-slate-600\"><span class=\"sr-only\">Item </span>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -2250,7 +2250,7 @@ func FilePage(s Site, v File) templ.Component {
 					}
 					ctx = templ.InitializeContext(ctx)
 					for i, st := range v.Steps {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 115, "<li class=\"flex gap-3 px-4 py-2.5\"><span class=\"w-4 shrink-0 text-right font-semibold tabular-nums text-slate-500\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 115, "<li class=\"flex gap-3 px-4 py-2.5\"><span class=\"w-4 shrink-0 text-right font-semibold tabular-nums text-slate-600\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}

@@ -118,8 +118,8 @@ templ Township(s Site, t TownshipData) {
 				}
 				@townshipWindow(t)
 				@townshipAssessor(t)
-				@Card("section", Plain, "", nil) {
-					@Heading(2, CardHead, "", "mb-3") {
+				@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "check-town-h"}) {
+					@Heading(2, CardHead, "check-town-h", "mb-3") {
 						Check a home in { t.Name }
 					}
 					@SearchBox("", false)
@@ -358,9 +358,9 @@ templ townshipAssessor(t TownshipData) {
 }
 
 templ townshipFacts(t TownshipData) {
-	@Card("section", Plain, "", nil) {
+	@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "facts-h"}) {
 		@Columns(Sidehead, "") {
-			@Heading(2, CardHead, "", "") {
+			@Heading(2, CardHead, "facts-h", "") {
 				{ t.Name } Township in the county data
 			}
 			<div class="lg:[&>:first-child]:mt-0">
@@ -376,7 +376,7 @@ templ townshipFacts(t TownshipData) {
 					}
 					<div class="mt-2 overflow-x-auto">
 						<table class="w-full text-sm">
-							<thead class="bg-stone-50 text-left text-slate-500">
+							<thead class="bg-stone-50 text-left text-slate-600">
 								<tr>
 									<th scope="col" class="px-2 sm:px-3 py-2 font-medium">Filed by</th>
 									<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Appeals</th>
@@ -390,7 +390,7 @@ templ townshipFacts(t TownshipData) {
 							</tbody>
 						</table>
 					</div>
-					<p class="mt-3 text-sm text-slate-500">
+					<p class="mt-3 text-sm text-slate-600">
 						Board of Review decisions from the county's open data, tax years { townshipYears(t) }, for homes other than condos.
 						The average reduction counts only appeals that got one, as a share of assessed value. { PastResults }
 					</p>
@@ -411,7 +411,7 @@ templ assessorOutcomes(o *AssessorOutcomes) {
 	@Fold(FoldTile, Text("Assessor appeal outcomes by year"), "mt-6", nil) {
 		<div class="mt-2 overflow-x-auto">
 			<table class="w-full text-sm">
-				<thead class="bg-stone-50 text-left text-slate-500">
+				<thead class="bg-stone-50 text-left text-slate-600">
 					<tr>
 						<th scope="col" class="px-2 sm:px-3 py-2 font-medium">Year</th>
 						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Appeals</th>
@@ -425,7 +425,7 @@ templ assessorOutcomes(o *AssessorOutcomes) {
 							<th scope="row" class="px-2 sm:px-3 py-2.5 text-left font-medium text-slate-900">
 								{ y.Year }
 								if y.Reassessment {
-									<span class="block text-xs font-normal text-slate-500">reassessment</span>
+									<span class="block text-xs font-normal text-slate-600">reassessment</span>
 								}
 							</th>
 							if y.Note != "" {
@@ -446,7 +446,7 @@ templ assessorOutcomes(o *AssessorOutcomes) {
 				</tbody>
 			</table>
 		</div>
-		<p class="mt-3 text-sm text-slate-500">
+		<p class="mt-3 text-sm text-slate-600">
 			Assessor decisions from the county's open data, for the home classes above, owners and attorneys together. { PastResults }
 			A reduction means the Assessor's value after the appeal was lower than before it. The average counts only those, as a share of the value before the appeal, and needs at least 10 of them (a dash means fewer). A year with fewer than 10 decided appeals shows no figures.
 			Each office starts from a different value, so this table and the Board's don't compare the two offices.
@@ -477,9 +477,9 @@ func townshipYears(t TownshipData) string {
 }
 
 templ fileSteps(t TownshipData) {
-	@Card("section", Plain, "", templ.Attributes{"id": "file"}) {
+	@Card("section", Plain, "", templ.Attributes{"id": "file", "aria-labelledby": "file-h"}) {
 		@Columns(Sidehead, "") {
-			@Heading(2, CardHead, "", "") {
+			@Heading(2, CardHead, "file-h", "") {
 				How to file at the Board of Review on your own
 			}
 			<div class="lg:[&>:first-child]:mt-0">

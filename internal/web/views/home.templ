@@ -4,7 +4,7 @@ templ Home(s Site) {
 	@Layout(s, "Free Cook County property tax appeal check",
 		"Is your Cook County assessment higher than your neighbors'? Compare your home's assessed value with similar homes nearby. Free, from public county data.") {
 		@templ.Raw(siteJSON(ctx))
-		<section id="check" class="relative overflow-visible border-b border-stone-200 bg-white">
+		<section id="check" class="relative overflow-visible border-b border-stone-200 bg-white" aria-labelledby="check-h">
 			<div class="bg-blueprint absolute inset-0" aria-hidden="true"></div>
 			<div class={ pageX, "relative pt-8 pb-12 sm:pt-16 sm:pb-16" }>
 				@Columns(Halves, "space-y-10 lg:items-center lg:space-y-0") {
@@ -13,7 +13,7 @@ templ Home(s Site) {
 						<span class="h-px w-5 bg-ink" aria-hidden="true"></span>
 						Free, no sign-up
 					</p>
-					@Heading(1, Display, "", "mt-5") {
+					@Heading(1, Display, "check-h", "mt-5") {
 						Is your home assessed
 						{ " " }
 						@gapWord("higher")
