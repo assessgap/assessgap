@@ -50,9 +50,13 @@ type TownshipAppeals struct {
 
 // TownshipData is everything a township page shows.
 type TownshipData struct {
-	Name, Slug   string
-	Window       TownshipWindow
-	ScheduleAsOf string // when the schedule was last checked against the Board's site
+	Name, Slug string
+	// Title, Desc and Lead carry "Cook County", the window's state and its
+	// date, for search results, link previews and the page's first sentence
+	// (growth plan §5 item 2). Tested in TestTownshipMeta, not the goldens.
+	Title, Desc, Lead string `json:"-"`
+	Window            TownshipWindow
+	ScheduleAsOf      string // when the schedule was last checked against the Board's site
 	// Assessor is the Assessor stage. Its own goldens (township-assessor-*)
 	// keep the Board-only township goldens as they were.
 	Assessor TownshipAssessor `json:"-"`
@@ -85,4 +89,5 @@ type TownshipIndex struct {
 	All          []TownshipLink // every township, A–Z
 	Groups       []TownshipGroup
 	ScheduleAsOf string
+	Lead         string // the townships open now and the next last day to file
 }

@@ -157,6 +157,7 @@ func townshipView(name string, f townshipFacts, now time.Time) views.TownshipDat
 		ProSe:         appealsView(f.proSe, f.hasProSe),
 		Attorney:      appealsView(f.attorney, f.hasAtt),
 	}
+	v.Title, v.Desc, v.Lead = townshipMeta(name, now)
 	if f.found { // otherwise show no count rather than a confident 0
 		v.Homes = humanize.Comma(int64(f.homes))
 	}
@@ -208,7 +209,7 @@ func townshipIndex(now time.Time) views.TownshipIndex {
 			}
 		}
 	}
-	return views.TownshipIndex{All: townshipLinks(), Groups: groups, ScheduleAsOf: scheduleAsOf()}
+	return views.TownshipIndex{All: townshipLinks(), Groups: groups, ScheduleAsOf: scheduleAsOf(), Lead: townshipsLead(now)}
 }
 
 func (s *Server) handleTownships(w http.ResponseWriter, r *http.Request) {

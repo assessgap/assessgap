@@ -8,12 +8,15 @@ import (
 
 templ Townships(s Site, x TownshipIndex) {
 	@Layout(s, "Cook County property tax appeal deadlines by township (Board of Review) · AssessGap",
-		"Board of Review appeal dates for all 38 Cook County townships: which are open now, which open soon, and where the Board hasn't posted dates yet.") {
+		x.Lead+" Board of Review appeal dates for all 38 Cook County townships.") {
 		@Page() {
 			<div class="space-y-8">
 				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}}, true) {
 					@Heading(1, Title, "", "") {
 						Board of Review appeal dates by township
+					}
+					@Measure("p", "mt-3 font-semibold text-slate-900") {
+						{ x.Lead }
 					}
 					<p class="mt-3 text-slate-600">
 						The Cook County Board of Review opens each of the county's 38 townships for appeals each session, for at least 30 days.
@@ -96,16 +99,18 @@ templ townshipAZ(all []TownshipLink) {
 }
 
 templ Township(s Site, t TownshipData) {
-	@Layout(s, t.Name+" Township property tax appeal deadlines (Assessor and Board of Review) · AssessGap",
-		t.Name+" Township, Cook County: Assessor and Board of Review appeal dates and the evidence deadline (when posted), its reassessment years, recent appeal outcomes, and how to file at the Board on your own.") {
+	@Layout(s, t.Title, t.Desc) {
 		@Page() {
 			<div class="space-y-8">
 				@PageHeader(TownshipCrumbs(t.Name, t.Slug), true) {
 					@Heading(1, Title, "", "") {
 						{ t.Name } Township property tax appeals
 					}
+					@Measure("p", "mt-3 font-semibold text-slate-900") {
+						{ t.Lead }
+					}
 					<p class="mt-3 text-slate-600">
-						Cook County Assessor and Board of Review dates for { t.Name } Township, recent appeal outcomes, and how to file at the Board on your own.{ " " }
+						Assessor and Board of Review dates for { t.Name } Township, recent appeal outcomes, and how to file at the Board on your own.{ " " }
 						@TextLink("/townships", "whitespace-nowrap", nil) {
 							Not { t.Name }? All townships →
 						}

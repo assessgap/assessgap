@@ -79,6 +79,66 @@ func longISODate(s string) string {
 	return format.LongDate(t)
 }
 
+// titleDate is a date in a page title, where space is short: "Dec 30, 2026".
+func titleDate(t time.Time) string { return t.Format("Jan 2, 2006") }
+
+// townshipMeta is a township page's title, description and first sentence:
+// "Cook County", the Board window's state and its date, so a search result
+// or a link preview answers "when is the deadline" by itself (growth plan §5
+// item 2). From bor and assessor alone; no date is ever guessed.
+func townshipMeta(name string, now time.Time) (title, desc, lead string) {
+	st := bor.StatusOf(name, now)
+	t := name + " Township"
+	switch g := st.Group; st.State {
+	case bor.Open:
+		title = fmt.Sprintf("%s (Cook County) appeal deadline: %s · Board of Review", t, titleDate(g.Close))
+		lead = fmt.Sprintf("%s, Cook County, is open for Board of Review appeals until %s. Evidence is due %s.", t, day(g.Close), day(g.EvidenceDue))
+	case bor.Upcoming:
+		title = fmt.Sprintf("%s (Cook County) appeals open %s, deadline %s · Board of Review", t, titleDate(g.Open), titleDate(g.Close))
+		lead = fmt.Sprintf("%s, Cook County, opens for Board of Review appeals on %s. The last day to file is %s.", t, day(g.Open), day(g.Close))
+	case bor.Closed:
+		title = fmt.Sprintf("%s (Cook County) appeals closed %s · Board of Review", t, titleDate(g.Close))
+		lead = fmt.Sprintf("%s, Cook County: the Board of Review's %d appeal window closed on %s.", t, bor.SessionYear, day(g.Close))
+	default:
+		title = fmt.Sprintf("%s (Cook County) appeal dates not posted yet · Board of Review", t)
+		lead = fmt.Sprintf("The Cook County Board of Review hasn't posted %s's %d appeal dates yet (checked %s). You can pre-register with the Board now.",
+			t, bor.SessionYear, scheduleAsOf())
+	}
+	desc = lead
+	if a := assessorSentence(name, now); a != "" {
+		desc += " " + a
+	}
+	return title, desc + " Past appeal outcomes, and how to file on your own.", lead
+}
+
+// townshipsLead is /townships' first sentence: which townships are open at
+// the Board and the next last day to file, or, with none open, how many
+// haven't had dates posted.
+func townshipsLead(now time.Time) string {
+	var open []string
+	var next time.Time
+	unposted := 0
+	for _, t := range bor.Townships {
+		st := bor.StatusOf(t, now)
+		switch st.State {
+		case bor.Open:
+			open = append(open, t)
+			if next.IsZero() || st.Group.Close.Before(next) {
+				next = st.Group.Close
+			}
+		case bor.Unscheduled:
+			unposted++
+		}
+	}
+	// Dated, not "today": search engines and answer engines keep a copy.
+	asOf := day(bor.InChicago(now))
+	if len(open) == 0 {
+		return fmt.Sprintf("As of %s, no Cook County township is open for Board of Review appeals. The Board hasn't posted dates for %d of the 38 yet.", asOf, unposted)
+	}
+	return fmt.Sprintf("As of %s, open for Cook County Board of Review appeals: %s. The next last day to file is %s.",
+		asOf, format.List(open, "and"), day(next))
+}
+
 // townshipWindow formats bor.StatusOf for the township pages.
 func townshipWindow(township string, now time.Time) views.TownshipWindow {
 	st := bor.StatusOf(township, now)
