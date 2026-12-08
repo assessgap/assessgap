@@ -42,6 +42,29 @@
   });
 })();
 
+// The email signup (on File it) posts in place, so the homeowner stays on the
+// screen, as htmx's hx-post did elsewhere. htmx isn't loaded on the guided
+// check: it would keep the URL, answers included, in the browser's session
+// storage (#92).
+// The HX-Request header asks the server for the bare result to swap in.
+// Without JavaScript, or if the post fails, the form posts as a plain form.
+(() => {
+  if (!window.fetch || !window.FormData || !window.URLSearchParams) return;
+  document.addEventListener("submit", async (e) => {
+    const f = e.target;
+    if (!(f instanceof HTMLFormElement) || f.getAttribute("action") !== "/notify") return;
+    e.preventDefault();
+    let res;
+    try {
+      res = await fetch("/notify", { method: "POST", body: new URLSearchParams(new FormData(f)), headers: { "HX-Request": "true" } });
+    } catch { res = null; }
+    if (!res || !res.ok) { f.submit(); return; }
+    const t = document.createElement("template");
+    t.innerHTML = await res.text();
+    f.replaceWith(t.content);
+  });
+})();
+
 // "See all the details" opens the full report in a panel over the current
 // screen instead of leaving it: from the right on a wide screen, over the
 // whole screen on a phone. The panel has its own URL in history, so the
@@ -73,7 +96,6 @@
       h.replaceWith(h2);
     });
     body.replaceChildren(...main.childNodes);
-    if (window.htmx) window.htmx.process(body);
     loaded = href;
     return true;
   };

@@ -24,7 +24,8 @@ func TestAnswersOnlyInURL(t *testing.T) {
 			pages = append(pages, "/check/"+pin+s+q)
 		}
 	}
-	pages = append(pages, "/check/13331120411001/report.pdf"+q)
+	// The no-report page, and 404s under /check (a typed URL keeps its query).
+	pages = append(pages, "/check/13331120411001/report.pdf"+q, "/check/99999999999999"+q, "/check"+q, "/check/13331030130000/nope"+q)
 	scripts := map[string]bool{}
 	for _, p := range pages {
 		_, h, body := get(t, ts.URL+p)

@@ -36,9 +36,10 @@ func shareFrom(ctx context.Context) Share {
 // loads, whatever its history setting, and on /check/ the query holds the
 // homeowner's answers, which must live only in the URL (#92). Not loading it
 // there is the fix no later htmx version can undo. The one form those pages
-// have, the email signup, posts as a plain form and gets the full result page.
+// have, the email signup, is posted in place by flow.js (and without
+// JavaScript as a plain form, which gets the full result page).
 func usesHTMX(path string) bool {
-	return !strings.HasPrefix(path, "/check/")
+	return path != "/check" && !strings.HasPrefix(path, "/check/")
 }
 
 const (
