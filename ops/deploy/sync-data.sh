@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 host=${DEPLOY_HOST:-assessgap-web}
-tables="parcel assessment res_char sale nbhd_bor_stats exemption tax_rate tax_year data_source"
-in=('"parcel"' '"assessment"' '"res_char"' '"sale"' '"nbhd_bor_stats"' '"exemption"' '"tax_rate"' '"tax_year"' '"data_source"')
+tables="parcel assessment res_char sale nbhd_bor_stats exemption tax_rate tax_year data_source bor_appeal ccao_appeal"
+in=('"parcel"' '"assessment"' '"res_char"' '"sale"' '"nbhd_bor_stats"' '"exemption"' '"tax_rate"' '"tax_year"' '"data_source"' '"bor_appeal"' '"ccao_appeal"')
 list=$(IFS=,; echo "${in[*]}")
 rm -f data/serve.db.tmp
 sqlite3 data/cook.db ".dump $tables" | sqlite3 data/serve.db.tmp

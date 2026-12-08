@@ -268,8 +268,9 @@ if expect /townships/jefferson.ics 200 text/calendar; then
 fi
 expect_redirect /townships/ 301 /townships
 # /data and one of its CSVs. Their tables load a few seconds after the server
-# starts, answering 503 until then, so curl retries those.
-retry="--retry 6 --retry-delay 5"
+# starts (up to a couple of minutes on the 1-vCPU droplet), answering 503 until
+# then, so curl retries those for up to 2 minutes.
+retry="--retry 24 --retry-delay 5"
 if expect /data 200 text/html; then
   has /data '"@type":"Dataset"' && has /data "not a prediction for any one home" && ok "/data: dataset and caveat"
 fi
