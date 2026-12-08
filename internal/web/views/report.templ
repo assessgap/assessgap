@@ -530,14 +530,8 @@ templ exemptions(x *Exemptions) {
 				</li>
 			}
 		</ul>
-		if x.NotMain {
-			<p class="mt-2 text-slate-700">
-				if x.Missing == 1 {
-					You told us this wasn't your main home on January 1 that year.
-				} else {
-					You told us this wasn't your main home on January 1 of any of these years.
-				}
-			</p>
+		if x.NotMainLine {
+			<p class="mt-2 text-slate-700">You told us this wasn't your main home on January 1 of any of the years without it.</p>
 		}
 		if x.NoBill {
 			// Why a year can have no bill (#138): the two cases the engine names

@@ -125,8 +125,14 @@ func exemptionsView(x *comps.Exemptions, notMain bool) *views.Exemptions {
 		case y.OnRecord:
 			row.State, row.Label = "off", "Not recorded"
 			if notMain {
-				// The answer is said once, under the list.
+				// The answer is said once: in the row for one year, under the
+				// list for several. Its badge is plain, not the ink of a year
+				// still to look into (2026-12-08 persona read).
+				row.State = "answered"
 				row.Note = fmt.Sprintf("No homeowner exemption on the %d bill.", y.Year)
+				if x.Missing() == 1 {
+					row.Note += fmt.Sprintf(" You told us this wasn't your main home on January 1, %d.", y.Year)
+				}
 				row.TaxNote = ""
 			}
 		case y.Year <= x.LatestYear:
@@ -138,6 +144,7 @@ func exemptionsView(x *comps.Exemptions, notMain bool) *views.Exemptions {
 		v.Rows = append(v.Rows, row)
 	}
 	v.NotMain = notMain && v.Missing > 0
+	v.NotMainLine = notMain && v.Missing > 1
 	for _, o := range comps.OtherExemptions {
 		v.Others = append(v.Others, views.OtherExemption{Name: o.Name, Who: o.Who})
 	}

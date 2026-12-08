@@ -254,10 +254,12 @@ type Exemptions struct {
 	Others                []OtherExemption
 	NoBill                bool // a year in the data has no bill for this PIN
 	NotMain               bool // the homeowner said it wasn't their main home those years
+	NotMainLine           bool // ...and there are several, so it's said once under the list
 }
 
 // ExemptionRow is one tax year. State is "on" (on the bill), "off" (bill on
-// record, no homeowner exemption) or "none" (no bill on record).
+// record, no homeowner exemption), "answered" (off, and the homeowner said it
+// wasn't their main home that January 1) or "none" (no bill on record).
 type ExemptionRow struct {
 	Year, State, Label string
 	Note, TaxNote      string
