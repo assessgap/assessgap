@@ -12,7 +12,7 @@ assessgap.com {
 	@email path /notify /confirm /unsubscribe
 	log_skip @email
 	log {
-		# Kept 30 days, as Privacy says (decision 19): a new file at least daily
+		# Kept about 30 days, as Privacy says (decision 19): a new file at least daily
 		# (roll_interval rolls on the first write after 24h, Caddy 2.9+), each
 		# deleted 30 days after it rolls. roll_keep only bounds the disk
 		# (60 × 20 MiB); the stricter of the two limits wins.

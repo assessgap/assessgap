@@ -13,7 +13,7 @@ host=${DEPLOY_HOST:-assessgap-web}
 out=$(mktemp -d)/assessgap
 GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$out" ./cmd/assessgap
 scp -q "$out" ops/deploy/assessgap.service ops/deploy/assessgap-mail.service ops/deploy/assessgap-mail.timer \
-  ops/deploy/Caddyfile "$host:/tmp/"
+  ops/deploy/Caddyfile ops/deploy/journald-retention.conf "$host:/tmp/"
 ssh "$host" 'set -euo pipefail
   # Check the new Caddyfile before anything restarts, so a bad one stops the
   # deploy with the old site still up.
@@ -24,6 +24,9 @@ ssh "$host" 'set -euo pipefail
   sudo install -m 644 /tmp/assessgap-mail.timer /etc/systemd/system/assessgap-mail.timer
   sudo install -m 644 /tmp/Caddyfile /etc/caddy/Caddyfile
   sudo install -d -o caddy -g caddy -m 755 /var/log/caddy
+  # The journal keeps the request log about 30 days, as Privacy says.
+  sudo install -D -m 644 /tmp/journald-retention.conf /etc/systemd/journald.conf.d/assessgap-retention.conf
+  sudo systemctl restart systemd-journald
   # A sender run in progress finishes first (stopping a oneshot waits), so
   # it never writes while the website migrates app.db.
   sudo systemctl stop assessgap-mail.timer assessgap-mail.service 2>/dev/null || true

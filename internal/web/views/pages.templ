@@ -299,10 +299,11 @@ templ Privacy(s Site) {
 		@ProseSection("", "What we collect") {
 			<ul>
 				<li>
-					<strong>Searches and pages you view.</strong> Our server logs record the pages requested, with PINs replaced by a placeholder,
-					along with your IP address, your browser type and the page you came from (the address your browser sends as the referring page,
-					with PINs replaced the same way), for troubleshooting, blocking abuse and counting usage. We keep these logs for 30 days, then
-					delete them. The email signup, confirm and unsubscribe pages aren't logged. The property data itself is public county record.
+					<strong>Searches and pages you view.</strong> Our server logs record each request: the page's address, your IP address, the details
+					your browser sends with it (such as its type and language) and the page you came from. In a report page's address we replace the
+					PIN with a placeholder, but a PIN or street address can still appear in a logged address, for example one you typed into the search
+					box. We use the logs for troubleshooting, blocking abuse and counting usage, and delete them after about 30 days. The email signup,
+					confirm and unsubscribe pages aren't logged. The property data itself is public county record.
 				</li>
 				<li>
 					<strong>Your email address, if you sign up for reminders</strong>, with the township and the kind of reminder. We never store a
