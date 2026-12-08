@@ -80,7 +80,7 @@ var Guides = []Guide{
 		Desc:   "The Board of Review requires a brief with a color photo of your home's front, taken in the last 12 months. Comparable homes are optional. Due by the evidence deadline.",
 		Crumb:  "Evidence and photos",
 		Short:  "The required photo, similar homes, evidence for each ground and when it's due.",
-		Answer: "Board Rule 14(A) requires a brief as part of your evidence, with a color photo of the front of your home taken within the last 12 months. Comparable homes are optional when you file online. The Board's analysts prepare their own, and its uniformity page suggests 3 to 5 from your neighborhood and class if you bring them. Everything is due by your township's evidence deadline.",
+		Answer: "Board Rule 14(A) requires a brief as part of your evidence, with a color photo of the front of your home taken within the last 12 months. Comparable homes are optional when you file online. The Board's analysts pull their own, and its uniformity page suggests 3 to 5 from your neighborhood and class if you bring them. Everything is due by your township's evidence deadline.",
 		Body:   guideEvidenceBody(),
 		Sources: []Source{
 			{"Board of Review Official Rules (Rules 14, 18)", "https://www.cookcountyboardofreview.com/board-review-official-rules"},

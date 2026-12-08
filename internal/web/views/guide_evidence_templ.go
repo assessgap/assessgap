@@ -64,7 +64,7 @@ func guideEvidenceBody() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<p>When you file online, listing comparable homes is optional. The Board's analysts prepare their own either way. If you bring them, the Board's uniformity page suggests 3 to 5 and lays out how to pick them.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<p>When you file online, listing comparable homes is optional. The Board's analysts pull their own either way. If you bring them, the Board's uniformity page suggests 3 to 5 and lays out how to pick them.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

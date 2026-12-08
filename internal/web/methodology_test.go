@@ -99,8 +99,6 @@ func TestMethodologyPageShowsResults(t *testing.T) {
 	}
 }
 
-// TestBuildMethodologyRejects: the page refuses to describe rules it wasn't
-// written for, rather than showing old figures under new thresholds.
 // TestMethodologyCommandsOnOwnLines: copying a "Check it yourself" block
 // into a terminal runs each command, not one long broken one (#107).
 func TestMethodologyCommandsOnOwnLines(t *testing.T) {
@@ -119,6 +117,8 @@ func TestMethodologyCommandsOnOwnLines(t *testing.T) {
 	}
 }
 
+// TestBuildMethodologyRejects: the page refuses to describe rules it wasn't
+// written for, rather than showing old figures under new thresholds.
 func TestBuildMethodologyRejects(t *testing.T) {
 	tests := []struct {
 		name   string

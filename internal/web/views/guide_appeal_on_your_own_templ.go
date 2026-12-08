@@ -225,7 +225,7 @@ func guideOnYourOwnBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "” as the type of appeal and enter your PIN.</li><li>Answer whether you're a Board of Review attorney (the how-to says this is usually No).</li><li>Enter any added PINs, your phone, email and appellant type (owner, beneficiary, executor and others).</li><li>Say whether you want a formal hearing, and give the year you bought the home (or “Older”).</li><li>Comparable homes are optional. The Board's analysts prepare their own.</li><li>Review, initial, check the confirmation box and submit.</li></ul><p>Keep your complaint number. The Board calls it proof that an appeal has been filed. Hearings for people filing on their own are by phone, and you aren't penalized for not asking for one.</p>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "” as the type of appeal and enter your PIN.</li><li>Answer whether you're a Board of Review attorney (the how-to says this is usually No).</li><li>Enter any added PINs, your phone, email and appellant type (owner, beneficiary, executor and others).</li><li>Say whether you want a formal hearing, and give the year you bought the home (or “Older”).</li><li>Comparable homes are optional. The Board's analysts pull their own.</li><li>Review, initial, check the confirmation box and submit.</li></ul><p>Keep your complaint number. The Board calls it proof that an appeal has been filed. Hearings for people filing on their own are by phone, and you aren't penalized for not asking for one.</p>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

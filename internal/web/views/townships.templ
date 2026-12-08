@@ -515,7 +515,7 @@ func evidenceStep(t TownshipData) string {
 	if t.Window.EvidenceDue != "" && t.Window.State != "closed" {
 		due = "by the evidence deadline, " + t.Window.EvidenceDue
 	}
-	return "After you submit, upload your evidence " + due + ". The Board doesn't accept late evidence. Its Rule 14 asks for a brief (your written case) that includes a color photo of the front of the home taken within the last 12 months. Listing comparable homes is optional: the Board's analysts prepare their own."
+	return "After you submit, upload your evidence " + due + ". The Board doesn't accept late evidence. Its Rule 14 asks for a brief (your written case) that includes a color photo of the front of the home taken within the last 12 months. Listing comparable homes is optional: the Board's analysts pull their own."
 }
 
 templ fileStep(n, text string) {

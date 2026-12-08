@@ -61,7 +61,7 @@ templ Home(s Site) {
 				<div class="grid gap-10 lg:grid-cols-3">
 					@step("01", "Find your home", "Search by address or PIN. We pull up its assessment and details from the Assessor's public data.", false)
 					@step("02", "See how you compare", "We find similar homes in your neighborhood, close in size, age and style, and compare what each building is assessed per square foot.", false)
-					@step("03", "File it yourself", "If similar homes are assessed lower, you can appeal to the Board of Review on your own, for free. Listing similar homes is optional; our evidence report lists the closest ones, lower and higher.", true)
+					@step("03", "File it yourself", "If similar homes are assessed lower, you can appeal to the Board of Review on your own, for free. Our evidence report lists the closest ones, lower and higher.", true)
 				</div>
 				<p class="mt-8 flex flex-wrap gap-x-6 text-sm">
 					@ActionLink("/how-it-works", "→", "", nil) {
@@ -80,9 +80,9 @@ templ Home(s Site) {
 					Why not use Cook Viewer, or let the Board pick comparables?
 				}
 				@Measure("p", "mt-2 text-slate-600 lg:mt-0") {
-					Cook Viewer and the Assessor's site show one home at a time. You don't need a list of other homes to appeal: the Board's
+					Cook Viewer and the Assessor's site show one home at a time. You don't need a list of other homes to appeal. The Board's
 					analysts pull their own for every appeal, but you don't see them before you decide to file. We find the similar homes and show
-					you how yours compares before you decide. Listing them when you file is optional.
+					you how yours compares first.
 				}
 			}
 		</section>
