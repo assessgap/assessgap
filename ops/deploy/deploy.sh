@@ -33,7 +33,7 @@ ssh "$host" 'set -euo pipefail
   sudo systemctl daemon-reload
   sudo systemctl enable -q assessgap
   # The website migrates app.db as it starts; the sender refuses an
-  # unmigrated one, so the timer comes after the health check.
+  # unmigrated one, so the timer comes once the site answers.
   sudo systemctl restart assessgap
   sudo -u caddy caddy validate --config /etc/caddy/Caddyfile >/dev/null
   sudo systemctl reload caddy
@@ -43,11 +43,16 @@ ssh "$host" 'set -euo pipefail
   health() {
     curl -sS --retry 15 --retry-connrefused --retry-delay 1 -o /tmp/healthz.out -w "%{http_code}" http://127.0.0.1:8080/healthz >/tmp/healthz.code || true
     echo "healthz $(cat /tmp/healthz.code)"
-    [ "$(cat /tmp/healthz.code)" = 200 ] || { cat /tmp/healthz.out; exit 1; }
   }
+  ok() { [ "$(cat /tmp/healthz.code)" = 200 ] || { cat /tmp/healthz.out; exit 1; }; }
   sleep 1; health
+  # Any answer, even 503, means the site started and migrated app.db, so
+  # the sender runs again even when the checks below stop the deploy.
+  if [ "$(cat /tmp/healthz.code)" != 000 ]; then
+    sudo systemctl enable -q assessgap-mail.timer
+    sudo systemctl restart assessgap-mail.timer
+  fi
+  ok
   curl -fsS --retry 36 --retry-delay 5 -o /dev/null -w "data %{http_code}\n" http://127.0.0.1:8080/data || true
-  health
-  sudo systemctl enable -q assessgap-mail.timer
-  sudo systemctl restart assessgap-mail.timer
+  health; ok
   if sudo test -s /etc/assessgap/mail.env; then echo "mail: configured"; else echo "mail: NOT configured (no /etc/assessgap/mail.env); nothing is sent"; fi'

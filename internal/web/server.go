@@ -348,7 +348,11 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	// A report's form sends its PIN only to find the township here. The PIN
 	// is never stored with the address.
 	if pin != "" {
-		_ = s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
+		err := s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			// Logged without the PIN or the address: this route is never logged.
+			s.Log.Error("notify: the home's township", "err", err)
+		}
 	}
 	if slices.Contains(chosen, signup.TownshipOpens) {
 		if _, ok := bor.LookupTownship(township); !ok {

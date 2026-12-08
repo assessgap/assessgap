@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -118,7 +119,7 @@ func serveDB(t *testing.T, path string) (*httptest.Server, *logBuffer) {
 // TestServingDB serves a database holding only ServingTables, the set
 // sync-data.sh ships, and visits every kind of page: every sitemap URL, a
 // home's guided check, its report and PDF, search, /data's CSVs and a
-// township's calendar. Any 5xx, any error or warning in the log, or an
+// township's calendar, and posts the email signup. Any 5xx, any error or warning in the log, or an
 // unhealthy /healthz fails it, so a query on a table the list lacks fails
 // here before it fails in production (2026-12-08: /data and the Assessor
 // outcomes, when bor_appeal and ccao_appeal weren't shipped).
@@ -162,6 +163,15 @@ func TestServingDB(t *testing.T) {
 		visit(string(m[1]))
 	}
 	visit("/townships/jefferson.ics")
+	// The signup form looks up the home's township in the county data.
+	resp, err := http.PostForm(ts.URL+"/notify", url.Values{"pin": {pin}, "email": {"someone@example.com"}, "reason": {"township-opens"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode >= 500 {
+		t.Errorf("POST /notify: %d", resp.StatusCode)
+	}
 	if visited < 60 {
 		t.Errorf("visited %d pages", visited)
 	}
