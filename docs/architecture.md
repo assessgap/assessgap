@@ -45,6 +45,8 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 | | `internal/search` | PIN parsing, address lookup |
 | | `internal/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
 | Data | `internal/socrata` | Socrata API client |
+| | `internal/arcgis` | A public ArcGIS REST layer, page by page, only the fields asked for, with a request cap (Lake County's GIS) |
+| | `internal/lakeingest` | Lake County's adapter: the GIS fetch, the optional Data Extract import (an allow-list of columns), `lake.sql` into the same typed tables, and `db lake-validate`'s checks |
 | | `internal/store` | Opening SQLite (pragmas), loading raw CSV pages, the app database's schema and its migration (`app.go`) |
 | | `internal/signup` | The email signups' reads and writes in `app.db`: an address, a township and a reason, never a PIN; the outbox, the per-address guard, the counts |
 | Email | `internal/mail` | The emails (`message.go`, plain text and HTML), signed link tokens (`token.go`), the Resend client (`resend.go`) and the job that sends what is due (`job.go`), run by `assessgap mail send` and by the website for a prompt confirmation |
@@ -70,6 +72,7 @@ cmd/assessgap ─► cli ─► web ─► web/views
 3. **The data side never imports presentation or `cli`.**
 4. **Only `cli` imports `web`; only `web` imports `web/views`; only `cmd/assessgap` imports `cli`.** `mail` imports only the leaves (`bor`, `format`, `signup`); `web` and `cli` use it. `fixture` and `golden` are imported only by tests; `e2e` holds only tests.
 5. **`tools/*` may import only `comps`, `ingest` and `store`.**
+6. **County adapters are on the data side:** `lakeingest` imports `arcgis`, `ingest` (for `SplitSQL`) and `store`, and nothing on the read side.
 
 `cmd/assessgap/imports_test.go` enforces these as an allow-list per package, so a new import edge or a new package fails `go test` until the list (and this page) says so.
 

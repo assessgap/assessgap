@@ -30,6 +30,8 @@ Steps:
   finalize  checkpoint and switch a built database to a single file (ops/refresh.sh)
   serving-tables  list the tables the website reads (ops/deploy/sync-data.sh ships them)
 
+` + lakeUsage + `
+
 Run "assessgap db <step> -h" for its flags.`
 
 func runDB(ctx context.Context, env *Env, args []string) error {
@@ -54,6 +56,8 @@ func runDB(ctx context.Context, env *Env, args []string) error {
 		return dbFinalize(ctx, env, args)
 	case "serving-tables":
 		return dbServingTables(ctx, env, args)
+	case "lake-sync", "lake-fetch", "lake-load", "lake-build", "lake-validate", "import-lake-extract":
+		return runLakeDB(ctx, env, step, args)
 	}
 	fmt.Fprintf(env.Stderr, "unknown step %q\n\n%s\n", step, dbUsage)
 	return errUsage

@@ -49,6 +49,36 @@ go run ./cmd/assessgap db build -db data-fixture/cook.db
 go run ./cmd/assessgap check -db data-fixture/cook.db 13331030130000
 ```
 
+## `lake/fixture/`: Lake County's frozen data
+
+Lake County, Illinois is county 2, built hidden behind a switch ([docs/design/multi-county.md](../docs/design/multi-county.md)). Its fixture has the same shape as Cook's: one CSV page per raw table, built into a database by the same code as a real build (`lakeingest.Load`, then `lakeingest.Build`) through `internal/fixture` (`fixture.OpenLake`).
+
+| | |
+|---|---|
+| Neighborhoods | GIS neighborhoods **9457100** (Antioch Township, which reports characteristics to the county; the Data Extract has a style for each home) and **1504250** (Ela Township, one of the six that stopped reporting in 2019; characteristics from GIS only) |
+| Rows | every land-use-40 parcel in those neighborhoods: 185 GIS rows (154 homes the engine compares, the rest condos, townhouses and homes without a house type), 176 Data Extract rows and the fetch record (`lake_meta`: roll year 2026) |
+| Taken from | the county GIS layer `WABParcels/MapServer/12`, fetched 2026-12-09, and the county-wide Data Extract (`ASMT_YEAR` 2025) as downloaded by the maintainer |
+| Why these two | one township with styles and one without; one-story and multi-story homes; out-of-scope parcels; qualified sales in 2025 |
+
+**Nothing personal.** The GIS pages hold only the fields `lakeingest.Fields` asks for: the PIN, the property's situs address, values, characteristics, neighborhood and parcel centroid. The layer's taxpayer names and mailing addresses, legal descriptions and document numbers are never requested. The extract pages hold only `lakeingest.ExtractColumns` (the style, the pre-Board roll, final values and the last two sales with the county's qualified-sale flag); the import never reads its other 231 columns. The Data Extract file itself is never committed.
+
+**Terms.** The county's open data terms of use: "Lake County, Illinois does not hold a copyright on this data. The County hereby grants any person the right to the data for personal use or business use." Whether they cover the GIS MapServer, and not only the Hub's parcel layer, is to be confirmed before launch (docs/design/multi-county.md, open risks). Cite "Lake County, Illinois GIS and Chief County Assessment Office".
+
+**Rebuild** from a full `lake.db` (`assessgap db lake-sync`, then `db import-lake-extract` and `db lake-build`):
+
+```sh
+go run ./tools/lakefixture -src path/to/lake.db -out testdata/lake/fixture -nbhd 9457100,1504250
+go test ./internal/golden -run Lake -update
+```
+
+**Golden homes** (`golden.LakeCases`), single-family homes in Antioch's 9457100, against the neighborhood's median building AV per sq ft on the 2026 roll ($53.82):
+
+| Case | PIN | Why |
+|---|---|---|
+| `lake-above` | 02-07-401-105 | 28% above the median; a one-story home with a qualified sale on 2025-01-17 |
+| `lake-near` | 02-07-401-098 | at the median; two stories |
+| `lake-below` | 02-07-401-022 | 17% below the median; one story |
+
 ## `golden/`: expected outputs
 
 | Directory | What | Written by |
@@ -56,6 +86,7 @@ go run ./cmd/assessgap check -db data-fixture/cook.db 13331030130000
 | `check/` | `assessgap check -json` for 35 cases (exit status, stderr, and every field of the report, including the homeowner exemption on each tax bill in the Certificate of Error window) | `internal/golden` |
 | `pdf/` | the evidence report's text, for 5 PINs, prepared on a fixed date | `internal/golden` |
 | `web/` | the report page's formatted figures (`web.toView`) for 8 report cases, with the date-dependent filing window and the chart geometry left out; and the township pages and index for 5 cases on fixed dates | `internal/web` |
+| `lake/data/` | the typed rows Lake's adapter builds for each Lake golden home: parcel, assessed values by year and stage, characteristics and qualified sales | `internal/golden` |
 
 Structured output is flattened to one `path = value` line per field, sorted, with floats rounded to 6 decimal places, so a diff names the field that changed. On a mismatch the test prints `case (PIN): field: old → new`.
 

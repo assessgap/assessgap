@@ -31,6 +31,7 @@ var allowedImports = map[string][]string{
 	"internal/format":   nil,
 	"internal/search":   {"internal/format"},
 	"internal/socrata":  nil,
+	"internal/arcgis":   nil, // a public ArcGIS REST layer, page by page
 	"internal/signup":   nil, // the signup table's reads and writes; no PIN, no address in logs
 
 	// County profiles: each county's data shape and procedure, above the
@@ -41,7 +42,9 @@ var allowedImports = map[string][]string{
 	"internal/store":   {"internal/signup", "internal/socrata"}, // signup: the migration checks old addresses
 	"internal/ingest":  {"internal/socrata", "internal/store"},
 	"internal/refresh": {"internal/ingest"},
-	"internal/live":    {"internal/comps", "internal/ingest", "internal/socrata", "internal/store"},
+	// Lake County's adapter (docs/design/multi-county.md); ingest for SplitSQL.
+	"internal/lakeingest": {"internal/arcgis", "internal/ingest", "internal/store"},
+	"internal/live":       {"internal/comps", "internal/ingest", "internal/socrata", "internal/store"},
 
 	// Presentation (the read side).
 	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
@@ -51,23 +54,24 @@ var allowedImports = map[string][]string{
 		"internal/search", "internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
-	"internal/cli": {"internal/bor", "internal/comps", "internal/format", "internal/ingest", "internal/live",
+	"internal/cli": {"internal/bor", "internal/comps", "internal/format", "internal/ingest", "internal/lakeingest", "internal/live",
 		"internal/mail", "internal/packet", "internal/refresh", "internal/search", "internal/signup", "internal/store", "internal/web"},
 
 	// Test support, imported only from _test.go files. internal/e2e holds only
 	// tests (it runs the command as a subprocess) and a doc.go.
-	"internal/fixture": {"internal/ingest", "internal/store"},
+	"internal/fixture": {"internal/ingest", "internal/lakeingest", "internal/store"},
 	"internal/golden":  nil,
 	"internal/e2e":     nil,
 
 	// Developer tools.
-	"tools/fixture":    {"internal/ingest", "internal/store"},
-	"tools/methodfigs": nil,
-	"tools/ogimage":    nil,
-	"tools/prcheck":    nil,
-	"tools/prloc":      nil,
-	"tools/ptab":       {"internal/comps", "internal/store"},
-	"tools/tune":       {"internal/comps", "internal/ingest", "internal/store"}, // ingest: build.sql's res_char, rerun on 2025 records
+	"tools/fixture":     {"internal/ingest", "internal/store"},
+	"tools/lakefixture": {"internal/store"},
+	"tools/methodfigs":  nil,
+	"tools/ogimage":     nil,
+	"tools/prcheck":     nil,
+	"tools/prloc":       nil,
+	"tools/ptab":        {"internal/comps", "internal/store"},
+	"tools/tune":        {"internal/comps", "internal/ingest", "internal/store"}, // ingest: build.sql's res_char, rerun on 2025 records
 }
 
 // TestImports fails when a package imports one of this module's packages that
