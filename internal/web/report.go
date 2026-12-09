@@ -120,10 +120,12 @@ func exemptionsView(x *comps.Exemptions, notMain bool) *views.Exemptions {
 	for _, y := range x.Years {
 		row := views.ExemptionRow{Year: fmt.Sprint(y.Year), State: "none", Label: "No bill on record", Note: y.Note, TaxNote: y.TaxNote}
 		switch {
+		// The quick check's words for the same fact: a bill "shows no
+		// homeowner exemption" (#164; "Not recorded" read as a records gap).
 		case y.OnRecord && y.Homeowner:
-			row.State, row.Label = "on", "On the bill"
+			row.State, row.Label = "on", "Exemption on the bill"
 		case y.OnRecord:
-			row.State, row.Label = "off", "Not recorded"
+			row.State, row.Label = "off", "No exemption on the bill"
 			if notMain {
 				// The answer is said once: in the row for one year, under the
 				// list for several. Its badge is plain, not the ink of a year

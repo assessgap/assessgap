@@ -29,7 +29,7 @@ func TestStandStatus(t *testing.T) {
 		{"Hyde Park", at(time.November, 24), "Hyde Park Township is open for Board of Review appeals until December 8, 2026 (15 days left).", ""},
 		{"Hyde Park", at(time.November, 8), "Hyde Park Township opens for Board of Review appeals on November 9, 2026 and closes on December 8, 2026.", "/check/2/file"},
 		{"Hyde Park", at(time.December, 9), "Hyde Park Township's 2026 Board of Review window closed on December 8, 2026.", "/check/2/file"},
-		{"Jefferson", at(time.November, 24), "The Board of Review hasn't posted Jefferson Township's dates yet. You can pre-register with the Board now.", "/check/2/file"},
+		{"Jefferson", at(time.November, 24), "The Board of Review hasn't posted Jefferson Township's dates yet.", "/check/2/file"},
 		{"Nowhere", at(time.November, 24), "", ""},
 	}
 	for _, tt := range tests {

@@ -23,7 +23,10 @@ templ Report(s Site, r ReportData) {
 				@Heading(1, Title, "", "") {
 					{ r.Address }
 				}
-				<p class="mt-1 text-sm text-slate-600 sm:text-base">{ r.Location } · PIN { r.PINFmt } · Tax year { fmt.Sprint(r.Year) }</p>
+				<p class="mt-1 text-sm text-slate-600 sm:text-base">
+					// The PIN stays on one line, to check against a tax bill (#164).
+					{ r.Location } · <span class="whitespace-nowrap">PIN { r.PINFmt }</span> · Tax year { fmt.Sprint(r.Year) }
+				</p>
 			}
 			<div class="space-y-6 sm:space-y-8">
 			if r.Unsupported != "" {
@@ -51,8 +54,12 @@ templ Report(s Site, r ReportData) {
 				}
 			}
 				@reportProblem(r.PINFmt)
-				@Measure("p", "text-xs text-slate-600") {
-					{ r.Disclaimer } { r.StageLabel }
+				// The disclaimer is about the comparison and its values, which a
+				// home we can't check doesn't show (#164).
+				if r.Unsupported == "" {
+					@Measure("p", "text-xs text-slate-600") {
+						{ r.Disclaimer } { r.StageLabel }
+					}
 				}
 			</div>
 		}

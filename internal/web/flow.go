@@ -274,10 +274,9 @@ func (f flow) status() views.FlowStatus {
 	switch {
 	case s.Text == "":
 		return s
-	case f.st.State == bor.Unscheduled:
-		s.Text += " You can pre-register with the Board now."
-		s.LinkText = "Get an email when it opens"
-	case f.st.State == bor.Upcoming:
+	// Pre-registering is said only on File it, beside the portal's link (#163):
+	// here it had no link and read as a step required now.
+	case f.st.State == bor.Unscheduled, f.st.State == bor.Upcoming:
 		s.LinkText = "Get an email when it opens"
 	case f.st.State == bor.Closed:
 		s.LinkText = "Get an email when it opens again"
@@ -619,8 +618,12 @@ func (f flow) file() views.File {
 		}
 	default:
 		v.StepsLead = "When it opens, on the Board's portal"
-		v.Wait = "The Board opens each township for at least 30 days once the Assessor finishes it. You can pre-register on its " +
-			"portal now with your name, the address and the PIN, and file the appeal once it opens."
+		// The Board's FAQ words (bor-filing-facts §1, §6): it opens a township
+		// "after the Assessor has assessed each property in the township", and
+		// "you can pre-register before your township opens" (#163).
+		v.Wait = "The Board opens each township for at least 30 days once the Assessor has assessed every property in it. " +
+			"You file the appeal then. Pre-registering is optional: you can do it on the Board's portal now with your " +
+			"name, the address and the PIN."
 		v.PortalText = "Pre-register on the Board's portal"
 		dates = st.Township != ""
 	}
