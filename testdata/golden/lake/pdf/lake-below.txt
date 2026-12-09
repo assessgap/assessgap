@@ -1,0 +1,540 @@
+# Lake evidence report text for PIN 0207401022, prepared 2026-11-24
+# Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
+Evidence report: Lake County, 2026
+PIN 02-07-401-022 · Lake County · 2026 assessment
+Page 1 of 3
+AssessGap is not affiliated with Lake County. You file and sign your own appeal.
+Prepared November 24, 2026 from public Lake County data: the county GIS layer's assessed values and building records, and
+the county's Data Extract. Figures are assessed values (AV) as the county publishes them.
+Property
+Address
+578 Valley View Ct, Antioch
+PIN
+02-07-401-022
+Township
+Antioch
+Assessment year
+2026
+Assessed value
+$64,625 (building $56,126 + land $8,499)
+Value stage
+Township assessor's roll as published, before any Board of Review change
+Building
+1,260 sq ft above ground, built 1979
+Comparison with similar homes
+The property's building is assessed at $44.54 per square foot of above-ground living area (building AV
+$56,126 ÷ 1,260 sq ft). The median of 20 similar homes in the same assessment neighborhood is $62.91
+per square foot, so the property is 29% below the median.
+0 of the 20 similar homes have a building assessed lower per square foot than the property, which ranks at
+the 0th percentile of them. Its 3 most similar homes are assessed $57.78 to $68.42 per square foot; the
+property is below, not above, that range.
+How similar homes were chosen: same neighborhood, one-story homes, building sq ft within ±25%, built
+within ±15 years, within 1 mile (assessment neighborhood 9457100), excluding multi-building parcels and
+homes without recorded square footage or a building assessment. The 20 most similar by distance
+(weighted most), size, age, baths, lot and construction are listed on page 2, most similar first.
+Uniformity figure
+Applying the similar homes' median building rate of $62.91 per square foot to the property's 1,260 square
+feet, and adding the property's land AV of $8,499, gives an assessed value of $87,766, which is not below
+the current assessed value of $64,625.
+This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for.
+Similar homes, side by side
+PIN 02-07-401-022 · Lake County · 2026 assessment
+Page 2 of 3
+AssessGap is not affiliated with Lake County. You file and sign your own appeal.
+2026 assessed values from Lake County's public data; building characteristics are the county's records. Homes are compared on building AV per square foot of above-ground living area. Every home is in the
+property's assessment neighborhood (Nbhd). The first rows are the homes most similar to the property, whether assessed lower or higher. "vs property" says whether a home's building is assessed lower,
+higher or the same per square foot as the property's. Class is the county's house type code. Away = straight-line distance from the property.
+PIN
+Address
+Away
+Nbhd
+Class
+Stories
+Construction
+Bldg
+sq ft
+Built
+Beds /
+baths
+Basement
+Central
+air
+Fire-
+places
+Garage
+Land
+sq ft
+Building
+AV
+Land
+AV
+Total
+AV
+Bldg AV
+/ sq ft
+vs
+property
+The property
+02-07-401-022
+578 Valley...
+–
+9457100
+11
+1-story
+Wood frame
+1,260
+1979
+3 / 2
+–
+No
+–
+–
+9,801
+$56,126
+$8,499
+$64,625
+$44.54
+
+The 3 most similar homes, most similar first, whether assessed lower or higher
+02-07-401-021
+584 Valley V...
+<0.1 mi
+9457100
+72
+1-story
+Wood frame
+1,520
+1979
+3 / 2
+–
+Yes
+–
+–
+9,801
+$87,826
+$8,499
+$96,325
+$57.78
+Higher
+02-07-401-020
+592 Valley V...
+<0.1 mi
+9457100
+71
+1-story
+Wood frame
+1,144
+1975
+3 / 2
+–
+Yes
+–
+–
+9,801
+$71,850
+$8,499
+$80,349
+$62.81
+Higher
+02-07-401-034
+887 Hillanda...
+0.1 mi
+9457100
+71
+1-story
+Wood frame
+1,296
+1977
+4 / 2
+–
+Yes
+–
+–
+10,559
+$88,667
+$9,158
+$97,825
+$68.42
+Higher
+Other similar homes (17), in order of similarity; the median below includes all 20
+02-07-401-018
+606 Valley V...
+<0.1 mi
+9457100
+71
+1-story
+Wood frame
+1,100
+1975
+3 / 1.5
+–
+Yes
+–
+–
+9,801
+$66,468
+$8,499
+$74,967
+$60.43
+Higher
+02-07-401-028
+841 Hillanda...
+0.1 mi
+9457100
+71
+1-story
+Wood frame
+1,134
+1973
+4 / 2
+–
+Yes
+–
+–
+9,696
+$82,281
+$8,409
+$90,690
+$72.56
+Higher
+02-07-401-031
+865 Hillanda...
+0.1 mi
+9457100
+71
+1-story
+Wood frame
+1,212
+1971
+3 / 2
+–
+Yes
+–
+–
+9,627
+$90,992
+$8,349
+$99,341
+$75.08
+Higher
+02-07-401-109
+666 Asbury Ct
+0.2 mi
+9457100
+11
+1-story
+Wood frame
+1,438
+1987
+2 / 2
+–
+Yes
+–
+–
+9,100
+$91,968
+$7,892
+$99,860
+$63.96
+Higher
+02-07-401-029
+849 Hillanda...
+0.1 mi
+9457100
+71
+1-story
+Wood frame
+1,164
+1973
+3 / 1.5
+–
+Yes
+–
+–
+9,731
+$68,469
+$8,440
+$76,909
+$58.82
+Higher
+02-07-401-011
+866 Hillanda...
+0.2 mi
+9457100
+71
+1-story
+Wood frame
+1,137
+1973
+3 / 2
+–
+Yes
+–
+–
+10,363
+$77,618
+$8,988
+$86,606
+$68.27
+Higher
+02-07-401-032
+875 Hillanda...
+0.1 mi
+9457100
+71
+1-story
+Wood frame
+1,190
+1970
+3 / 2
+–
+Yes
+–
+–
+10,202
+$75,321
+$8,847
+$84,168
+$63.29
+Higher
+02-07-401-009
+850 Hillanda...
+0.1 mi
+9457100
+71
+1-story
+Wood frame
+1,512
+1978
+3 / 2.5
+–
+Yes
+–
+–
+12,428
+$95,268
+$9,780
+$105,048
+$63.01
+Higher
+02-07-401-033
+881 Hillanda...
+0.1 mi
+9457100
+72
+1-story
+Wood frame
+1,365
+1970
+3 / 2
+–
+Yes
+–
+–
+10,341
+$82,233
+$8,968
+$91,201
+$60.24
+Higher
+02-07-401-012
+874 Hillanda...
+0.2 mi
+9457100
+11
+1-story
+Wood frame
+1,544
+1968
+3 / 2
+–
+Yes
+–
+–
+9,579
+$81,272
+$8,307
+$89,579
+$52.64
+Higher
+02-07-401-008
+842 Hillanda...
+0.1 mi
+9457100
+72
+1-story
+Wood frame
+1,544
+1972
+3 / 2
+–
+Yes
+–
+–
+12,746
+$84,588
+$9,848
+$94,436
+$54.78
+Higher
+02-07-401-014
+657 Plumtre...
+0.2 mi
+9457100
+11
+1-story
+Wood frame
+1,498
+1972
+3 / 1.5
+–
+Yes
+–
+–
+10,197
+$71,452
+$8,843
+$80,295
+$47.70
+Higher
+02-07-401-010
+858 Hillanda...
+0.2 mi
+9457100
+72
+1-story
+Wood frame
+1,218
+1972
+3 / 2.5
+–
+Yes
+–
+–
+10,920
+$82,037
+$9,451
+$91,488
+$67.35
+Higher
+02-07-401-035
+895 Hillanda...
+0.2 mi
+9457100
+71
+1-story
+Wood frame
+1,486
+1972
+4 / 2.5
+–
+Yes
+–
+–
+11,861
+$91,059
+$9,655
+$100,714
+$61.28
+Higher
+02-07-401-015
+908 Hillanda...
+0.2 mi
+9457100
+71
+1-story
+Wood frame
+1,044
+1987
+4 / 2
+–
+Yes
+–
+–
+7,336
+$83,629
+$6,362
+$89,991
+$80.10
+Higher
+02-07-401-016
+920 Hillanda...
+0.2 mi
+9457100
+42
+1-story
+Wood frame
+1,316
+1972
+3 / 3
+–
+Yes
+–
+–
+10,389
+$78,472
+$9,010
+$87,482
+$59.63
+Higher
+02-07-401-105
+599 Valley V...
+<0.1 mi
+9457100
+71
+1-story
+Wood frame
+1,381
+1994
+3 / 3
+–
+Yes
+–
+–
+24,529
+$95,359
+$12,402
+$107,761
+$69.05
+Higher
+Median building AV / sq ft of the 20 similar homes: $62.91. The property: $44.54 (29% below the median).
+The 3 most similar homes have buildings assessed from $57.78 to $68.42 per square foot. At $44.54, the property is below that range, not above it.
+Differences of each of the most similar homes from the property (theirs vs the property's):
+1. 584 Valley View Ct (02-07-401-021): under 0.1 mi away · a different house type · 21% larger · central air vs none
+2. 592 Valley View Ct (02-07-401-020): under 0.1 mi away · a different house type · 9% smaller · central air vs none
+3. 887 Hillandale Dr (02-07-401-034): 0.1 mi away · a different house type · central air vs none
+Filing steps: Lake County Board of Review
+PIN 02-07-401-022 · Lake County · 2026 assessment
+Page 3 of 3
+AssessGap is not affiliated with Lake County. You file and sign your own appeal.
+How a homeowner files their own appeal, from the Lake County Board of Review's 2026 Rules
+(https://www.lakecountyil.gov/DocumentCenter/View/91439/2026-Rules-of-the-Lake-County--Board-of-Review). Rules
+and dates change; the Board is the final word. This is general information, not legal advice. You file, sign and present
+your own appeal.
+1.
+Before you file, the Board's rules advise talking with your Township Assessor's Office. The filing
+deadline doesn't move for it.
+2.
+File online on the Board of Review's Smartfile portal (https://www.lakecountyil.gov/smartfile), one
+case per PIN, by Antioch Township's deadline: 30 days after its assessments are published. The
+county posts each township's dates
+(https://www.lakecountyil.gov/527/Filing-Deadlines-and-Decision-Mailed-Dat).
+3.
+The Board requires your evidence when you file. More evidence is due 5 business days before a
+hearing, and rebuttal 48 hours before.
+4.
+Build the Lake County Comparable Property Grid in Smartfile with at least 3 comparable homes (the
+grid takes 5). Type each home's PIN and the grid fills in its details from the county's records. Page 2
+lists your home's most similar homes, lower and higher alike.
+5.
+Case documents are published on the county's Public Access website, so remove personal details
+(email addresses, phone numbers) before you upload.
+6.
+Choose a decision on the evidence alone, or a hearing by phone, video or in person. Hearings can't
+be rescheduled.
+7.
+The Board decides at the hearing and sends its written decision after the township's hearings end.
+You can appeal to the state Property Tax Appeal Board within 30 days of that written decision.
+This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for.

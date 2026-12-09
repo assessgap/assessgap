@@ -112,10 +112,12 @@ type pager struct {
 	*doc
 	r     *comps.Report
 	owner Owner
-	y     float64
-	page  int
-	m     float64 // the current page's margin
-	rowH  float64 // grid row height (page 2)
+	// county is a county other than Cook (RenderCounty); nil for Cook.
+	county *County
+	y      float64
+	page   int
+	m      float64 // the current page's margin
+	rowH   float64 // grid row height (page 2)
 }
 
 // newPage starts a portrait page with the standard margin.
@@ -138,9 +140,23 @@ func (p *pager) footer() {
 	m, w := p.m, p.cur.w
 	y := p.cur.h - m + 6
 	p.line(m, y-12, w-m, y-12, 0.5)
+	if c := p.county; c != nil {
+		p.text(m, y, regular, 8, fmt.Sprintf("PIN %s · %s · %d assessment", c.PIN(p.r.PIN), c.Name, p.r.Year))
+		p.textRight(w-m, y, regular, 8, fmt.Sprintf("Page %d of %d", p.page, Pages))
+		p.text(m, y+11, regular, 8, "AssessGap is not affiliated with "+c.Name+". You file and sign your own appeal.")
+		return
+	}
 	p.text(m, y, regular, 8, fmt.Sprintf("PIN %s · Tax year %d", format.PIN(p.r.PIN), p.r.Year))
 	p.textRight(w-m, y, regular, 8, fmt.Sprintf("Page %d of %d", p.page, Pages))
 	p.text(m, y+11, regular, 8, NotAffiliated)
+}
+
+// pin writes a PIN in the report's county's format.
+func (p *pager) pin(s string) string {
+	if p.county != nil {
+		return p.county.PIN(s)
+	}
+	return format.PIN(s)
 }
 
 func (p *pager) heading(s string) {

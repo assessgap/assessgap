@@ -131,6 +131,9 @@ const (
 // subject's. Features unknown for either home are left out.
 func Differences(s Home, c Comp) string { return differences(Cook, s, c) }
 
+// DifferencesIn is Differences in a county's words for a different class.
+func DifferencesIn(sc Scheme, s Home, c Comp) string { return differences(sc, s, c) }
+
 // differences is Differences with the county's words for a different class.
 func differences(sc Scheme, s Home, c Comp) string {
 	var out []string

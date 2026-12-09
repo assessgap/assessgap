@@ -22,6 +22,7 @@ type column struct {
 // subject's ("" on the subject's own row).
 type gridRow struct {
 	comps.Comp
+	pin  string // the PIN in the county's format
 	nbhd string
 	vs   string
 }
@@ -30,7 +31,7 @@ type gridRow struct {
 // Titles may break onto a second line with "\n". Widths add up to the
 // landscape page's 732 pt content width.
 var columns = []column{
-	{"PIN", 69, false, func(c gridRow) string { return format.PIN(c.PIN) }},
+	{"PIN", 69, false, func(c gridRow) string { return c.pin }},
 	{"Address", 50, false, func(c gridRow) string { return format.TitleCase(c.Address) }},
 	{"Away", 30, true, func(c gridRow) string { return milesText(c.Miles) }},
 	{"Nbhd", 26, false, func(c gridRow) string { return c.nbhd }},
@@ -77,13 +78,17 @@ func (p *pager) grid() {
 	}
 	p.newPageSized("Similar homes, side by side", pageH, pageW, gridMargin) // landscape
 	m, cw := p.m, p.cur.w-2*p.m
-	p.para(m, cw, regular, 8, fmt.Sprintf(
+	intro := fmt.Sprintf(
 		"Tax year %d assessed values from the Cook County Assessor, %s stage; building characteristics are the "+
 			"Assessor's records. Homes are compared on building AV per square foot (building AV ÷ building square feet), "+
 			"because the Assessor values land separately at a neighborhood rate. Every home is in the property's Assessor "+
 			"neighborhood (Nbhd). The first rows are the homes most similar to the property, whether assessed lower or higher. "+
 			"\"vs property\" says whether a home's building is assessed lower, higher or the same per square foot as the property's. "+
-			"Away = straight-line distance from the property.", r.Year, r.AVStage))
+			"Away = straight-line distance from the property.", r.Year, r.AVStage)
+	if p.county != nil {
+		intro = p.county.GridIntro
+	}
+	p.para(m, cw, regular, 8, intro)
 
 	tableW := 0.0
 	for _, c := range columns {
@@ -123,14 +128,17 @@ func (p *pager) grid() {
 	for i, c := range closest {
 		addr := format.TitleCase(c.Address)
 		if addr == "" {
-			addr = "PIN " + format.PIN(c.PIN)
+			addr = "PIN " + p.pin(c.PIN)
 		}
 		diff := comps.Differences(*r.Subject, c)
+		if p.county != nil {
+			diff = comps.DifferencesIn(p.county.Scheme, *r.Subject, c)
+		}
 		if diff == "" {
 			diff = "none in the features compared"
 		}
 		if format.TitleCase(c.Address) != "" {
-			addr += " (" + format.PIN(c.PIN) + ")" // two homes can share an address (#90)
+			addr += " (" + p.pin(c.PIN) + ")" // two homes can share an address (#90)
 		}
 		p.para(m, cw, regular, 7, fmt.Sprintf("%d. %s: %s", i+1, addr, diff))
 		p.y -= 4
@@ -179,7 +187,7 @@ func (p *pager) header(x0 float64) {
 }
 
 func (p *pager) row(x0 float64, c comps.Comp, f font, gray float64) {
-	g := gridRow{Comp: c, nbhd: p.r.Nbhd}
+	g := gridRow{Comp: c, pin: p.pin(c.PIN), nbhd: p.r.Nbhd}
 	if c.PIN != p.r.Subject.PIN {
 		g.vs = vsSubject(*p.r.Subject, c.Home)
 	}

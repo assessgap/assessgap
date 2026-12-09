@@ -1,0 +1,303 @@
+# Lake evidence report text for PIN 0207401105, prepared 2026-11-24
+# Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
+Evidence report: Lake County, 2026
+PIN 02-07-401-105 · Lake County · 2026 assessment
+Page 1 of 3
+AssessGap is not affiliated with Lake County. You file and sign your own appeal.
+Prepared November 24, 2026 from public Lake County data: the county GIS layer's assessed values and building records, and
+the county's Data Extract. Figures are assessed values (AV) as the county publishes them.
+Property
+Address
+599 Valley View Ct, Antioch
+PIN
+02-07-401-105
+Township
+Antioch
+Assessment year
+2026
+Assessed value
+$107,761 (building $95,359 + land $12,402)
+Value stage
+Township assessor's roll as published, before any Board of Review change
+Building
+1,381 sq ft above ground, built 1994
+This home sold for $350,000 on January 17, 2025, a sale the county's records mark as qualified. The Board
+of Review considers an arm's-length sale within 12 months of January 1, 2026, as possible evidence of a
+home's value.
+Comparison with similar homes
+The property's building is assessed at $69.05 per square foot of above-ground living area (building AV
+$95,359 ÷ 1,381 sq ft). The median of 8 similar homes in the same assessment neighborhood is $64.52 per
+square foot, so the property is 7% above the median.
+7 of the 8 similar homes have a building assessed lower per square foot than the property, which ranks at
+the 88th percentile of them. Its 3 most similar homes are assessed $63.96 to $68.93 per square foot; the
+property is above that range.
+How similar homes were chosen: same neighborhood, one-story homes, building sq ft within ±25%, built
+within ±15 years, within 1 mile (assessment neighborhood 9457100), excluding multi-building parcels and
+homes without recorded square footage or a building assessment. The 8 most similar by distance (weighted
+most), size, age, baths, lot and construction are listed on page 2, most similar first.
+Uniformity figure
+Applying the similar homes' median building rate of $64.52 per square foot to the property's 1,381 square
+feet, and adding the property's land AV of $12,402, gives an assessed value of $101,504. That is $6,257
+less than the current assessed value of $107,761.
+This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for.
+Similar homes, side by side
+PIN 02-07-401-105 · Lake County · 2026 assessment
+Page 2 of 3
+AssessGap is not affiliated with Lake County. You file and sign your own appeal.
+2026 assessed values from Lake County's public data; building characteristics are the county's records. Homes are compared on building AV per square foot of above-ground living area. Every home is in the
+property's assessment neighborhood (Nbhd). The first rows are the homes most similar to the property, whether assessed lower or higher. "vs property" says whether a home's building is assessed lower,
+higher or the same per square foot as the property's. Class is the county's house type code. Away = straight-line distance from the property.
+PIN
+Address
+Away
+Nbhd
+Class
+Stories
+Construction
+Bldg
+sq ft
+Built
+Beds /
+baths
+Basement
+Central
+air
+Fire-
+places
+Garage
+Land
+sq ft
+Building
+AV
+Land
+AV
+Total
+AV
+Bldg AV
+/ sq ft
+vs
+property
+The property
+02-07-401-105
+599 Valley...
+–
+9457100
+71
+1-story
+Wood frame
+1,381
+1994
+3 / 3
+–
+Yes
+–
+–
+24,529
+$95,359
+$12,402
+$107,761
+$69.05
+
+The 3 most similar homes, most similar first, whether assessed lower or higher
+02-07-401-023
+570 Valley V...
+<0.1 mi
+9457100
+72
+1-story
+Wood frame
+1,591
+1985
+3 / 3
+–
+Yes
+–
+–
+12,885
+$109,673
+$9,878
+$119,551
+$68.93
+Lower
+02-07-401-111
+652 Asbury Ct
+0.1 mi
+9457100
+11
+1-story
+Wood frame
+1,631
+1988
+3 / 2
+–
+No
+–
+–
+9,100
+$108,889
+$7,892
+$116,781
+$66.76
+Lower
+02-07-401-109
+666 Asbury Ct
+0.1 mi
+9457100
+11
+1-story
+Wood frame
+1,438
+1987
+2 / 2
+–
+Yes
+–
+–
+9,100
+$91,968
+$7,892
+$99,860
+$63.96
+Lower
+Other similar homes (5), in order of similarity; the median below includes all 8
+02-07-401-119
+590 Plumtre...
+0.2 mi
+9457100
+42
+1-story
+Wood frame
+1,725
+1987
+3 / 3.5
+–
+Yes
+–
+–
+11,252
+$112,276
+$9,523
+$121,799
+$65.09
+Lower
+02-07-401-021
+584 Valley V...
+<0.1 mi
+9457100
+72
+1-story
+Wood frame
+1,520
+1979
+3 / 2
+–
+Yes
+–
+–
+9,801
+$87,826
+$8,499
+$96,325
+$57.78
+Lower
+02-07-401-022
+578 Valley V...
+<0.1 mi
+9457100
+11
+1-story
+Wood frame
+1,260
+1979
+3 / 2
+–
+No
+–
+–
+9,801
+$56,126
+$8,499
+$64,625
+$44.54
+Lower
+02-07-401-125
+646 Plumtre...
+0.2 mi
+9457100
+21
+1-story
+Wood frame
+1,582
+1989
+3 / 2
+–
+Yes
+–
+–
+10,289
+$84,982
+$8,923
+$93,905
+$53.72
+Lower
+02-07-401-015
+908 Hillanda...
+0.2 mi
+9457100
+71
+1-story
+Wood frame
+1,044
+1987
+4 / 2
+–
+Yes
+–
+–
+7,336
+$83,629
+$6,362
+$89,991
+$80.10
+Higher
+Median building AV / sq ft of the 8 similar homes: $64.52. The property: $69.05 (7% above the median).
+The 3 most similar homes have buildings assessed from $63.96 to $68.93 per square foot. At $69.05, the property is above that range, 0.2% above the highest of them.
+Differences of each of the most similar homes from the property (theirs vs the property's):
+1. 570 Valley View Ct (02-07-401-023): under 0.1 mi away · a different house type · 15% larger
+2. 652 Asbury Ct (02-07-401-111): 0.1 mi away · a different house type · 18% larger · 1 fewer full bath · no central air vs central air
+3. 666 Asbury Ct (02-07-401-109): 0.1 mi away · a different house type · 1 fewer full bath
+Filing steps: Lake County Board of Review
+PIN 02-07-401-105 · Lake County · 2026 assessment
+Page 3 of 3
+AssessGap is not affiliated with Lake County. You file and sign your own appeal.
+How a homeowner files their own appeal, from the Lake County Board of Review's 2026 Rules
+(https://www.lakecountyil.gov/DocumentCenter/View/91439/2026-Rules-of-the-Lake-County--Board-of-Review). Rules
+and dates change; the Board is the final word. This is general information, not legal advice. You file, sign and present
+your own appeal.
+1.
+Before you file, the Board's rules advise talking with your Township Assessor's Office. The filing
+deadline doesn't move for it.
+2.
+File online on the Board of Review's Smartfile portal (https://www.lakecountyil.gov/smartfile), one
+case per PIN, by Antioch Township's deadline: 30 days after its assessments are published. The
+county posts each township's dates
+(https://www.lakecountyil.gov/527/Filing-Deadlines-and-Decision-Mailed-Dat).
+3.
+The Board requires your evidence when you file. More evidence is due 5 business days before a
+hearing, and rebuttal 48 hours before.
+4.
+Build the Lake County Comparable Property Grid in Smartfile with at least 3 comparable homes (the
+grid takes 5). Type each home's PIN and the grid fills in its details from the county's records. Page 2
+lists your home's most similar homes, lower and higher alike.
+5.
+Case documents are published on the county's Public Access website, so remove personal details
+(email addresses, phone numbers) before you upload.
+6.
+Choose a decision on the evidence alone, or a hearing by phone, video or in person. Hearings can't
+be rescheduled.
+7.
+The Board decides at the hearing and sends its written decision after the township's hearings end.
+You can appeal to the state Property Tax Appeal Board within 30 days of that written decision.
+This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for.

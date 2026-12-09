@@ -438,6 +438,43 @@ walk "$below" "below median" "Your home is assessed [0-9]+% lower" || true
 
 expect /no-such-page 404 text/html || true
 
+# Lake County (docs/design/multi-county.md) is built hidden. With SMOKE_LAKE=1,
+# against a server started with -lake on the Lake fixture, its pages must
+# work and stay noindex and unlinked; otherwise /lake must be the site's 404.
+lakepin=0207401105 # testdata/golden/lake/check/lake-above.txt
+if [ "${SMOKE_LAKE:-0}" = 1 ]; then
+  if expect /lake 200 text/html; then
+    case "$(header X-Robots-Tag)" in
+      *noindex*) ok "/lake: noindex" ;;
+      *) bad "/lake: X-Robots-Tag \"$(header X-Robots-Tag)\", want noindex" ;;
+    esac
+  fi
+  expect /lake/townships/antioch 200 text/html && has /lake/townships/antioch "hasn&#39;t posted Antioch Township" && ok "/lake/townships/antioch: dates not posted"
+  expect_redirect "/lake/search?q=$lakepin" 303 "/lake/check/$lakepin"
+  lp=/lake/check/$lakepin
+  get "$lp"
+  if step "$lp" 1 "Where you stand" "Your home is assessed"; then
+    has "$lp" "sold for \\\$350,000 on January 17, 2025" && ok "$lp: the recent qualified sale"
+    lfile=$(href "$lp/file")
+    if [ "$lfile" = "$lp/file" ]; then
+      get "$lfile"
+      step "$lfile" 2 "How to appeal" "Appeal at the Lake County Board of Review" &&
+        has "$lfile" "Smartfile" && has "$lfile" "02-07-401-" && ok "$lfile: Smartfile and the homes to enter"
+    else
+      bad "$lp: no link to $lp/file (got \"$lfile\")"
+    fi
+  fi
+  expect "$lp/report.pdf" 200 application/pdf && whole_pdf "$lp/report.pdf"
+  get /sitemap.xml
+  if grep -q "<loc>[^<]*//[^/<]*/lake" "$tmp/body"; then
+    bad "/sitemap.xml: lists a Lake page"
+  else
+    ok "/sitemap.xml: no Lake page"
+  fi
+else
+  expect /lake 404 text/html || true
+fi
+
 # Email links with a token that isn't ours: the friendly page, never a
 # change, and no caching or Referer for a token.
 for p in /confirm /unsubscribe; do

@@ -283,13 +283,22 @@ func dbFinalize(ctx context.Context, env *Env, args []string) error {
 // ops/deploy/sync-data.sh. With -check it prints nothing and fails unless
 // the database has every one of them.
 func dbServingTables(ctx context.Context, env *Env, args []string) error {
-	fl := newFlags(env, "db serving-tables", "[-check DB]")
+	fl := newFlags(env, "db serving-tables", "[-county cook|lake] [-check DB]")
 	check := fl.String("check", "", "database that must hold every serving table")
+	cnty := fl.String("county", "cook", "the county whose tables: cook, or lake (hidden until launch)")
 	if _, err := parseArgs(fl, args); err != nil {
 		return err
 	}
+	tables, missing := web.ServingTables, web.MissingTables
+	switch *cnty {
+	case "cook":
+	case "lake":
+		tables, missing = web.LakeServingTables, web.MissingLakeTables
+	default:
+		return &exitError{2, "-county: cook or lake"}
+	}
 	if *check == "" {
-		for _, t := range web.ServingTables {
+		for _, t := range tables {
 			fmt.Fprintln(env.Stdout, t)
 		}
 		return nil
@@ -299,12 +308,12 @@ func dbServingTables(ctx context.Context, env *Env, args []string) error {
 		return err
 	}
 	defer db.Close()
-	missing, err := web.MissingTables(ctx, db)
+	gone, err := missing(ctx, db)
 	if err != nil {
 		return err
 	}
-	if len(missing) > 0 {
-		return fmt.Errorf("%s lacks tables the website reads: %s", *check, strings.Join(missing, ", "))
+	if len(gone) > 0 {
+		return fmt.Errorf("%s lacks tables the website reads: %s", *check, strings.Join(gone, ", "))
 	}
 	return nil
 }

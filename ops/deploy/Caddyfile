@@ -24,9 +24,11 @@ assessgap.com {
 		}
 		# PINs out of the log, in the path and in the Referer of the next
 		# page: "/check/0" still counts as a report view in ops/stats.py.
+		# Lake County's hidden pages are /lake/check/<PIN> (written as typed,
+		# so the whole path segment goes).
 		format filter {
-			request>uri regexp ^/check/[0-9-]+ /check/0
-			request>headers>Referer regexp /check/[0-9-]+ /check/0
+			request>uri regexp ^(/lake)?/check/[^/?]+ ${1}/check/0
+			request>headers>Referer regexp /check/[^/?#]+ /check/0
 		}
 	}
 }

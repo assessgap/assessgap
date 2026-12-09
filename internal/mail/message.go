@@ -21,6 +21,8 @@ func ItemLine(it signup.Item, now time.Time) string {
 		return "Condos: we can't check them yet, and there's no date. Nothing is sent automatically for this. If we add condos, we'll write once."
 	case signup.Unsupported:
 		return "Your property type: we can't check it yet, and there's no date. Nothing is sent automatically for this. If we add it, we'll write once."
+	case signup.LakeTownshipOpens:
+		return it.Township + " Township, Lake County: the Board of Review hasn't posted its dates. Nothing is sent automatically for this. When they're posted, we'll write once."
 	}
 	t := it.Township + " Township"
 	st := bor.StatusOf(it.Township, now)

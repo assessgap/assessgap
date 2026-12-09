@@ -21,9 +21,10 @@ const (
 	// LakeDatesURL is the Board's "Filing Deadlines and Decision Mailed
 	// Dates" page: each township's publication date and filing deadline.
 	LakeDatesURL = "https://www.lakecountyil.gov/527/Filing-Deadlines-and-Decision-Mailed-Dat"
-	// LakeLevelURL is the county's equalization page, which states the
-	// one-third level of assessment.
-	LakeLevelURL = "https://www.lakecountyil.gov/389/Equalization-Factors"
+	// LakeAppealURL is the Board's Appeal Process page, which states the
+	// one-third level of assessment ("1/3rd of the subject property's market
+	// value", read in a Wayback copy, 2026-12-09); 35 ILCS 200/9-145 sets it.
+	LakeAppealURL = "https://www.lakecountyil.gov/503/Appeal-Process"
 	// LakeBoardPhone is the Clerk of the Board's office (Rules p. 5); the
 	// Chief County Assessment Office helps with e-filing at 847-377-2050
 	// (Rules p. 3).
@@ -102,3 +103,10 @@ const LakeSession = 2027
 // an official county page are entered: 2027's aren't posted yet, so there are
 // none. Never fill one in from a past year's pattern.
 var LakeWindows = map[int]map[string]LakeWindow{}
+
+// LakeWindowOf is township t's posted window for year, if the county has
+// posted it.
+func LakeWindowOf(t string, year int) (LakeWindow, bool) {
+	w, ok := LakeWindows[year][t]
+	return w, ok
+}

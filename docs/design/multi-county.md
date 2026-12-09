@@ -70,7 +70,7 @@ Lake is on only when the server is started with a Lake database: `assessgap serv
 - Lake is in no sitemap, header, footer, search suggestion or link;
 - the server never opens a Lake file.
 
-With it on, Lake's pages are still `noindex` and out of the sitemap until the maintainer launches them; launch is a separate change. `scripts/smoke.sh` checks Lake only when asked to (`SMOKE_LAKE=1`), and checks that `/lake` is a 404 otherwise.
+With it on, Lake's pages are still `noindex` and out of the sitemap until the maintainer launches them; launch is a separate change. `scripts/smoke.sh` checks Lake only when asked to (`SMOKE_LAKE=1`, against a server started with `-lake` on the Lake fixture), and checks that `/lake` is a 404 otherwise. Lake's pages share Cook's limiter for heavy requests, and their paths' PINs are masked in the request log like Cook's. The site's header and footer are still Cook's on Lake pages; a county-aware frame is part of the launch change.
 
 ### 4. Addresses: the situs address, for search and display only
 

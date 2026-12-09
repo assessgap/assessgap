@@ -1,0 +1,273 @@
+package views
+
+import "fmt"
+
+// Lake County, Illinois's pages: built with the shared components, hidden
+// until launch (no nav, sitemap or search links to them).
+
+// lakeFlowPage is a Lake check screen: the step bar and the content, without
+// Cook's details panel.
+templ lakeFlowPage(s Site, h FlowHead, title string) {
+	@Layout(s, title+" · "+h.Name, "") {
+		@Page() {
+			@StepNav(h)
+			@StepBody() {
+				{ children... }
+			}
+		}
+	}
+}
+
+// LakeHome is /lake: the Lake search and the townships.
+templ LakeHome(s Site, towns []TownshipLink) {
+	@Layout(s, "Lake County property tax appeal check", "Compare a Lake County, Illinois home's assessment with similar homes nearby.") {
+		@Page() {
+			@PageHeader(nil, false) {
+				@Heading(1, Title, "", "") {
+					Lake County, Illinois
+				}
+				@Measure("p", "mt-3 text-slate-700 lg:text-lg") {
+					Compare your home's building assessment per square foot with similar homes in your neighborhood, from the county's public data.
+				}
+			}
+			@lakeSearchForm("")
+			@lakeTownshipList(towns)
+		}
+	}
+}
+
+templ lakeSearchForm(q string) {
+	// Half the frame on a desktop, the whole width on a phone.
+	@Columns(Halves, "") {
+		<form action="/lake/search" method="get" role="search">
+			<label for="q" class="mb-2 block text-sm font-medium text-slate-700">Your Lake County address or 10-digit PIN</label>
+			<div class="flex gap-2">
+				@Input(templ.Attributes{"id": "q", "name": "q", "type": "search", "value": q, "autocomplete": "off", "required": true})
+				@Button(Primary, Regular, "", templ.Attributes{"type": "submit"}) {
+					Check
+				}
+			</div>
+		</form>
+	}
+}
+
+templ lakeTownshipList(towns []TownshipLink) {
+	@Heading(2, Section, "", "mt-10") {
+		Townships
+	}
+	<ul class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-3">
+		for _, t := range towns {
+			<li>
+				@TextLink("/lake/townships/"+t.Slug, "", nil) {
+					{ t.Name }
+				}
+			</li>
+		}
+	</ul>
+}
+
+// LakeSearch lists the Lake homes a search matched.
+templ LakeSearch(s Site, q string, ms []LakeMatch, cook string) {
+	@Layout(s, "Search Lake County", "") {
+		@Page() {
+			@PageHeader([]Crumb{{"Lake County", "/lake"}}, false) {
+				@Heading(1, Title, "", "") {
+					Search Lake County
+				}
+			}
+			@lakeSearchForm(q)
+			if cook != "" {
+				@Measure("p", "mt-6 text-slate-700") {
+					That's a 14-digit Cook County PIN.{ " " }
+					@TextLink(cook, "", nil) {
+						Check it in Cook County
+					}
+				}
+			} else if q != "" && len(ms) == 0 {
+				@Measure("p", "mt-6 text-slate-700") {
+					No Lake County home matches "{ q }". Try the street number and name, or the 10-digit PIN on your tax bill.
+				}
+			}
+			if len(ms) > 0 {
+				@Measure("ul", "mt-6 space-y-2") {
+					for _, m := range ms {
+						<li>
+							@TextLink(m.URL, "", nil) {
+								{ m.Address }, { m.City }
+							}
+							<span class="text-sm text-slate-600">{ " " }PIN { m.PIN }</span>
+						</li>
+					}
+				}
+			}
+		}
+	}
+}
+
+// LakeStandPage is where a Lake home stands.
+templ LakeStandPage(s Site, v LakeStand) {
+	@lakeFlowPage(s, v.FlowHead, "Where you stand") {
+		<div class={ templ.KV(columnsClass(Halves)+" lg:grid-rows-[auto_1fr]", v.HasChart) }>
+			<div class="lg:col-start-1">
+				@Heading(1, Title, "", "") {
+					{ v.Pre }
+					if v.Gap != "" {
+						@gapWord(v.Gap)
+					}
+					{ v.Post }
+				}
+				if v.Fact != "" {
+					@Measure("p", "mt-3 text-slate-700 lg:text-lg") {
+						{ v.Fact }
+					}
+				}
+				if v.Detail != "" {
+					@Measure("p", "mt-3 text-slate-700 lg:text-lg") {
+						{ v.Detail }
+					}
+				}
+				if v.Record != "" {
+					@Measure("p", "mt-3 text-sm text-slate-700") {
+						{ v.Record }
+					}
+				}
+				if v.Year != "" {
+					@Measure("p", "mt-3 text-sm text-slate-600") {
+						{ v.Year }
+					}
+				}
+			</div>
+			if v.HasChart {
+				<div class="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+					@flowChart(v.Chart)
+				</div>
+			}
+			<div class="lg:col-start-1">
+				if v.Sale != "" {
+					@Card("section", Plain, "mt-4", templ.Attributes{"aria-label": "This home's recent sale"}) {
+						<p class="text-sm text-slate-800">{ v.Sale }</p>
+					}
+				}
+				@flowStatus(v.Window, "")
+				<p class="mt-3 text-sm">
+					@TextLink(v.TownshipURL, "", nil) {
+						{ v.Township }
+					}
+				</p>
+			</div>
+		</div>
+		@flowNext(v.FlowHead, v.Next, v.NextText)
+	}
+}
+
+// LakeFilePage is Lake's procedure: the township assessor, the Board of
+// Review on Smartfile, then the state board.
+templ LakeFilePage(s Site, v LakeFile) {
+	@lakeFlowPage(s, v.FlowHead, "How to appeal") {
+		@Heading(1, Title, "", "") {
+			Appeal at the Lake County Board of Review
+		}
+		if v.Window.Text != "" {
+			<p class="mt-2 font-semibold text-slate-900">{ v.Window.Text }</p>
+		}
+		if v.Intro != "" {
+			@Measure("p", "mt-2 text-slate-700") {
+				{ v.Intro }
+			}
+		}
+		@todoList(v.Steps, true)
+		if len(v.Homes) > 0 {
+			@Card("section", Plain, "mt-4", templ.Attributes{"aria-labelledby": "lake-homes"}) {
+				@Heading(2, CardHead, "lake-homes", "") {
+					Your home's most similar homes
+				}
+				<ul class="mt-2 space-y-1 text-sm text-slate-800">
+					for _, h := range v.Homes {
+						<li><span class="whitespace-nowrap font-semibold tabular-nums">{ h.PIN }</span>{ " " }{ h.Address }{ ": " }{ h.City }</li>
+					}
+				</ul>
+			}
+		}
+		if v.Report.LinkURL != "" {
+			<ul class="mt-4">
+				@Card("li", Plain, "", nil) {
+					<p class="font-semibold text-slate-900">{ v.Report.Title }</p>
+					<p class="mt-1 text-sm text-slate-700">{ v.Report.Text }</p>
+					@todoLink(v.Report)
+				}
+			</ul>
+		}
+		@StepActions(v.Back, "") {
+			@StepMain("/lake", Secondary) {
+				Check another home
+			}
+		}
+	}
+}
+
+// LakeTownships lists Lake's 18 townships.
+templ LakeTownships(s Site, towns []TownshipLink) {
+	@Layout(s, "Lake County townships", "") {
+		@Page() {
+			@PageHeader([]Crumb{{"Lake County", "/lake"}}, false) {
+				@Heading(1, Title, "", "") {
+					Lake County townships
+				}
+			}
+			@lakeTownshipList(towns)
+		}
+	}
+}
+
+// LakeTownshipPage is one Lake township: its filing window from posted dates
+// only, how the deadline is set, and the email signup.
+templ LakeTownshipPage(s Site, t LakeTownship) {
+	@Layout(s, t.Name+" Township, Lake County", "") {
+		@Page() {
+			@PageHeader([]Crumb{{"Lake County", "/lake"}, {"Townships", "/lake/townships"}}, false) {
+				@Heading(1, Title, "", "") {
+					{ t.Name } Township, Lake County
+				}
+			}
+			@Columns(Halves, "") {
+				<div>
+					@Card("section", windowCard(t.Window.State), "", templ.Attributes{"aria-labelledby": "window"}) {
+						<h2 id="window" class="text-sm font-medium">Board of Review filing window, { fmt.Sprint(t.Session) }</h2>
+						<p class="mt-1">{ t.Window.Text }</p>
+					}
+					@Measure("p", "mt-4 text-slate-700") {
+						The county publishes each township's assessments on its own date, and appeals are due 30 days after it. Each township's dates are on the county's{ " " }
+						@TextLink(t.DatesURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+							filing deadlines page
+						}
+						{ "." }
+					}
+					if t.Level != "" {
+						@Measure("p", "mt-3 text-slate-700") {
+							{ t.Level }{ " " }
+							@TextLink(t.LevelURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+								The Board's appeal page
+							}
+							{ " says the same." }
+						}
+					}
+					if t.NonReporting {
+						@Measure("p", "mt-3 text-slate-700") {
+							{ t.Name } is one of six townships whose appeals rely on a comparable property grid from the township assessor's website, the Board's rules say.
+						}
+					}
+					@Measure("p", "mt-3 text-sm text-slate-600") {
+						Appeals follow the Board of Review's{ " " }
+						@TextLink(t.RulesURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+							2026 rules
+						}
+						{ "." }
+					}
+				</div>
+				<div id="notify">
+					@NotifyCard("", t.Slug, []string{reasonLake}, "Get an email when the dates are posted", "", "", false)
+				</div>
+			}
+		}
+	}
+}
