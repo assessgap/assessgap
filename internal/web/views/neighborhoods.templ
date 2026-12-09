@@ -21,7 +21,7 @@ templ Neighborhood(s Site, n NbhdData) {
 						The Assessor groups nearby homes into neighborhoods like this one, and our check compares your home with homes in the same one.
 						Not sure this is yours?{ " " }
 						@TextLink("#check", "", nil) {
-							Search your address
+							Check my home
 						}
 						{ " " }and the check uses your home's own neighborhood.
 					</p>
@@ -73,7 +73,7 @@ templ Neighborhood(s Site, n NbhdData) {
 				}
 				@Card("section", Plain, "", templ.Attributes{"id": "check", "aria-labelledby": "check-h"}) {
 					@Heading(2, CardHead, "check-h", "mb-3") {
-						Check your home
+						Check my home
 					}
 					@SearchBox("", false)
 				}
@@ -82,7 +82,7 @@ templ Neighborhood(s Site, n NbhdData) {
 						<div class="overflow-x-auto">
 							<table class="w-full text-sm">
 								<caption class="sr-only">Board of Review appeals by who filed</caption>
-								<thead class="bg-stone-50 text-left text-slate-500">
+								<thead class="bg-stone-50 text-left text-slate-600">
 									<tr>
 										<th scope="col" class="px-2 sm:px-3 py-2 font-medium">Filed by</th>
 										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Appeals</th>
@@ -99,7 +99,7 @@ templ Neighborhood(s Site, n NbhdData) {
 						<div class="overflow-x-auto">
 							<table class="w-full text-sm">
 								<caption class="sr-only">Where the houses and townhomes in this neighborhood are</caption>
-								<thead class="bg-stone-50 text-left text-slate-500">
+								<thead class="bg-stone-50 text-left text-slate-600">
 									<tr>
 										<th scope="col" class="px-2 sm:px-3 py-2 font-medium">Place on the parcel record</th>
 										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Homes</th>
@@ -144,10 +144,10 @@ templ Neighborhood(s Site, n NbhdData) {
 	}
 }
 
+// nbhdFoldSummary is a fold's summary styled as a heading, not one: a
+// heading inside <summary> loses its role (#79).
 templ nbhdFoldSummary() {
-	@Heading(2, CardHead, "", "") {
-		The numbers, and where the homes are
-	}
+	<span class={ headingClass(CardHead) }>The numbers, and where the homes are</span>
 }
 
 templ placeRow(p PlaceRow) {
@@ -195,8 +195,7 @@ templ townshipNbhds(t TownshipData) {
 	}
 }
 
+// townshipNbhdsSummary, as nbhdFoldSummary, isn't a heading (#79).
 templ townshipNbhdsSummary(t TownshipData) {
-	@Heading(2, CardHead, "", "") {
-		Neighborhoods in { t.Name } ({ fmt.Sprint(len(t.Nbhds)) })
-	}
+	<span class={ headingClass(CardHead) }>Neighborhoods in { t.Name } ({ fmt.Sprint(len(t.Nbhds)) })</span>
 }

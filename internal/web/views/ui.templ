@@ -84,7 +84,7 @@ templ Breadcrumbs(cs []Crumb, structured bool) {
 						<span aria-current="page" class="inline-flex min-h-11 items-center px-1 text-slate-900 sm:min-h-8">{ c.Name }</span>
 					} else {
 						<a href={ templ.SafeURL(c.Path) } class="inline-flex min-h-11 items-center px-1 underline decoration-1 underline-offset-4 hover:text-slate-900 hover:decoration-2 sm:min-h-8">{ c.Name }</a>
-						<span aria-hidden="true" class="px-1 text-slate-500">›</span>
+						<span aria-hidden="true" class="px-1 text-slate-600">›</span>
 					}
 				</li>
 			}
@@ -325,7 +325,7 @@ templ Input(a templ.Attributes) {
 // the button's label). The frame draws the focus ring for both.
 templ SearchField(a templ.Attributes) {
 	<div class="flex rounded-card bg-white shadow-sm ring-1 ring-stone-300 focus-within:ring-2 focus-within:ring-ink">
-		<input class="min-w-0 flex-1 bg-transparent px-4 py-4 text-lg outline-hidden placeholder:text-slate-500 sm:px-5" { a... }/>
+		<input class="min-w-0 flex-1 bg-transparent px-4 py-4 text-lg outline-hidden placeholder:text-slate-600 sm:px-5" { a... }/>
 		@Button(Primary, Regular, "m-1.5 min-w-11", templ.Attributes{"type": "submit"}) {
 			{ children... }
 		}
@@ -376,10 +376,12 @@ templ ProseSection(id, title string) {
 	}
 }
 
-// OnThisPage is a long page's list of its sections.
+// OnThisPage is a long page's list of its sections. A page renders it twice
+// (the phone copy and the side column, one hidden at each width), so it is
+// named by aria-label, not by an id the two copies would share (#79).
 templ OnThisPage() {
-	@Card("nav", Tile, "text-sm", templ.Attributes{"aria-labelledby": "otp"}) {
-		<h2 id="otp" class="text-sm font-medium text-slate-600">On this page</h2>
+	@Card("nav", Tile, "text-sm", templ.Attributes{"aria-label": "On this page"}) {
+		<h2 class="text-sm font-medium text-slate-600">On this page</h2>
 		<div class="flex flex-wrap gap-x-4 lg:flex-col lg:gap-x-0">
 			{ children... }
 		</div>
@@ -417,7 +419,7 @@ templ StepNav(h FlowHead) {
 		<div class="flex items-center justify-between gap-4 text-sm">
 			if h.Back != "" {
 				@BackLink(h.Back, "shrink-0", nil) {
-					Back
+					{ backLabel(h.BackText) }
 				}
 			}
 			<span class="min-w-0 truncate text-slate-600">{ h.Name }</span>
@@ -436,14 +438,14 @@ templ StepNav(h FlowHead) {
 	<div class="hidden lg:block">
 		<p class="text-sm text-slate-600">{ h.Name }</p>
 		if h.Step > 0 {
-			<nav aria-label="Progress" class="mt-4">
-				<ol class="flex items-center gap-3">
+			<div class="mt-4">
+				<ol aria-label="Progress" class="flex items-center gap-3">
 					for i, l := range h.Steps {
 						<li class={ "flex items-center gap-3", templ.KV("flex-1", i < len(h.Steps)-1) } { currentStep(i+1 == h.Step)... }>
 							<span
 								class={ "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
 								templ.KV("bg-ink text-white", i+1 <= h.Step), templ.KV("ring-4 ring-ink/15", i+1 == h.Step),
-								templ.KV("bg-white text-slate-500 ring-1 ring-stone-300", i+1 > h.Step) }
+								templ.KV("bg-white text-slate-600 ring-1 ring-stone-300", i+1 > h.Step) }
 							>
 								// A number, not a tick: a screen that was only read isn't
 								// "done" (round 1). The words below say the number.
@@ -451,7 +453,7 @@ templ StepNav(h FlowHead) {
 							</span>
 							<span
 								class={ "whitespace-nowrap text-sm", templ.KV("font-semibold text-ink", i+1 == h.Step),
-								templ.KV("text-slate-700", i+1 < h.Step), templ.KV("text-slate-500", i+1 > h.Step) }
+								templ.KV("text-slate-700", i+1 < h.Step), templ.KV("text-slate-600", i+1 > h.Step) }
 							>
 								<span class="sr-only">
 									Step { fmt.Sprint(i + 1) } of { fmt.Sprint(len(h.Steps)) }:
@@ -464,7 +466,7 @@ templ StepNav(h FlowHead) {
 						</li>
 					}
 				</ol>
-			</nav>
+			</div>
 		} else if h.Optional != "" {
 			// A screen off the numbered path (File it or After you file, from
 			// "If you decide to appeal") says so in the bar's place and height.
@@ -489,12 +491,12 @@ templ StepBody() {
 // under the content, full width, with Back at the left (desktop only; a phone
 // has Back at the top) and the main action (children, a StepMain) at the
 // right.
-templ StepActions(back string) {
+templ StepActions(back, backText string) {
 	<div class="mt-8 flex items-center gap-3 lg:mt-10 lg:border-t lg:border-stone-200 lg:pt-8">
 		if back != "" {
 			<div class="hidden lg:block">
 				@LinkButton(back, Secondary, Large, "", nil) {
-					<span aria-hidden="true">‹</span>{ " " }Back
+					<span aria-hidden="true">‹</span>{ " " }{ backLabel(backText) }
 				}
 			</div>
 		}

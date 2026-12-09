@@ -1,6 +1,6 @@
 # Evidence report text for PIN 13332250110000, prepared 2026-11-24
 # Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
-Assessment comparison: tax year 2026
+Evidence report: tax year 2026
 PIN 13-33-225-011-0000 · Tax year 2026
 Page 1 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
@@ -27,26 +27,27 @@ Comparison with similar homes
 The property's building is assessed at $23.58 per square foot of building area (building AV $51,219 ÷ 2,172
 sq ft). The median of 4 similar homes in the same Assessor neighborhood is $22.05 per square foot, so the
 property is 7% above the median.
-3 of the 4 comparable homes have a building assessed lower per square foot than the property, which ranks
-at the 75th percentile of them. Its 3 most similar homes are assessed $22.05 to $36.04 per square foot; the
+3 of the 4 similar homes have a building assessed lower per square foot than the property, which ranks at
+the 75th percentile of them. Its 3 most similar homes are assessed $22.05 to $36.04 per square foot; the
 property is within, not above, that range.
-How comparable homes were chosen: same neighborhood, multi-story homes, building sqft within ±50%,
-built within ±40 years (Assessor neighborhood 71280), excluding multi-building parcels and homes without
+How similar homes were chosen: same neighborhood, multi-story homes, building sq ft within ±50%, built
+within ±40 years (Assessor neighborhood 71280), excluding multi-building parcels and homes without
 recorded square footage or a building assessment. The 4 most similar by distance (weighted most), size,
 age, baths, lot, design and construction are listed on page 2, most similar first.
 Uniformity figure
-Applying the comparable homes' median building rate of $22.05 per square foot to the property's 2,172
-square feet, and adding the property's land AV of $5,781, gives an assessed value of $53,674. That is
-$3,326 less than the current assessed value of $57,000.
+Applying the similar homes' median building rate of $22.05 per square foot to the property's 2,172 square
+feet, and adding the property's land AV of $5,781, gives an assessed value of $53,674. That is $3,326 less
+than the current assessed value of $57,000.
 This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
-home would sell for. AssessGap is not affiliated with Cook County. You file and sign your own appeal.
-Comparable property grid
+home would sell for.
+Similar homes, side by side
 PIN 13-33-225-011-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Tax year 2026 assessed values from the Cook County Assessor, mailed stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
-building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the subject's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
-subject, whether assessed lower or higher. "vs subject" says whether a home's building is assessed lower, higher or the same per square foot as the subject's. Away = straight-line distance from the subject.
+building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the property's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
+property, whether assessed lower or higher. "vs property" says whether a home's building is assessed lower, higher or the same per square foot as the property's. Away = straight-line distance from the
+property.
 PIN
 Address
 Away
@@ -76,10 +77,10 @@ AV
 Bldg AV
 / sq ft
 vs
-subject
-Subject property
+property
+The property
 13-33-225-011-0000
-2023 N Leclair...
+2023 N Lecl...
 –
 71280
 278
@@ -100,7 +101,7 @@ $23.58
 
 The 3 most similar homes, most similar first, whether assessed lower or higher
 13-33-230-007-0000
-2043 N La Cro...
+2043 N La C...
 0.3 mi
 71280
 278
@@ -120,7 +121,7 @@ $61,000
 $22.05
 Lower
 13-33-230-006-0000
-2045 N La Cro...
+2045 N La C...
 0.3 mi
 71280
 278
@@ -140,7 +141,7 @@ $61,000
 $22.05
 Lower
 13-33-203-027-0000
-4938 W Medill...
+4938 W Me...
 0.4 mi
 71280
 207
@@ -161,7 +162,7 @@ $36.04
 Higher
 Other similar homes (1), in order of similarity; the median below includes all 4
 13-33-102-013-0000
-2337 N Lorel A...
+2337 N Lore...
 0.5 mi
 71280
 207
@@ -180,18 +181,18 @@ $5,828
 $34,001
 $16.49
 Lower
-Median building AV / sq ft of the 4 comparable homes: $22.05. Subject: $23.58 (7% above the median).
-The 3 most similar homes have buildings assessed from $22.05 to $36.04 per square foot. At $23.58, the subject is within that range, not above it: 2 of the 3 are assessed lower per square foot.
-Differences of each of the most similar homes from the subject (theirs vs the subject's):
-1. 2043 N La Crosse Ave: 0.3 mi away · frame vs frame and masonry · 15% larger
-2. 2045 N La Crosse Ave 1: 0.3 mi away · frame vs frame and masonry · 15% larger
-3. 4938 W Medill Ave: 0.4 mi away · class 207 vs 278 · frame vs frame and masonry · 18% smaller · built 12 years later
+Median building AV / sq ft of the 4 similar homes: $22.05. The property: $23.58 (7% above the median).
+The 3 most similar homes have buildings assessed from $22.05 to $36.04 per square foot. At $23.58, the property is within that range, not above it: 2 of the 3 are assessed lower per square foot.
+Differences of each of the most similar homes from the property (theirs vs the property's):
+1. 2043 N La Crosse Ave (13-33-230-007-0000): 0.3 mi away · frame vs frame and masonry · 15% larger
+2. 2045 N La Crosse Ave 1 (13-33-230-006-0000): 0.3 mi away · frame vs frame and masonry · 15% larger
+3. 4938 W Medill Ave (13-33-203-027-0000): 0.4 mi away · class 207 vs 278 · frame vs frame and masonry · 18% smaller · built 12 years later
 Filing steps: Cook County Board of Review
 PIN 13-33-225-011-0000 · Tax year 2026
 Page 3 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked
-2026-12-02). Rules and dates change; the Board's website is the final word. This is general information, not legal
+December 2, 2026). Rules and dates change; the Board's website is the final word. This is general information, not legal
 advice. You file, sign and present your own appeal.
 1.
 Check when Jefferson Township opens. The Board hasn't posted its dates yet; each township is
@@ -199,8 +200,8 @@ open at least 30 days. You can pre-register on the Board's portal now. Dates:
 https://www.cookcountyboardofreview.com/dates-and-deadlines
 2.
 Take a color photo of the front of your home. The Board's Rule 14 requires one, taken within the last
-12 months, in the brief you upload. Mark the date it was taken. Photos of the comparable homes are
-encouraged.
+12 months, in the brief you upload. Mark the date it was taken. Photos of the comparable properties
+you list are encouraged.
 3.
 Check the details on page 2 (square feet, year built, bedrooms, baths) against your home. If the
 Assessor has something wrong, say so in your brief.
@@ -224,12 +225,12 @@ by PIN) and add it to your evidence.
 9.
 Review, initial, confirm and submit before the deadline. Save your complaint number.
 10.
-Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the
-evidence deadline for your township.
+Upload your evidence after submitting: your brief with the photo, and this evidence report if you
+wish, by the evidence deadline for your township.
 11.
 Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
 https://apps.cookcountyil.gov/BORDecisionSearch/. If you disagree, ask in writing for a re-review
 within 3 days of the letter's date (the rule doesn't say which kind of days), on a Rule 26 ground with
 no new arguments, or appeal to the Property Tax Appeal Board within 30 days of its decision.
-AssessGap is not affiliated with Cook County. You file and sign your own appeal. This compares assessed values (AV)
-from public Assessor data. It isn't an appraisal, and it doesn't estimate what any home would sell for.
+This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for.

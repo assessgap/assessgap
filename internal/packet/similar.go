@@ -68,16 +68,16 @@ func (s span) sentence() string {
 		s.n, format.PerSF(s.low), format.PerSF(s.high))
 	switch {
 	case s.above():
-		return fmt.Sprintf("%s At %s, the subject is above that range, %s above the highest of them.",
+		return fmt.Sprintf("%s At %s, the property is above that range, %s above the highest of them.",
 			head, format.PerSF(s.raw), pctAbove(s.subject/s.high-1))
 	case s.subject < s.low:
-		return fmt.Sprintf("%s At %s, the subject is below that range, not above it.", head, format.PerSF(s.raw))
+		return fmt.Sprintf("%s At %s, the property is below that range, not above it.", head, format.PerSF(s.raw))
 	default:
 		verb := "are"
 		if s.lower == 1 {
 			verb = "is"
 		}
-		return fmt.Sprintf("%s At %s, the subject is within that range, not above it: %d of the %d %s assessed lower per square foot.",
+		return fmt.Sprintf("%s At %s, the property is within that range, not above it: %d of the %d %s assessed lower per square foot.",
 			head, format.PerSF(s.raw), s.lower, s.n, verb)
 	}
 }

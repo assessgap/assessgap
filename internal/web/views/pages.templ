@@ -172,7 +172,7 @@ templ HowItWorks(s Site, m Methodology) {
 			</p>
 			<p>
 				@ActionLink("/methodology", "→", "", nil) {
-					The full results, the limits, and how to check them yourself
+					Methodology
 				}
 			</p>
 		}
@@ -182,11 +182,12 @@ templ HowItWorks(s Site, m Methodology) {
 				assessment, you can appeal to the state Property Tax Appeal Board. And you can appeal again the next year.
 			</p>
 		}
+		// Only what the footer doesn't say: it already has no appraisal, no law
+		// firm or legal advice, and no government affiliation (#77).
 		@ProseSection("dont", "What we don't do") {
 			<ul>
-				<li>We don't estimate what your home would sell for, and nothing here is an appraisal.</li>
-				<li>We aren't a law firm and don't give legal advice. We don't file anything for you or represent you.</li>
-				<li>We aren't affiliated with the Assessor, the Board of Review or any government office.</li>
+				<li>We don't estimate what your home would sell for.</li>
+				<li>We don't file anything for you or represent you.</li>
 			</ul>
 		}
 		@ProseSection("data", "Where the data comes from") {
@@ -217,7 +218,7 @@ templ HowItWorks(s Site, m Methodology) {
 		}
 		<p class="flex flex-wrap gap-x-6 pt-4">
 			@ActionLink("/#check", "→", "", nil) {
-				Check your home
+				Check my home
 			}
 			@ActionLink("/townships", "→", "", nil) {
 				Appeal dates by township
@@ -263,7 +264,7 @@ templ About(s Site) {
 
 templ Terms(s Site) {
 	@prose(s, "Terms of use", "Terms of use", "AssessGap's terms of use: what the site is and isn't, your decisions, no warranty, acceptable use and how to contact us.", nil) {
-		<p class="text-sm text-slate-500">Last updated December 2, 2026.</p>
+		<p class="text-sm text-slate-600">Last updated December 2, 2026.</p>
 		<p>AssessGap is run by AssessGap LLC ("we"). By using AssessGap you agree to these terms.</p>
 		@ProseSection("", "What AssessGap is") {
 			<p>
@@ -295,7 +296,7 @@ templ Terms(s Site) {
 
 templ Privacy(s Site) {
 	@prose(s, "Privacy", "Privacy", "What AssessGap collects and why: server logs kept about 30 days, reminder emails, and no third-party analytics or tracking cookies.", nil) {
-		<p class="text-sm text-slate-500">Last updated December 8, 2026.</p>
+		<p class="text-sm text-slate-600">Last updated December 8, 2026.</p>
 		@ProseSection("", "What we collect") {
 			<ul>
 				<li>

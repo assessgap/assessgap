@@ -86,7 +86,7 @@ func (s Search) describe(class string) string {
 	if s.AgeTol == 0 {
 		age = ""
 	}
-	return fmt.Sprintf("same neighborhood, %s, building sqft within ±%.0f%%%s", who, 100*s.SFTolerance, age)
+	return fmt.Sprintf("same neighborhood, %s, building sq ft within ±%.0f%%%s", who, 100*s.SFTolerance, age)
 }
 
 // distance scores how different c is from s; 0 = identical on every measure.

@@ -23,7 +23,7 @@ func toView(r *comps.Report) views.ReportData {
 	v.Location = location(r)
 	v.Window = window(r.Township, time.Now())
 	v.StageLabel = stageLabel(r)
-	v.Exemptions = exemptionsView(r.Exemptions)
+	v.Exemptions = exemptionsView(r.Exemptions, false)
 	if r.Subject == nil {
 		return v
 	}
@@ -47,13 +47,29 @@ func toView(r *comps.Report) views.ReportData {
 	}
 	v.Subject = homeRow(comps.Comp{Home: s, Miles: 0}, false)
 	v.Subject.Away = ""
-	ev := map[string]bool{}
-	for _, c := range r.Evidence {
-		ev[c.PIN] = true
-		v.Evidence = append(v.Evidence, homeRow(c, true))
+	// The page lists and shades the evidence report's homes, not a second list
+	// of homes assessed lower, so the details page, the PDF and File it's PINs
+	// name the same homes (#140). A home with too few has no report, so none.
+	var closest []comps.Comp
+	if v.HasReport {
+		closest = packet.Closest(r)
+	}
+	in := map[string]bool{}
+	for _, c := range closest {
+		in[c.PIN] = true
+		// Only the engine's lower-assessed list carries differences, so
+		// they're worked out here, as the PDF's page 2 does.
+		c.Differences = comps.Differences(s, c)
+		if c.Differences == "" {
+			c.Differences = "none in the features compared"
+		}
+		v.Closest = append(v.Closest, homeRow(c, true))
+	}
+	if len(closest) > 0 {
+		v.ClosestLower = closestLower(r)
 	}
 	for _, c := range r.Comps {
-		v.Comps = append(v.Comps, homeRow(c, ev[c.PIN]))
+		v.Comps = append(v.Comps, homeRow(c, in[c.PIN]))
 	}
 	for _, c := range r.OnFile {
 		row := views.OnFileRow{Label: c.Label(), Recorded: c.Recorded, Typical: c.Typical, Compared: c.Compared(s), Verify: c.Verify}
@@ -75,19 +91,23 @@ func toView(r *comps.Report) views.ReportData {
 		v.Corrections = append(v.Corrections, views.Correction{Name: c.Name, Text: c.Text, URL: c.URL, LinkText: c.LinkText})
 	}
 	for _, sa := range r.Sales {
-		v.Sales = append(v.Sales, views.SaleRow{Date: shortDate(sa.Date), Price: format.Money(sa.Price)})
+		v.Sales = append(v.Sales, views.SaleRow{Date: format.Month(sa.Date), Price: format.Money(sa.Price)})
 	}
 	// The chart measures the gap only when the home is assessed above similar
 	// homes by more than "in line": the gap color marks that and nothing else.
 	gap := !st.TooFewToCompare() && !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
-	v.Chart = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, wideChart)
-	v.ChartNarrow = newChart(s, r.Comps, r.Evidence, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
+	v.Chart = newChart(s, r.Comps, closest, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, wideChart)
+	v.ChartNarrow = newChart(s, r.Comps, closest, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
 	return v
 }
 
 // exemptionsView lays out the homeowner exemption on each tax bill. The words
-// come from the engine, so the page, the CLI and the JSON say the same.
-func exemptionsView(x *comps.Exemptions) *views.Exemptions {
+// come from the engine, so the page, the CLI and the JSON say the same, except
+// when the homeowner told the quick check it wasn't their main home on
+// January 1 of the years without one (notMain): then those years say so, with
+// no "you can apply" and no tax figure, as the guided check drops that route
+// (#138).
+func exemptionsView(x *comps.Exemptions, notMain bool) *views.Exemptions {
 	if x == nil {
 		return nil
 	}
@@ -104,16 +124,34 @@ func exemptionsView(x *comps.Exemptions) *views.Exemptions {
 			row.State, row.Label = "on", "On the bill"
 		case y.OnRecord:
 			row.State, row.Label = "off", "Not recorded"
+			if notMain {
+				// The answer is said once: in the row for one year, under the
+				// list for several. Its badge is plain, not the ink of a year
+				// still to look into (2026-12-08 persona read).
+				row.State = "answered"
+				row.Note = fmt.Sprintf("No homeowner exemption on the %d bill.", y.Year)
+				if x.Missing() == 1 {
+					row.Note += fmt.Sprintf(" You told us this wasn't your main home on January 1, %d.", y.Year)
+				}
+				row.TaxNote = ""
+			}
+		case y.Year <= x.LatestYear:
+			v.NoBill = true
+		default:
+			// Not a year without a bill: the data doesn't reach it yet.
+			row.Label = "Not in the data yet"
 		}
 		v.Rows = append(v.Rows, row)
 	}
+	v.NotMain = notMain && v.Missing > 0
+	v.NotMainLine = notMain && v.Missing > 1
 	for _, o := range comps.OtherExemptions {
 		v.Others = append(v.Others, views.OtherExemption{Name: o.Name, Who: o.Who})
 	}
 	return v
 }
 
-func homeRow(c comps.Comp, evidence bool) views.HomeRow {
+func homeRow(c comps.Comp, inReport bool) views.HomeRow {
 	h := c.Home
 	yr := ""
 	if h.YearBuilt > 0 {
@@ -130,7 +168,7 @@ func homeRow(c comps.Comp, evidence bool) views.HomeRow {
 		SqFt: format.Num(h.BldgSF), YearBuilt: yr, Beds: fmt.Sprint(h.Beds), Baths: format.Baths(h.Baths()),
 		Basement: f.Basement, Air: f.Air, Fireplaces: f.Fireplaces, Garage: f.Garage,
 		LandSqFt: land, BldgAV: format.Money(h.BldgAV), LandAV: format.Money(h.LandAV), AV: format.Money(h.AV),
-		PerSF: format.PerSF(h.BldgAVPerSF), Differences: c.Differences, Evidence: evidence,
+		PerSF: format.PerSF(h.BldgAVPerSF), Differences: c.Differences, InReport: inReport,
 	}
 }
 
@@ -183,7 +221,7 @@ const chartRows = 5
 // newChart draws the strip chart. With gap set, a measuring bracket spans the
 // median to the home, labeled with pct (the share above or below the median,
 // as the headline states it) and the difference per square foot.
-func newChart(s comps.Home, cs []comps.Comp, ev []comps.Comp, median, pct float64, gap bool, l views.ChartLayout) views.Chart {
+func newChart(s comps.Home, cs []comps.Comp, in []comps.Comp, median, pct float64, gap bool, l views.ChartLayout) views.Chart {
 	lo, hi := s.BldgAVPerSF, s.BldgAVPerSF
 	for _, c := range cs {
 		lo, hi = math.Min(lo, c.BldgAVPerSF), math.Max(hi, c.BldgAVPerSF)
@@ -196,9 +234,9 @@ func newChart(s comps.Home, cs []comps.Comp, ev []comps.Comp, median, pct float6
 	x := func(v float64) float64 { return l.Left + (v-lo)/(hi-lo)*(l.Right-l.Left) }
 	rowY := func(row int) float64 { return l.Base - l.DotR*2 - float64(row)*l.RowGap }
 
-	isEv := map[string]bool{}
-	for _, e := range ev {
-		isEv[e.PIN] = true
+	isIn := map[string]bool{}
+	for _, e := range in {
+		isIn[e.PIN] = true
 	}
 	ch := views.Chart{
 		L:          l,
@@ -221,8 +259,7 @@ func newChart(s comps.Home, cs []comps.Comp, ev []comps.Comp, median, pct float6
 	// Stack dots that would overlap into rows so each stays visible.
 	minDX := l.DotR * 2.3
 	for _, c := range cs {
-		d := views.Dot{X: x(c.BldgAVPerSF), Evidence: isEv[c.PIN],
-			Title: fmt.Sprintf("%s: %s", format.TitleCase(c.Address), perSF(c.BldgAVPerSF))}
+		d := views.Dot{X: x(c.BldgAVPerSF), InReport: isIn[c.PIN], Title: dotTitle(c)}
 		row := 0
 		for ; row < chartRows-1; row++ {
 			if !occupied(ch.Dots, d.X, rowY(row), minDX) {
@@ -270,6 +307,16 @@ func placeGap(ch *views.Chart, diff, pct float64) {
 	}
 }
 
+// dotTitle is a chart dot's tooltip: the address and the PIN, since two
+// homes can share an address (#90), and the rate.
+func dotTitle(c comps.Comp) string {
+	name := "PIN " + format.PIN(c.PIN)
+	if a := format.TitleCase(c.Address); a != "" {
+		name = a + ", " + name
+	}
+	return name + ": " + perSF(c.BldgAVPerSF)
+}
+
 func occupied(ds []views.Dot, x, y, minDX float64) bool {
 	for _, d := range ds {
 		if d.Y == y && math.Abs(d.X-x) < minDX {
@@ -303,11 +350,4 @@ func perSFShort(v float64) string {
 		return fmt.Sprintf("$%.0f", v)
 	}
 	return fmt.Sprintf("$%.1f", v)
-}
-
-func shortDate(d string) string {
-	if len(d) >= 7 {
-		return d[:7]
-	}
-	return d
 }

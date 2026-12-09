@@ -65,9 +65,15 @@ func TestRenderEveryHome(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, c := range r.Comps {
-			if n := strings.Count(txt, format.PIN(c.PIN)); n != 1 {
-				t.Errorf("%s: comp %s appears %d times", pin, c.PIN, n)
+		// Every comp is in the grid once; the most similar homes are named
+		// again, with their PIN, in the differences list under it (#90).
+		for i, c := range r.Comps {
+			want := 1
+			if i < len(Closest(r)) && c.Address != "" {
+				want = 2
+			}
+			if n := strings.Count(txt, format.PIN(c.PIN)); n != want {
+				t.Errorf("%s: comp %s appears %d times, want %d", pin, c.PIN, n, want)
 			}
 		}
 		// The grid truncates a value that doesn't fit its cell. Only an
@@ -189,7 +195,9 @@ func TestSubjectRateOneRounding(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(txt, "19.31") || !strings.Contains(txt, "Subject: $19.30") {
+	// Lines wrap anywhere, so match across them.
+	txt = strings.Join(strings.Fields(txt), " ")
+	if strings.Contains(txt, "19.31") || !strings.Contains(txt, "The property: $19.30") {
 		t.Errorf("subject rate printed inconsistently; want $19.30 everywhere:\n%s", txt)
 	}
 }
@@ -203,7 +211,7 @@ func TestPercentileRounded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(txt, "at the 67th percentile") {
+	if !strings.Contains(strings.Join(strings.Fields(txt), " "), "at the 67th percentile") {
 		t.Errorf("want the 67th percentile for 66.7:\n%s", txt)
 	}
 }

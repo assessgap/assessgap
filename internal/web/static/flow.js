@@ -76,6 +76,11 @@
   if (!dlg || typeof dlg.showModal !== "function" || !window.fetch) return;
   const body = dlg.querySelector("[data-panel-body]");
   let loaded = "";
+  // The tab names the details while the panel is open, and the step again
+  // once it closes, however it closes (#63).
+  let panelTitle = "";
+  const stepTitle = document.title;
+  dlg.addEventListener("close", () => { document.title = stepTitle; });
 
   const fill = async (href) => {
     if (loaded === href) return true;
@@ -96,6 +101,7 @@
       h.replaceWith(h2);
     });
     body.replaceChildren(...main.childNodes);
+    panelTitle = doc.title;
     loaded = href;
     return true;
   };
@@ -111,6 +117,7 @@
     if (!ok) { location.href = href; return; }
     if (push && !dlg.open) history.pushState({ panel: href }, "", href);
     if (!dlg.open) dlg.showModal();
+    if (panelTitle) document.title = panelTitle;
     dlg.scrollTop = 0;
   };
 

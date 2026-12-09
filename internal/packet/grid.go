@@ -31,7 +31,7 @@ type gridRow struct {
 // landscape page's 732 pt content width.
 var columns = []column{
 	{"PIN", 69, false, func(c gridRow) string { return format.PIN(c.PIN) }},
-	{"Address", 58, false, func(c gridRow) string { return format.TitleCase(c.Address) }},
+	{"Address", 50, false, func(c gridRow) string { return format.TitleCase(c.Address) }},
 	{"Away", 30, true, func(c gridRow) string { return milesText(c.Miles) }},
 	{"Nbhd", 26, false, func(c gridRow) string { return c.nbhd }},
 	{"Class", 21, false, func(c gridRow) string { return c.Class }},
@@ -54,7 +54,9 @@ var columns = []column{
 	{"Land\nAV", 33, true, func(c gridRow) string { return format.Money(c.LandAV) }},
 	{"Total\nAV", 36, true, func(c gridRow) string { return format.Money(c.AV) }},
 	{"Bldg AV\n/ sq ft", 31, true, func(c gridRow) string { return format.PerSF(c.BldgAVPerSF) }},
-	{"vs\nsubject", 29, false, func(c gridRow) string { return c.vs }},
+	// Wide enough for "property" in its header; Address, the one column that
+	// may be shortened, gave up the room.
+	{"vs\nproperty", 37, false, func(c gridRow) string { return c.vs }},
 }
 
 const (
@@ -73,15 +75,15 @@ func (p *pager) grid() {
 	if len(r.Comps) > 20 {
 		p.rowH = compactRowH
 	}
-	p.newPageSized("Comparable property grid", pageH, pageW, gridMargin) // landscape
+	p.newPageSized("Similar homes, side by side", pageH, pageW, gridMargin) // landscape
 	m, cw := p.m, p.cur.w-2*p.m
 	p.para(m, cw, regular, 8, fmt.Sprintf(
 		"Tax year %d assessed values from the Cook County Assessor, %s stage; building characteristics are the "+
 			"Assessor's records. Homes are compared on building AV per square foot (building AV ÷ building square feet), "+
-			"because the Assessor values land separately at a neighborhood rate. Every home is in the subject's Assessor "+
-			"neighborhood (Nbhd). The first rows are the homes most similar to the subject, whether assessed lower or higher. "+
-			"\"vs subject\" says whether a home's building is assessed lower, higher or the same per square foot as the subject's. "+
-			"Away = straight-line distance from the subject.", r.Year, r.AVStage))
+			"because the Assessor values land separately at a neighborhood rate. Every home is in the property's Assessor "+
+			"neighborhood (Nbhd). The first rows are the homes most similar to the property, whether assessed lower or higher. "+
+			"\"vs property\" says whether a home's building is assessed lower, higher or the same per square foot as the property's. "+
+			"Away = straight-line distance from the property.", r.Year, r.AVStage))
 
 	tableW := 0.0
 	for _, c := range columns {
@@ -91,7 +93,7 @@ func (p *pager) grid() {
 
 	top := p.y
 	p.header(x0)
-	p.section(x0, tableW, "Subject property")
+	p.section(x0, tableW, "The property")
 	p.row(x0, comps.Comp{Home: *r.Subject, Miles: -1}, bold, 0.92)
 	closest := Closest(r)
 	p.section(x0, tableW, fmt.Sprintf("The %d most similar homes, most similar first, whether assessed lower or higher", len(closest)))
@@ -111,12 +113,12 @@ func (p *pager) grid() {
 	// The subject's rate unrounded, as page 1 and the grid's subject row print
 	// it: st.SubjectBldgAVPerSF is rounded to the cent first, so at a half cent
 	// it printed one cent more than those two.
-	p.para(m, cw, bold, 8, fmt.Sprintf("Median building AV / sq ft of the %d comparable homes: $%.2f.  Subject: $%.2f (%s the median).",
+	p.para(m, cw, bold, 8, fmt.Sprintf("Median building AV / sq ft of the %d similar homes: $%.2f.  The property: $%.2f (%s the median).",
 		st.NumComps, st.MedianBldgAVPerSF, r.Subject.BldgAVPerSF, gapPhrase(st.PctAboveMedian)))
 	p.y -= 2
 	p.para(m, cw, bold, 8, spanOf(r).sentence())
 	p.y -= 3
-	p.text(m, p.y, bold, 7.5, "Differences of each of the most similar homes from the subject (theirs vs the subject's):")
+	p.text(m, p.y, bold, 7.5, "Differences of each of the most similar homes from the property (theirs vs the property's):")
 	p.y += 9
 	for i, c := range closest {
 		addr := format.TitleCase(c.Address)
@@ -126,6 +128,9 @@ func (p *pager) grid() {
 		diff := comps.Differences(*r.Subject, c)
 		if diff == "" {
 			diff = "none in the features compared"
+		}
+		if format.TitleCase(c.Address) != "" {
+			addr += " (" + format.PIN(c.PIN) + ")" // two homes can share an address (#90)
 		}
 		p.para(m, cw, regular, 7, fmt.Sprintf("%d. %s: %s", i+1, addr, diff))
 		p.y -= 4

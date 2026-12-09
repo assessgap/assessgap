@@ -27,6 +27,12 @@ const (
 	ReReviewDatesURL = "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-11/ResultsDates_26.pdf"
 )
 
+// TaxBill is when a Board decision reaches the bill, from its how-to:
+// "Decisions will be reflected in the following year's tax bill"
+// (bor-filing-facts §7). Worded as a condition, so it doesn't read as a
+// change that is coming (#141).
+const TaxBill = "If the Board lowers your assessment, the change shows up on the following year's tax bill."
+
 // ReReview is Board Rule 26 as a homeowner acts on it, in one place for the
 // guided check, the township pages, the guides and the evidence report
 // (docs/bor-filing-facts.md §7, checked 2026-12-07). The rule says only "3

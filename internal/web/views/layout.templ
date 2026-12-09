@@ -25,7 +25,7 @@ templ Layout(s Site, title, desc string) {
 		</head>
 		<body class="min-h-full flex flex-col bg-stone-50 text-slate-800 antialiased has-[dialog[open]]:overflow-hidden">
 			@SkipLink()
-			@siteHeader(shareFrom(ctx).Path)
+			@siteHeader(headerPath(ctx))
 			<main id="main" tabindex="-1" class="flex-1">
 				{ children... }
 			</main>
@@ -35,26 +35,28 @@ templ Layout(s Site, title, desc string) {
 }
 
 templ SearchBox(q string, autofocus bool) {
-	@searchForm(q, autofocus, ForHome)
+	@searchForm(q, autofocus, ForHome, DropdownResults)
 }
 
 // TownshipSearch is the search on the townships page: each result leads to
 // the home's township, not its check.
 templ TownshipSearch(q string) {
-	@searchForm(q, false, ForTownship)
+	@searchForm(q, false, ForTownship, DropdownResults)
 }
 
 // searchForm is the address/PIN search. f says where a result leads; a
 // township search carries it in a hidden field, so a plain submit (no
-// JavaScript) lands on the township too.
-templ searchForm(q string, autofocus bool, f SearchFor) {
+// JavaScript) lands on the township too. target is the element typing fills:
+// "results", the dropdown under the box, or on /search the page's own list
+// ("page-results"), so the page doesn't open a second list over its own (#55).
+templ searchForm(q string, autofocus bool, f SearchFor, target string) {
 	<form action="/search" method="get" class="relative" role="search">
 		<label for="q" class="mb-2 block text-sm font-medium text-slate-700">Your home address or PIN</label>
 		if f == ForTownship {
 			<input type="hidden" name={ SearchParam } value={ SearchTownship }/>
 		}
 		<div class="relative">
-			@SearchField(searchFieldAttrs(q, autofocus, f)) {
+			@SearchField(searchFieldAttrs(q, autofocus, f, target)) {
 				if f == ForTownship {
 					Find
 				} else {
@@ -63,7 +65,9 @@ templ searchForm(q string, autofocus bool, f SearchFor) {
 			}
 			// Suggestions open as a panel attached under the input, over the help
 			// text and whatever follows, like any search dropdown.
-			<div id="results" aria-live="polite" class="absolute inset-x-0 top-full z-20 mt-1.5"></div>
+			if target == DropdownResults {
+				<div id={ DropdownResults } aria-live="polite" class="absolute inset-x-0 top-full z-20 mt-1.5"></div>
+			}
 		</div>
 		@FieldHint("q-help") {
 			if f == ForTownship {
@@ -77,13 +81,15 @@ templ searchForm(q string, autofocus bool, f SearchFor) {
 	</form>
 }
 
-templ SearchResults(q string, ms []Match, f SearchFor) {
+// SearchResults are the matches for q: a dropdown under the search box, or
+// on /search (inPage) a list in the page, in a card like the page's others.
+templ SearchResults(q string, ms []Match, f SearchFor, inPage bool) {
 	if len(ms) > 0 {
-		@Popover("") {
+		@resultsFrame(inPage, "") {
 			<p class="border-b border-stone-200 bg-stone-50 px-5 py-2 text-xs font-medium tracking-wide text-slate-600 uppercase">
 				{ matchCount(len(ms), f) }
 			</p>
-			<ul class="max-h-[60vh] divide-y divide-stone-100 overflow-y-auto">
+			<ul class={ "divide-y divide-stone-100", templ.KV("max-h-[60vh] overflow-y-auto", !inPage) }>
 				for _, m := range ms {
 					if f == ForTownship {
 						@townshipMatch(m)
@@ -93,9 +99,22 @@ templ SearchResults(q string, ms []Match, f SearchFor) {
 				}
 			</ul>
 		}
-	} else if len(q) >= 3 {
-		@Popover("px-5 py-4 text-slate-600") {
-			No Cook County address starts with “{ q }”. Try the street number and name, like “1234 W Main”.
+	} else if miss := searchMiss(q, inPage); miss != "" {
+		@resultsFrame(inPage, "px-5 py-4 text-slate-600") {
+			{ miss }
+		}
+	}
+}
+
+// resultsFrame is the dropdown's panel, or in the page a flush card.
+templ resultsFrame(inPage bool, class string) {
+	if inPage {
+		@Card("div", Flush, class, nil) {
+			{ children... }
+		}
+	} else {
+		@Popover(class) {
+			{ children... }
 		}
 	}
 }
@@ -120,7 +139,7 @@ templ homeMatch(m Match) {
 		<a href={ templ.SafeURL("/check/" + m.PIN) } class="group flex flex-1 items-center gap-3 px-5 py-3 hover:bg-stone-100">
 			<span class="min-w-0 flex-1">
 				@matchAddress(m)
-				<span class="block text-xs text-slate-500">{ m.Kind } · { m.PINFmt }</span>
+				<span class="block text-xs text-slate-600">{ m.Kind } · { m.PINFmt }</span>
 			</span>
 			<span aria-hidden="true" class="text-lg text-slate-400 group-hover:text-ink">›</span>
 		</a>
@@ -173,9 +192,9 @@ templ SearchPage(s Site, q string, ms []Match, f SearchFor) {
 					}
 				}
 			}
-			@searchForm(q, false, f)
-			<div class="mt-16">
-				@SearchResults(q, ms, f)
+			@searchForm(q, false, f, PageResults)
+			<div id={ PageResults } aria-live="polite" class="mt-6">
+				@SearchResults(q, ms, f, true)
 			</div>
 		}
 	}
@@ -231,7 +250,7 @@ templ NotFoundTownship(s Site, all []TownshipLink) {
 				<p class="mt-3 text-slate-600">
 					Cook County has 38 townships. Pick yours below, or see{ " " }
 					@TextLink("/townships", "", nil) {
-						all townships and their appeal dates
+						appeal dates by township
 					}.
 				</p>
 			}

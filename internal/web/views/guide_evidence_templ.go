@@ -191,7 +191,7 @@ func guideEvidenceBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " . The Board's staff can also help you find them.</p><p>Our <a href=\"#check\">check</a> runs the same per-square-foot comparison. When enough similar homes are assessed lower than yours, it offers a free PDF that sets your home beside its most similar homes, whether assessed lower or higher. <a href=\"/how-it-works\">How our comparison works</a>.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " . The Board's staff can also help you find them.</p><p>Our <a href=\"#check\">check</a> runs the same per-square-foot comparison. When enough similar homes are assessed lower than yours, it offers a free PDF that sets your home beside its most similar homes, whether assessed lower or higher. <a href=\"/how-it-works\">How it works</a>.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

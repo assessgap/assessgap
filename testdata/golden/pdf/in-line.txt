@@ -1,6 +1,6 @@
 # Evidence report text for PIN 13331110210000, prepared 2026-11-24
 # Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
-Assessment comparison: tax year 2026
+Evidence report: tax year 2026
 PIN 13-33-111-021-0000 · Tax year 2026
 Page 1 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
@@ -27,26 +27,27 @@ Comparison with similar homes
 The property's building is assessed at $13.87 per square foot of building area (building AV $20,175 ÷ 1,455
 sq ft). The median of 30 similar homes in the same Assessor neighborhood is $13.75 per square foot, so the
 property is about equal to the median.
-19 of the 30 comparable homes have a building assessed lower per square foot than the property, which
-ranks at the 63rd percentile of them. Its 3 most similar homes are assessed $13.72 to $15.13 per square
-foot; the property is within, not above, that range.
-How comparable homes were chosen: same neighborhood, class 203, building sqft within ±25%, built within
-±15 years (Assessor neighborhood 71280), excluding multi-building parcels and homes without recorded
-square footage or a building assessment. The 30 most similar by distance (weighted most), size, age, baths,
-lot, design and construction are listed on page 2, most similar first.
+19 of the 30 similar homes have a building assessed lower per square foot than the property, which ranks at
+the 63rd percentile of them. Its 3 most similar homes are assessed $13.72 to $15.13 per square foot; the
+property is within, not above, that range.
+How similar homes were chosen: same neighborhood, class 203, building sq ft within ±25%, built within ±15
+years (Assessor neighborhood 71280), excluding multi-building parcels and homes without recorded square
+footage or a building assessment. The 30 most similar by distance (weighted most), size, age, baths, lot,
+design and construction are listed on page 2, most similar first.
 Uniformity figure
-Applying the comparable homes' median building rate of $13.75 per square foot to the property's 1,455
-square feet, and adding the property's land AV of $6,825, gives an assessed value of $26,831, about the
-same as the current assessed value of $27,000: the building's rate is within 1% of the median.
+Applying the similar homes' median building rate of $13.75 per square foot to the property's 1,455 square
+feet, and adding the property's land AV of $6,825, gives an assessed value of $26,831, about the same as
+the current assessed value of $27,000: the building's rate is within 1% of the median.
 This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
-home would sell for. AssessGap is not affiliated with Cook County. You file and sign your own appeal.
-Comparable property grid
+home would sell for.
+Similar homes, side by side
 PIN 13-33-111-021-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Tax year 2026 assessed values from the Cook County Assessor, mailed stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
-building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the subject's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
-subject, whether assessed lower or higher. "vs subject" says whether a home's building is assessed lower, higher or the same per square foot as the subject's. Away = straight-line distance from the subject.
+building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the property's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
+property, whether assessed lower or higher. "vs property" says whether a home's building is assessed lower, higher or the same per square foot as the property's. Away = straight-line distance from the
+property.
 PIN
 Address
 Away
@@ -76,10 +77,10 @@ AV
 Bldg AV
 / sq ft
 vs
-subject
-Subject property
+property
+The property
 13-33-111-021-0000
-2158 N Latrob...
+2158 N Latr...
 –
 71280
 203
@@ -100,7 +101,7 @@ $13.87
 
 The 3 most similar homes, most similar first, whether assessed lower or higher
 13-33-111-022-0000
-2154 N Latrob...
+2154 N Latr...
 <0.1 mi
 71280
 203
@@ -120,7 +121,7 @@ $27,000
 $13.72
 Lower
 13-33-111-023-0000
-2152 N Latrob...
+2152 N Latr...
 <0.1 mi
 71280
 203
@@ -140,7 +141,7 @@ $29,000
 $15.13
 Higher
 13-33-111-026-0000
-2142 N Latrob...
+2142 N Latr...
 <0.1 mi
 71280
 203
@@ -161,7 +162,7 @@ $14.69
 Higher
 Other similar homes (27), in order of similarity; the median below includes all 30
 13-33-111-039-0000
-2102 N Latrob...
+2102 N Latr...
 0.1 mi
 71280
 203
@@ -181,7 +182,7 @@ $29,000
 $15.13
 Higher
 13-33-111-030-0000
-2130 N Latrob...
+2130 N Latr...
 <0.1 mi
 71280
 203
@@ -201,7 +202,7 @@ $27,000
 $13.75
 Lower
 13-33-111-031-0000
-2128 N Latrob...
+2128 N Latr...
 <0.1 mi
 71280
 203
@@ -221,7 +222,7 @@ $27,000
 $13.72
 Lower
 13-33-111-029-0000
-2134 N Latrob...
+2134 N Latr...
 <0.1 mi
 71280
 203
@@ -241,7 +242,7 @@ $28,331
 $13.74
 Lower
 13-33-111-032-0000
-2124 N Latrob...
+2124 N Latr...
 <0.1 mi
 71280
 203
@@ -261,7 +262,7 @@ $27,000
 $13.75
 Lower
 13-33-111-034-0000
-2118 N Latrob...
+2118 N Latr...
 <0.1 mi
 71280
 203
@@ -281,7 +282,7 @@ $27,000
 $13.72
 Lower
 13-33-108-007-0000
-2239 N Latrob...
+2239 N Latr...
 0.1 mi
 71280
 203
@@ -301,7 +302,7 @@ $30,000
 $15.25
 Higher
 13-33-111-035-0000
-2116 N Latrob...
+2116 N Latr...
 <0.1 mi
 71280
 203
@@ -321,7 +322,7 @@ $27,000
 $13.75
 Lower
 13-33-108-006-0000
-2243 N Latrob...
+2243 N Latr...
 0.1 mi
 71280
 203
@@ -341,7 +342,7 @@ $27,000
 $14.24
 Higher
 13-33-111-036-0000
-2112 N Latrob...
+2112 N Latr...
 <0.1 mi
 71280
 203
@@ -361,7 +362,7 @@ $30,000
 $15.78
 Higher
 13-33-111-037-0000
-2110 N Latrob...
+2110 N Latr...
 <0.1 mi
 71280
 203
@@ -381,7 +382,7 @@ $28,000
 $14.44
 Higher
 13-33-111-038-0000
-2106 N Latrob...
+2106 N Latr...
 0.1 mi
 71280
 203
@@ -401,7 +402,7 @@ $27,000
 $13.75
 Lower
 13-33-111-028-0000
-2136 N Latrob...
+2136 N Latr...
 <0.1 mi
 71280
 203
@@ -421,7 +422,7 @@ $30,000
 $14.82
 Higher
 13-33-114-006-0000
-2047 N Latrob...
+2047 N Latr...
 0.2 mi
 71280
 203
@@ -441,7 +442,7 @@ $25,000
 $12.74
 Lower
 13-33-215-013-0000
-2129 N Larami...
+2129 N Lara...
 0.1 mi
 71280
 203
@@ -461,7 +462,7 @@ $24,001
 $11.80
 Lower
 13-33-114-001-0000
-2063 N Latrob...
+2063 N Latr...
 0.1 mi
 71280
 203
@@ -481,7 +482,7 @@ $27,000
 $13.11
 Lower
 13-33-114-012-0000
-2029 N Latrob...
+2029 N Latr...
 0.2 mi
 71280
 203
@@ -501,7 +502,7 @@ $25,000
 $12.78
 Lower
 13-33-108-002-0000
-2255 N Latrob...
+2255 N Latr...
 0.1 mi
 71280
 203
@@ -521,7 +522,7 @@ $30,000
 $14.06
 Higher
 13-33-108-004-0000
-2249 N Latrob...
+2249 N Latr...
 0.1 mi
 71280
 203
@@ -541,7 +542,7 @@ $27,000
 $15.57
 Higher
 13-33-215-041-0000
-2108 N Leamin...
+2108 N Lea...
 0.2 mi
 71280
 203
@@ -561,7 +562,7 @@ $24,001
 $13.49
 Lower
 13-33-113-018-0000
-2038 N Latrob...
+2038 N Latr...
 0.2 mi
 71280
 203
@@ -581,7 +582,7 @@ $27,000
 $13.67
 Lower
 13-33-111-033-0000
-2122 N Latrob...
+2122 N Latr...
 <0.1 mi
 71280
 203
@@ -601,7 +602,7 @@ $27,000
 $13.75
 Lower
 13-33-207-007-0000
-2241 N Larami...
+2241 N Lara...
 0.1 mi
 71280
 203
@@ -621,7 +622,7 @@ $24,000
 $13.53
 Lower
 13-33-113-017-0000
-2040 N Latrob...
+2040 N Latr...
 0.2 mi
 71280
 203
@@ -641,7 +642,7 @@ $27,458
 $13.10
 Lower
 13-33-207-005-0000
-2247 N Larami...
+2247 N Lara...
 0.1 mi
 71280
 203
@@ -661,7 +662,7 @@ $27,000
 $15.94
 Higher
 13-33-223-028-0000
-2026 N Leamin...
+2026 N Lea...
 0.2 mi
 71280
 203
@@ -681,7 +682,7 @@ $25,000
 $12.95
 Lower
 13-33-207-004-0000
-2251 N Larami...
+2251 N Lara...
 0.1 mi
 71280
 203
@@ -700,18 +701,18 @@ $7,110
 $24,000
 $13.53
 Lower
-Median building AV / sq ft of the 30 comparable homes: $13.75. Subject: $13.87 (about equal to the median).
-The 3 most similar homes have buildings assessed from $13.72 to $15.13 per square foot. At $13.87, the subject is within that range, not above it: 1 of the 3 is assessed lower per square foot.
-Differences of each of the most similar homes from the subject (theirs vs the subject's):
-1. 2154 N Latrobe Ave: under 0.1 mi away · 1 more half bath
-2. 2152 N Latrobe Ave: under 0.1 mi away · 1 more half bath · finished basement vs unfinished
-3. 2142 N Latrobe Ave: under 0.1 mi away · 1 more half bath · central air vs none · 2-car garage vs 1-car
+Median building AV / sq ft of the 30 similar homes: $13.75. The property: $13.87 (about equal to the median).
+The 3 most similar homes have buildings assessed from $13.72 to $15.13 per square foot. At $13.87, the property is within that range, not above it: 1 of the 3 is assessed lower per square foot.
+Differences of each of the most similar homes from the property (theirs vs the property's):
+1. 2154 N Latrobe Ave (13-33-111-022-0000): under 0.1 mi away · 1 more half bath
+2. 2152 N Latrobe Ave (13-33-111-023-0000): under 0.1 mi away · 1 more half bath · finished basement vs unfinished
+3. 2142 N Latrobe Ave (13-33-111-026-0000): under 0.1 mi away · 1 more half bath · central air vs none · 2-car garage vs 1-car
 Filing steps: Cook County Board of Review
 PIN 13-33-111-021-0000 · Tax year 2026
 Page 3 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked
-2026-12-02). Rules and dates change; the Board's website is the final word. This is general information, not legal
+December 2, 2026). Rules and dates change; the Board's website is the final word. This is general information, not legal
 advice. You file, sign and present your own appeal.
 1.
 Check when Jefferson Township opens. The Board hasn't posted its dates yet; each township is
@@ -719,8 +720,8 @@ open at least 30 days. You can pre-register on the Board's portal now. Dates:
 https://www.cookcountyboardofreview.com/dates-and-deadlines
 2.
 Take a color photo of the front of your home. The Board's Rule 14 requires one, taken within the last
-12 months, in the brief you upload. Mark the date it was taken. Photos of the comparable homes are
-encouraged.
+12 months, in the brief you upload. Mark the date it was taken. Photos of the comparable properties
+you list are encouraged.
 3.
 Check the details on page 2 (square feet, year built, bedrooms, baths) against your home. If the
 Assessor has something wrong, say so in your brief.
@@ -744,12 +745,12 @@ by PIN) and add it to your evidence.
 9.
 Review, initial, confirm and submit before the deadline. Save your complaint number.
 10.
-Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the
-evidence deadline for your township.
+Upload your evidence after submitting: your brief with the photo, and this evidence report if you
+wish, by the evidence deadline for your township.
 11.
 Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
 https://apps.cookcountyil.gov/BORDecisionSearch/. If you disagree, ask in writing for a re-review
 within 3 days of the letter's date (the rule doesn't say which kind of days), on a Rule 26 ground with
 no new arguments, or appeal to the Property Tax Appeal Board within 30 days of its decision.
-AssessGap is not affiliated with Cook County. You file and sign your own appeal. This compares assessed values (AV)
-from public Assessor data. It isn't an appraisal, and it doesn't estimate what any home would sell for.
+This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for.

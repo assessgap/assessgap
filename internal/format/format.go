@@ -63,6 +63,29 @@ func Miles(mi float64, unknown string) string {
 // LongDate is a date written out: "September 1, 2026".
 func LongDate(t time.Time) string { return t.Format("January 2, 2006") }
 
+// LongISODate writes out an ISO date ("2026-12-02" → "December 2, 2026"),
+// for the checked-on constants; anything else is returned as is.
+func LongISODate(s string) string {
+	t, err := time.Parse(time.DateOnly, s)
+	if err != nil {
+		return s
+	}
+	return LongDate(t)
+}
+
+// Month is a month and year, "May 2024", from an ISO date or "2024-05";
+// anything else is returned as is.
+func Month(s string) string {
+	if len(s) < 7 {
+		return s
+	}
+	t, err := time.Parse("2006-01", s[:7])
+	if err != nil {
+		return s
+	}
+	return t.Format("January 2006")
+}
+
 // DaysLeft is an open filing window's remaining days, counting today: "12
 // days left", or "last day" when it closes today.
 func DaysLeft(n int) string {

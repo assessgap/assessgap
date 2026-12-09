@@ -13,7 +13,7 @@ templ siteHeader(path string) {
 				for _, l := range navLinks {
 					{{ cur := navCurrent(l.Section, path) }}
 					if l.Section == "check" {
-						@LinkButton(l.Href, Primary, Regular, "order-last ml-2", ariaCurrent(cur)) {
+						@LinkButton(l.Href, Primary, Regular, "order-last ml-2", nil) {
 							{ l.Label }
 						}
 					} else {
@@ -23,7 +23,13 @@ templ siteHeader(path string) {
 								aria-current={ cur }
 							}
 							class={ navItemClass(cur != "") }
-						>{ l.Label }</a>
+						>
+							if l.Short != "" {
+								<span class="lg:hidden">{ l.Short }</span><span class="hidden lg:inline">{ l.Label }</span>
+							} else {
+								{ l.Label }
+							}
+						</a>
 					}
 				}
 			</nav>
@@ -45,7 +51,7 @@ templ siteHeader(path string) {
 									class={ menuItemClass(cur != "") }
 								>
 									{ l.Label }
-									<span aria-hidden="true" class="text-slate-500">→</span>
+									<span aria-hidden="true" class="text-slate-600">→</span>
 								</a>
 							</li>
 						}
@@ -72,7 +78,7 @@ templ siteFooter() {
 						@footerLink("/deadlines", "All appeal deadlines")
 						@footerLink("/how-it-works", "How it works")
 						@footerLink("/guides", "Guides to appealing")
-						@footerLink("/methodology", "Methodology and accuracy")
+						@footerLink("/methodology", "Methodology")
 						@footerLink("/data", "Appeal results data")
 					</ul>
 				</nav>

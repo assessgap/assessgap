@@ -53,9 +53,14 @@ func TestFlow(t *testing.T) {
 		{"above, upcoming: both dates", above("Hyde Park"), at(time.November, 8),
 			[]string{"", "checks", "packet", "file", "after"},
 			[]string{"November 9", "December 8", "by December 18, 2026", "/check/1/report.pdf"}, nil, []string{"township-opens"}},
-		{"above, closed: no date to meet", above("Hyde Park"), at(time.December, 9),
+		{"above, just closed: evidence still due for appeals filed in time", above("Hyde Park"), at(time.December, 9),
 			[]string{"", "checks", "packet", "file", "after"},
-			[]string{"closed on December 8"}, []string{"December 18"}, []string{"township-opens"}},
+			[]string{"closed on December 8", "If you filed before it closed, evidence is due by December 18, 2026."},
+			[]string{"posts each township's evidence deadline"}, []string{"township-opens"}},
+		{"above, closed, evidence deadline passed: no date to meet", above("Hyde Park"), at(time.December, 19),
+			[]string{"", "checks", "packet", "file", "after"},
+			[]string{"closed on December 8", "posts each township's evidence deadline", "Our email with your township's dates includes it."},
+			[]string{"December 18"}, []string{"township-opens"}},
 		{"above, not posted: pre-register", above("Jefferson"), at(time.November, 24),
 			[]string{"", "checks", "packet", "file", "after"},
 			[]string{"pre-register", "/check/1/report.pdf"}, nil, []string{"township-opens"}},
@@ -81,7 +86,7 @@ func TestFlow(t *testing.T) {
 				b.WriteString(td.Title + "\n" + td.Text + "\n" + td.LinkURL + "\n")
 			}
 			b.WriteString(p.Window + "\n" + p.FileText + "\n" + p.FileURL + "\n" + p.Report.LinkURL + "\n")
-			b.WriteString(fl.Window + "\n" + fl.Wait + "\n" + fl.PortalText + "\n" + fl.PortalURL + "\n")
+			b.WriteString(fl.Window + "\n" + fl.Due + "\n" + fl.Wait + "\n" + fl.PortalText + "\n" + fl.PortalURL + "\n")
 			for _, s := range fl.Steps {
 				b.WriteString(s.Text + " " + s.Value + "\n" + s.After + "\n")
 			}

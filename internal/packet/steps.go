@@ -15,13 +15,13 @@ func (p *pager) steps(now time.Time) {
 	p.newPage("Filing steps: Cook County Board of Review")
 	p.para(margin, contentW, regular, 9.5,
 		"How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked "+
-			bor.ScheduleAsOf+"). Rules and dates change; the Board's website is the final word. This is general "+
+			format.LongISODate(bor.ScheduleAsOf)+"). Rules and dates change; the Board's website is the final word. This is general "+
 			"information, not legal advice. You file, sign and present your own appeal.")
 	p.y += 4
 	steps := []string{
 		windowStep(r.Township, now),
 		"Take a color photo of the front of your home. The Board's Rule 14 requires one, taken within the last 12 " +
-			"months, in the brief you upload. Mark the date it was taken. Photos of the comparable homes are encouraged.",
+			"months, in the brief you upload. Mark the date it was taken. Photos of the comparable properties you list are encouraged.",
 		"Check the details on page 2 (square feet, year built, bedrooms, baths) against your home. If the Assessor " +
 			"has something wrong, say so in your brief.",
 		"Go to " + bor.PortalURL + " and choose Submit an Appeal. You can create an account or continue as a guest " +
@@ -40,7 +40,7 @@ func (p *pager) steps(now time.Time) {
 		"For each comparable you list, print its property record from " + assessorSearch + " (search by PIN) and " +
 			"add it to your evidence.",
 		"Review, initial, confirm and submit before the deadline. Save your complaint number.",
-		"Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the " +
+		"Upload your evidence after submitting: your brief with the photo, and this evidence report if you wish, by the " +
 			"evidence deadline for your township.",
 		fmt.Sprintf("Watch for the decision, usually %s weeks after your township closes. You can check status at %s. "+
 			"If you disagree, %s, or appeal to the Property Tax Appeal Board within %d days of its decision.",
@@ -53,7 +53,7 @@ func (p *pager) steps(now time.Time) {
 		p.checkItem(i+1, s)
 	}
 	p.y += 8
-	p.boxed(NotAffiliated + " " + r.Disclaimer)
+	p.boxed(r.Disclaimer) // NotAffiliated is in the footer (#77)
 }
 
 // windowStep describes the township's filing window at time now.

@@ -107,13 +107,20 @@ func (y *ExemptionYear) describe(source string, latest int) {
 			"you can apply for it through the Assessor's Certificate of Error process.", y.Year, y.Year)
 		if y.TaxOnTypical > 0 {
 			y.TaxNote = fmt.Sprintf("At this property's %d tax rate of %s%%, the usual %s exemption comes to %s of tax.",
-				y.Year, strconv.FormatFloat(y.TaxRate, 'f', -1, 64), money(y.TypicalEAV), cents(y.TaxOnTypical))
+				y.Year, ratePct(y.TaxRate), money(y.TypicalEAV), cents(y.TaxOnTypical))
 		}
 	case y.Year > latest:
 		y.Note = fmt.Sprintf("%d bills aren't in %s yet.", y.Year, source)
 	default:
 		y.Note = fmt.Sprintf("No residential tax bill on record for this PIN for %d.", y.Year)
 	}
+}
+
+// ratePct is a composite tax rate in percent to at most 3 decimals: "6.619",
+// not the county's "6.618606" (#84). The tax figure is still computed from the
+// full rate.
+func ratePct(r float64) string {
+	return strconv.FormatFloat(math.Round(r*1000)/1000, 'f', -1, 64)
 }
 
 // cents is dollars to the cent: "$1,120.52".

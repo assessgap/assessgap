@@ -1,6 +1,6 @@
 # Evidence report text for PIN 13332060380000, prepared 2026-11-24
 # Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
-Assessment comparison: tax year 2026
+Evidence report: tax year 2026
 PIN 13-33-206-038-0000 · Tax year 2026
 Page 1 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
@@ -27,31 +27,32 @@ Comparison with similar homes
 The property's building is assessed at $6.66 per square foot of building area (building AV $9,505 ÷ 1,428 sq
 ft). The median of 30 similar homes in the same Assessor neighborhood is $11.75 per square foot, so the
 property is 43% below the median.
-0 of the 30 comparable homes have a building assessed lower per square foot than the property, which
-ranks at the 0th percentile of them. Its 3 most similar homes are assessed $7.46 to $10.22 per square foot;
-the property is below, not above, that range.
-How comparable homes were chosen: same neighborhood, class 203, building sqft within ±25%, built within
-±15 years (Assessor neighborhood 71280), excluding multi-building parcels and homes without recorded
-square footage or a building assessment. The 30 most similar by distance (weighted most), size, age, baths,
-lot, design and construction are listed on page 2, most similar first.
+0 of the 30 similar homes have a building assessed lower per square foot than the property, which ranks at
+the 0th percentile of them. Its 3 most similar homes are assessed $7.46 to $10.22 per square foot; the
+property is below, not above, that range.
+How similar homes were chosen: same neighborhood, class 203, building sq ft within ±25%, built within ±15
+years (Assessor neighborhood 71280), excluding multi-building parcels and homes without recorded square
+footage or a building assessment. The 30 most similar by distance (weighted most), size, age, baths, lot,
+design and construction are listed on page 2, most similar first.
 Uniformity figure
-Applying the comparable homes' median building rate of $11.75 per square foot to the property's 1,428
-square feet, and adding the property's land AV of $13,495, gives an assessed value of $30,274, which is not
-below the current assessed value of $23,000.
+Applying the similar homes' median building rate of $11.75 per square foot to the property's 1,428 square
+feet, and adding the property's land AV of $13,495, gives an assessed value of $30,274, which is not below
+the current assessed value of $23,000.
 Please verify
 •
 Please verify your land assessment. The Assessor has land AV of $13,495 on 7,560 sq ft, or $1.79 per
 sq ft. Similar homes' median is $1.85 per sq ft, and land is usually assessed at one rate across a
 neighborhood.
 This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
-home would sell for. AssessGap is not affiliated with Cook County. You file and sign your own appeal.
-Comparable property grid
+home would sell for.
+Similar homes, side by side
 PIN 13-33-206-038-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Tax year 2026 assessed values from the Cook County Assessor, mailed stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
-building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the subject's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
-subject, whether assessed lower or higher. "vs subject" says whether a home's building is assessed lower, higher or the same per square foot as the subject's. Away = straight-line distance from the subject.
+building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the property's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
+property, whether assessed lower or higher. "vs property" says whether a home's building is assessed lower, higher or the same per square foot as the property's. Away = straight-line distance from the
+property.
 PIN
 Address
 Away
@@ -81,10 +82,10 @@ AV
 Bldg AV
 / sq ft
 vs
-subject
-Subject property
+property
+The property
 13-33-206-038-0000
-4829 W Medill...
+4829 W Me...
 –
 71280
 203
@@ -105,7 +106,7 @@ $6.66
 
 The 3 most similar homes, most similar first, whether assessed lower or higher
 13-33-206-022-0000
-4834 W Belde...
+4834 W Bel...
 <0.1 mi
 71280
 203
@@ -125,7 +126,7 @@ $22,001
 $10.22
 Higher
 13-33-205-005-0000
-4943 W Medill...
+4943 W Me...
 0.1 mi
 71280
 203
@@ -145,7 +146,7 @@ $22,000
 $9.82
 Higher
 13-33-211-010-0000
-2231 N Laverg...
+2231 N Lav...
 0.2 mi
 71280
 203
@@ -166,7 +167,7 @@ $7.46
 Higher
 Other similar homes (27), in order of similarity; the median below includes all 30
 13-33-212-036-0000
-2212 N Lamon...
+2212 N Lam...
 0.2 mi
 71280
 203
@@ -186,7 +187,7 @@ $25,000
 $13.32
 Higher
 13-33-212-037-0000
-2210 N Lamon...
+2210 N Lam...
 0.2 mi
 71280
 203
@@ -206,7 +207,7 @@ $22,000
 $11.12
 Higher
 13-33-213-019-0000
-2205 N Lamon...
+2205 N Lam...
 0.2 mi
 71280
 203
@@ -226,7 +227,7 @@ $27,719
 $15.77
 Higher
 13-33-212-040-0000
-2200 N Lamon...
+2200 N Lam...
 0.2 mi
 71280
 203
@@ -246,7 +247,7 @@ $25,000
 $11.73
 Higher
 13-33-211-008-0000
-2237 N Laverg...
+2237 N Lav...
 0.2 mi
 71280
 203
@@ -266,7 +267,7 @@ $24,001
 $11.66
 Higher
 13-33-214-004-0000
-2249 N La Cro...
+2249 N La C...
 <0.1 mi
 71280
 203
@@ -286,7 +287,7 @@ $24,000
 $11.30
 Higher
 13-33-213-021-0000
-2201 N Lamon...
+2201 N Lam...
 0.2 mi
 71280
 203
@@ -306,7 +307,7 @@ $22,001
 $12.31
 Higher
 13-33-213-013-0000
-2221 N Lamon...
+2221 N Lam...
 0.1 mi
 71280
 203
@@ -326,7 +327,7 @@ $19,001
 $11.73
 Higher
 13-33-212-038-0000
-2206 N Lamon...
+2206 N Lam...
 0.2 mi
 71280
 203
@@ -346,7 +347,7 @@ $23,000
 $10.91
 Higher
 13-33-220-032-0000
-2124 N Lamon...
+2124 N Lam...
 0.3 mi
 71280
 203
@@ -366,7 +367,7 @@ $24,000
 $12.32
 Higher
 13-33-212-039-0000
-2204 N Lamon...
+2204 N Lam...
 0.2 mi
 71280
 203
@@ -386,7 +387,7 @@ $23,000
 $11.85
 Higher
 13-33-219-004-0000
-2149 N Laverg...
+2149 N Lav...
 0.3 mi
 71280
 203
@@ -406,7 +407,7 @@ $21,636
 $9.57
 Higher
 13-33-213-034-0000
-2224 N La Cro...
+2224 N La C...
 0.1 mi
 71280
 203
@@ -426,7 +427,7 @@ $20,001
 $12.50
 Higher
 13-33-220-030-0000
-2130 N Lamon...
+2130 N Lam...
 0.2 mi
 71280
 203
@@ -446,7 +447,7 @@ $22,000
 $11.09
 Higher
 13-33-206-023-0000
-4830 W Belde...
+4830 W Bel...
 <0.1 mi
 71280
 203
@@ -466,7 +467,7 @@ $37,001
 $18.21
 Higher
 13-33-230-011-0000
-2035 N La Cro...
+2035 N La C...
 0.3 mi
 71280
 203
@@ -486,7 +487,7 @@ $23,000
 $11.76
 Higher
 13-33-219-010-0000
-2127 N Laverg...
+2127 N Lav...
 0.3 mi
 71280
 203
@@ -506,7 +507,7 @@ $22,000
 $9.57
 Higher
 13-33-213-017-0000
-2211 N Lamon...
+2211 N Lam...
 0.1 mi
 71280
 203
@@ -526,7 +527,7 @@ $29,000
 $14.78
 Higher
 13-33-212-035-0000
-2214 N Lamon...
+2214 N Lam...
 0.2 mi
 71280
 203
@@ -546,7 +547,7 @@ $25,000
 $13.28
 Higher
 13-33-213-018-0000
-2207 N Lamon...
+2207 N Lam...
 0.2 mi
 71280
 203
@@ -566,7 +567,7 @@ $25,000
 $12.09
 Higher
 13-33-221-022-0000
-4838 W Shake...
+4838 W Sha...
 0.2 mi
 71280
 203
@@ -586,7 +587,7 @@ $22,000
 $10.33
 Higher
 13-33-211-011-0000
-2227 N Laverg...
+2227 N Lav...
 0.2 mi
 71280
 203
@@ -606,7 +607,7 @@ $22,343
 $15.35
 Higher
 13-33-219-027-0000
-2128 N Laport...
+2128 N Lap...
 0.3 mi
 71280
 203
@@ -626,7 +627,7 @@ $20,000
 $9.99
 Higher
 13-33-209-034-0000
-2210 N Lawler...
+2210 N Lawl...
 0.3 mi
 71280
 203
@@ -646,7 +647,7 @@ $21,000
 $8.85
 Higher
 13-33-210-025-0000
-2250 N Laverg...
+2250 N Lav...
 0.2 mi
 71280
 203
@@ -666,7 +667,7 @@ $25,001
 $12.43
 Higher
 13-33-213-038-0000
-2214 N La Cro...
+2214 N La C...
 0.1 mi
 71280
 203
@@ -686,7 +687,7 @@ $25,000
 $15.96
 Higher
 13-33-213-014-0000
-2219 N Lamon...
+2219 N Lam...
 0.1 mi
 71280
 203
@@ -705,18 +706,18 @@ $6,760
 $25,000
 $16.52
 Higher
-Median building AV / sq ft of the 30 comparable homes: $11.75. Subject: $6.66 (43% below the median).
-The 3 most similar homes have buildings assessed from $7.46 to $10.22 per square foot. At $6.66, the subject is below that range, not above it.
-Differences of each of the most similar homes from the subject (theirs vs the subject's):
-1. 4834 W Belden Ave: under 0.1 mi away · partial basement vs full basement
-2. 4943 W Medill Ave: 0.1 mi away · 5% smaller · 2-car garage vs 1-car
-3. 2231 N Lavergne Ave: 0.2 mi away · 12% smaller · 1 more half bath · no garage vs 1-car
+Median building AV / sq ft of the 30 similar homes: $11.75. The property: $6.66 (43% below the median).
+The 3 most similar homes have buildings assessed from $7.46 to $10.22 per square foot. At $6.66, the property is below that range, not above it.
+Differences of each of the most similar homes from the property (theirs vs the property's):
+1. 4834 W Belden Ave (13-33-206-022-0000): under 0.1 mi away · partial basement vs full basement
+2. 4943 W Medill Ave (13-33-205-005-0000): 0.1 mi away · 5% smaller · 2-car garage vs 1-car
+3. 2231 N Lavergne Ave (13-33-211-010-0000): 0.2 mi away · 12% smaller · 1 more half bath · no garage vs 1-car
 Filing steps: Cook County Board of Review
 PIN 13-33-206-038-0000 · Tax year 2026
 Page 3 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked
-2026-12-02). Rules and dates change; the Board's website is the final word. This is general information, not legal
+December 2, 2026). Rules and dates change; the Board's website is the final word. This is general information, not legal
 advice. You file, sign and present your own appeal.
 1.
 Check when Jefferson Township opens. The Board hasn't posted its dates yet; each township is
@@ -724,8 +725,8 @@ open at least 30 days. You can pre-register on the Board's portal now. Dates:
 https://www.cookcountyboardofreview.com/dates-and-deadlines
 2.
 Take a color photo of the front of your home. The Board's Rule 14 requires one, taken within the last
-12 months, in the brief you upload. Mark the date it was taken. Photos of the comparable homes are
-encouraged.
+12 months, in the brief you upload. Mark the date it was taken. Photos of the comparable properties
+you list are encouraged.
 3.
 Check the details on page 2 (square feet, year built, bedrooms, baths) against your home. If the
 Assessor has something wrong, say so in your brief.
@@ -749,12 +750,12 @@ by PIN) and add it to your evidence.
 9.
 Review, initial, confirm and submit before the deadline. Save your complaint number.
 10.
-Upload your evidence after submitting: your brief with the photo, and this report if you wish, by the
-evidence deadline for your township.
+Upload your evidence after submitting: your brief with the photo, and this evidence report if you
+wish, by the evidence deadline for your township.
 11.
 Watch for the decision, usually 8–16 weeks after your township closes. You can check status at
 https://apps.cookcountyil.gov/BORDecisionSearch/. If you disagree, ask in writing for a re-review
 within 3 days of the letter's date (the rule doesn't say which kind of days), on a Rule 26 ground with
 no new arguments, or appeal to the Property Tax Appeal Board within 30 days of its decision.
-AssessGap is not affiliated with Cook County. You file and sign your own appeal. This compares assessed values (AV)
-from public Assessor data. It isn't an appraisal, and it doesn't estimate what any home would sell for.
+This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for.

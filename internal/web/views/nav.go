@@ -6,26 +6,24 @@ import (
 	"strings"
 )
 
-// navLink is one of the header's site links.
-type navLink struct{ Href, Label, Section string }
+// navLink is one of the header's site links. Short, when set, is the label
+// in the desktop bar below lg, where Label would wrap.
+type navLink struct{ Href, Label, Short, Section string }
 
 var navLinks = []navLink{
-	{"/#check", "Check my home", "check"},
-	{"/townships", "Townships", "townships"},
-	{"/how-it-works", "How it works", "how"},
+	{"/#check", "Check my home", "", "check"},
+	// One label everywhere (#76), but at 640 px it wraps onto two lines in
+	// the desktop bar, so up to lg the bar says "Townships".
+	{"/townships", "Appeal dates by township", "Townships", "townships"},
+	{"/how-it-works", "How it works", "", "how"},
 }
 
 // navCurrent is the header link's aria-current on path: "page" on the page
-// itself, "true" elsewhere in its section (a report, a township), else "".
+// itself, "true" elsewhere in its section (a township), else "". "Check my
+// home" is the site's main action, not a section, so it is never current:
+// it had aria-current with no visible state (#69). A 404 passes path "".
 func navCurrent(section, path string) string {
 	switch section {
-	case "check":
-		if path == "/" {
-			return "page"
-		}
-		if strings.HasPrefix(path, "/check/") || path == "/search" {
-			return "true"
-		}
 	case "townships":
 		if path == "/townships" {
 			return "page"

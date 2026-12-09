@@ -340,7 +340,7 @@ fi
 
 if [ -n "$packet" ]; then
   get "$packet"
-  if step "$packet" 3 "Your packet" "Your appeal packet"; then
+  if step "$packet" 3 "Your evidence" "Your evidence"; then
     has "$packet" "Ask the Assessor to fix the size on record" && ok "$packet: has the record item for the size"
     pdf=$(href "$p/report.pdf")
     file=$(href "$p/file")

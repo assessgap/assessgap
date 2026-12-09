@@ -5,6 +5,7 @@ package views
 import (
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/a-h/templ"
 )
@@ -81,7 +82,8 @@ func emailError(errMsg string) string {
 // notifyLabel names a NotifyCard by its heading, when it has one.
 func notifyLabel(title string) templ.Attributes {
 	if title == "" {
-		return nil
+		// No heading to point at; the section still needs a name (#79).
+		return templ.Attributes{"aria-label": "Email updates"}
 	}
 	return templ.Attributes{"aria-labelledby": "notify-h"}
 }
@@ -117,7 +119,43 @@ const (
 const SearchParam, SearchTownship = "find", "township"
 
 // searchFieldAttrs are the search box's input attributes for the given mode.
-func searchFieldAttrs(q string, autofocus bool, f SearchFor) templ.Attributes {
+// The elements a search box's typing fills (searchForm's target). Not
+// "results": a guide's section has that id, and htmx fills the first match.
+const (
+	DropdownResults = "search-results"
+	PageResults     = "page-results"
+)
+
+// searchMiss is what a search with no match says: a hint under 3
+// characters, empty included (on /search only; the dropdown stays shut), a
+// PIN's words for digits, else the address's.
+func searchMiss(q string, inPage bool) string {
+	if utf8.RuneCountInString(q) < 3 {
+		if inPage {
+			return "Type at least 3 characters: the start of your address, or the 14-digit PIN from your tax bill."
+		}
+		return ""
+	}
+	digits := 0
+	for _, r := range q {
+		switch {
+		case r >= '0' && r <= '9':
+			digits++
+		case r == '-' || r == ' ':
+		default:
+			return "No Cook County address starts with “" + q + "”. Try the street number and name, like “1234 W Main”."
+		}
+	}
+	switch digits {
+	case 0:
+		return "No Cook County address starts with “" + q + "”. Try the street number and name, like “1234 W Main”."
+	case 14, 10: // search.ParsePIN reads 10 digits as the PIN without its last 4 zeros
+		return "No home in our data has the PIN “" + q + "”. Check it against your tax bill."
+	}
+	return fmt.Sprintf("No Cook County address starts with “%s”, and it isn't a PIN: a PIN has 14 digits, and this has %d.", q, digits)
+}
+
+func searchFieldAttrs(q string, autofocus bool, f SearchFor, target string) templ.Attributes {
 	a := templ.Attributes{
 		"id":               "q",
 		"name":             "q",
@@ -127,10 +165,10 @@ func searchFieldAttrs(q string, autofocus bool, f SearchFor) templ.Attributes {
 		"autofocus":        autofocus,
 		"placeholder":      "e.g. 1234 W Main St",
 		"aria-describedby": "q-help",
-		"aria-controls":    "results",
+		"aria-controls":    target,
 		"hx-get":           "/search",
 		"hx-trigger":       "input changed delay:200ms, search",
-		"hx-target":        "#results",
+		"hx-target":        "#" + target,
 		"hx-sync":          "this:replace",
 	}
 	if f == ForTownship {
@@ -178,7 +216,8 @@ type ReportData struct {
 	SubjectBldgAV, SubjectLandAV          string
 	Reduction                             string // "" when there is none
 	Subject                               HomeRow
-	Evidence                              []HomeRow
+	Closest                               []HomeRow // the evidence report's homes (packet.Closest)
+	ClosestLower                          string    // "2 of 3 assessed lower per sq ft than yours"
 	Comps                                 []HomeRow
 	OnFile                                []OnFileRow // the please-verify messages are on their rows
 	Verify                                int         // how many rows ask the owner to verify
@@ -213,10 +252,14 @@ type Exemptions struct {
 	CoEURL, ExemptionsURL string
 	Note                  string // why the other exemptions aren't shown
 	Others                []OtherExemption
+	NoBill                bool // a year in the data has no bill for this PIN
+	NotMain               bool // the homeowner said it wasn't their main home those years
+	NotMainLine           bool // ...and there are several, so it's said once under the list
 }
 
 // ExemptionRow is one tax year. State is "on" (on the bill), "off" (bill on
-// record, no homeowner exemption) or "none" (no bill on record).
+// record, no homeowner exemption), "answered" (off, and the homeowner said it
+// wasn't their main home that January 1) or "none" (no bill on record).
 type ExemptionRow struct {
 	Year, State, Label string
 	Note, TaxNote      string
@@ -232,8 +275,8 @@ type HomeRow struct {
 	SqFt, YearBuilt, Beds, Baths        string
 	Basement, Air, Fireplaces, Garage   string
 	LandSqFt, BldgAV, LandAV, AV, PerSF string
-	Differences                         string // evidence comps only
-	Evidence                            bool
+	Differences                         string // the closest homes only
+	InReport                            bool   // one of the evidence report's homes
 }
 
 type SaleRow struct{ Date, Price string }
@@ -266,7 +309,7 @@ type Chart struct {
 
 type Dot struct {
 	X, Y     float64
-	Evidence bool
+	InReport bool // one of the evidence report's homes, drawn filled
 	Title    string
 }
 
