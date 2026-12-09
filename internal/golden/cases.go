@@ -78,4 +78,7 @@ var LakeCases = []Case{
 	{"lake-above", []string{"0207401105"}}, // +28% over the neighborhood median; a qualified sale on 2025-01-17
 	{"lake-near", []string{"0207401098"}},  // at the neighborhood median
 	{"lake-below", []string{"0207401022"}}, // -17%, one story
+	// Ela Township (characteristics from GIS only; the Board's rules point to
+	// the township assessor's grid there), with a 2023 Board of Review line.
+	{"lake-ela-appealed", []string{"1404104011"}},
 }

@@ -45,13 +45,22 @@ func runLakeBacktest(ctx context.Context, env *Env, args []string) error {
 		return err
 	}
 	if len(cs) == 0 {
-		return fmt.Errorf("no %d complaints in bor_appeal: load that year's docket book first", *year)
+		return fmt.Errorf("no %d complaints in bor_appeal: load that year's docket book first (db import-lake-docket)", *year)
 	}
 	e := comps.NewFor(db, comps.LakePreBoard())
 	e.CachePools = true
 	var scored []lakeScored
 	skipped := map[string]int{}
 	for _, c := range cs {
+		// The year's pre-Board roll comes only from its Data Extract.
+		var pre bool
+		if err := db.QueryRowContext(ctx, `SELECT COUNT(*) > 0 FROM assessment WHERE pin = ? AND year = ? AND mailed IS NOT NULL`, c.pin, *year).Scan(&pre); err != nil {
+			return err
+		}
+		if !pre {
+			skipped["no pre-Board value for the year (import that year's Data Extract)"]++
+			continue
+		}
 		r, err := e.Report(ctx, c.pin, *year)
 		switch {
 		case errors.Is(err, comps.ErrNotFound):

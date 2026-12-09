@@ -56,7 +56,7 @@ func runDB(ctx context.Context, env *Env, args []string) error {
 		return dbFinalize(ctx, env, args)
 	case "serving-tables":
 		return dbServingTables(ctx, env, args)
-	case "lake-sync", "lake-fetch", "lake-load", "lake-build", "lake-validate", "import-lake-extract":
+	case "lake-sync", "lake-fetch", "lake-load", "lake-build", "lake-validate", "import-lake-extract", "import-lake-docket":
 		return runLakeDB(ctx, env, step, args)
 	}
 	fmt.Fprintf(env.Stderr, "unknown step %q\n\n%s\n", step, dbUsage)

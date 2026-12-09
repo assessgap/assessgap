@@ -121,4 +121,4 @@ From `claude-directed-app/docs/research/2026-12-lake-spike.md` (2026-12-08), whi
 2. Lake data: the GIS fetcher, the optional extract import, `db build` and validation for Lake, a small fixture and 3 golden homes.
 3. Lake's comparison: `comps.Lake`, its provisional tiers, the recent-sale fact, the backtest command.
 4. Lake pages behind the switch: the guided check, a township page pattern, the evidence report.
-5. Lake Board outcomes: the docket parser into `bor_appeal`, data only.
+5. Lake Board outcomes: the docket parser (`db import-lake-docket`, through `internal/pdftext`) into `bor_appeal`, data only: year, PIN, case, appeal type, agent listed or not, AV before, change and after, land use. It reproduces the spike's line counts for 2023–2025 exactly (36,508 lines; 0 that don't add up) and feeds `lake-backtest`; a Lake outcomes table needs the maintainer's approval.

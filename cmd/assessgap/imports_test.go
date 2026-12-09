@@ -32,6 +32,7 @@ var allowedImports = map[string][]string{
 	"internal/search":   {"internal/format"},
 	"internal/socrata":  nil,
 	"internal/arcgis":   nil, // a public ArcGIS REST layer, page by page
+	"internal/pdftext":  nil, // where each character sits on a PDF's pages (Lake's docket books)
 	"internal/signup":   nil, // the signup table's reads and writes; no PIN, no address in logs
 
 	// County profiles: each county's data shape and procedure, above the
@@ -43,7 +44,7 @@ var allowedImports = map[string][]string{
 	"internal/ingest":  {"internal/socrata", "internal/store"},
 	"internal/refresh": {"internal/ingest"},
 	// Lake County's adapter (docs/design/multi-county.md); ingest for SplitSQL.
-	"internal/lakeingest": {"internal/arcgis", "internal/ingest", "internal/store"},
+	"internal/lakeingest": {"internal/arcgis", "internal/ingest", "internal/pdftext", "internal/store"},
 	"internal/live":       {"internal/comps", "internal/ingest", "internal/socrata", "internal/store"},
 
 	// Presentation (the read side).
@@ -70,8 +71,8 @@ var allowedImports = map[string][]string{
 	"tools/ogimage":     nil,
 	"tools/prcheck":     nil,
 	"tools/prloc":       nil,
-	"tools/ptab":        {"internal/comps", "internal/store"},
-	"tools/tune":        {"internal/comps", "internal/ingest", "internal/store"}, // ingest: build.sql's res_char, rerun on 2025 records
+	"tools/ptab":        {"internal/comps", "internal/pdftext", "internal/store"}, // pdftext: the decisions' text
+	"tools/tune":        {"internal/comps", "internal/ingest", "internal/store"},  // ingest: build.sql's res_char, rerun on 2025 records
 }
 
 // TestImports fails when a package imports one of this module's packages that

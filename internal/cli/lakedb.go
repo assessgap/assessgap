@@ -25,7 +25,8 @@ Lake County, IL (its own database, default ` + DefaultLakeDB + `):
   lake-load     (re)build raw_lake_* tables from downloaded pages
   lake-build    turn raw_lake_* tables into the typed tables
   lake-validate compare a freshly built lake.db with the one in service
-  import-lake-extract  read the county Data Extract (.xlsx, downloaded by hand) before lake-build`
+  import-lake-extract  read the county Data Extract (.xlsx, downloaded by hand) before lake-build
+  import-lake-docket   read a Board of Review docket book (PDF, downloaded by hand) before lake-build; no names are kept`
 
 func runLakeDB(ctx context.Context, env *Env, step string, args []string) error {
 	switch step {
@@ -37,6 +38,8 @@ func runLakeDB(ctx context.Context, env *Env, step string, args []string) error 
 		return lakeValidate(ctx, env, args)
 	case "import-lake-extract":
 		return lakeExtract(ctx, env, args)
+	case "import-lake-docket":
+		return lakeDocket(ctx, env, args)
 	}
 	return errUsage
 }
@@ -137,6 +140,33 @@ func lakeExtract(ctx context.Context, env *Env, args []string) error {
 	}
 	defer db.Close()
 	_, err = lakeingest.ImportExtract(ctx, db, *file, logger(env))
+	return err
+}
+
+// lakeDocket reads a Board of Review docket book: the year's appeals, one
+// line per PIN, for the backtest. Like the extract, it is downloaded by hand.
+// Appellant and agent names are never kept: only whether an agent is listed.
+func lakeDocket(ctx context.Context, env *Env, args []string) error {
+	fl := newFlags(env, "db import-lake-docket", "-file BOOK.pdf -year Y [-db path]")
+	file := fl.String("file", "", "the Board's docket book for a tax year (PDF), downloaded by hand")
+	year := fl.Int("year", 0, "the book's tax year")
+	path := fl.String("db", DefaultLakeDB, "database to load into (after lake-load)")
+	if _, err := parseArgs(fl, args); err != nil {
+		return err
+	}
+	if *file == "" || *year < 2000 {
+		fl.Usage()
+		return errUsage
+	}
+	if _, err := os.Stat(*path); err != nil {
+		return err
+	}
+	db, err := store.Open(*path)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	_, err = lakeingest.ImportDocket(ctx, db, *file, *year, logger(env))
 	return err
 }
 

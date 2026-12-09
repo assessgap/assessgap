@@ -1,0 +1,503 @@
+# Lake evidence report text for PIN 1404104011, prepared 2026-11-24
+# Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
+Evidence report: Lake County, 2026
+PIN 14-04-104-011 · Lake County · 2026 assessment
+Page 1 of 3
+AssessGap is not affiliated with Lake County. You file and sign your own appeal.
+Prepared November 24, 2026 from public Lake County data: the county GIS layer's assessed values and building records, and
+the county's Data Extract. Figures are assessed values (AV) as the county publishes them.
+Property
+Address
+81 Open Pkwy S, Hawthorn Woods
+PIN
+14-04-104-011
+Township
+Ela
+Assessment year
+2026
+Assessed value
+$217,909 (building $177,145 + land $40,764)
+Value stage
+Township assessor's roll as published, before any Board of Review change
+Building
+3,831 sq ft above ground, built 2006
+Comparison with similar homes
+The property's building is assessed at $46.24 per square foot of above-ground living area (building AV
+$177,145 ÷ 3,831 sq ft). The median of 18 similar homes in the same assessment neighborhood is $53.39
+per square foot, so the property is 13% below the median.
+0 of the 18 similar homes have a building assessed lower per square foot than the property, which ranks at
+the 0th percentile of them. Its 3 most similar homes are assessed $52.40 to $54.90 per square foot; the
+property is below, not above, that range.
+How similar homes were chosen: same neighborhood, the same house type, building sq ft within ±25%, built
+within ±15 years, within 1 mile (assessment neighborhood 1504250), excluding multi-building parcels and
+homes without recorded square footage or a building assessment. The 18 most similar by distance
+(weighted most), size, age, baths, lot and construction are listed on page 2, most similar first.
+Uniformity figure
+Applying the similar homes' median building rate of $53.39 per square foot to the property's 3,831 square
+feet, and adding the property's land AV of $40,764, gives an assessed value of $245,301, which is not below
+the current assessed value of $217,909.
+This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for.
+Similar homes, side by side
+PIN 14-04-104-011 · Lake County · 2026 assessment
+Page 2 of 3
+AssessGap is not affiliated with Lake County. You file and sign your own appeal.
+2026 assessed values from Lake County's public data; building characteristics are the county's records. Homes are compared on building AV per square foot of above-ground living area. Every home is in the
+property's assessment neighborhood (Nbhd). The first rows are the homes most similar to the property, whether assessed lower or higher. "vs property" says whether a home's building is assessed lower,
+higher or the same per square foot as the property's. Class is the county's house type code. Away = straight-line distance from the property.
+PIN
+Address
+Away
+Nbhd
+Class
+Stories
+Construction
+Bldg
+sq ft
+Built
+Beds /
+baths
+Basement
+Central
+air
+Fire-
+places
+Garage
+Land
+sq ft
+Building
+AV
+Land
+AV
+Total
+AV
+Bldg AV
+/ sq ft
+vs
+property
+The property
+14-04-104-011
+81 Open Pk...
+–
+1504250
+64
+2-story
+Wood frame
+3,831
+2006
+3 / 3.5
+–
+Yes
+–
+–
+14,201
+$177,145
+$40,764
+$217,909
+$46.24
+
+The 3 most similar homes, most similar first, whether assessed lower or higher
+14-04-104-006
+71 Open Pk...
+<0.1 mi
+1504250
+64
+2-story
+Wood frame
+3,659
+2007
+4 / 3.5
+–
+Yes
+–
+–
+12,602
+$191,736
+$36,173
+$227,909
+$52.40
+Higher
+14-04-104-013
+85 Open Pk...
+<0.1 mi
+1504250
+64
+2-story
+Wood frame
+3,266
+2006
+5 / 3
+–
+Yes
+–
+–
+12,602
+$173,932
+$36,173
+$210,105
+$53.26
+Higher
+14-04-104-010
+79 Open Pk...
+<0.1 mi
+1504250
+64
+2-story
+Wood frame
+3,297
+2007
+3 / 2.5
+–
+Yes
+–
+–
+13,133
+$181,021
+$37,698
+$218,719
+$54.90
+Higher
+Other similar homes (15), in order of similarity; the median below includes all 18
+14-04-104-007
+73 Open Pk...
+<0.1 mi
+1504250
+64
+2-story
+Wood frame
+3,170
+2006
+4 / 2.5
+–
+Yes
+–
+–
+12,602
+$169,554
+$36,173
+$205,727
+$53.49
+Higher
+14-04-104-033
+51 Open Pk...
+0.2 mi
+1504250
+64
+2-story
+Wood frame
+3,364
+2008
+4 / 3.5
+–
+Yes
+–
+–
+12,471
+$186,792
+$35,798
+$222,590
+$55.53
+Higher
+14-04-201-058
+99 Open Pk...
+0.2 mi
+1504250
+64
+2-story
+Wood frame
+3,250
+2006
+3 / 2.5
+–
+Yes
+–
+–
+12,602
+$172,954
+$36,173
+$209,127
+$53.22
+Higher
+14-04-201-003
+53 Tournam...
+0.3 mi
+1504250
+64
+2-story
+Wood frame
+3,396
+2004
+3 / 3.5
+–
+Yes
+–
+–
+13,308
+$180,996
+$38,199
+$219,195
+$53.30
+Higher
+14-04-201-060
+103 Open P...
+0.2 mi
+1504250
+64
+2-story
+Wood frame
+3,332
+2007
+4 / 2.5
+–
+Yes
+–
+–
+12,602
+$182,379
+$36,173
+$218,552
+$54.74
+Higher
+14-04-201-061
+105 Open P...
+0.2 mi
+1504250
+64
+2-story
+Wood frame
+3,387
+2005
+3 / 2.5
+–
+Yes
+–
+–
+17,250
+$178,814
+$47,126
+$225,940
+$52.79
+Higher
+14-04-201-039
+102 Tourna...
+0.4 mi
+1504250
+64
+2-story
+Wood frame
+3,802
+2007
+4 / 3.5
+–
+Yes
+–
+–
+16,649
+$205,319
+$41,939
+$247,258
+$54.00
+Higher
+14-04-201-009
+65 Tournam...
+0.2 mi
+1504250
+64
+2-story
+Wood frame
+3,116
+2006
+3 / 2.5
+–
+Yes
+–
+–
+13,090
+$164,560
+$37,575
+$202,135
+$52.81
+Higher
+14-04-104-038
+61 Open Pk...
+0.2 mi
+1504250
+64
+2-story
+Wood frame
+2,912
+2009
+3 / 2.5
+–
+Yes
+–
+–
+13,177
+$163,872
+$37,824
+$201,696
+$56.27
+Higher
+14-04-201-040
+104 Tourna...
+0.4 mi
+1504250
+64
+2-story
+Wood frame
+3,703
+2006
+4 / 3.5
+–
+Yes
+–
+–
+16,649
+$187,205
+$41,939
+$229,144
+$50.55
+Higher
+14-04-201-012
+71 Tournam...
+0.2 mi
+1504250
+64
+2-story
+Wood frame
+3,324
+2005
+3 / 2.5
+–
+Yes
+–
+–
+17,620
+$175,305
+$47,481
+$222,786
+$52.74
+Higher
+14-04-201-041
+106 Tourna...
+0.4 mi
+1504250
+64
+2-story
+Wood frame
+4,018
+2005
+4 / 3.5
+–
+Yes
+–
+–
+16,649
+$215,199
+$41,939
+$257,138
+$53.56
+Higher
+14-04-201-081
+11 Crystal D...
+0.4 mi
+1504250
+64
+2-story
+Wood frame
+4,485
+2008
+4 / 4.5
+–
+Yes
+–
+–
+18,151
+$229,199
+$43,237
+$272,436
+$51.10
+Higher
+14-04-201-045
+114 Tourna...
+0.5 mi
+1504250
+64
+2-story
+Wood frame
+3,985
+2005
+5 / 2.5
+–
+Yes
+–
+–
+16,649
+$219,356
+$41,939
+$261,295
+$55.05
+Higher
+14-04-201-087
+23 Crystal D...
+0.6 mi
+1504250
+64
+2-story
+Wood frame
+4,021
+2009
+4 / 3.5
+–
+Yes
+–
+–
+36,534
+$220,921
+$59,133
+$280,054
+$54.94
+Higher
+Median building AV / sq ft of the 18 similar homes: $53.39. The property: $46.24 (13% below the median).
+The 3 most similar homes have buildings assessed from $52.40 to $54.90 per square foot. At $46.24, the property is below that range, not above it.
+Differences of each of the most similar homes from the property (theirs vs the property's):
+1. 71 Open Pkwy S (14-04-104-006): under 0.1 mi away
+2. 85 Open Pkwy S (14-04-104-013): under 0.1 mi away · 15% smaller · 1 fewer half bath
+3. 79 Open Pkwy S (14-04-104-010): under 0.1 mi away · 14% smaller · 1 fewer full bath
+Filing steps: Lake County Board of Review
+PIN 14-04-104-011 · Lake County · 2026 assessment
+Page 3 of 3
+AssessGap is not affiliated with Lake County. You file and sign your own appeal.
+How a homeowner files their own appeal, from the Lake County Board of Review's 2026 Rules
+(https://www.lakecountyil.gov/DocumentCenter/View/91439/2026-Rules-of-the-Lake-County--Board-of-Review). Rules
+and dates change; the Board is the final word. This is general information, not legal advice. You file, sign and present
+your own appeal.
+1.
+Before you file, the Board's rules advise talking with your Township Assessor's Office. The filing
+deadline doesn't move for it.
+2.
+File online on the Board of Review's Smartfile portal (https://www.lakecountyil.gov/smartfile), one
+case per PIN, by Ela Township's deadline: 30 days after its assessments are published. The county
+posts each township's dates
+(https://www.lakecountyil.gov/527/Filing-Deadlines-and-Decision-Mailed-Dat).
+3.
+The Board requires your evidence when you file. More evidence is due 5 business days before a
+hearing, and rebuttal 48 hours before.
+4.
+Build the Lake County Comparable Property Grid in Smartfile with at least 3 comparable homes (the
+grid takes 5). Type each home's PIN and the grid fills in its details from the county's records. Page 2
+lists your home's most similar homes, lower and higher alike.
+5.
+Ela Township is one of six townships whose appeals rely on a comparable property grid from the
+township assessor's website, the Board's rules say.
+6.
+Case documents are published on the county's Public Access website, so remove personal details
+(email addresses, phone numbers) before you upload.
+7.
+Choose a decision on the evidence alone, or a hearing by phone, video or in person. Hearings can't
+be rescheduled.
+8.
+The Board decides at the hearing and sends its written decision after the township's hearings end.
+You can appeal to the state Property Tax Appeal Board within 30 days of that written decision.
+This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any
+home would sell for.

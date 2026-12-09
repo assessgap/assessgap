@@ -12,7 +12,8 @@ import (
 )
 
 // TestGoldenLakeData compares what Lake's adapter builds for each Lake golden
-// home (its parcel, assessed values, characteristics and qualified sales)
+// home (its parcel, assessed values, characteristics, qualified sales and
+// Board of Review docket lines)
 // with testdata/golden/lake/data, so a change to lakeingest's build that
 // moves a figure shows up as a field.
 func TestGoldenLakeData(t *testing.T) {
@@ -26,6 +27,7 @@ func TestGoldenLakeData(t *testing.T) {
 				{"assessment", `SELECT * FROM assessment WHERE pin = ? ORDER BY year`},
 				{"res_char", `SELECT * FROM res_char WHERE pin = ?`},
 				{"sale", `SELECT * FROM sale WHERE pin = ? ORDER BY sale_date`},
+				{"bor_appeal", `SELECT * FROM bor_appeal WHERE pin = ? ORDER BY tax_year, case_no`},
 			} {
 				got = append(got, rowFields(t, db, q.table, q.sql, pin)...)
 			}
@@ -78,4 +80,29 @@ func rowFields(t *testing.T, db *sql.DB, table, q string, args ...any) []string 
 		t.Fatal(err)
 	}
 	return out
+}
+
+// TestLakeDocketColumns pins the docket tables' columns: no appellant or
+// agent name can be stored, only whether an agent is listed.
+func TestLakeDocketColumns(t *testing.T) {
+	db := fixture.OpenLake(t)
+	for table, want := range map[string]string{
+		"raw_lake_docket": "year,township,pin,case_no,agent,appeal_type,av_before,av_change,av_after,land_use",
+		"bor_appeal":      "pin,tax_year,case_no,appeal_type,agent,av_before,av_change,av_after,land_use",
+	} {
+		var got string
+		if err := db.QueryRow(`SELECT group_concat(name, ',') FROM pragma_table_info(?)`, table).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Errorf("%s columns %q, want %q", table, got, want)
+		}
+	}
+	var n, agents int
+	if err := db.QueryRow(`SELECT COUNT(*), SUM(agent) FROM bor_appeal`).Scan(&n, &agents); err != nil {
+		t.Fatal(err)
+	}
+	if n == 0 {
+		t.Error("no docket lines in the Lake fixture")
+	}
 }
