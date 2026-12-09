@@ -63,10 +63,10 @@ func (e *Engine) Report(ctx context.Context, pin string, year int) (*Report, err
 	r := &Report{
 		PIN: pin, Year: year, Address: sub.Address, City: sub.City,
 		Township: sub.Township, Nbhd: sub.Nbhd, Class: sub.Class,
-		AVStage: e.sc.Stage.EarlierName, Disclaimer: e.sc.Disclaimer,
+		AVStage: e.sc.Stage.ElseName, Disclaimer: e.sc.Disclaimer,
 	}
-	if sub.Later {
-		r.AVStage = e.sc.Stage.LaterName
+	if sub.First {
+		r.AVStage = e.sc.Stage.UseName
 	}
 	if e.sc.Exemptions {
 		if r.Exemptions, err = e.Exemptions(ctx, pin, CertificateOfError); err != nil {
@@ -88,13 +88,7 @@ func (e *Engine) Report(ctx context.Context, pin string, year int) (*Report, err
 	r.Comps, r.Search, r.Stats = comps, &search, &st
 	r.Evidence = evidenceComps(e.sc, subject, comps)
 	r.Verdict, r.Reasons = decide(e.sc, r)
-	if e.sc.PeerChecks {
-		r.Flags = DataFlags(subject, pool, comps, year)
-		r.OnFile = onFile(subject, pool, comps, r.Flags)
-	} else {
-		// Without peers to check against, only the record's own checks.
-		r.Flags = characteristicFlags(subject, pool, year)
-	}
+	r.Flags, r.OnFile = e.sc.Checks(subject, pool, comps, year)
 
 	if e.sc.NbhdOutcomes {
 		if r.NbhdAppeals, err = e.loadNbhdStats(ctx, sub.Nbhd); err != nil {
@@ -106,7 +100,26 @@ func (e *Engine) Report(ctx context.Context, pin string, year int) (*Report, err
 			return nil, fmt.Errorf("sales: %w", err)
 		}
 	}
+	if e.sc.RecentSale {
+		r.RecentSale = recentSale(r.Sales, year)
+	}
 	return r, nil
+}
+
+// recentSale is the latest recorded sale dated from January 1 of the year
+// before through the end of the assessment year: the window the Lake Board's
+// rule names, a sale "within twelve (12) months of the January 1" assessment
+// date (2026 Rules, p. 6). nil when none is. Stated as a fact; nothing is
+// computed from it. sales must be newest first.
+func recentSale(sales []Sale, year int) *Sale {
+	from, to := fmt.Sprintf("%d-01-01", year-1), fmt.Sprintf("%d-12-31", year)
+	for _, s := range sales {
+		if s.Date >= from && s.Date <= to {
+			found := s
+			return &found
+		}
+	}
+	return nil
 }
 
 // unsupported explains why a subject can't be compared, or returns "".

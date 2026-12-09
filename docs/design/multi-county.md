@@ -24,7 +24,7 @@ Split in two, because the engine (`comps`) must stay a leaf that every surface a
 
 - **`comps.Scheme`**, what the comparison needs:
   - the class scheme: which classes are compared (`InScope`, and the same filter as SQL), the widening group of a home (`Group`), and how a search step and a class difference are worded;
-  - the assessment stage a report compares (`Stage`: the later of two stages when the year has it, else the earlier);
+  - the assessment stage a report compares (`Stage`: the one it uses when the year has it, else the other; Cook certified, else mailed; Lake the Board's final value, else the township assessor's roll, with a pre-Board copy for the backtest);
   - the search rules (`Params`), including Lake's distance cap;
   - the tiers (`Tiers`): the two cut points (strong and possible), the least similar homes a strong tier needs (`Params.MinComps`), the quoted rates (nil for a county without its own published backtest) and whether they are provisional. Cook's rates are by Cook's five groups (`comps.Group`); a county whose backtest buckets homes differently adds its own shape when it has rates to quote, not before;
   - the comparison methods and extras the county's data supports: the record checks against peers, exemptions (Cook's PTAXSIM), neighborhood Board outcomes and recorded sales. Lake's recent qualified sale is added in layer 3;

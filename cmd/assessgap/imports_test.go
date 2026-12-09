@@ -54,7 +54,7 @@ var allowedImports = map[string][]string{
 		"internal/search", "internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
-	"internal/cli": {"internal/bor", "internal/comps", "internal/format", "internal/ingest", "internal/lakeingest", "internal/live",
+	"internal/cli": {"internal/bor", "internal/comps", "internal/county", "internal/format", "internal/ingest", "internal/lakeingest", "internal/live",
 		"internal/mail", "internal/packet", "internal/refresh", "internal/search", "internal/signup", "internal/store", "internal/web"},
 
 	// Test support, imported only from _test.go files. internal/e2e holds only

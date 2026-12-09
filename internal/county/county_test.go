@@ -24,3 +24,18 @@ func TestCookPINMatchesSearch(t *testing.T) {
 		}
 	}
 }
+
+func TestLakePIN(t *testing.T) {
+	for q, want := range map[string]string{"0207401105": "02-07-401-105", "02-07-401-105": "02-07-401-105", " 02 07 401 105 ": "02-07-401-105"} {
+		p, ok := Lake.PIN.Parse(q)
+		if !ok || Lake.PIN.Format(p) != want {
+			t.Errorf("Lake.PIN.Parse(%q) = %q, %v", q, p, ok)
+		}
+	}
+	// A Cook PIN, and anything not 10 digits, is never a Lake one.
+	for _, q := range []string{"13331030130000", "020740110", "02074011050"} {
+		if p, ok := Lake.PIN.Parse(q); ok {
+			t.Errorf("Lake.PIN.Parse(%q) = %q, want no PIN", q, p)
+		}
+	}
+}

@@ -21,13 +21,16 @@ import (
 var ExtractColumns = []string{
 	"PIN", "ASMT_YEAR", "card", "style_desc",
 	"blue_bldg", "blue_land", "blue_totl",
-	"assess_total_assyr", "assess_bldg_taxyr", "assess_land_taxyr", "assess_total_taxyr",
+	"assess_bldg_assyr", "assess_land_assyr", "assess_total_assyr", "assess_bldg_taxyr", "assess_land_taxyr", "assess_total_taxyr",
 	"sale_amt1", "sale_date1", "qual_sale1", "sale_amt2", "sale_date2", "qual_sale2",
 }
 
 // ImportExtract reads the county-wide Data Extract workbook (LAKE_COUNTY.xlsx,
 // downloaded by hand from the county's Data Extract page) into
-// raw_lake_extract, ExtractColumns only. Run "db lake-build" after it.
+// raw_lake_extract, ExtractColumns only. Each file is one assessment year
+// (ASMT_YEAR): importing it replaces that year's rows and keeps other years',
+// so the 2023 and 2024 extracts can sit beside 2025's for the backtest. Run
+// "db lake-build" after it.
 func ImportExtract(ctx context.Context, db *sql.DB, path string, log func(string, ...any)) (int, error) {
 	z, err := zip.OpenReader(path)
 	if err != nil {
@@ -66,10 +69,22 @@ func ImportExtract(ctx context.Context, db *sql.DB, path string, log func(string
 	for i, c := range ExtractColumns {
 		cols[i] = `"` + strings.ToLower(c) + `"`
 	}
-	if _, err := tx.ExecContext(ctx, `DROP TABLE IF EXISTS raw_lake_extract; CREATE TABLE raw_lake_extract (`+strings.Join(cols, ", ")+`)`); err != nil {
+	// A table from an older column list can't take the new rows: start it over.
+	var have int
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM pragma_table_info('raw_lake_extract')`).Scan(&have); err != nil {
 		return 0, err
 	}
-	stmt, err := tx.Prepare(`INSERT INTO raw_lake_extract VALUES (` + strings.TrimSuffix(strings.Repeat("?,", len(cols)), ",") + `)`) //nolint:sqlclosecheck // closed by the defer below; the linter loses it in the row callback
+	if have != 0 && have != len(cols) {
+		log("%s: the stored extract has %d columns, not %d; replacing it", Extract, have, len(cols))
+		if _, err := tx.ExecContext(ctx, `DROP TABLE raw_lake_extract`); err != nil {
+			return 0, err
+		}
+	}
+	if _, err := tx.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS raw_lake_extract (`+strings.Join(cols, ", ")+`);
+		DROP TABLE IF EXISTS temp.new_extract; CREATE TEMP TABLE new_extract (`+strings.Join(cols, ", ")+`)`); err != nil {
+		return 0, err
+	}
+	stmt, err := tx.Prepare(`INSERT INTO temp.new_extract VALUES (` + strings.TrimSuffix(strings.Repeat("?,", len(cols)), ",") + `)`) //nolint:sqlclosecheck // closed by the defer below; the linter loses it in the row callback
 	if err != nil {
 		return 0, err
 	}
@@ -114,7 +129,15 @@ func ImportExtract(ctx context.Context, db *sql.DB, path string, log func(string
 	if n == 0 {
 		return 0, fmt.Errorf("%s: no rows", path)
 	}
-	log("%s: %d rows, %d columns kept", Extract, n, len(cols))
+	res, err := tx.ExecContext(ctx, `DELETE FROM raw_lake_extract WHERE asmt_year IN (SELECT DISTINCT asmt_year FROM temp.new_extract)`)
+	if err != nil {
+		return 0, err
+	}
+	replaced, _ := res.RowsAffected()
+	if _, err := tx.ExecContext(ctx, `INSERT INTO raw_lake_extract SELECT * FROM temp.new_extract; DROP TABLE temp.new_extract`); err != nil {
+		return 0, err
+	}
+	log("%s: %d rows, %d columns kept (%d rows of the same year replaced)", Extract, n, len(cols), replaced)
 	return n, tx.Commit()
 }
 

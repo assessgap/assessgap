@@ -165,3 +165,38 @@ func TestColumn(t *testing.T) {
 		}
 	}
 }
+
+// Each import replaces its own year and keeps the others, so the backtest's
+// earlier extracts can sit beside the current one.
+func TestImportExtractKeepsOtherYears(t *testing.T) {
+	db, err := store.Open(filepath.Join(t.TempDir(), "lake.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	file := func(year, pin string) string {
+		row := make([]string, len(ExtractColumns))
+		for i, c := range ExtractColumns {
+			switch c {
+			case "PIN":
+				row[i] = pin
+			case "ASMT_YEAR":
+				row[i] = "#" + year
+			}
+		}
+		return writeXLSX(t, ExtractColumns, [][]string{row})
+	}
+	quiet := func(string, ...any) {}
+	for _, f := range []string{file("2024", "0101000001"), file("2025", "0101000002"), file("2025", "0101000003")} {
+		if _, err := ImportExtract(context.Background(), db, f, quiet); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var got string
+	if err := db.QueryRow(`SELECT group_concat(asmt_year || ':' || pin, ' ') FROM (SELECT * FROM raw_lake_extract ORDER BY asmt_year, pin)`).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	if want := "2024:0101000001 2025:0101000003"; got != want {
+		t.Errorf("rows %q, want %q", got, want)
+	}
+}

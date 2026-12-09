@@ -157,9 +157,10 @@ func (s Search) admits(sc Scheme, subject, h Home) bool {
 		return false
 	}
 	if !s.SameClass {
-		// A subject without a group (Lake: no stories on record) stays with
-		// its own class. Cook's in-scope classes all have one.
-		if g := sc.Group(subject); g == "" || sc.Group(h) != g {
+		// A subject without a group (Lake: no stories on record) widens
+		// within its own class. Cook's in-scope classes all have one.
+		g := sc.Group(subject)
+		if (g == "" && h.Class != subject.Class) || (g != "" && sc.Group(h) != g) {
 			return false
 		}
 	}
@@ -226,6 +227,10 @@ func (p Params) SelectCompsIn(sc Scheme, subject Home, pool []Home) ([]Comp, Sea
 	}
 	used.Candidates = len(cands)
 	used.Description = used.describe(sc, subject)
+	// The distance cap holds at every step but the last (strictAdmits).
+	if p.MaxMiles > 0 && used.Level < p.Steps[len(p.Steps)-1].Level {
+		used.Description += fmt.Sprintf(", within %g %s", p.MaxMiles, pick(p.MaxMiles == 1, "mile", "miles"))
+	}
 
 	comps := make([]Comp, len(cands))
 	for i, h := range cands {

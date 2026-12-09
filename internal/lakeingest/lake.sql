@@ -9,13 +9,16 @@
 --
 -- GIS _assyr is the current roll (roll_year); _taxyr is the year before,
 -- final after the Board (docs/design/multi-county.md, from the 2026-12-08
--- spike). The Data Extract runs a year behind: its blue_* are the year
--- before's township assessor roll (pre-Board), its _assyr that year's final.
+-- spike). Each Data Extract has an ASMT_YEAR y, a year behind GIS: its
+-- blue_* are y's township assessor roll (pre-Board), its _assyr y's final
+-- and its _taxyr y-1's final. Several extracts may be loaded (db
+-- import-lake-extract keeps each year's): the newest gives the style and the
+-- sales, and every one gives its years' values, for the backtest.
 
 PRAGMA foreign_keys = OFF;
 
 CREATE TABLE IF NOT EXISTS raw_lake_extract (pin, asmt_year, card, style_desc, blue_bldg, blue_land, blue_totl,
-  assess_total_assyr, assess_bldg_taxyr, assess_land_taxyr, assess_total_taxyr, sale_amt1, sale_date1, qual_sale1, sale_amt2, sale_date2, qual_sale2);
+  assess_bldg_assyr, assess_land_assyr, assess_total_assyr, assess_bldg_taxyr, assess_land_taxyr, assess_total_taxyr, sale_amt1, sale_date1, qual_sale1, sale_amt2, sale_date2, qual_sale2);
 CREATE TABLE IF NOT EXISTS raw_lake_docket (year, township, pin, case_no, agent, appeal_type, av_before, av_change, av_after, land_use);
 
 DROP TABLE IF EXISTS lake_meta;
@@ -23,7 +26,7 @@ CREATE TABLE lake_meta (
   roll_year  INTEGER NOT NULL,   -- GIS _assyr's year
   fetched    TEXT,               -- date of the GIS fetch
   requests   INTEGER,
-  extract_year INTEGER           -- the Data Extract's ASMT_YEAR, NULL when none is loaded
+  extract_year INTEGER           -- the newest Data Extract's ASMT_YEAR, NULL when none is loaded
 );
 INSERT INTO lake_meta
 SELECT CAST(roll_year AS INTEGER), fetched, CAST(requests AS INTEGER),
@@ -40,14 +43,22 @@ SELECT * FROM (
 WHERE rn = 1;
 CREATE INDEX temp.lake_gis1_pin ON lake_gis1(pin);
 
--- One extract row per PIN: the first card. n_cards counts the rows.
+-- One row per PIN and extract year: the first card. n_cards counts the rows.
+DROP TABLE IF EXISTS lake_xy;
+CREATE TEMP TABLE lake_xy AS
+SELECT x.*, n.n_cards FROM (
+  SELECT *, replace(pin, '-', '') p, CAST(CAST(asmt_year AS REAL) AS INTEGER) y,
+         ROW_NUMBER() OVER (PARTITION BY replace(pin, '-', ''), CAST(asmt_year AS REAL) ORDER BY CAST(card AS REAL), rowid) rn
+  FROM raw_lake_extract) x
+JOIN (SELECT replace(pin, '-', '') p, CAST(CAST(asmt_year AS REAL) AS INTEGER) y, COUNT(*) n_cards FROM raw_lake_extract GROUP BY 1, 2) n
+  ON n.p = x.p AND n.y = x.y
+WHERE x.rn = 1;
+CREATE INDEX temp.lake_xy_p ON lake_xy(p, y);
+
+-- The newest extract's row per PIN: the style, the sales, the cards.
 DROP TABLE IF EXISTS lake_x1;
 CREATE TEMP TABLE lake_x1 AS
-SELECT x.*, n.n_cards FROM (
-  SELECT *, replace(pin, '-', '') p, ROW_NUMBER() OVER (PARTITION BY replace(pin, '-', '') ORDER BY CAST(card AS REAL), rowid) rn
-  FROM raw_lake_extract) x
-JOIN (SELECT replace(pin, '-', '') p, COUNT(*) n_cards FROM raw_lake_extract GROUP BY 1) n ON n.p = x.p
-WHERE x.rn = 1;
+SELECT * FROM lake_xy WHERE y = (SELECT MAX(y) FROM lake_xy);
 CREATE INDEX temp.lake_x1_p ON lake_x1(p);
 
 -- The class: the GIS house type code for a residential parcel the engine
@@ -125,25 +136,39 @@ SELECT p.pin, m.roll_year, p.class, p.nbhd,
 FROM lake_gis1 g JOIN parcel p ON p.pin = replace(g.pin, '-', '') CROSS JOIN lake_meta m
 WHERE CAST(g.assess_total_assyr AS REAL) > 0;
 
--- The year before: final after the Board from GIS _taxyr; the pre-Board roll
--- (blue_*) from the extract when it is for that year.
-INSERT INTO assessment (pin, year, class, nbhd, mailed, mailed_bldg, mailed_land, board, board_bldg, board_land)
-SELECT p.pin, m.roll_year - 1, p.class, p.nbhd,
-       CASE WHEN x.asmt_year = m.roll_year - 1 THEN NULLIF(CAST(x.blue_totl AS REAL), 0) END,
-       CASE WHEN x.asmt_year = m.roll_year - 1 THEN CAST(x.blue_bldg AS REAL) END,
-       CASE WHEN x.asmt_year = m.roll_year - 1 THEN CAST(x.blue_land AS REAL) END,
+-- Earlier years, each value from where it is published: GIS _taxyr is the
+-- year before's final (src 0); each extract year y gives y's pre-Board roll
+-- and final (src 1) and y-1's final (src 2). Where two give a year's final,
+-- GIS wins, then the extract for that year.
+DROP TABLE IF EXISTS lake_av;
+CREATE TEMP TABLE lake_av (pin, year, src, mailed, mailed_bldg, mailed_land, board, board_bldg, board_land);
+INSERT INTO lake_av
+SELECT replace(g.pin, '-', ''), m.roll_year - 1, 0, NULL, NULL, NULL,
        NULLIF(CAST(g.assess_total_taxyr AS REAL), 0), CAST(g.assess_bldg_taxyr AS REAL), CAST(g.assess_land_taxyr AS REAL)
-FROM lake_gis1 g JOIN parcel p ON p.pin = replace(g.pin, '-', '') CROSS JOIN lake_meta m
-LEFT JOIN (SELECT p, CAST(CAST(asmt_year AS REAL) AS INTEGER) asmt_year, blue_totl, blue_bldg, blue_land FROM lake_x1) x ON x.p = p.pin
-WHERE CAST(g.assess_total_taxyr AS REAL) > 0
-   OR (x.asmt_year = m.roll_year - 1 AND CAST(x.blue_totl AS REAL) > 0);
+FROM lake_gis1 g CROSS JOIN lake_meta m;
+INSERT INTO lake_av
+SELECT p, y, 1, NULLIF(CAST(blue_totl AS REAL), 0), CAST(blue_bldg AS REAL), CAST(blue_land AS REAL),
+       NULLIF(CAST(assess_total_assyr AS REAL), 0), CAST(assess_bldg_assyr AS REAL), CAST(assess_land_assyr AS REAL)
+FROM lake_xy;
+INSERT INTO lake_av
+SELECT p, y - 1, 2, NULL, NULL, NULL,
+       NULLIF(CAST(assess_total_taxyr AS REAL), 0), CAST(assess_bldg_taxyr AS REAL), CAST(assess_land_taxyr AS REAL)
+FROM lake_xy;
+CREATE INDEX temp.lake_av_pin ON lake_av(pin, year, src);
 
--- Two years before: final, from the extract's _taxyr when it is for that year.
-INSERT INTO assessment (pin, year, class, nbhd, board, board_bldg, board_land)
-SELECT p.pin, m.roll_year - 2, p.class, p.nbhd,
-       CAST(x.assess_total_taxyr AS REAL), CAST(x.assess_bldg_taxyr AS REAL), CAST(x.assess_land_taxyr AS REAL)
-FROM lake_x1 x JOIN parcel p ON p.pin = x.p CROSS JOIN lake_meta m
-WHERE CAST(CAST(x.asmt_year AS REAL) AS INTEGER) = m.roll_year - 1 AND CAST(x.assess_total_taxyr AS REAL) > 0;
+WITH fin AS (
+  SELECT pin, year, board, board_bldg, board_land,
+         ROW_NUMBER() OVER (PARTITION BY pin, year ORDER BY board IS NULL, src) rn
+  FROM lake_av
+), pre AS (
+  SELECT pin, year, mailed, mailed_bldg, mailed_land FROM lake_av WHERE src = 1 AND mailed IS NOT NULL
+)
+INSERT INTO assessment (pin, year, class, nbhd, mailed, mailed_bldg, mailed_land, board, board_bldg, board_land)
+SELECT p.pin, f.year, p.class, p.nbhd, pre.mailed, pre.mailed_bldg, pre.mailed_land,
+       f.board, CASE WHEN f.board IS NOT NULL THEN f.board_bldg END, CASE WHEN f.board IS NOT NULL THEN f.board_land END
+FROM fin f JOIN parcel p ON p.pin = f.pin CROSS JOIN lake_meta m
+LEFT JOIN pre ON pre.pin = f.pin AND pre.year = f.year
+WHERE f.rn = 1 AND f.year < m.roll_year AND (f.board IS NOT NULL OR pre.mailed IS NOT NULL);
 
 -- ---------------------------------------------------------------- characteristics
 -- From GIS: it is the one source that has them for all 18 townships. The

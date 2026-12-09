@@ -15,7 +15,7 @@ var ErrNotFound = errors.New("comps: PIN/year not found")
 // engine.
 //
 // subject loads the subject, its location, and whether its AV is from the
-// later stage. res_char is LEFT JOINed so out-of-scope parcels still produce
+// stage the scheme uses first. res_char is LEFT JOINed so out-of-scope parcels still produce
 // a report.
 //
 // pool loads every in-scope home in a neighborhood for a year. Filtering and
@@ -24,7 +24,7 @@ type queries struct{ subject, pool, latestYear string }
 
 func (sc Scheme) queries() queries {
 	cols := sc.homeColumns()
-	l, e := sc.Stage.Later, sc.Stage.Earlier
+	l, e := sc.Stage.Use, sc.Stage.Else
 	return queries{
 		subject: `
 SELECT` + cols + `,
@@ -66,7 +66,7 @@ LIMIT 5`
 type subjectRow struct {
 	Home
 	Nbhd, City, Township string
-	Later                bool // the AV is the scheme's later stage
+	First                bool // the AV is from the stage the scheme uses first
 	HasChars             bool
 }
 
@@ -125,7 +125,7 @@ func (e *Engine) loadSubject(ctx context.Context, pin string, year int) (subject
 	var s subjectRow
 	var nbhd sql.NullString
 	h, ok, err := scanHome(e.db.QueryRowContext(ctx, e.sql.subject, pin, year),
-		&nbhd, &s.City, &s.Township, &s.Later)
+		&nbhd, &s.City, &s.Township, &s.First)
 	if errors.Is(err, sql.ErrNoRows) {
 		return s, ErrNotFound
 	}

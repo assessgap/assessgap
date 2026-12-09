@@ -75,9 +75,9 @@ go test ./internal/golden -run Lake -update
 
 | Case | PIN | Why |
 |---|---|---|
-| `lake-above` | 02-07-401-105 | 28% above the median; a one-story home with a qualified sale on 2025-01-17 |
-| `lake-near` | 02-07-401-098 | at the median; two stories |
-| `lake-below` | 02-07-401-022 | 17% below the median; one story |
+| `lake-above` | 02-07-401-105 | 28% above the neighborhood median; a one-story home with a qualified sale on 2025-01-17. Against its 8 similar homes: 7% above |
+| `lake-near` | 02-07-401-098 | at the neighborhood median; two stories. Against its 16 similar homes: 5% above |
+| `lake-below` | 02-07-401-022 | 17% below the neighborhood median; one story. Against its 20 similar homes: 29% below |
 
 ## `golden/`: expected outputs
 
@@ -86,6 +86,7 @@ go test ./internal/golden -run Lake -update
 | `check/` | `assessgap check -json` for 35 cases (exit status, stderr, and every field of the report, including the homeowner exemption on each tax bill in the Certificate of Error window) | `internal/golden` |
 | `pdf/` | the evidence report's text, for 5 PINs, prepared on a fixed date | `internal/golden` |
 | `web/` | the report page's formatted figures (`web.toView`) for 8 report cases, with the date-dependent filing window and the chart geometry left out; and the township pages and index for 5 cases on fixed dates | `internal/web` |
+| `lake/check/` | `assessgap lake-check -json` for the Lake golden homes | `internal/golden` |
 | `lake/data/` | the typed rows Lake's adapter builds for each Lake golden home: parcel, assessed values by year and stage, characteristics and qualified sales | `internal/golden` |
 
 Structured output is flattened to one `path = value` line per field, sorted, with floats rounded to 6 decimal places, so a diff names the field that changed. On a mismatch the test prints `case (PIN): field: old → new`.

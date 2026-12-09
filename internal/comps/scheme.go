@@ -45,20 +45,26 @@ type Scheme struct {
 	// is compared.
 	Disclaimer, LandNote string
 
+	// Checks are the report's please-verify flags and on-file table, by what
+	// the county's records hold (Cook's checks against peers need a room
+	// count).
+	Checks func(subject Home, pool []Home, comps []Comp, year int) ([]Flag, []Characteristic)
+
 	// What else a report carries beyond the comparison, by what the county
-	// publishes: the record checks against peers and the on-file table
-	// (PeerChecks), tax-bill exemptions (Exemptions: Cook's PTAXSIM), the
-	// neighborhood's Board outcomes (NbhdOutcomes: only where a backtest
-	// has been published for the county) and recorded sales.
-	PeerChecks, Exemptions, NbhdOutcomes, Sales bool
+	// publishes: tax-bill exemptions (Exemptions: Cook's PTAXSIM), the
+	// neighborhood's Board outcomes (NbhdOutcomes: only where a backtest has
+	// been published for the county), recorded sales (Sales), and the most
+	// recent one as its own fact when it falls in the Board's window for a
+	// sale (RecentSale).
+	Exemptions, NbhdOutcomes, Sales, RecentSale bool
 }
 
-// Stage picks a report's assessed value from the assessment table's two
-// stages: the Later one when it is on record for the year, else the Earlier
-// one. The names are Report.AVStage's values.
+// Stage picks a report's assessed value from the assessment table's stages:
+// Use when it is on record for the year, else Else. The names are
+// Report.AVStage's values.
 type Stage struct {
-	Earlier, Later         string // column prefixes: "mailed", "certified", "board"
-	EarlierName, LaterName string
+	Use, Else         string // column prefixes: "mailed", "certified", "board"
+	UseName, ElseName string
 }
 
 // Tiers are the cut points for the internal tiers. A report is strong when
@@ -89,18 +95,26 @@ var Cook = Scheme{
 	ClassWords:  func(h Home) string { return "class " + h.Class },
 	GroupWords:  func(h Home) string { return classGroup[h.Class] + " homes" },
 	ClassDiff:   func(c, s string) string { return "class " + c + " vs " + s },
-	Stage:       Stage{Earlier: "mailed", Later: "certified", EarlierName: "mailed", LaterName: "certified"},
+	Stage:       Stage{Use: "certified", Else: "mailed", UseName: "certified", ElseName: "mailed"},
 	Tiers:       Tiers{StrongGap: possibleGap, StrongShare: strongShare, PossibleGap: possibleGap, Rates: &groupRates},
 	Valuer:      "Assessor",
 	Disclaimer:  Disclaimer,
 	LandNote:    LandNote,
-	PeerChecks:  true, Exemptions: true, NbhdOutcomes: true, Sales: true,
+	Checks:      cookChecks,
+	Exemptions:  true, NbhdOutcomes: true, Sales: true,
 }
 
-// homeColumns selects a Home with the scheme's stage: the Later value when
-// the year has one, else the Earlier, the split from the same stage.
+// cookChecks are the record checks and the checks against peers, with the
+// on-file table they're placed on.
+func cookChecks(s Home, pool []Home, comps []Comp, year int) ([]Flag, []Characteristic) {
+	flags := DataFlags(s, pool, comps, year)
+	return flags, onFile(s, pool, comps, flags)
+}
+
+// homeColumns selects a Home with the scheme's stage: the Use value when the
+// year has one, else the Else, the split from the same stage.
 func (sc Scheme) homeColumns() string {
-	e, l := "a."+sc.Stage.Earlier, "a."+sc.Stage.Later
+	e, l := "a."+sc.Stage.Else, "a."+sc.Stage.Use
 	return `
 	a.pin,
 	COALESCE(p.address, ''),
