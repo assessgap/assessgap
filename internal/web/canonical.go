@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+
+	"github.com/assessgap/assessgap/internal/county"
 )
 
 // canonical gives each page one URL (#73): a GET or HEAD for a path with a
@@ -42,7 +44,7 @@ func canonicalPath(p string) string {
 	}
 	if rest, ok := strings.CutPrefix(p, "/check/"); ok {
 		pin, tail, _ := strings.Cut(rest, "/")
-		if plain := strings.ReplaceAll(pin, "-", ""); plain != pin && pinRe.MatchString(plain) {
+		if plain := strings.ReplaceAll(pin, "-", ""); plain != pin && county.Cook.PIN.Valid(plain) {
 			p = "/check/" + plain
 			if tail != "" {
 				p += "/" + tail

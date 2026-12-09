@@ -5,53 +5,50 @@ import (
 	"database/sql"
 	"errors"
 	"math"
-	"strings"
 )
 
 // ErrNotFound means the PIN has no assessment for the requested year.
 var ErrNotFound = errors.New("comps: PIN/year not found")
 
-// homeColumns selects a Home. AV is the certified value when the Assessor has
-// certified the year, else the mailed (first-pass) value; the building and
-// land split come from the same stage.
-const homeColumns = `
-	a.pin,
-	COALESCE(p.address, ''),
-	a.class,
-	COALESCE(a.certified, a.mailed),
-	CASE WHEN a.certified IS NOT NULL THEN a.certified_bldg ELSE a.mailed_bldg END,
-	CASE WHEN a.certified IS NOT NULL THEN a.certified_land ELSE a.mailed_land END,
-	r.bldg_sf, r.land_sf, r.yrblt, r.rooms, r.beds, r.fbath, r.hbath,
-	r.type_resd, r.ext_wall, r.bsmt, r.bsmt_fin, r.air, r.frpl, r.garage, r.num_cards,
-	p.lat, p.lon`
+// The subject, pool and latest-year queries take the scheme's stage and
+// scope (Scheme.homeColumns, Scheme.ScopeSQL); New builds them once per
+// engine.
+//
+// subject loads the subject, its location, and whether its AV is from the
+// later stage. res_char is LEFT JOINed so out-of-scope parcels still produce
+// a report.
+//
+// pool loads every in-scope home in a neighborhood for a year. Filtering and
+// ranking happen in Go so one query serves every subject in the neighborhood.
+type queries struct{ subject, pool, latestYear string }
 
-// subjectSQL loads the subject, its location, and whether its AV is certified.
-// res_char is LEFT JOINed so out-of-scope parcels still produce a report.
-const subjectSQL = `
-SELECT` + homeColumns + `,
+func (sc Scheme) queries() queries {
+	cols := sc.homeColumns()
+	l, e := sc.Stage.Later, sc.Stage.Earlier
+	return queries{
+		subject: `
+SELECT` + cols + `,
 	a.nbhd,
 	COALESCE(p.city, ''),
 	COALESCE(p.township_name, ''),
-	a.certified IS NOT NULL
+	a.` + l + ` IS NOT NULL
 FROM assessment a
 LEFT JOIN res_char r ON r.pin = a.pin
 LEFT JOIN parcel   p ON p.pin = a.pin
-WHERE a.pin = ? AND a.year = ?`
-
-// poolSQL loads every in-scope home in a neighborhood for a year. Filtering
-// and ranking happen in Go so one query serves every subject in the neighborhood.
-var poolSQL = `
-SELECT` + homeColumns + `
+WHERE a.pin = ? AND a.year = ?`,
+		pool: `
+SELECT` + cols + `
 FROM assessment a
 JOIN res_char      r ON r.pin = a.pin
 LEFT JOIN parcel   p ON p.pin = a.pin
 WHERE a.year = ?
   AND a.nbhd = ?
-  AND a.class IN ('` + strings.Join(ScopeClasses(), "','") + `')`
-
-const latestYearSQL = `
+  AND ` + sc.ScopeSQL,
+		latestYear: `
 SELECT MAX(year) FROM assessment
-WHERE pin = ? AND COALESCE(certified, mailed) IS NOT NULL`
+WHERE pin = ? AND COALESCE(` + l + `, ` + e + `) IS NOT NULL`,
+	}
+}
 
 const nbhdStatsSQL = `
 SELECT pro_se, n_appeals, n_decrease, win_rate, COALESCE(avg_cut_pct, 0), first_year, last_year
@@ -69,7 +66,7 @@ LIMIT 5`
 type subjectRow struct {
 	Home
 	Nbhd, City, Township string
-	Certified            bool
+	Later                bool // the AV is the scheme's later stage
 	HasChars             bool
 }
 
@@ -115,7 +112,7 @@ func scanHome(s scanner, extra ...any) (h Home, hasChars bool, err error) {
 
 func (e *Engine) latestYear(ctx context.Context, pin string) (int, error) {
 	var y sql.NullInt64
-	if err := e.db.QueryRowContext(ctx, latestYearSQL, pin).Scan(&y); err != nil {
+	if err := e.db.QueryRowContext(ctx, e.sql.latestYear, pin).Scan(&y); err != nil {
 		return 0, err
 	}
 	if !y.Valid {
@@ -127,8 +124,8 @@ func (e *Engine) latestYear(ctx context.Context, pin string) (int, error) {
 func (e *Engine) loadSubject(ctx context.Context, pin string, year int) (subjectRow, error) {
 	var s subjectRow
 	var nbhd sql.NullString
-	h, ok, err := scanHome(e.db.QueryRowContext(ctx, subjectSQL, pin, year),
-		&nbhd, &s.City, &s.Township, &s.Certified)
+	h, ok, err := scanHome(e.db.QueryRowContext(ctx, e.sql.subject, pin, year),
+		&nbhd, &s.City, &s.Township, &s.Later)
 	if errors.Is(err, sql.ErrNoRows) {
 		return s, ErrNotFound
 	}
@@ -151,7 +148,7 @@ func (e *Engine) loadPool(ctx context.Context, nbhd string, year int) ([]Home, e
 	if ok {
 		return pool, nil
 	}
-	rows, err := e.db.QueryContext(ctx, poolSQL, year, nbhd)
+	rows, err := e.db.QueryContext(ctx, e.sql.pool, year, nbhd)
 	if err != nil {
 		return nil, err
 	}

@@ -22,14 +22,20 @@ const module = "github.com/assessgap/assessgap/"
 var allowedImports = map[string][]string{
 	"cmd/assessgap": {"internal/cli"},
 
-	// Leaves: rules, facts and formatting, with no internal imports but format.
-	"internal/bor":      nil,
+	// Leaves: rules, facts and formatting, with no internal imports but format
+	// and the state layer.
+	"internal/illinois": nil, // the state layer: Illinois facts for every county
+	"internal/bor":      {"internal/illinois"},
 	"internal/assessor": nil,
 	"internal/comps":    nil,
 	"internal/format":   nil,
 	"internal/search":   {"internal/format"},
 	"internal/socrata":  nil,
 	"internal/signup":   nil, // the signup table's reads and writes; no PIN, no address in logs
+
+	// County profiles: each county's data shape and procedure, above the
+	// engine (docs/design/multi-county.md).
+	"internal/county": {"internal/comps", "internal/illinois"},
 
 	// Building the database (the write side).
 	"internal/store":   {"internal/signup", "internal/socrata"}, // signup: the migration checks old addresses
@@ -41,8 +47,8 @@ var allowedImports = map[string][]string{
 	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
 	"internal/mail":      {"internal/bor", "internal/format", "internal/signup"}, // the emails and their sender
 	"internal/web/views": {"internal/assessor", "internal/bor"},
-	"internal/web": {"internal/assessor", "internal/bor", "internal/comps", "internal/format", "internal/packet", "internal/search",
-		"internal/mail", "internal/signup", "internal/web/views"},
+	"internal/web": {"internal/assessor", "internal/bor", "internal/comps", "internal/county", "internal/format", "internal/packet",
+		"internal/search", "internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
 	"internal/cli": {"internal/bor", "internal/comps", "internal/format", "internal/ingest", "internal/live",

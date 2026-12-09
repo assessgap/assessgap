@@ -156,11 +156,11 @@ func DataFlags(subject Home, pool []Home, comps []Comp, year int) []Flag {
 // evidenceComps picks the most similar comps whose building is assessed lower
 // per sqft than the subject's: the ones a homeowner would cite. comps must be
 // sorted nearest first.
-func evidenceComps(subject Home, comps []Comp) []Comp {
+func evidenceComps(sc Scheme, subject Home, comps []Comp) []Comp {
 	var out []Comp
 	for _, c := range comps {
 		if c.BldgAVPerSF < subject.BldgAVPerSF {
-			c.Differences = Differences(subject, c)
+			c.Differences = differences(sc, subject, c)
 			out = append(out, c)
 			if len(out) == maxEvidence {
 				break
@@ -208,8 +208,8 @@ func money(x float64) string { return "$" + humanize.Comma(int64(x+0.5)) }
 
 func perSF(x float64) string { return fmt.Sprintf("$%.2f", x) }
 
-// decide applies the verdict rules and explains them in plain English.
-func decide(r *Report) (string, []string) {
+// decide applies the county's tiers and explains them in plain English.
+func decide(sc Scheme, r *Report) (string, []string) {
 	st, s := r.Stats, r.Subject
 	n, ev := st.NumComps, len(r.Evidence)
 	var why []string
@@ -246,17 +246,22 @@ func decide(r *Report) (string, []string) {
 			"Assessed at the median rate, plus your land (%s), your home would be at %s, or %s less than now.",
 			money(s.LandAV), money(st.UniformityAV), money(st.PotentialAVReduction)))
 	}
-	g := Group(*st)
-	// The caveat sits in the same sentence pair as the rate, so no surface can
-	// quote one without the other (internal/golden's compliance tests check).
-	why = append(why, fmt.Sprintf("In 2025, homeowners who appealed on their own with a building %s "+
-		"got a reduction about %d%% of the time. "+
-		"That's what happened to past appeals, not a prediction for any one home.", groupWords[g], groupRates[g]))
+	// A county quotes only its own published rates (Tiers.Rates); none is
+	// ever borrowed from another county.
+	if rates := sc.Tiers.Rates; rates != nil {
+		g := Group(*st)
+		// The caveat sits in the same sentence pair as the rate, so no surface can
+		// quote one without the other (internal/golden's compliance tests check).
+		why = append(why, fmt.Sprintf("In 2025, homeowners who appealed on their own with a building %s "+
+			"got a reduction about %d%% of the time. "+
+			"That's what happened to past appeals, not a prediction for any one home.", groupWords[g], rates[g]))
+	}
+	top := gap >= sc.Tiers.StrongGap && st.ShareLower() >= sc.Tiers.StrongShare
 	switch {
-	case g == 0 && n >= minComps && ev >= minEvidence:
+	case top && n >= sc.Params.MinComps && ev >= minEvidence:
 		return Strong, why
-	case g <= 1 && ev >= minEvidence:
-		if g == 0 {
+	case gap >= sc.Tiers.PossibleGap && ev >= minEvidence:
+		if top {
 			why = append(why, fmt.Sprintf("This rests on only %d similar homes.", n))
 		}
 		return Possible, why

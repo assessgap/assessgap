@@ -28,6 +28,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/signup"
@@ -78,7 +79,7 @@ type Server struct {
 // reads that fail on it are reported the same way instead of stopping the
 // server, so the deploy's health check says which table to ship.
 func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
-	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.New(cook), mailSem: make(chan struct{}, 2)}
+	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.NewFor(cook, county.Cook.Scheme), mailSem: make(chan struct{}, 2)}
 	s.site = views.Site{Dev: dev, CSS: "/static/app.css?v=" + fileHash("static/app.css"),
 		Favicon: "/static/favicon.svg?v=" + fileHash("static/favicon.svg")}
 	missing, err := MissingTables(context.Background(), cook)
@@ -237,13 +238,11 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	s.render(w, r, views.Error(s.site))
 }
 
-var pinRe = regexp.MustCompile(`^\d{14}$`)
-
 // loadReport validates the {pin} path value and builds its report. On failure
 // it writes the response (404 for a malformed or unknown PIN) and returns nil.
 func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) *comps.Report {
 	pin := strings.ReplaceAll(r.PathValue("pin"), "-", "")
-	if !pinRe.MatchString(pin) {
+	if !county.Cook.PIN.Valid(pin) {
 		s.notFound(w, r)
 		return nil
 	}
@@ -328,7 +327,7 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	pin := r.PostForm.Get("pin")
-	if !pinRe.MatchString(pin) {
+	if !county.Cook.PIN.Valid(pin) {
 		pin = ""
 	}
 	// A form offers one list (a hidden reason) or two (checkboxes, with the
