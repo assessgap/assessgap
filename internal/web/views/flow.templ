@@ -359,15 +359,17 @@ templ FilePage(s Site, v File) {
 						{ v.Wait }
 					}
 				}
-				if len(v.NotifyReasons) > 0 {
-					@NotifyCard(v.PIN, "", v.NotifyReasons, "", "", "mt-3", false)
-				}
+				// The portal's link right under the sentence that mentions it,
+				// before the email form (#163).
 				if !v.Open {
-					<p class="mt-3">
+					<p class="mt-1">
 						@ActionLink(v.PortalURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 							{ v.PortalText }
 						}
 					</p>
+				}
+				if len(v.NotifyReasons) > 0 {
+					@NotifyCard(v.PIN, "", v.NotifyReasons, "", "", "mt-3", false)
 				}
 				if v.Assessor != "" {
 					// The Assessor stage, stated beside the Board's (docs/assessor-filing-facts.md §5).

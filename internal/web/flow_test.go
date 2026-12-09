@@ -63,7 +63,7 @@ func TestFlow(t *testing.T) {
 			[]string{"December 18"}, []string{"township-opens"}},
 		{"above, not posted: pre-register", above("Jefferson"), at(time.November, 24),
 			[]string{"", "checks", "packet", "file", "after"},
-			[]string{"pre-register", "/check/1/report.pdf"}, nil, []string{"township-opens"}},
+			[]string{"Pre-registering is optional", bor.PortalURL, "/check/1/report.pdf"}, nil, []string{"township-opens"}},
 		{"below, open: the PDF offered, filing off the path", below, at(time.November, 24),
 			[]string{"", "checks", "packet"},
 			[]string{"/check/1/file", "until December 8", "/check/1/report.pdf"}, nil, []string{"township-opens"}},

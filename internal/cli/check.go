@@ -256,11 +256,11 @@ func (p *printer) exemptions(x *comps.Exemptions) {
 		mark := "no record"
 		switch {
 		case y.OnRecord && y.Homeowner:
-			mark = "on the bill"
+			mark = "exemption on the bill"
 		case y.OnRecord:
-			mark = "not recorded"
+			mark = "no exemption on the bill" // the site's badge words (#164)
 		}
-		p.line("  %d  %-12s  %s", y.Year, mark, y.Note)
+		p.line("  %d  %-24s  %s", y.Year, mark, y.Note)
 		if y.TaxNote != "" {
 			p.line("  %20s%s", "", y.TaxNote)
 		}
