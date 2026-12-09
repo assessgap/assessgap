@@ -72,7 +72,7 @@ func windowStep(township string, now time.Time) string {
 			township, bor.SessionYear, day(st.Group.Close), bor.DatesURL)
 	default:
 		return fmt.Sprintf("Check when %s Township opens. The Board hasn't posted its dates yet; each township is open "+
-			"at least 30 days. You can pre-register on the Board's portal now. Dates: %s", township, bor.DatesURL)
+			"at least 30 days. Pre-registering on the Board's portal before it opens is optional. Dates: %s", township, bor.DatesURL)
 	}
 }
 

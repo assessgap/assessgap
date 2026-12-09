@@ -95,9 +95,9 @@ templ Home(s Site) {
 // It sits in the word's own bottom padding, which deepens only that line, so
 // it never touches the next line at any heading size (#162).
 templ gapWord(w string) {
-	<span class="relative inline-block whitespace-nowrap pb-3 text-gap">
+	<span class="relative inline-block whitespace-nowrap pb-2 text-gap">
 		{ w }
-		<svg class="absolute inset-x-0 bottom-0 h-3 w-full overflow-visible" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+		<svg class="absolute inset-x-0 bottom-0 h-2 w-full overflow-visible" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
 			<path d="M1 6 H99 M1 1 V11 M99 1 V11" fill="none" class="stroke-gap" stroke-width="3" vector-effect="non-scaling-stroke"></path>
 		</svg>
 	</span>

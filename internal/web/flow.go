@@ -622,8 +622,8 @@ func (f flow) file() views.File {
 		// "after the Assessor has assessed each property in the township", and
 		// "you can pre-register before your township opens" (#163).
 		v.Wait = "The Board opens each township for at least 30 days once the Assessor has assessed every property in it. " +
-			"You file the appeal then. Pre-registering is optional: you can do it on the Board's portal now with your " +
-			"name, the address and the PIN."
+			"You file the appeal then. Pre-registering is optional: you can do it on the Board's portal now with the " +
+			"township, your name, the address and the PIN."
 		v.PortalText = "Pre-register on the Board's portal"
 		dates = st.Township != ""
 	}
