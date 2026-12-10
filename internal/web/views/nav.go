@@ -18,6 +18,13 @@ var navLinks = []navLink{
 	{"/how-it-works", "How it works", "", "how"},
 }
 
+// lakeNavLinks are Lake County's header links (LakeLayout): its check and
+// its townships. Lake has no guides of its own yet.
+var lakeNavLinks = []navLink{
+	{"/lake#check", "Check a home", "", "check"},
+	{"/lake/townships", "Townships", "", "lake-townships"},
+}
+
 // navCurrent is the header link's aria-current on path: "page" on the page
 // itself, "true" elsewhere in its section (a township), else "". "Check my
 // home" is the site's main action, not a section, so it is never current:
@@ -36,6 +43,13 @@ func navCurrent(section, path string) string {
 			return "page"
 		}
 		if path == "/methodology" { // the detail behind How it works
+			return "true"
+		}
+	case "lake-townships":
+		if path == "/lake/townships" {
+			return "page"
+		}
+		if strings.HasPrefix(path, "/lake/townships/") {
 			return "true"
 		}
 	}

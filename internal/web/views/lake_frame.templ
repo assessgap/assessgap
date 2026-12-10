@@ -1,0 +1,65 @@
+package views
+
+// Lake County's frame (docs/design/multi-county.md): its pages' own header
+// and footer, so a Lake owner sees where they are, which county's offices the
+// disclaimer names, and where the figures come from. Cook's frame is
+// siteHeader and siteFooter, unchanged.
+
+// LakeLayout is Layout with Lake County's header and footer.
+templ LakeLayout(s Site, title, desc string) {
+	@frame(s, title, desc, true) {
+		{ children... }
+	}
+}
+
+// lakeHeader is the bar on Lake's pages: the brand leads to /lake, and the
+// links are Lake's own.
+templ lakeHeader(path string) {
+	@header("/lake", "Lake County", lakeNavLinks, path)
+}
+
+templ lakeFooter(s Site) {
+	<footer class="surface-dark bg-ink text-stone-300">
+		<div class={ pageX, "pt-10 pb-8" }>
+			<a href="/lake" class={ brandLinkClass }>
+				@brandMark(true, "size-7")
+				@wordmark(true, "text-xl")
+				{ " " }
+				<span class="text-sm font-medium text-stone-300">Lake County</span>
+			</a>
+			<div class="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 text-sm sm:grid-cols-4">
+				<nav aria-labelledby="footer-lake">
+					<h2 id="footer-lake" class="font-semibold text-white">Lake County</h2>
+					<ul class="mt-1">
+						@footerLink("/lake#check", "Check a home")
+						@footerLink("/lake/townships", "Townships")
+						if s.Lake.DatesURL != "" {
+							@footerLink(s.Lake.DatesURL, "The Board's filing dates")
+						}
+						if s.Lake.RulesURL != "" {
+							@footerLink(s.Lake.RulesURL, "The Board's 2026 rules")
+						}
+					</ul>
+				</nav>
+				<nav aria-labelledby="footer-about">
+					<h2 id="footer-about" class="font-semibold text-white">About</h2>
+					<ul class="mt-1">
+						@footerLink("/about", "About")
+						@footerLink("/terms", "Terms")
+						@footerLink("/privacy", "Privacy")
+						@footerLink("https://github.com/assessgap/assessgap", "Free and open source")
+						@footerLink("mailto:support@assessgap.com", "support@assessgap.com")
+					</ul>
+				</nav>
+				<div class="col-span-2 space-y-3 text-stone-400 sm:order-first">
+					<p>
+						Figures are assessed values from Lake County's public data: the county's GIS parcel layer and its Data Extract. The filing steps follow the Lake County Board of Review's 2026 rules.
+					</p>
+					<p>
+						AssessGap is a free, independent tool from AssessGap LLC. We're not affiliated with Lake County, its Board of Review, the Chief County Assessment Office, any township assessor or any government office. We're not a law firm, we don't give legal advice, and nothing here is an appraisal.
+					</p>
+				</div>
+			</div>
+		</div>
+	</footer>
+}

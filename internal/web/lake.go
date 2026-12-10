@@ -44,6 +44,7 @@ func (s *Server) EnableLake(db *sql.DB) error {
 		return fmt.Errorf("the Lake database lacks %s", strings.Join(missing, ", "))
 	}
 	s.lake = &lakeSite{db: db, eng: comps.NewFor(db, comps.Lake)}
+	s.site.Lake = views.LakeSources{DatesURL: county.LakeDatesURL, RulesURL: county.LakeRulesURL}
 	return nil
 }
 

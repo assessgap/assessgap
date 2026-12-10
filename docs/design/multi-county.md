@@ -70,7 +70,7 @@ Lake is on only when the server is started with a Lake database: `assessgap serv
 - Lake is in no sitemap, header, footer, search suggestion or link;
 - the server never opens a Lake file.
 
-With it on, Lake's pages are still `noindex` and out of the sitemap until the maintainer launches them; launch is a separate change. `scripts/smoke.sh` checks Lake only when asked to (`SMOKE_LAKE=1`, against a server started with `-lake` on the Lake fixture), and checks that `/lake` is a 404 otherwise. Lake's pages share Cook's limiter for heavy requests, and their paths' PINs are masked in the request log like Cook's. The site's header and footer are still Cook's on Lake pages; a county-aware frame is part of the launch change.
+With it on, Lake's pages are still `noindex` and out of the sitemap until the maintainer launches them; launch is a separate change. `scripts/smoke.sh` checks Lake only when asked to (`SMOKE_LAKE=1`, against a server started with `-lake` on the Lake fixture), and checks that `/lake` is a 404 otherwise. Lake's pages share Cook's limiter for heavy requests, and their paths' PINs are masked in the request log like Cook's. Lake's pages have their own frame (`views.LakeLayout`, 2026-12-10): the brand leads to `/lake`, the menu has Lake's check and townships, and the footer names Lake's offices in the disclaimer and Lake's data and rules as sources. A 404 under `/lake` is Lake's while Lake is on and the site's own while it is off. Cook's frame is `Layout`, unchanged: both render through one `frame`, and Cook's pages were checked byte for byte against the build before.
 
 ### 4. Addresses: the situs address, for search and display only
 

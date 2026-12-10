@@ -103,7 +103,14 @@ type Site struct {
 	ProSeAppeals int
 	FirstYear    int
 	LastYear     int
+	// Lake is Lake County's official pages for its frame (LakeLayout); zero
+	// while Lake is off.
+	Lake LakeSources
 }
+
+// LakeSources are the Lake County Board of Review pages Lake's footer links:
+// its filing dates and its rules.
+type LakeSources struct{ DatesURL, RulesURL string }
 
 func (s Site) WinRate() string { return fmt.Sprintf("%.0f%%", 100*s.ProSeWinRate) }
 

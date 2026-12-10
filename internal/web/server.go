@@ -266,6 +266,12 @@ func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) *comps.Repor
 }
 
 func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
+	// Under /lake, with Lake on, the 404 is Lake's; with Lake off, nothing
+	// about Lake shows, so it is the site's own.
+	if s.lake != nil && lakeHidden(r.URL.Path) {
+		s.renderNotFound(w, r, views.LakeNotFound(s.site))
+		return
+	}
 	s.renderNotFound(w, r, views.NotFound(s.site))
 }
 
