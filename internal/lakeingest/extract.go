@@ -14,15 +14,18 @@ import (
 
 // ExtractColumns are the only Data Extract columns ever read, by their header
 // in the county's file: the parcel, its style, the year's pre-Board roll
-// (blue_*), the final values the build checks GIS against, and the last two
-// sales with the county's qualified-sale flag. The file's other 231 columns
-// (among them taxpayer and situs names and addresses, legal descriptions,
-// document numbers and tax bills) are skipped cell by cell and never stored.
+// (blue_*), the final values the build checks GIS against, the last two
+// sales with the county's qualified-sale flag, and the year's living area,
+// stories and year built (the backtest compares each year on that year's
+// records, res_char_year). The file's other 228 columns (among them taxpayer
+// and situs names and addresses, legal descriptions, document numbers and tax
+// bills) are skipped cell by cell and never stored.
 var ExtractColumns = []string{
 	"PIN", "ASMT_YEAR", "card", "style_desc",
 	"blue_bldg", "blue_land", "blue_totl",
 	"assess_bldg_assyr", "assess_land_assyr", "assess_total_assyr", "assess_bldg_taxyr", "assess_land_taxyr", "assess_total_taxyr",
 	"sale_amt1", "sale_date1", "qual_sale1", "sale_amt2", "sale_date2", "qual_sale2",
+	"liv_sq_ft", "stories", "improve_year_built",
 }
 
 // ImportExtract reads the county-wide Data Extract workbook (LAKE_COUNTY.xlsx,
@@ -69,13 +72,15 @@ func ImportExtract(ctx context.Context, db *sql.DB, path string, log func(string
 	for i, c := range ExtractColumns {
 		cols[i] = `"` + strings.ToLower(c) + `"`
 	}
-	// A table from an older column list can't take the new rows: start it over.
-	var have int
-	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM pragma_table_info('raw_lake_extract')`).Scan(&have); err != nil {
+	// A table from an older column list gets the newer columns (empty for the
+	// years it holds), so their extracts stay; one that isn't a prefix of
+	// today's list can't take the new rows and starts over.
+	ok, err := addExtractColumns(ctx, tx)
+	if err != nil {
 		return 0, err
 	}
-	if have != 0 && have != len(cols) {
-		log("%s: the stored extract has %d columns, not %d; replacing it", Extract, have, len(cols))
+	if !ok {
+		log("%s: the stored extract's columns aren't the ones we read; replacing it", Extract)
 		if _, err := tx.ExecContext(ctx, `DROP TABLE raw_lake_extract`); err != nil {
 			return 0, err
 		}
@@ -142,6 +147,59 @@ func ImportExtract(ctx context.Context, db *sql.DB, path string, log func(string
 }
 
 func hasKey(m map[int]int, k int) bool { _, ok := m[k]; return ok }
+
+// execer is a *sql.DB or *sql.Tx.
+type execer interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+}
+
+// addExtractColumns brings a stored raw_lake_extract from an older
+// ExtractColumns (a prefix of today's) up to today's by adding the missing
+// columns. It reports false when the stored columns aren't such a prefix;
+// true when they now match, or there is no table.
+func addExtractColumns(ctx context.Context, db execer) (bool, error) {
+	have, err := extractColumnsStored(ctx, db)
+	if err != nil {
+		return false, err
+	}
+	if len(have) == 0 {
+		return true, nil
+	}
+	if len(have) > len(ExtractColumns) {
+		return false, nil
+	}
+	for i, n := range have {
+		if !strings.EqualFold(n, ExtractColumns[i]) {
+			return false, nil
+		}
+	}
+	for _, c := range ExtractColumns[len(have):] {
+		if _, err := db.ExecContext(ctx, `ALTER TABLE raw_lake_extract ADD COLUMN "`+strings.ToLower(c)+`"`); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
+// extractColumnsStored lists raw_lake_extract's columns in order; none when
+// there is no table.
+func extractColumnsStored(ctx context.Context, db execer) ([]string, error) {
+	rows, err := db.QueryContext(ctx, `SELECT name FROM pragma_table_info('raw_lake_extract') ORDER BY cid`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var have []string
+	for rows.Next() {
+		var n string
+		if err := rows.Scan(&n); err != nil {
+			return nil, err
+		}
+		have = append(have, n)
+	}
+	return have, rows.Err()
+}
 
 // sharedStrings reads the workbook's string table. Cells refer to it by
 // index; only the kept columns' strings are ever written anywhere.

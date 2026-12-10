@@ -2,6 +2,8 @@ package web
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -9,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/search"
 	"github.com/assessgap/assessgap/internal/web/views"
@@ -58,6 +61,33 @@ func (s *Server) townshipsOf(ctx context.Context, pins []string) (map[string]str
 	return out, rows.Err()
 }
 
+// shortPIN answers a 10-digit PIN: with Lake on and the PIN a Lake home, a
+// link to its check, or from the townships search to its township's page.
+func (s *Server) shortPIN(ctx context.Context, pin string, f views.SearchFor) (views.ShortPIN, error) {
+	if s.lake == nil {
+		return views.ShortPIN{}, nil
+	}
+	var addr, city, town sql.NullString
+	err := s.lake.db.QueryRowContext(ctx, `SELECT address, city, township_name FROM parcel WHERE pin = ?`, pin).Scan(&addr, &city, &town)
+	if errors.Is(err, sql.ErrNoRows) {
+		return views.ShortPIN{}, nil
+	}
+	if err != nil {
+		return views.ShortPIN{}, err
+	}
+	if t, ok := county.LakeTownship(town.String); ok && f == views.ForTownship {
+		return views.ShortPIN{Lake: &views.ShortPINLake{URL: "/lake/townships/" + county.Slug(t), Label: t + " Township, Lake County"}}, nil
+	}
+	label := "PIN " + county.Lake.PIN.Format(pin)
+	if a := format.TitleCase(addr.String); a != "" {
+		label = a
+		if c := format.TitleCase(city.String); c != "" {
+			label += ", " + c
+		}
+	}
+	return views.ShortPIN{Lake: &views.ShortPINLake{URL: "/lake/check/" + pin, Label: label + ", in Lake County"}}, nil
+}
+
 func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	q := truncate(strings.TrimSpace(r.URL.Query().Get("q")), maxQueryBytes)
 	f := views.ForHome
@@ -66,6 +96,21 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 	defer cancel()
+	// A 10-digit PIN is never looked up as Cook's "…0000": it may be a Lake
+	// County owner's PIN, and a stranger's Cook home could end in 0000.
+	if pin, ok := county.Lake.PIN.Parse(q); ok {
+		sp, err := s.shortPIN(ctx, pin, f)
+		if err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		if r.Header.Get("HX-Request") == "true" {
+			s.render(w, r, views.ShortPINResults(sp, r.Header.Get("HX-Target") == views.PageResults))
+			return
+		}
+		s.render(w, r, views.ShortPINPage(s.site, q, sp, f))
+		return
+	}
 	ms, err := search.Find(ctx, s.Cook, q)
 	if err != nil {
 		s.fail(w, r, err)

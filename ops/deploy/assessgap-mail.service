@@ -14,6 +14,9 @@ WorkingDirectory=/srv/assessgap
 # the run only deletes unconfirmed signups past 30 days, logs "not
 # configured" and fails, which shows in systemctl --failed.
 EnvironmentFile=-/etc/assessgap/mail.env
+# Lake County's switch, the website's: with it, Lake's "dates posted" emails
+# go out once dates are entered; without it, none (ops/deploy/lake.env.example).
+EnvironmentFile=-/etc/assessgap/lake.env
 ExecStart=/srv/assessgap/assessgap mail send -app /srv/assessgap/data/app.db
 # The run has its own 10-minute deadline; this is the backstop.
 TimeoutStartSec=15min

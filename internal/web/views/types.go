@@ -57,7 +57,7 @@ func notifySends(reasons []string) string {
 	for _, r := range reasons {
 		switch {
 		case r == reasonLake:
-			s += " Then one email when the Board posts this township's dates. Nothing else is sent."
+			s += " Then one email a year, when the county posts this township's dates. Nothing else is sent."
 		case r == reasonTownship && len(reasons) == 1:
 			s += " Then at most two emails each time your township is open for appeals: one with its dates, and one 7 days before it closes."
 		case r == reasonTownship:
@@ -103,6 +103,16 @@ type Site struct {
 	ProSeAppeals int
 	FirstYear    int
 	LastYear     int
+	// Lake is Lake County's official pages for its frame (LakeLayout); zero
+	// while Lake is off.
+	Lake LakeSources
+}
+
+// LakeSources are the Lake County Board of Review pages Lake's footer links:
+// its filing dates and its rules, and the rules' year.
+type LakeSources struct {
+	DatesURL, RulesURL string
+	RulesYear          int
 }
 
 func (s Site) WinRate() string { return fmt.Sprintf("%.0f%%", 100*s.ProSeWinRate) }
@@ -155,7 +165,7 @@ func searchMiss(q string, inPage bool) string {
 	switch digits {
 	case 0:
 		return "No Cook County address starts with “" + q + "”. Try the street number and name, like “1234 W Main”."
-	case 14, 10: // search.ParsePIN reads 10 digits as the PIN without its last 4 zeros
+	case 14: // 10 digits never get here: /search answers them first (ShortPIN)
 		return "No home in our data has the PIN “" + q + "”. Check it against your tax bill."
 	}
 	return fmt.Sprintf("No Cook County address starts with “%s”, and it isn't a PIN: a PIN has 14 digits, and this has %d.", q, digits)

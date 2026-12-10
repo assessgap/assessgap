@@ -117,6 +117,15 @@ func Load(db *sql.DB, rawDir string, log func(string, ...any)) error {
 
 // Build turns the raw_lake_* tables into the typed tables. Idempotent.
 func Build(ctx context.Context, db *sql.DB, log func(string, ...any)) error {
+	// An extract imported before the column list grew gets the new columns
+	// (empty), so lake.sql can read them.
+	ok, err := addExtractColumns(ctx, db)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return fmt.Errorf("raw_lake_extract's columns aren't the ones the build reads: import the Data Extracts again (db import-lake-extract)")
+	}
 	for _, stmt := range ingest.SplitSQL(buildSQL) {
 		t := time.Now()
 		if _, err := db.ExecContext(ctx, stmt); err != nil {

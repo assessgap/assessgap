@@ -1,16 +1,26 @@
 package views
 
-// siteHeader is the bar on every page. Wide screens show the links; phones get
-// a <details> menu, which opens and closes without JavaScript.
+// siteHeader is the bar on every Cook page.
 templ siteHeader(path string) {
+	@header("/", "", navLinks, path)
+}
+
+// header is a county's bar: the brand leads to home, place (if any) names the
+// county beside it, and links are its pages. Wide screens show the links;
+// phones get a <details> menu, which opens and closes without JavaScript.
+templ header(home, place string, links []navLink, path string) {
 	<header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
 		<div class={ pageX, "relative flex h-14 items-center justify-between gap-3" }>
-			<a href="/" class={ brandLinkClass }>
+			<a href={ templ.SafeURL(home) } class={ brandLinkClass }>
 				@brandMark(false, "size-7")
 				@wordmark(false, "text-xl")
+				if place != "" {
+					{ " " }
+					<span class="text-sm font-medium text-slate-600">{ place }</span>
+				}
 			</a>
 			<nav aria-label="Main" class="hidden items-center gap-1 text-sm sm:flex">
-				for _, l := range navLinks {
+				for _, l := range links {
 					{{ cur := navCurrent(l.Section, path) }}
 					if l.Section == "check" {
 						@LinkButton(l.Href, Primary, Regular, "order-last ml-2", nil) {
@@ -40,7 +50,7 @@ templ siteHeader(path string) {
 				</summary>
 				<nav aria-label="Main" class={ menuPanelClass }>
 					<ul class="divide-y divide-stone-100 px-5 py-1">
-						for _, l := range navLinks {
+						for _, l := range links {
 							{{ cur := navCurrent(l.Section, path) }}
 							<li>
 								<a

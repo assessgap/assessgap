@@ -187,7 +187,18 @@ func TestImportExtractKeepsOtherYears(t *testing.T) {
 		return writeXLSX(t, ExtractColumns, [][]string{row})
 	}
 	quiet := func(string, ...any) {}
-	for _, f := range []string{file("2024", "0101000001"), file("2025", "0101000002"), file("2025", "0101000003")} {
+	// The 2024 extract was imported when the column list was shorter (before
+	// liv_sq_ft, stories and improve_year_built): it must survive the newer
+	// imports, not be dropped with the old table.
+	old := make([]string, 19)
+	for i, c := range ExtractColumns[:19] {
+		old[i] = `"` + strings.ToLower(c) + `"`
+	}
+	if _, err := db.Exec(`CREATE TABLE raw_lake_extract (` + strings.Join(old, ", ") + `);
+		INSERT INTO raw_lake_extract (pin, asmt_year) VALUES ('0101000001', '2024')`); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{file("2025", "0101000002"), file("2025", "0101000003")} {
 		if _, err := ImportExtract(context.Background(), db, f, quiet); err != nil {
 			t.Fatal(err)
 		}

@@ -2,9 +2,17 @@ package views
 
 import "fmt"
 
-// Layout is every page's frame. title is the page's own title, without the
-// site name: TabTitle adds it where it fits.
+// Layout is every Cook page's frame. title is the page's own title, without
+// the site name: TabTitle adds it where it fits.
 templ Layout(s Site, title, desc string) {
+	@frame(s, title, desc, false) {
+		{ children... }
+	}
+}
+
+// frame is the page: the head, then Cook's header and footer, or with lake
+// Lake County's (LakeLayout).
+templ frame(s Site, title, desc string, lake bool) {
 	<!DOCTYPE html>
 	<html lang="en" class="h-full scroll-pt-20">
 		<head>
@@ -12,7 +20,11 @@ templ Layout(s Site, title, desc string) {
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>{ TabTitle(title) }</title>
 			<meta name="description" content={ desc }/>
-			@shareTags(TabTitle(title), desc)
+			if lake {
+				@lakeShareTags()
+			} else {
+				@shareTags(TabTitle(title), desc)
+			}
 			if s.Dev {
 				<meta name="robots" content="noindex, nofollow"/>
 			}
@@ -25,11 +37,19 @@ templ Layout(s Site, title, desc string) {
 		</head>
 		<body class="min-h-full flex flex-col bg-stone-50 text-slate-800 antialiased has-[dialog[open]]:overflow-hidden">
 			@SkipLink()
-			@siteHeader(headerPath(ctx))
+			if lake {
+				@lakeHeader(headerPath(ctx))
+			} else {
+				@siteHeader(headerPath(ctx))
+			}
 			<main id="main" tabindex="-1" class="flex-1">
 				{ children... }
 			</main>
-			@siteFooter()
+			if lake {
+				@lakeFooter(s)
+			} else {
+				@siteFooter()
+			}
 		</body>
 	</html>
 }
@@ -181,6 +201,13 @@ templ matchAddress(m Match) {
 }
 
 templ SearchPage(s Site, q string, ms []Match, f SearchFor) {
+	@searchPage(s, q, f) {
+		@SearchResults(q, ms, f, true)
+	}
+}
+
+// searchPage is /search's page around its list of results.
+templ searchPage(s Site, q string, f SearchFor) {
 	@Layout(s, "Search", "Find your Cook County home.") {
 		@Page() {
 			@PageHeader(nil, false) {
@@ -194,7 +221,7 @@ templ SearchPage(s Site, q string, ms []Match, f SearchFor) {
 			}
 			@searchForm(q, false, f, PageResults)
 			<div id={ PageResults } aria-live="polite" class="mt-6">
-				@SearchResults(q, ms, f, true)
+				{ children... }
 			</div>
 		}
 	}

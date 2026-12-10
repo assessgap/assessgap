@@ -18,7 +18,8 @@
 PRAGMA foreign_keys = OFF;
 
 CREATE TABLE IF NOT EXISTS raw_lake_extract (pin, asmt_year, card, style_desc, blue_bldg, blue_land, blue_totl,
-  assess_bldg_assyr, assess_land_assyr, assess_total_assyr, assess_bldg_taxyr, assess_land_taxyr, assess_total_taxyr, sale_amt1, sale_date1, qual_sale1, sale_amt2, sale_date2, qual_sale2);
+  assess_bldg_assyr, assess_land_assyr, assess_total_assyr, assess_bldg_taxyr, assess_land_taxyr, assess_total_taxyr, sale_amt1, sale_date1, qual_sale1, sale_amt2, sale_date2, qual_sale2,
+  liv_sq_ft, stories, improve_year_built);
 CREATE TABLE IF NOT EXISTS raw_lake_docket (year, township, pin, case_no, agent, appeal_type, av_before, av_change, av_after, land_use);
 
 DROP TABLE IF EXISTS lake_meta;
@@ -218,6 +219,34 @@ SELECT p.pin, m.roll_year, p.class,
        CASE WHEN upper(COALESCE(g.multi_bldg, '')) = 'Y' OR g.n_rows > 1 OR COALESCE(x.n_cards, 1) > 1 THEN 2 ELSE 1 END
 FROM lake_gis1 g JOIN parcel p ON p.pin = replace(g.pin, '-', '') CROSS JOIN lake_meta m
 LEFT JOIN lake_x1 x ON x.p = p.pin;
+
+-- Each Data Extract year's records, for lake-backtest only (never served;
+-- the same columns as res_char, as Cook's res_char_year): the year's above-
+-- grade living area, stories and year built from its extract, the rest from
+-- GIS. The extract has no characteristics for the 6 non-reporting townships;
+-- their homes, and any the extract leaves blank, keep today's GIS record.
+DROP TABLE IF EXISTS res_char_year;
+CREATE TABLE res_char_year (
+  pin TEXT NOT NULL, year INTEGER NOT NULL, class TEXT, bldg_sf REAL, land_sf REAL, yrblt INTEGER,
+  beds INTEGER, fbath INTEGER, hbath INTEGER, rooms INTEGER, apts TEXT, type_resd TEXT, ext_wall TEXT,
+  bsmt TEXT, bsmt_fin TEXT, garage TEXT, air TEXT, frpl INTEGER, cnst_qlty TEXT, repair_cnd TEXT, num_cards INTEGER,
+  PRIMARY KEY (pin, year)
+) WITHOUT ROWID;
+
+INSERT INTO res_char_year
+SELECT r.pin, y.y, r.class,
+       CASE WHEN CAST(x.liv_sq_ft AS REAL) > 0 THEN CAST(x.liv_sq_ft AS REAL) ELSE r.bldg_sf END,
+       r.land_sf,
+       CASE WHEN CAST(x.liv_sq_ft AS REAL) > 0 THEN COALESCE(NULLIF(CAST(CAST(x.improve_year_built AS REAL) AS INTEGER), 0), r.yrblt) ELSE r.yrblt END,
+       r.beds, r.fbath, r.hbath, r.rooms, r.apts,
+       CASE WHEN CAST(x.liv_sq_ft AS REAL) > 0 THEN
+         COALESCE(CASE upper(trim(x.stories))
+           WHEN '1 STORY' THEN '1 Story' WHEN '1.5 STORY' THEN '1.5 Story' WHEN '2 STORY' THEN '2 Story'
+           ELSE NULLIF(lower(trim(x.stories)), '') END, r.type_resd)
+       ELSE r.type_resd END,
+       r.ext_wall, r.bsmt, r.bsmt_fin, r.garage, r.air, r.frpl, r.cnst_qlty, r.repair_cnd, r.num_cards
+FROM res_char r CROSS JOIN (SELECT DISTINCT y FROM lake_xy) y
+LEFT JOIN lake_xy x ON x.p = r.pin AND x.y = y.y;
 
 -- ---------------------------------------------------------------- sales
 -- Qualified sales only ("Q" in the extract: the county's own arm's-length

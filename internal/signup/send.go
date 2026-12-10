@@ -13,7 +13,18 @@ const (
 	KindConfirm = "confirm"
 	KindOpen    = "open"
 	KindLast7   = "last7"
+	// KindLakeDates is a Lake County township's "dates posted" email: one
+	// per signup and posted window (internal/mail).
+	KindLakeDates = "lake-dates"
 )
+
+// noticeReason is the signup list a township email of kind goes to.
+func noticeReason(kind string) string {
+	if kind == KindLakeDates {
+		return LakeTownshipOpens
+	}
+	return TownshipOpens
+}
 
 // States of a send row.
 const (
@@ -214,8 +225,9 @@ func unlisted(ctx context.Context, tx *sql.Tx, c *Claim) ([]int64, error) {
 	return ids, rows.Err()
 }
 
-// ClaimNotice claims one township email of kind ("open" or "last7") for win
-// to one confirmed signup in township that hasn't had it. With skipLast7, an
+// ClaimNotice claims one township email of kind ("open" or "last7", or Lake's
+// "lake-dates") for win to one confirmed signup in township, on that kind's
+// list, that hasn't had it. With skipLast7, an
 // "open" claim also marks that signup's "7 days left" as skipped: the window
 // is already in its last week, and the opening email says when it closes.
 // It returns (nil, nil) when no one else is due, or ErrLimit.
@@ -227,9 +239,9 @@ func ClaimNotice(ctx context.Context, db *sql.DB, kind, win, township string, sk
 	defer tx.Rollback()
 	// "7 days left" goes only to signups that had the "open" email's turn.
 	q := `SELECT s.id, s.email, s.nonce FROM signup s
-		WHERE s.reason = 'township-opens' AND s.township = ? AND s.email IS NOT NULL AND s.confirmed_at IS NOT NULL
+		WHERE s.reason = ? AND s.township = ? AND s.email IS NOT NULL AND s.confirmed_at IS NOT NULL
 		  AND NOT EXISTS (SELECT 1 FROM send d WHERE d.signup_id = s.id AND d.kind = ? AND d.win = ?)`
-	args := []any{township, kind, win}
+	args := []any{noticeReason(kind), township, kind, win}
 	if kind == KindLast7 {
 		q += ` AND EXISTS (SELECT 1 FROM send d WHERE d.signup_id = s.id AND d.kind = 'open' AND d.win = ? AND d.state IN ('sent', 'gave-up'))`
 		args = append(args, win)

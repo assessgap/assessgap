@@ -13,8 +13,10 @@ import (
 // snapshot date is in docs/design/multi-county.md's sources) or, for the
 // Rules, in the PDF itself.
 const (
-	// LakeRulesURL is the Board of Review's 2026 Rules (dated 08/19/2026).
-	LakeRulesURL = "https://www.lakecountyil.gov/DocumentCenter/View/91439/2026-Rules-of-the-Lake-County--Board-of-Review"
+	// LakeRulesURL is the Board of Review's 2026 Rules (dated 08/19/2026);
+	// LakeRulesYear is their year, for the pages that name them.
+	LakeRulesURL  = "https://www.lakecountyil.gov/DocumentCenter/View/91439/2026-Rules-of-the-Lake-County--Board-of-Review"
+	LakeRulesYear = 2026
 	// LakeSmartfileURL is the Board's e-filing portal, as the Rules name it
 	// (pp. 3-4): lakecountyil.gov/smartfile.
 	LakeSmartfileURL = "https://www.lakecountyil.gov/smartfile"
@@ -101,8 +103,39 @@ const LakeSession = 2027
 
 // LakeWindows are the posted windows by year and township. Only dates read on
 // an official county page are entered: 2027's aren't posted yet, so there are
-// none. Never fill one in from a past year's pattern.
+// none. Never fill one in from a past year's pattern. Enter each date with
+// LakeDate ("2027-08-25"): midnight in Chicago, whose calendar date is what
+// counts; TestLakeWindows checks every entry. Once a township's are entered,
+// the mail job sends its signups the "dates posted" email (internal/mail).
 var LakeWindows = map[int]map[string]LakeWindow{}
+
+// LakeDate is a posted date for LakeWindows, at midnight in Chicago. A
+// malformed one is the zero time, which counts as not posted (LakePosted)
+// and fails TestLakeWindows.
+func LakeDate(day string) time.Time {
+	t, err := time.ParseInLocation(time.DateOnly, day, chicago)
+	if err != nil {
+		return time.Time{}
+	}
+	return t
+}
+
+// chicago is the county's time zone; without the zone database (it ships
+// with Go's time/tzdata otherwise), a fixed UTC-6 keeps the dates' calendar
+// days.
+var chicago = func() *time.Location {
+	if l, err := time.LoadLocation("America/Chicago"); err == nil {
+		return l
+	}
+	return time.FixedZone("CST", -6*3600)
+}()
+
+// LakePosted is township t's window for year when both its dates are
+// entered: a half-entered one counts as not posted.
+func LakePosted(t string, year int) (LakeWindow, bool) {
+	w, ok := LakeWindowOf(t, year)
+	return w, ok && !w.Published.IsZero() && !w.Deadline.IsZero()
+}
 
 // LakeWindowOf is township t's posted window for year, if the county has
 // posted it.

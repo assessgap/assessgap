@@ -55,4 +55,5 @@ ssh "$host" 'set -euo pipefail
   ok
   curl -fsS --retry 36 --retry-delay 5 -o /dev/null -w "data %{http_code}\n" http://127.0.0.1:8080/data || true
   health; ok
-  if sudo test -s /etc/assessgap/mail.env; then echo "mail: configured"; else echo "mail: NOT configured (no /etc/assessgap/mail.env); nothing is sent"; fi'
+  if sudo test -s /etc/assessgap/mail.env; then echo "mail: configured"; else echo "mail: NOT configured (no /etc/assessgap/mail.env); nothing is sent"; fi
+  if sudo test -s /etc/assessgap/lake.env; then echo "lake: on (/etc/assessgap/lake.env)"; else echo "lake: off (no /etc/assessgap/lake.env)"; fi'

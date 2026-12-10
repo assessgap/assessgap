@@ -1,37 +1,72 @@
 #!/bin/bash
-# Run on the machine that holds the full county DB: build the slim serving DB from data/cook.db and ship it to the droplet.
-#   ops/deploy/sync-data.sh
+# Run on the machine that holds the full county DBs: build each county's slim
+# serving DB and ship it to the droplet, then restart once.
+#   ops/deploy/sync-data.sh            # Cook: data/cook.db, as always
+#   ops/deploy/sync-data.sh lake       # Lake County: data/lake.db
+#   ops/deploy/sync-data.sh all        # both, one restart
 #
-# The tables shipped are web.ServingTables, the ones the website reads
-# ("assessgap db serving-tables"); there is no second list here to drift.
+# The tables shipped are each county's serving tables, the ones the website
+# reads ("assessgap db serving-tables -county cook|lake"); there is no second
+# list here to drift. Lake's file is served only when the service has
+# ASSESSGAP_LAKE_DB (docs/dev/lake-launch-checklist.md); shipping it while
+# Lake is off changes nothing a visitor sees.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 host=${DEPLOY_HOST:-assessgap-web}
+case "${1:-cook}" in
+  cook) counties="cook" ;;
+  lake) counties="lake" ;;
+  all) counties="cook lake" ;;
+  *) echo "usage: $0 [cook|lake|all]" >&2; exit 2 ;;
+esac
 bin=$(mktemp -d)/assessgap
 go build -o "$bin" ./cmd/assessgap
-tables=$("$bin" db serving-tables | tr '\n' ' ')
-# shellcheck disable=SC2086 # $tables is a list of names
-list=$(printf "'%s'," $tables)
-list=${list%,}
-rm -f data/serve.db.tmp
-# .dump skips a table it can't find without a word; the check below catches that.
-sqlite3 data/cook.db ".dump $tables" | sqlite3 data/serve.db.tmp
-# .dump with table names omits indexes; copy them explicitly.
-sqlite3 data/cook.db "select sql||';' from sqlite_master where type='index' and sql is not null and tbl_name in ($list)" \
-  | sqlite3 data/serve.db.tmp
-sqlite3 data/serve.db.tmp "ANALYZE;" "VACUUM;"
-[ "$(sqlite3 data/serve.db.tmp 'PRAGMA integrity_check')" = ok ]
-[ "$(sqlite3 data/serve.db.tmp "select count(*) from sqlite_master where type='index'")" -ge 5 ]
-"$bin" db serving-tables -check data/serve.db.tmp
-mv data/serve.db.tmp data/serve.db
-rsync -a --partial --progress data/serve.db "$host:/tmp/cook.db.new"
-# The site answers /healthz 503 with the reason when a table is missing or a
-# background load fails; /data answers 503 until its tables load (up to a
-# couple of minutes) and for good if they fail, so wait for it, then ask again.
-ssh "$host" 'set -euo pipefail
-  sudo install -m 644 -o assessgap -g assessgap /tmp/cook.db.new /srv/assessgap/data/cook.db.new
-  sudo mv /srv/assessgap/data/cook.db.new /srv/assessgap/data/cook.db
-  rm /tmp/cook.db.new
+
+# serving COUNTY MIN_INDEXES: data/COUNTY.db's serving tables into
+# data/COUNTY-serve.db (Cook's is data/serve.db, as before), checked.
+serving() {
+  local county=$1 min=$2 src out tables list
+  src=data/$county.db
+  out=data/serve.db
+  [ "$county" = cook ] || out=data/$county-serve.db
+  [ -s "$src" ] || { echo "no $src" >&2; exit 1; }
+  tables=$("$bin" db serving-tables -county "$county" | tr '\n' ' ')
+  # shellcheck disable=SC2086 # $tables is a list of names
+  list=$(printf "'%s'," $tables)
+  list=${list%,}
+  rm -f "$out.tmp"
+  # .dump skips a table it can't find without a word; the check below catches that.
+  sqlite3 "$src" ".dump $tables" | sqlite3 "$out.tmp"
+  # .dump with table names omits indexes; copy them explicitly.
+  sqlite3 "$src" "select sql||';' from sqlite_master where type='index' and sql is not null and tbl_name in ($list)" \
+    | sqlite3 "$out.tmp"
+  sqlite3 "$out.tmp" "ANALYZE;" "VACUUM;"
+  [ "$(sqlite3 "$out.tmp" 'PRAGMA integrity_check')" = ok ]
+  [ "$(sqlite3 "$out.tmp" "select count(*) from sqlite_master where type='index'")" -ge "$min" ]
+  "$bin" db serving-tables -county "$county" -check "$out.tmp"
+  mv "$out.tmp" "$out"
+  rsync -a --partial --progress "$out" "$host:/tmp/$county.db.new"
+}
+
+for c in $counties; do
+  case $c in
+    cook) serving cook 5 ;;
+    lake) serving lake 4 ;; # parcel_nbhd, parcel_address, assessment_year, sale_pin
+  esac
+done
+
+# The site answers /healthz 503 with the reason when a table is missing (Lake's
+# too, when it is on) or a background load fails; /data answers 503 until its
+# tables load (up to a couple of minutes) and for good if they fail, so wait
+# for it, then ask again.
+# shellcheck disable=SC2029 # $counties expands here, on purpose
+ssh "$host" "counties='$counties'"'
+  set -euo pipefail
+  for c in $counties; do
+    sudo install -m 644 -o assessgap -g assessgap /tmp/$c.db.new /srv/assessgap/data/$c.db.new
+    sudo mv /srv/assessgap/data/$c.db.new /srv/assessgap/data/$c.db
+    rm /tmp/$c.db.new
+  done
   sudo systemctl restart assessgap
   health() {
     curl -sS --retry 15 --retry-connrefused --retry-delay 1 -o /tmp/healthz.out -w "%{http_code}" http://127.0.0.1:8080/healthz >/tmp/healthz.code || true

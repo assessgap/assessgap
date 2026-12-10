@@ -34,7 +34,8 @@ type lakeSite struct {
 }
 
 // EnableLake turns Lake's pages on, reading db (lake.db, read-only). Call it
-// before Handler.
+// before Handler. It refuses a database without Lake's serving tables or its
+// roll year; the caller keeps Lake off then (LakeUnavailable).
 func (s *Server) EnableLake(db *sql.DB) error {
 	missing, err := MissingLakeTables(context.Background(), db)
 	if err != nil {
@@ -43,9 +44,19 @@ func (s *Server) EnableLake(db *sql.DB) error {
 	if len(missing) > 0 {
 		return fmt.Errorf("the Lake database lacks %s", strings.Join(missing, ", "))
 	}
+	var roll int
+	if err := db.QueryRow(`SELECT roll_year FROM lake_meta LIMIT 1`).Scan(&roll); err != nil {
+		return fmt.Errorf("the Lake database has no roll year: %w", err)
+	}
 	s.lake = &lakeSite{db: db, eng: comps.NewFor(db, comps.Lake)}
+	s.site.Lake = views.LakeSources{DatesURL: county.LakeDatesURL, RulesURL: county.LakeRulesURL, RulesYear: county.LakeRulesYear}
 	return nil
 }
+
+// LakeUnavailable records that Lake was asked for (-lake, ASSESSGAP_LAKE_DB)
+// and can't be served: Lake stays off, and /healthz answers 503 with the
+// reason, while Cook serves as usual.
+func (s *Server) LakeUnavailable(reason string) { s.unhealthy("lake: " + reason) }
 
 // lakeRoutes adds Lake's routes, sharing the heavy-request limiter with
 // Cook's so both counties together run at most its count at once.
@@ -247,7 +258,7 @@ func lakeSaleLine(rep *comps.Report) string {
 
 // lakeWindow is the township's filing window, from posted dates only.
 func lakeWindow(township string, now time.Time) views.FlowStatus {
-	w, ok := county.LakeWindowOf(township, county.LakeSession)
+	w, ok := county.LakePosted(township, county.LakeSession)
 	if !ok {
 		return views.FlowStatus{State: "unscheduled", Text: fmt.Sprintf(
 			"The Board of Review hasn't posted %s Township's %d filing dates.", township, county.LakeSession),
@@ -325,8 +336,8 @@ func lakeSteps(rep *comps.Report) []views.Todo {
 			// Rules p. 1.
 			Text: "The Board's rules advise talking with your Township Assessor's Office before you file. The deadline doesn't move for it."},
 		{Title: "File on Smartfile by your township's deadline",
-			// Rules pp. 3-4; 35 ILCS 200/16-55.
-			Text: "Appeals are filed online on the Board's Smartfile portal, one case per PIN. The deadline is 30 days after " + t + "'s assessments are published. " +
+			// Rules pp. 3-4 (II.B: a property with several PINs is one case); 35 ILCS 200/16-55.
+			Text: "Appeals are filed online on the Board's Smartfile portal, one case per property: a property with several PINs is one case. The deadline is 30 days after " + t + "'s assessments are published. " +
 				"The Board requires your evidence when you file.",
 			LinkText: "Smartfile", LinkURL: county.LakeSmartfileURL, External: true},
 		grid,
@@ -348,7 +359,7 @@ func (s *Server) handleLakePDF(w http.ResponseWriter, r *http.Request) {
 	err := packet.RenderCounty(&buf, rep, time.Now(), LakePacket(rep))
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
-		s.render(w, r, views.NoReport(s.site, lakeName(rep), noReportWhy(rep), "/lake/check/"+rep.PIN))
+		s.render(w, r, views.LakeNoReport(s.site, lakeName(rep), noReportWhy(rep), "/lake/check/"+rep.PIN+"/file"))
 		return
 	}
 	if err != nil {
@@ -393,7 +404,7 @@ func LakePacket(rep *comps.Report) packet.County {
 		// Rules p. 1.
 		"Before you file, the Board's rules advise talking with your Township Assessor's Office. The filing deadline doesn't move for it.",
 		// Rules pp. 3-4; 35 ILCS 200/16-55.
-		"File online on the Board of Review's Smartfile portal (" + county.LakeSmartfileURL + "), one case per PIN, by " + t +
+		"File online on the Board of Review's Smartfile portal (" + county.LakeSmartfileURL + "), one case per property (a property with several PINs is one case), by " + t +
 			"'s deadline: 30 days after its assessments are published. The county posts each township's dates (" + county.LakeDatesURL + ").",
 		// Rules p. 4.
 		"The Board requires your evidence when you file. More evidence is due 5 business days before a hearing, and rebuttal 48 hours before.",

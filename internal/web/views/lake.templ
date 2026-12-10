@@ -8,7 +8,7 @@ import "fmt"
 // lakeFlowPage is a Lake check screen: the step bar and the content, without
 // Cook's details panel.
 templ lakeFlowPage(s Site, h FlowHead, title string) {
-	@Layout(s, title+" · "+h.Name, "") {
+	@LakeLayout(s, title+" · "+h.Name, "") {
 		@Page() {
 			@StepNav(h)
 			@StepBody() {
@@ -20,7 +20,7 @@ templ lakeFlowPage(s Site, h FlowHead, title string) {
 
 // LakeHome is /lake: the Lake search and the townships.
 templ LakeHome(s Site, towns []TownshipLink) {
-	@Layout(s, "Lake County property tax appeal check", "Compare a Lake County, Illinois home's assessment with similar homes nearby.") {
+	@LakeLayout(s, "Lake County property tax appeal check", "Compare a Lake County, Illinois home's assessment with similar homes nearby.") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
@@ -30,7 +30,12 @@ templ LakeHome(s Site, towns []TownshipLink) {
 					Compare your home's building assessment per square foot with similar homes in your neighborhood, from the county's public data.
 				}
 			}
-			@lakeSearchForm("")
+			<section id="check" aria-label="Check a Lake County home">
+				@lakeSearchForm("")
+			</section>
+			@Measure("p", "mt-6 text-slate-700") {
+				Appeals go to the Lake County Board of Review. Each township has its own dates: appeals are due 30 days after its assessments are published (35 ILCS 200/16-55). Your township's page has them.
+			}
 			@lakeTownshipList(towns)
 		}
 	}
@@ -42,11 +47,14 @@ templ lakeSearchForm(q string) {
 		<form action="/lake/search" method="get" role="search">
 			<label for="q" class="mb-2 block text-sm font-medium text-slate-700">Your Lake County address or 10-digit PIN</label>
 			<div class="flex gap-2">
-				@Input(templ.Attributes{"id": "q", "name": "q", "type": "search", "value": q, "autocomplete": "off", "required": true})
+				@Input(templ.Attributes{"id": "q", "name": "q", "type": "search", "value": q, "autocomplete": "off", "required": true, "aria-describedby": "q-help"})
 				@Button(Primary, Regular, "", templ.Attributes{"type": "submit"}) {
 					Check
 				}
 			</div>
+			@FieldHint("q-help") {
+				Single-family homes. The 10-digit PIN on your tax bill works too, with or without dashes.
+			}
 		</form>
 	}
 }
@@ -68,7 +76,7 @@ templ lakeTownshipList(towns []TownshipLink) {
 
 // LakeSearch lists the Lake homes a search matched.
 templ LakeSearch(s Site, q string, ms []LakeMatch, cook string) {
-	@Layout(s, "Search Lake County", "") {
+	@LakeLayout(s, "Search Lake County", "") {
 		@Page() {
 			@PageHeader([]Crumb{{"Lake County", "/lake"}}, false) {
 				@Heading(1, Title, "", "") {
@@ -207,7 +215,7 @@ templ LakeFilePage(s Site, v LakeFile) {
 
 // LakeTownships lists Lake's 18 townships.
 templ LakeTownships(s Site, towns []TownshipLink) {
-	@Layout(s, "Lake County townships", "") {
+	@LakeLayout(s, "Lake County townships", "") {
 		@Page() {
 			@PageHeader([]Crumb{{"Lake County", "/lake"}}, false) {
 				@Heading(1, Title, "", "") {
@@ -222,7 +230,7 @@ templ LakeTownships(s Site, towns []TownshipLink) {
 // LakeTownshipPage is one Lake township: its filing window from posted dates
 // only, how the deadline is set, and the email signup.
 templ LakeTownshipPage(s Site, t LakeTownship) {
-	@Layout(s, t.Name+" Township, Lake County", "") {
+	@LakeLayout(s, t.Name+" Township, Lake County", "") {
 		@Page() {
 			@PageHeader([]Crumb{{"Lake County", "/lake"}, {"Townships", "/lake/townships"}}, false) {
 				@Heading(1, Title, "", "") {
@@ -268,6 +276,23 @@ templ LakeTownshipPage(s Site, t LakeTownship) {
 					@NotifyCard("", t.Slug, []string{reasonLake}, "Get an email when the dates are posted", "", "", false)
 				</div>
 			}
+		}
+	}
+}
+
+// LakeNotFound is the 404 for a /lake path that isn't a page or a known PIN,
+// in Lake's frame, with Lake's search.
+templ LakeNotFound(s Site) {
+	@LakeLayout(s, "Not found", "") {
+		@Page() {
+			@PageHeader(nil, false) {
+				@Heading(1, Title, "", "") {
+					We couldn't find that page or PIN
+				}
+				<p class="mt-3 text-slate-600">Search for a Lake County home by address or PIN, or pick a township.</p>
+			}
+			@lakeSearchForm("")
+			@lakeLinks()
 		}
 	}
 }

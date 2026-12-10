@@ -240,6 +240,10 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c templ.Componen
 func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	s.Log.Error("request", "path", maskPIN(r.URL.Path), "err", err)
 	w.WriteHeader(http.StatusInternalServerError)
+	if s.lake != nil && lakeHidden(r.URL.Path) {
+		s.render(w, r, views.LakeError(s.site))
+		return
+	}
 	s.render(w, r, views.Error(s.site))
 }
 
@@ -247,6 +251,19 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 // it writes the response (404 for a malformed or unknown PIN) and returns nil.
 func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) *comps.Report {
 	pin := strings.ReplaceAll(r.PathValue("pin"), "-", "")
+	// 10 digits are never a Cook parcel: say so, and with Lake on, offer
+	// the Lake home it names.
+	if county.Lake.PIN.Valid(pin) {
+		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+		defer cancel()
+		sp, err := s.shortPIN(ctx, pin, views.ForHome)
+		if err != nil {
+			s.fail(w, r, err)
+			return nil
+		}
+		s.renderNotFound(w, r, views.CheckShortPIN(s.site, sp))
+		return nil
+	}
 	if !county.Cook.PIN.Valid(pin) {
 		s.notFound(w, r)
 		return nil
@@ -266,6 +283,12 @@ func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) *comps.Repor
 }
 
 func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
+	// Under /lake, with Lake on, the 404 is Lake's; with Lake off, nothing
+	// about Lake shows, so it is the site's own.
+	if s.lake != nil && lakeHidden(r.URL.Path) {
+		s.renderNotFound(w, r, views.LakeNotFound(s.site))
+		return
+	}
 	s.renderNotFound(w, r, views.NotFound(s.site))
 }
 

@@ -1,0 +1,42 @@
+Lake County Board of Review, tax year 2024: 6962 single-PIN residential complaints, 6095 scored.
+Characteristics are the 2024 Data Extract's records (today's GIS record where it has none).
+Pre-Board roll reconstructed: the 2024 final values, with 8113 homes on the docket set back to the value the Board heard (land as final); 45 docket homes couldn't be rebuilt and are left out.
+Against the extract's real pre-Board roll for 2024: total equal for 100.0% of 221431 homes and building within $1 for 99.9%; on the docket, 100.0% and 98.9% of 8113.
+2685 of the 6095 scored homes are in the six townships the extract has no records for, so they are compared on today's GIS records.
+"Reduced" is a lower AV after the Board; "no change" also covers withdrawals and no-shows.
+  skipped 55: no pre-Board value for the year (import that year's Data Extract, or -reconstruct)
+  skipped 154: not compared: The county has no house type on record for this PIN, so there's nothing to compare it with.
+  skipped 92: not compared: This property has more than one building on record. We can't check those yet.
+  skipped 44: not compared: We can't check condos yet.
+  skipped 62: not compared: We can't check townhouses yet.
+  skipped 122: not compared: We can't check two-flats and other buildings with more than one home yet.
+  skipped 264: not compared: We check single-family homes. In the county's records, most homes of this house type are condos, townhouses or buildings with more than one home, so we can't compare it yet.
+  skipped 74: too few similar homes
+
+                       group   all  reduced  self-filed  reduced
+                 tier strong  1295    33.7%         306    32.7%
+               tier possible  2264    22.3%         571    22.9%
+                   tier weak  2536    22.8%         889    19.0%
+           20% or more above   598    39.0%         141    39.7%
+                10-20% above   763    30.9%         185    28.6%
+                 5-10% above   945    24.9%         234    23.9%
+                  1-5% above  1264    19.2%         320    20.6%
+                   within 1%   675    18.8%         234    16.2%
+          more than 1% below  1850    24.0%         652    20.1%
+                         all  6095    24.9%        1766    22.7%
+                                                                
+                 top tier if   all  reduced  self-filed  reduced
+              gap 5% or more  2222    29.9%         535    29.0%
+                    the rest  3873    22.0%        1231    19.9%
+             gap 10% or more  1295    33.7%         306    32.7%
+                    the rest  4800    22.5%        1460    20.5%
+             gap 15% or more   832    36.1%         195    35.4%
+                    the rest  5263    23.1%        1571    21.1%
+             gap 20% or more   555    38.0%         128    38.3%
+                    the rest  5540    23.6%        1638    21.4%
+  gap 10% or more, above 3/4  1200    34.0%         292    33.9%
+                    the rest  4895    22.7%        1474    20.4%
+
+* fewer than 50 complaints: too few to read as evidence.
+
+AUC, reduced vs not: gap 0.553 (self-filed 0.568); Cook's rank score 0.539 (self-filed 0.570)

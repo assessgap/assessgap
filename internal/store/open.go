@@ -43,16 +43,10 @@ func OpenReadOnlySmall(path string) (*sql.DB, error) {
 // so the engine reads that year's records with no change to its queries.
 // For evaluations (assessgap backtest), never the website.
 func OpenRecords(path string, year int) (*sql.DB, error) {
-	// No query_only: it would refuse the TEMP table. mode=ro still keeps the
-	// file itself unwritten.
-	db, err := sql.Open("sqlite", "file:"+path+"?mode=ro&_pragma=busy_timeout(5000)&_pragma=cache_size(-200000)&_pragma=mmap_size(1073741824)")
+	db, err := OpenEval(path)
 	if err != nil {
 		return nil, err
 	}
-	db.SetMaxOpenConns(1) // a TEMP table lives on its connection
-	db.SetMaxIdleConns(1)
-	db.SetConnMaxLifetime(0)
-	db.SetConnMaxIdleTime(0)
 	var n int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM main.res_char_year WHERE year = ?`, year).Scan(&n); err != nil {
 		db.Close()
@@ -70,6 +64,23 @@ func OpenRecords(path string, year int) (*sql.DB, error) {
 		db.Close()
 		return nil, fmt.Errorf("res_char from %d records: %w", year, err)
 	}
+	return db, nil
+}
+
+// OpenEval opens a database read-only on a single connection that keeps the
+// TEMP tables an evaluation builds to stand in for main's (SQLite resolves an
+// unqualified name to TEMP first). For evaluations, never the website.
+func OpenEval(path string) (*sql.DB, error) {
+	// No query_only: it would refuse the TEMP table. mode=ro still keeps the
+	// file itself unwritten.
+	db, err := sql.Open("sqlite", "file:"+path+"?mode=ro&_pragma=busy_timeout(5000)&_pragma=cache_size(-200000)&_pragma=mmap_size(1073741824)")
+	if err != nil {
+		return nil, err
+	}
+	db.SetMaxOpenConns(1) // a TEMP table lives on its connection
+	db.SetMaxIdleConns(1)
+	db.SetConnMaxLifetime(0)
+	db.SetConnMaxIdleTime(0)
 	return db, nil
 }
 

@@ -1,7 +1,9 @@
 // Package mail sends AssessGap's few emails through Resend: the confirmation
 // a signup asks for, and for township reminders, one email when the Board of
 // Review opens the township and one 7 days before it closes. Dates come from
-// internal/bor only; a township without posted dates gets nothing.
+// internal/bor only; a township without posted dates gets nothing. A Lake
+// County township's signups get one email when its dates are in the county
+// profile (county.LakeWindows), and nothing until then.
 //
 // Every email is claimed in the app database's outbox before it is sent,
 // once per signup, kind and window, and carries a fixed Idempotency-Key, so
@@ -16,11 +18,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/signup"
 )
 
@@ -54,11 +58,15 @@ type Job struct {
 	Log    *slog.Logger
 	Pace   time.Duration // between sends, under Resend's rate limit
 	Now    func() time.Time
+	// Lake sends Lake County's emails: on with the site's Lake switch
+	// (ASSESSGAP_LAKE_DB), so no email links to a Lake page that is off.
+	Lake bool
 }
 
 // FromEnv builds a Job from the environment: RESEND_API_KEY,
-// ASSESSGAP_MAIL_SECRET, and optionally ASSESSGAP_BASE_URL, MAIL_FROM and
-// MAIL_DAILY_LIMIT, MAIL_CONFIRM_LIMIT, MAIL_MONTHLY_LIMIT. Without the key
+// ASSESSGAP_MAIL_SECRET, and optionally ASSESSGAP_BASE_URL, MAIL_FROM,
+// MAIL_DAILY_LIMIT, MAIL_CONFIRM_LIMIT, MAIL_MONTHLY_LIMIT and
+// ASSESSGAP_LAKE_DB (Lake County on, as for the site). Without the key
 // or the secret it returns ErrNotConfigured.
 func FromEnv(getenv func(string) string, db *sql.DB, log *slog.Logger) (*Job, error) {
 	key, secret := getenv("RESEND_API_KEY"), getenv("ASSESSGAP_MAIL_SECRET")
@@ -97,6 +105,7 @@ func FromEnv(getenv func(string) string, db *sql.DB, log *slog.Logger) (*Job, er
 	return &Job{
 		DB: db, Keys: keys, Base: base, Limits: lim, Log: log, Pace: 600 * time.Millisecond, Now: time.Now,
 		Sender: &Resend{Key: key, URL: url, From: from, ReplyTo: DefaultReplyTo, HTTP: &http.Client{Timeout: 15 * time.Second}},
+		Lake:   lakeOn(getenv("ASSESSGAP_LAKE_DB")),
 	}, nil
 }
 
@@ -115,10 +124,12 @@ func newCounts() *Counts {
 // LogAttrs are the counts as log attributes.
 func (c *Counts) LogAttrs() []any {
 	var a []any
-	for _, k := range []string{signup.KindConfirm, signup.KindOpen, signup.KindLast7} {
+	skipped := 0
+	for _, k := range []string{signup.KindConfirm, signup.KindOpen, signup.KindLast7, signup.KindLakeDates} {
 		a = append(a, k+"_sent", c.Sent[k], k+"_refused", c.Refused[k], k+"_unclear", c.Unclear[k])
+		skipped += c.Skipped[k]
 	}
-	return append(a, "skipped", c.Skipped[signup.KindConfirm]+c.Skipped[signup.KindOpen]+c.Skipped[signup.KindLast7],
+	return append(a, "skipped", skipped,
 		"deferred", c.Deferred, "throttled", c.Throttled, "purged", c.Purged)
 }
 
@@ -185,6 +196,9 @@ func (j *Job) run(ctx context.Context, c *Counts) error {
 		if err := j.notices(ctx, c); err != nil {
 			return err
 		}
+		if err := j.lakeNotices(ctx, c); err != nil {
+			return err
+		}
 	}
 	addrs, err := signup.PendingAddresses(ctx, j.DB)
 	if err != nil {
@@ -230,6 +244,69 @@ func (j *Job) notices(ctx context.Context, c *Counts) error {
 				if err := j.deliver(ctx, c, *claim); err != nil {
 					return err
 				}
+			}
+		}
+	}
+	return nil
+}
+
+// lakeOn is the site's Lake switch as the sender sees it: a Lake database
+// named and there. The site also checks the file's tables and keeps Lake
+// off without them; then /healthz says so, and the checklist's first step
+// is to remove the switch, which stops these emails too.
+func lakeOn(path string) bool {
+	if path == "" {
+		return false
+	}
+	fi, err := os.Stat(path)
+	return err == nil && fi.Size() > 0
+}
+
+// LakeWindowID is a Lake session's id in the outbox, "lake-2027": one
+// "dates posted" email per signup and year, as the signup form promises, so
+// a date the county corrects later doesn't send a second one.
+func LakeWindowID(session int) string { return "lake-" + strconv.Itoa(session) }
+
+// lakeDue is township t's posted window for the session while its last day
+// to file hasn't passed: after it, the email could only say it had. Dates
+// are calendar dates (county.LakeWindows), compared as such with today in
+// Chicago.
+func lakeDue(t string, now time.Time) (county.LakeWindow, bool) {
+	w, ok := county.LakePosted(t, county.LakeSession)
+	if !ok {
+		return w, false
+	}
+	return w, bor.InChicago(now).Format(time.DateOnly) <= w.Deadline.Format(time.DateOnly)
+}
+
+// lakeNotices claims and sends Lake's "dates posted" emails, one at a time:
+// one per signup and session, for each township whose dates are in the
+// profile. With none entered (until the county posts 2027's), or with Lake
+// off, nothing.
+func (j *Job) lakeNotices(ctx context.Context, c *Counts) error {
+	if !j.Lake {
+		return nil
+	}
+	for _, t := range county.LakeTownships {
+		if _, ok := lakeDue(t, j.Now()); !ok {
+			continue
+		}
+		win := LakeWindowID(county.LakeSession)
+		for {
+			claim, err := signup.ClaimNotice(ctx, j.DB, signup.KindLakeDates, win, t, false,
+				func(nonce string) string { return j.Keys.Idem(signup.KindLakeDates, nonce, win) }, j.Limits, j.Now())
+			if errors.Is(err, signup.ErrLimit) {
+				c.Deferred++
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			if claim == nil {
+				break
+			}
+			if err := j.deliver(ctx, c, *claim); err != nil {
+				return err
 			}
 		}
 	}
@@ -341,7 +418,8 @@ type rendered struct {
 
 // message renders a claim, or reports false when it is no longer due: a
 // confirmation whose signups were all unsubscribed, or a township email whose
-// window has closed or changed.
+// window has closed or changed (a Lake one whose dates were removed,
+// corrected or have passed).
 func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 	unsub := j.Base + "/unsubscribe?t=" + j.Keys.Token(PurposeUnsub, cl.Nonce)
 	if cl.Kind == signup.KindConfirm {
@@ -350,6 +428,15 @@ func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 		}
 		m, err := RenderConfirm(cl.Email, Confirm{Items: cl.Items, Now: j.Now(), Unsubscribe: unsub,
 			ConfirmURL: j.Base + "/confirm?t=" + j.Keys.Token(PurposeConfirm, cl.Win)})
+		return rendered{Message: m}, err == nil, err
+	}
+	if cl.Kind == signup.KindLakeDates {
+		w, ok := lakeDue(cl.Township, j.Now())
+		if !j.Lake || !ok || LakeWindowID(county.LakeSession) != cl.Win {
+			return rendered{}, false, nil
+		}
+		m, err := RenderLakeDates(cl.Email, LakeDates{Township: cl.Township, Session: county.LakeSession,
+			Published: w.Published, Deadline: w.Deadline, TownshipURL: j.Base + "/lake/townships/" + county.Slug(cl.Township), Unsubscribe: unsub})
 		return rendered{Message: m}, err == nil, err
 	}
 	st := bor.StatusOf(cl.Township, j.Now())
