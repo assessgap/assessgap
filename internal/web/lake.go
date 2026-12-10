@@ -326,8 +326,8 @@ func lakeSteps(rep *comps.Report) []views.Todo {
 			// Rules p. 1.
 			Text: "The Board's rules advise talking with your Township Assessor's Office before you file. The deadline doesn't move for it."},
 		{Title: "File on Smartfile by your township's deadline",
-			// Rules pp. 3-4; 35 ILCS 200/16-55.
-			Text: "Appeals are filed online on the Board's Smartfile portal, one case per PIN. The deadline is 30 days after " + t + "'s assessments are published. " +
+			// Rules pp. 3-4 (II.B: a property with several PINs is one case); 35 ILCS 200/16-55.
+			Text: "Appeals are filed online on the Board's Smartfile portal, one case per property: a property with several PINs is one case. The deadline is 30 days after " + t + "'s assessments are published. " +
 				"The Board requires your evidence when you file.",
 			LinkText: "Smartfile", LinkURL: county.LakeSmartfileURL, External: true},
 		grid,
@@ -394,7 +394,7 @@ func LakePacket(rep *comps.Report) packet.County {
 		// Rules p. 1.
 		"Before you file, the Board's rules advise talking with your Township Assessor's Office. The filing deadline doesn't move for it.",
 		// Rules pp. 3-4; 35 ILCS 200/16-55.
-		"File online on the Board of Review's Smartfile portal (" + county.LakeSmartfileURL + "), one case per PIN, by " + t +
+		"File online on the Board of Review's Smartfile portal (" + county.LakeSmartfileURL + "), one case per property (a property with several PINs is one case), by " + t +
 			"'s deadline: 30 days after its assessments are published. The county posts each township's dates (" + county.LakeDatesURL + ").",
 		// Rules p. 4.
 		"The Board requires your evidence when you file. More evidence is due 5 business days before a hearing, and rebuttal 48 hours before.",

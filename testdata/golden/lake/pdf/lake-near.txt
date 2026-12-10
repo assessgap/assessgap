@@ -437,8 +437,8 @@ Before you file, the Board's rules advise talking with your Township Assessor's 
 deadline doesn't move for it.
 2.
 File online on the Board of Review's Smartfile portal (https://www.lakecountyil.gov/smartfile), one
-case per PIN, by Antioch Township's deadline: 30 days after its assessments are published. The
-county posts each township's dates
+case per property (a property with several PINs is one case), by Antioch Township's deadline: 30
+days after its assessments are published. The county posts each township's dates
 (https://www.lakecountyil.gov/527/Filing-Deadlines-and-Decision-Mailed-Dat).
 3.
 The Board requires your evidence when you file. More evidence is due 5 business days before a

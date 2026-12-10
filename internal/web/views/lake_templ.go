@@ -228,7 +228,7 @@ func LakeHome(s Site, towns []TownshipLink) templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "Appeals go to the Lake County Board of Review. They're due 30 days after your township's assessments are published, and each township has its own dates.")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "Appeals go to the Lake County Board of Review. Each township has its own dates: appeals are due 30 days after its assessments are published (35 ILCS 200/16-55). Your township's page has them.")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

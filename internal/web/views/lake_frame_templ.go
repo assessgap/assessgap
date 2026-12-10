@@ -603,7 +603,7 @@ func LakeNoReport(s Site, name, why, steps string) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "The evidence report compares a home with similar homes nearby, so there's none for this one. The Board of Review's filing steps are the same for every home.")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "The evidence report compares a home with similar homes nearby, so there's none for this one. Where and how to file with the Board of Review is the same for every home.")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}

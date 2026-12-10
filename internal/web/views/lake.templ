@@ -34,7 +34,7 @@ templ LakeHome(s Site, towns []TownshipLink) {
 				@lakeSearchForm("")
 			</section>
 			@Measure("p", "mt-6 text-slate-700") {
-				Appeals go to the Lake County Board of Review. They're due 30 days after your township's assessments are published, and each township has its own dates.
+				Appeals go to the Lake County Board of Review. Each township has its own dates: appeals are due 30 days after its assessments are published (35 ILCS 200/16-55). Your township's page has them.
 			}
 			@lakeTownshipList(towns)
 		}
