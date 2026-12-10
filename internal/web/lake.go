@@ -248,7 +248,7 @@ func lakeSaleLine(rep *comps.Report) string {
 
 // lakeWindow is the township's filing window, from posted dates only.
 func lakeWindow(township string, now time.Time) views.FlowStatus {
-	w, ok := county.LakeWindowOf(township, county.LakeSession)
+	w, ok := county.LakePosted(township, county.LakeSession)
 	if !ok {
 		return views.FlowStatus{State: "unscheduled", Text: fmt.Sprintf(
 			"The Board of Review hasn't posted %s Township's %d filing dates.", township, county.LakeSession),

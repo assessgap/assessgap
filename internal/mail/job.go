@@ -57,11 +57,15 @@ type Job struct {
 	Log    *slog.Logger
 	Pace   time.Duration // between sends, under Resend's rate limit
 	Now    func() time.Time
+	// Lake sends Lake County's emails: on with the site's Lake switch
+	// (ASSESSGAP_LAKE_DB), so no email links to a Lake page that is off.
+	Lake bool
 }
 
 // FromEnv builds a Job from the environment: RESEND_API_KEY,
-// ASSESSGAP_MAIL_SECRET, and optionally ASSESSGAP_BASE_URL, MAIL_FROM and
-// MAIL_DAILY_LIMIT, MAIL_CONFIRM_LIMIT, MAIL_MONTHLY_LIMIT. Without the key
+// ASSESSGAP_MAIL_SECRET, and optionally ASSESSGAP_BASE_URL, MAIL_FROM,
+// MAIL_DAILY_LIMIT, MAIL_CONFIRM_LIMIT, MAIL_MONTHLY_LIMIT and
+// ASSESSGAP_LAKE_DB (Lake County on, as for the site). Without the key
 // or the secret it returns ErrNotConfigured.
 func FromEnv(getenv func(string) string, db *sql.DB, log *slog.Logger) (*Job, error) {
 	key, secret := getenv("RESEND_API_KEY"), getenv("ASSESSGAP_MAIL_SECRET")
@@ -100,6 +104,7 @@ func FromEnv(getenv func(string) string, db *sql.DB, log *slog.Logger) (*Job, er
 	return &Job{
 		DB: db, Keys: keys, Base: base, Limits: lim, Log: log, Pace: 600 * time.Millisecond, Now: time.Now,
 		Sender: &Resend{Key: key, URL: url, From: from, ReplyTo: DefaultReplyTo, HTTP: &http.Client{Timeout: 15 * time.Second}},
+		Lake:   getenv("ASSESSGAP_LAKE_DB") != "",
 	}, nil
 }
 
@@ -244,32 +249,36 @@ func (j *Job) notices(ctx context.Context, c *Counts) error {
 	return nil
 }
 
-// LakeWindowID is a Lake window's id in the outbox: "lake-" and its two
-// dates, so a corrected date is a new window and its signups hear of it.
-func LakeWindowID(w county.LakeWindow) string {
-	return "lake-" + w.Published.Format(time.DateOnly) + "-" + w.Deadline.Format(time.DateOnly)
-}
+// LakeWindowID is a Lake session's id in the outbox, "lake-2027": one
+// "dates posted" email per signup and year, as the signup form promises, so
+// a date the county corrects later doesn't send a second one.
+func LakeWindowID(session int) string { return "lake-" + strconv.Itoa(session) }
 
-// lakeDue is township t's posted window for the session, while its last day
-// to file hasn't passed: after it, the email could only say it had.
+// lakeDue is township t's posted window for the session while its last day
+// to file hasn't passed: after it, the email could only say it had. Dates
+// are calendar dates (county.LakeWindows), compared as such with today in
+// Chicago.
 func lakeDue(t string, now time.Time) (county.LakeWindow, bool) {
-	w, ok := county.LakeWindowOf(t, county.LakeSession)
-	if !ok || w.Published.IsZero() || w.Deadline.IsZero() {
+	w, ok := county.LakePosted(t, county.LakeSession)
+	if !ok {
 		return w, false
 	}
-	return w, bor.InChicago(now).Format(time.DateOnly) <= bor.InChicago(w.Deadline).Format(time.DateOnly)
+	return w, bor.InChicago(now).Format(time.DateOnly) <= w.Deadline.Format(time.DateOnly)
 }
 
 // lakeNotices claims and sends Lake's "dates posted" emails, one at a time:
-// one per signup and window, for each township whose dates are in the
-// profile. With none entered (until the county posts 2027's), nothing.
+// one per signup and session, for each township whose dates are in the
+// profile. With none entered (until the county posts 2027's), or with Lake
+// off, nothing.
 func (j *Job) lakeNotices(ctx context.Context, c *Counts) error {
+	if !j.Lake {
+		return nil
+	}
 	for _, t := range county.LakeTownships {
-		w, ok := lakeDue(t, j.Now())
-		if !ok {
+		if _, ok := lakeDue(t, j.Now()); !ok {
 			continue
 		}
-		win := LakeWindowID(w)
+		win := LakeWindowID(county.LakeSession)
 		for {
 			claim, err := signup.ClaimNotice(ctx, j.DB, signup.KindLakeDates, win, t, false,
 				func(nonce string) string { return j.Keys.Idem(signup.KindLakeDates, nonce, win) }, j.Limits, j.Now())
@@ -410,7 +419,7 @@ func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 	}
 	if cl.Kind == signup.KindLakeDates {
 		w, ok := lakeDue(cl.Township, j.Now())
-		if !ok || LakeWindowID(w) != cl.Win {
+		if !j.Lake || !ok || LakeWindowID(county.LakeSession) != cl.Win {
 			return rendered{}, false, nil
 		}
 		m, err := RenderLakeDates(cl.Email, LakeDates{Township: cl.Township, Session: county.LakeSession,

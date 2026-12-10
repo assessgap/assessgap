@@ -5,20 +5,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/signup"
 )
 
-// lakeDay is a date in Chicago, as Lake's posted dates are.
-func lakeDay(y int, m time.Month, d int) time.Time {
-	return time.Date(y, m, d, 0, 0, 0, 0, bor.InChicago(time.Now()).Location())
-}
-
 // fakeLakeWindow is made up: the county hasn't posted any 2027 dates.
-var fakeLakeWindow = county.LakeWindow{Published: lakeDay(2027, time.July, 26), Deadline: lakeDay(2027, time.August, 25)}
+var fakeLakeWindow = county.LakeWindow{Published: county.LakeDate("2027-07-26"), Deadline: county.LakeDate("2027-08-25")}
 
 // withLakeDates enters ws as the session's posted Lake windows for the test.
+// It changes a package variable: no test here may run in parallel with it.
 func withLakeDates(t *testing.T, ws map[string]county.LakeWindow) {
 	t.Helper()
 	old := county.LakeWindows
@@ -26,13 +21,16 @@ func withLakeDates(t *testing.T, ws map[string]county.LakeWindow) {
 	t.Cleanup(func() { county.LakeWindows = old })
 }
 
-// TestJobLakeDates follows Lake County signups: with no dates in the county
-// profile nothing but the confirmation is ever sent; once a township's dates
-// are entered its confirmed signups get one email, in the daytime, once; a
-// corrected date is a new window; the email has the dates, the one-click
-// unsubscribe and no PIN; and no other list or township hears of it.
+// TestJobLakeDates follows Lake County signups. With no dates in the county
+// profile, or with Lake off, nothing but the confirmation is ever sent. Once a
+// township's dates are entered its confirmed signups get one email, in the
+// daytime, once a year: a date corrected later sends nothing more. The email
+// has the dates, the one-click unsubscribe and no PIN, and no other list or
+// township hears of it. The last day to file still sends; the day after
+// doesn't.
 func TestJobLakeDates(t *testing.T) {
 	tj := newTestJob(t)
+	tj.Lake = true
 	tj.now = chicago(t, "2027-06-01", 10)
 	tj.add(t, "ann@example.com", "Ela", signup.LakeTownshipOpens)
 	tj.add(t, "bo@example.com", "Avon", signup.LakeTownshipOpens)
@@ -41,7 +39,7 @@ func TestJobLakeDates(t *testing.T) {
 	sent := tj.fake.take()
 	tj.confirmAll(t, sent)
 	for _, m := range sent {
-		if m.To == "ann@example.com" && !strings.Contains(m.Text, "Ela Township, Lake County: one email when the Board of Review posts its dates.") {
+		if m.To == "ann@example.com" && !strings.Contains(m.Text, "Ela Township, Lake County: one email when the Board of Review posts its 2027 dates.") {
 			t.Errorf("Ann's confirmation doesn't say what she'll get:\n%s", m.Text)
 		}
 	}
@@ -54,6 +52,13 @@ func TestJobLakeDates(t *testing.T) {
 	}
 
 	withLakeDates(t, map[string]county.LakeWindow{"Ela": fakeLakeWindow})
+	tj.Lake = false // the site's Lake switch is off: no email links to a Lake page that 404s
+	tj.now = chicago(t, "2027-08-21", 9)
+	tj.run(t)
+	if got := tj.fake.take(); len(got) > 0 {
+		t.Errorf("Lake off: sent %s", subjects(got))
+	}
+	tj.Lake = true
 	for _, s := range []struct {
 		day  string
 		hour int
@@ -75,7 +80,7 @@ func TestJobLakeDates(t *testing.T) {
 		}
 		if len(got) == 1 {
 			m := got[0]
-			for _, want := range []string{"Assessments published: Monday, July 26, 2027", "Last day to file: Wednesday, August 25, 2027"} {
+			for _, want := range []string{"Publication date: Monday, July 26, 2027", "Last day to file: Wednesday, August 25, 2027"} {
 				if !strings.Contains(m.Text, want) {
 					t.Errorf("the email lacks %q:\n%s", want, m.Text)
 				}
@@ -91,19 +96,31 @@ func TestJobLakeDates(t *testing.T) {
 		}
 	}
 
-	// The county corrects the date: a new window, so one more email.
+	// The county corrects the date: the email said it was the only one.
 	corrected := fakeLakeWindow
-	corrected.Deadline = lakeDay(2027, time.August, 26)
+	corrected.Deadline = county.LakeDate("2027-08-26")
 	withLakeDates(t, map[string]county.LakeWindow{"Ela": corrected})
 	tj.now = chicago(t, "2027-08-23", 12)
 	tj.run(t)
-	if got := subjects(tj.fake.take()); got != "ann@example.com: Ela Township, Lake County: appeal dates posted" {
-		t.Errorf("after a corrected date: sent %q", got)
+	if got := tj.fake.take(); len(got) > 0 {
+		t.Errorf("after a corrected date: sent %s", subjects(got))
+	}
+	withLakeDates(t, map[string]county.LakeWindow{"Ela": fakeLakeWindow})
+
+	// Signed up on the last day to file: still sent, at once.
+	tj.now = chicago(t, "2027-08-25", 9)
+	tj.add(t, "di@example.com", "Ela", signup.LakeTownshipOpens)
+	tj.run(t)
+	tj.confirmAll(t, tj.fake.take())
+	tj.now = tj.now.Add(time.Hour)
+	tj.run(t)
+	if got := subjects(tj.fake.take()); got != "di@example.com: Ela Township, Lake County: appeal dates posted" {
+		t.Errorf("on the last day to file: sent %q", got)
 	}
 
-	// After the last day to file, a new signup hears nothing.
-	tj.now = chicago(t, "2027-08-27", 12)
-	tj.add(t, "di@example.com", "Ela", signup.LakeTownshipOpens)
+	// The day after, a new signup hears nothing.
+	tj.now = chicago(t, "2027-08-26", 12)
+	tj.add(t, "ed@example.com", "Ela", signup.LakeTownshipOpens)
 	tj.run(t)
 	tj.confirmAll(t, tj.fake.take())
 	tj.now = tj.now.Add(time.Hour)
@@ -113,5 +130,25 @@ func TestJobLakeDates(t *testing.T) {
 	}
 	if strings.Contains(tj.logs.String(), "@example.com") {
 		t.Errorf("the job logged an address:\n%s", tj.logs)
+	}
+}
+
+// TestItemLineLake: the confirmation's line for a Lake signup in each state
+// of its township's dates.
+func TestItemLineLake(t *testing.T) {
+	it := signup.Item{Township: "Ela", Reason: signup.LakeTownshipOpens}
+	at := func(day string) time.Time { return county.LakeDate(day).Add(12 * time.Hour) }
+	if got, want := ItemLine(it, at("2027-08-01")), "Ela Township, Lake County: one email when the Board of Review posts its 2027 dates."; got != want {
+		t.Errorf("no dates: %q, want %q", got, want)
+	}
+	withLakeDates(t, map[string]county.LakeWindow{"Ela": fakeLakeWindow, "Avon": {Published: fakeLakeWindow.Published}})
+	for _, tc := range []struct{ town, day, want string }{
+		{"Ela", "2027-08-25", "Ela Township, Lake County: one email with its 2027 dates, which the Board of Review has posted. The last day to file is August 25, 2027."},
+		{"Ela", "2027-08-26", "Ela Township, Lake County: its 2027 filing window closed on August 25, 2027."},
+		{"Avon", "2027-08-01", "Avon Township, Lake County: one email when the Board of Review posts its 2027 dates."}, // half-entered: not posted
+	} {
+		if got := ItemLine(signup.Item{Township: tc.town, Reason: signup.LakeTownshipOpens}, at(tc.day)); got != tc.want {
+			t.Errorf("%s on %s: %q, want %q", tc.town, tc.day, got, tc.want)
+		}
 	}
 }

@@ -25,13 +25,14 @@ func ItemLine(it signup.Item, now time.Time) string {
 		return "Your property type: we can't check it yet, and there's no date. Nothing is sent automatically for this. If we add it, we'll write once."
 	case signup.LakeTownshipOpens:
 		t := it.Township + " Township, Lake County"
+		y := strconv.Itoa(county.LakeSession)
 		if w, ok := lakeDue(it.Township, now); ok {
-			return t + ": the Board of Review has posted its dates (the last day to file is " + format.LongDate(w.Deadline) + "): one email with them."
+			return t + ": one email with its " + y + " dates, which the Board of Review has posted. The last day to file is " + format.LongDate(w.Deadline) + "."
 		}
-		if w, ok := county.LakeWindowOf(it.Township, county.LakeSession); ok {
-			return t + ": its " + strconv.Itoa(county.LakeSession) + " filing window closed on " + format.LongDate(w.Deadline) + ". Nothing will be sent for it."
+		if w, ok := county.LakePosted(it.Township, county.LakeSession); ok {
+			return t + ": its " + y + " filing window closed on " + format.LongDate(w.Deadline) + "."
 		}
-		return t + ": one email when the Board of Review posts its dates."
+		return t + ": one email when the Board of Review posts its " + y + " dates."
 	}
 	t := it.Township + " Township"
 	st := bor.StatusOf(it.Township, now)
@@ -206,7 +207,7 @@ This is the last email for this window.
 
 {{define "lake-dates"}}The Lake County Board of Review has posted {{.Township}} Township's {{.Session}} dates.
 
-Assessments published: {{.PublishedText}}
+Publication date: {{.PublishedText}}
 Last day to file: {{.DeadlineText}}
 
 Appeals are filed online on the Board's Smartfile portal.
@@ -215,7 +216,7 @@ Appeals are filed online on the Board's Smartfile portal.
 Smartfile: {{.SmartfileURL}}
 The Board's dates for every township: {{.DatesURL}}
 
-This is the only email for this signup.
+This is the only email for these dates.
 {{template "footer" .}}{{end}}
 `))
 
@@ -255,11 +256,11 @@ var htmlTemplates = htmltemplate.Must(htmltemplate.New("").Parse(`
 
 {{define "lake-dates"}}{{template "head"}}
 <p>The Lake County Board of Review has posted {{.Township}} Township's {{.Session}} dates.</p>
-<p>Assessments published: <strong>{{.PublishedText}}</strong><br>Last day to file: <strong>{{.DeadlineText}}</strong></p>
+<p>Publication date: <strong>{{.PublishedText}}</strong><br>Last day to file: <strong>{{.DeadlineText}}</strong></p>
 <p>Appeals are filed online on the Board's Smartfile portal.</p>
 <p><a href="{{.TownshipURL}}">{{.Township}} Township's page</a><br>
 <a href="{{.SmartfileURL}}">Smartfile</a><br>
 <a href="{{.DatesURL}}">The Board's dates for every township</a></p>
-<p>This is the only email for this signup.</p>
+<p>This is the only email for these dates.</p>
 {{template "footer" .}}{{end}}
 `))
