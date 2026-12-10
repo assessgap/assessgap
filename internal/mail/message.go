@@ -3,11 +3,13 @@ package mail
 import (
 	"bytes"
 	htmltemplate "html/template"
+	"strconv"
 	"strings"
 	texttemplate "text/template"
 	"time"
 
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/signup"
 )
@@ -22,7 +24,14 @@ func ItemLine(it signup.Item, now time.Time) string {
 	case signup.Unsupported:
 		return "Your property type: we can't check it yet, and there's no date. Nothing is sent automatically for this. If we add it, we'll write once."
 	case signup.LakeTownshipOpens:
-		return it.Township + " Township, Lake County: the Board of Review hasn't posted its dates. Nothing is sent automatically for this. When they're posted, we'll write once."
+		t := it.Township + " Township, Lake County"
+		if w, ok := lakeDue(it.Township, now); ok {
+			return t + ": the Board of Review has posted its dates (the last day to file is " + format.LongDate(w.Deadline) + "): one email with them."
+		}
+		if w, ok := county.LakeWindowOf(it.Township, county.LakeSession); ok {
+			return t + ": its " + strconv.Itoa(county.LakeSession) + " filing window closed on " + format.LongDate(w.Deadline) + ". Nothing will be sent for it."
+		}
+		return t + ": one email when the Board of Review posts its dates."
 	}
 	t := it.Township + " Township"
 	st := bor.StatusOf(it.Township, now)
@@ -79,6 +88,36 @@ func (w Window) Evidence() string {
 }
 func (w Window) PortalURL() string { return bor.PortalURL }
 func (w Window) DatesURL() string  { return bor.DatesURL }
+
+// LakeDates is a Lake township's "dates posted" email's content, from the
+// county profile's posted dates (county.LakeWindows).
+type LakeDates struct {
+	Township            string
+	Session             int
+	Published, Deadline time.Time
+	TownshipURL         string // the township's page on the site
+	Unsubscribe         string
+}
+
+// Dates and links the templates print.
+func (l LakeDates) PublishedText() string {
+	return l.Published.Weekday().String() + ", " + format.LongDate(l.Published)
+}
+func (l LakeDates) DeadlineText() string {
+	return l.Deadline.Weekday().String() + ", " + format.LongDate(l.Deadline)
+}
+func (l LakeDates) SmartfileURL() string { return county.LakeSmartfileURL }
+func (l LakeDates) DatesURL() string     { return county.LakeDatesURL }
+
+// Subject is the "dates posted" email's subject.
+func (l LakeDates) Subject() string {
+	return l.Township + " Township, Lake County: appeal dates posted"
+}
+
+// RenderLakeDates builds a Lake township's "dates posted" email.
+func RenderLakeDates(addr string, l LakeDates) (Message, error) {
+	return render(addr, l.Subject(), l.Unsubscribe, "lake-dates", l)
+}
 
 // Subjects stay short and plain: the fact, no product name (the sender's name
 // says it).
@@ -164,6 +203,20 @@ The Board's appeal portal: {{.PortalURL}}
 
 This is the last email for this window.
 {{template "footer" .}}{{end}}
+
+{{define "lake-dates"}}The Lake County Board of Review has posted {{.Township}} Township's {{.Session}} dates.
+
+Assessments published: {{.PublishedText}}
+Last day to file: {{.DeadlineText}}
+
+Appeals are filed online on the Board's Smartfile portal.
+
+{{.Township}} Township's page: {{.TownshipURL}}
+Smartfile: {{.SmartfileURL}}
+The Board's dates for every township: {{.DatesURL}}
+
+This is the only email for this signup.
+{{template "footer" .}}{{end}}
 `))
 
 // The HTML part says the same as the text, with no images, no tracking and
@@ -198,5 +251,15 @@ var htmlTemplates = htmltemplate.Must(htmltemplate.New("").Parse(`
 <p><a href="{{.TownshipURL}}">{{.Township}} Township's dates and how to file on your own</a><br>
 <a href="{{.PortalURL}}">The Board's appeal portal</a></p>
 <p>This is the last email for this window.</p>
+{{template "footer" .}}{{end}}
+
+{{define "lake-dates"}}{{template "head"}}
+<p>The Lake County Board of Review has posted {{.Township}} Township's {{.Session}} dates.</p>
+<p>Assessments published: <strong>{{.PublishedText}}</strong><br>Last day to file: <strong>{{.DeadlineText}}</strong></p>
+<p>Appeals are filed online on the Board's Smartfile portal.</p>
+<p><a href="{{.TownshipURL}}">{{.Township}} Township's page</a><br>
+<a href="{{.SmartfileURL}}">Smartfile</a><br>
+<a href="{{.DatesURL}}">The Board's dates for every township</a></p>
+<p>This is the only email for this signup.</p>
 {{template "footer" .}}{{end}}
 `))
