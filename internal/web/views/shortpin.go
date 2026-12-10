@@ -15,5 +15,9 @@ type ShortPINLake struct {
 }
 
 // notCookPIN says what a Cook PIN looks like, once, wherever a 10-digit PIN
-// is turned away.
-const notCookPIN = "A Cook County PIN has 14 digits. Type all 14 from your tax bill."
+// is turned away; cookIfCook says it beside a Lake match, for the Cook owner
+// who typed only part of their PIN (a Lake owner's bill has 10 digits).
+const (
+	notCookPIN = "We check Cook County homes, whose PINs have 14 digits. Type all 14 from your tax bill."
+	cookIfCook = "If your home is in Cook County, type all 14 digits of its PIN from your tax bill."
+)

@@ -10,7 +10,7 @@ templ shortPINResult(sp ShortPIN, inPage bool) {
 					{ sp.Lake.Label }
 				}
 			</p>
-			<p class="mt-1 text-sm text-slate-600">{ notCookPIN }</p>
+			<p class="mt-1 text-sm text-slate-600">{ cookIfCook }</p>
 		} else {
 			<p><span class="font-medium text-slate-900">That isn't a full Cook County PIN.</span>{ " " + notCookPIN }</p>
 		}

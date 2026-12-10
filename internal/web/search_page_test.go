@@ -41,7 +41,7 @@ func TestSearchPage(t *testing.T) {
 	for q, want := range map[string]string{
 		"21":             "Type at least 3 characters",
 		"":               "Type at least 3 characters",
-		"1617302099":     "A Cook County PIN has 14 digits. Type all 14 from your tax bill.",
+		"1617302099":     "We check Cook County homes, whose PINs have 14 digits. Type all 14 from your tax bill.",
 		"---":            "No Cook County address starts with “---”. Try",
 		"99999999999999": "No home in our data has the PIN “99999999999999”",
 		"9999999":        "a PIN has 14 digits, and this has 7",
