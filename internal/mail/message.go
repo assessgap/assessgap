@@ -27,12 +27,12 @@ func ItemLine(it signup.Item, now time.Time) string {
 		t := it.Township + " Township, Lake County"
 		y := strconv.Itoa(county.LakeSession)
 		if w, ok := lakeDue(it.Township, now); ok {
-			return t + ": one email with its " + y + " dates, which the Board of Review has posted. The last day to file is " + format.LongDate(w.Deadline) + "."
+			return t + ": one email with its " + y + " dates, which the county has posted. The last day to file is " + format.LongDate(w.Deadline) + "."
 		}
 		if w, ok := county.LakePosted(it.Township, county.LakeSession); ok {
 			return t + ": its " + y + " filing window closed on " + format.LongDate(w.Deadline) + "."
 		}
-		return t + ": one email when the Board of Review posts its " + y + " dates."
+		return t + ": one email when the county posts its " + y + " dates."
 	}
 	t := it.Township + " Township"
 	st := bor.StatusOf(it.Township, now)
@@ -205,7 +205,7 @@ The Board's appeal portal: {{.PortalURL}}
 This is the last email for this window.
 {{template "footer" .}}{{end}}
 
-{{define "lake-dates"}}The Lake County Board of Review has posted {{.Township}} Township's {{.Session}} dates.
+{{define "lake-dates"}}Lake County has posted {{.Township}} Township's {{.Session}} dates for Board of Review appeals.
 
 Publication date: {{.PublishedText}}
 Last day to file: {{.DeadlineText}}
@@ -255,7 +255,7 @@ var htmlTemplates = htmltemplate.Must(htmltemplate.New("").Parse(`
 {{template "footer" .}}{{end}}
 
 {{define "lake-dates"}}{{template "head"}}
-<p>The Lake County Board of Review has posted {{.Township}} Township's {{.Session}} dates.</p>
+<p>Lake County has posted {{.Township}} Township's {{.Session}} dates for Board of Review appeals.</p>
 <p>Publication date: <strong>{{.PublishedText}}</strong><br>Last day to file: <strong>{{.DeadlineText}}</strong></p>
 <p>Appeals are filed online on the Board's Smartfile portal.</p>
 <p><a href="{{.TownshipURL}}">{{.Township}} Township's page</a><br>

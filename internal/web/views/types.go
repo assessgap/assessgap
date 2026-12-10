@@ -57,7 +57,7 @@ func notifySends(reasons []string) string {
 	for _, r := range reasons {
 		switch {
 		case r == reasonLake:
-			s += " Then one email when the Board posts this township's dates. Nothing else is sent."
+			s += " Then one email a year, when the county posts this township's dates. Nothing else is sent."
 		case r == reasonTownship && len(reasons) == 1:
 			s += " Then at most two emails each time your township is open for appeals: one with its dates, and one 7 days before it closes."
 		case r == reasonTownship:

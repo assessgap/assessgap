@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -104,7 +105,7 @@ func FromEnv(getenv func(string) string, db *sql.DB, log *slog.Logger) (*Job, er
 	return &Job{
 		DB: db, Keys: keys, Base: base, Limits: lim, Log: log, Pace: 600 * time.Millisecond, Now: time.Now,
 		Sender: &Resend{Key: key, URL: url, From: from, ReplyTo: DefaultReplyTo, HTTP: &http.Client{Timeout: 15 * time.Second}},
-		Lake:   getenv("ASSESSGAP_LAKE_DB") != "",
+		Lake:   lakeOn(getenv("ASSESSGAP_LAKE_DB")),
 	}, nil
 }
 
@@ -247,6 +248,18 @@ func (j *Job) notices(ctx context.Context, c *Counts) error {
 		}
 	}
 	return nil
+}
+
+// lakeOn is the site's Lake switch as the sender sees it: a Lake database
+// named and there. The site also checks the file's tables and keeps Lake
+// off without them; then /healthz says so, and the checklist's first step
+// is to remove the switch, which stops these emails too.
+func lakeOn(path string) bool {
+	if path == "" {
+		return false
+	}
+	fi, err := os.Stat(path)
+	return err == nil && fi.Size() > 0
 }
 
 // LakeWindowID is a Lake session's id in the outbox, "lake-2027": one

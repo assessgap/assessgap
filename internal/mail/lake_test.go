@@ -1,6 +1,8 @@
 package mail
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -39,7 +41,7 @@ func TestJobLakeDates(t *testing.T) {
 	sent := tj.fake.take()
 	tj.confirmAll(t, sent)
 	for _, m := range sent {
-		if m.To == "ann@example.com" && !strings.Contains(m.Text, "Ela Township, Lake County: one email when the Board of Review posts its 2027 dates.") {
+		if m.To == "ann@example.com" && !strings.Contains(m.Text, "Ela Township, Lake County: one email when the county posts its 2027 dates.") {
 			t.Errorf("Ann's confirmation doesn't say what she'll get:\n%s", m.Text)
 		}
 	}
@@ -133,19 +135,33 @@ func TestJobLakeDates(t *testing.T) {
 	}
 }
 
+// TestLakeOn: the sender's Lake switch is a Lake database named and there,
+// so a switch left pointing at a missing file sends no Lake email.
+func TestLakeOn(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "lake.db")
+	if err := os.WriteFile(file, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]bool{"": false, file + ".missing": false, file: true} {
+		if got := lakeOn(path); got != want {
+			t.Errorf("lakeOn(%q) = %v, want %v", path, got, want)
+		}
+	}
+}
+
 // TestItemLineLake: the confirmation's line for a Lake signup in each state
 // of its township's dates.
 func TestItemLineLake(t *testing.T) {
 	it := signup.Item{Township: "Ela", Reason: signup.LakeTownshipOpens}
 	at := func(day string) time.Time { return county.LakeDate(day).Add(12 * time.Hour) }
-	if got, want := ItemLine(it, at("2027-08-01")), "Ela Township, Lake County: one email when the Board of Review posts its 2027 dates."; got != want {
+	if got, want := ItemLine(it, at("2027-08-01")), "Ela Township, Lake County: one email when the county posts its 2027 dates."; got != want {
 		t.Errorf("no dates: %q, want %q", got, want)
 	}
 	withLakeDates(t, map[string]county.LakeWindow{"Ela": fakeLakeWindow, "Avon": {Published: fakeLakeWindow.Published}})
 	for _, tc := range []struct{ town, day, want string }{
-		{"Ela", "2027-08-25", "Ela Township, Lake County: one email with its 2027 dates, which the Board of Review has posted. The last day to file is August 25, 2027."},
+		{"Ela", "2027-08-25", "Ela Township, Lake County: one email with its 2027 dates, which the county has posted. The last day to file is August 25, 2027."},
 		{"Ela", "2027-08-26", "Ela Township, Lake County: its 2027 filing window closed on August 25, 2027."},
-		{"Avon", "2027-08-01", "Avon Township, Lake County: one email when the Board of Review posts its 2027 dates."}, // half-entered: not posted
+		{"Avon", "2027-08-01", "Avon Township, Lake County: one email when the county posts its 2027 dates."}, // half-entered: not posted
 	} {
 		if got := ItemLine(signup.Item{Township: tc.town, Reason: signup.LakeTownshipOpens}, at(tc.day)); got != tc.want {
 			t.Errorf("%s on %s: %q, want %q", tc.town, tc.day, got, tc.want)
