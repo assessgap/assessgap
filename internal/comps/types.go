@@ -126,7 +126,7 @@ type Flag struct {
 type Report struct {
 	PIN         string `json:"pin"`
 	Year        int    `json:"year"`
-	AVStage     string `json:"av_stage,omitempty"` // "certified" or "mailed"
+	AVStage     string `json:"av_stage,omitempty"` // the scheme's stage name: Cook "certified" or "mailed", Lake "board" or "assessor"
 	Address     string `json:"address,omitempty"`
 	City        string `json:"city,omitempty"`
 	Township    string `json:"township,omitempty"`
@@ -148,6 +148,9 @@ type Report struct {
 	OnFile      []Characteristic `json:"on_file,omitempty"`
 	NbhdAppeals []NbhdStat       `json:"neighborhood_appeals,omitempty"`
 	Sales       []Sale           `json:"recent_sales,omitempty"`
+	// RecentSale is the sale in the Board's window for a sale, for a county
+	// whose scheme states it (Scheme.RecentSale); nil otherwise.
+	RecentSale *Sale `json:"recent_sale,omitempty"`
 	// Exemptions is set for every PIN, supported or not, when the database
 	// has PTAXSIM data: it doesn't depend on the comparison.
 	Exemptions *Exemptions `json:"exemptions,omitempty"`

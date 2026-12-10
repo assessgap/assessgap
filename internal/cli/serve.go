@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/assessgap/assessgap/internal/mail"
@@ -22,6 +23,8 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 	fl.StringVar(&cookPath, "cook", "", "same as -db")
 	appPath := fl.String("app", "data/app.db", "app database (email signups), created if missing")
 	dev := fl.Bool("dev", true, "dev mode (noindex)")
+	// The one switch for Lake County's hidden pages (docs/design/multi-county.md).
+	lakePath := fl.String("lake", env.Getenv("ASSESSGAP_LAKE_DB"), "Lake County database: turns on the hidden /lake pages (default $ASSESSGAP_LAKE_DB; empty, off)")
 	if _, err := parseArgs(fl, args); err != nil {
 		return err
 	}
@@ -44,6 +47,20 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 	site, err := web.New(cook, app, *dev, log)
 	if err != nil {
 		return err
+	}
+	if *lakePath != "" {
+		if _, err := os.Stat(*lakePath); err != nil {
+			return fmt.Errorf("lake database: %w", err)
+		}
+		lake, err := store.OpenReadOnlySmall(*lakePath)
+		if err != nil {
+			return fmt.Errorf("lake database %s: %w", *lakePath, err)
+		}
+		defer lake.Close()
+		if err := site.EnableLake(lake); err != nil {
+			return err
+		}
+		log.Warn("Lake County pages are on (hidden: noindex, unlinked)", "db", *lakePath)
 	}
 	// Email: links need the signing secret; prompt confirmations need the
 	// Resend key too. Without them signups are stored and nothing is sent.

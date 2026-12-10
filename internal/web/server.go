@@ -28,6 +28,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/signup"
@@ -66,6 +67,10 @@ type Server struct {
 	board     atomic.Pointer[boardData]
 	boardDone chan struct{}
 
+	// lake is Lake County's half, nil unless EnableLake turned it on: then
+	// every /lake path is the site's 404 (docs/design/multi-county.md).
+	lake *lakeSite
+
 	// problems are what /healthz reports (unhealthy, health).
 	healthMu sync.Mutex
 	problems []string
@@ -78,7 +83,7 @@ type Server struct {
 // reads that fail on it are reported the same way instead of stopping the
 // server, so the deploy's health check says which table to ship.
 func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
-	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.New(cook), mailSem: make(chan struct{}, 2)}
+	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.NewFor(cook, county.Cook.Scheme), mailSem: make(chan struct{}, 2)}
 	s.site = views.Site{Dev: dev, CSS: "/static/app.css?v=" + fileHash("static/app.css"),
 		Favicon: "/static/favicon.svg?v=" + fileHash("static/favicon.svg")}
 	missing, err := MissingTables(context.Background(), cook)
@@ -200,6 +205,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /check/{pin}/after", heavy.limit(s.handleAfter))
 	mux.HandleFunc("GET /check/{pin}/details", heavy.limit(s.handleDetails))
 	mux.HandleFunc("GET /check/{pin}/report.pdf", heavy.limit(s.handleReportPDF))
+	s.lakeRoutes(mux, heavy)
 	// Ten signups per client in 10 minutes, 30 a day.
 	mux.HandleFunc("POST /notify", newPerIP(30, 24*time.Hour).limit(newPerIP(10, 10*time.Minute).limit(s.handleNotify)))
 	mux.HandleFunc("GET /confirm", s.handleConfirmAsk)
@@ -237,13 +243,11 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	s.render(w, r, views.Error(s.site))
 }
 
-var pinRe = regexp.MustCompile(`^\d{14}$`)
-
 // loadReport validates the {pin} path value and builds its report. On failure
 // it writes the response (404 for a malformed or unknown PIN) and returns nil.
 func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) *comps.Report {
 	pin := strings.ReplaceAll(r.PathValue("pin"), "-", "")
-	if !pinRe.MatchString(pin) {
+	if !county.Cook.PIN.Valid(pin) {
 		s.notFound(w, r)
 		return nil
 	}
@@ -328,7 +332,7 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	pin := r.PostForm.Get("pin")
-	if !pinRe.MatchString(pin) {
+	if !county.Cook.PIN.Valid(pin) {
 		pin = ""
 	}
 	// A form offers one list (a hidden reason) or two (checkboxes, with the
@@ -345,6 +349,22 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	var township, slug string
 	if t, _, ok := resolveTownship(r.PostForm.Get("township")); ok {
 		township, slug = t, townshipSlug(t)
+	}
+	// Lake's list names a Lake township, from its own page, and exists only
+	// while Lake is on.
+	if slices.Contains(offered, signup.LakeTownshipOpens) && s.lake == nil {
+		s.notFound(w, r)
+		return
+	}
+	if slices.Contains(chosen, signup.LakeTownshipOpens) {
+		township, slug = "", ""
+		if t, ok := county.LakeTownship(r.PostForm.Get("township")); ok && s.lake != nil && pin == "" {
+			township, slug = t, county.Slug(t)
+		}
+		if township == "" || len(chosen) != 1 {
+			s.notFound(w, r)
+			return
+		}
 	}
 	again := func(msg string) {
 		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, offered, chosen, msg)))
@@ -368,7 +388,7 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 			s.Log.Error("notify: the home's township", "err", err)
 		}
 	}
-	if slices.Contains(chosen, signup.TownshipOpens) {
+	if slices.Contains(chosen, signup.TownshipOpens) && !slices.Contains(chosen, signup.LakeTownshipOpens) {
 		if _, ok := bor.LookupTownship(township); !ok {
 			// Nothing could ever be sent for it.
 			again("We couldn't find this home's township. Sign up on your township's page instead.")
@@ -432,6 +452,9 @@ func (s *Server) headers(next http.Handler) http.Handler {
 		switch {
 		case s.Dev:
 			h.Set("X-Robots-Tag", "noindex, nofollow")
+		case lakeHidden(r.URL.Path):
+			// Lake is built hidden until launch.
+			h.Set("X-Robots-Tag", "noindex, nofollow")
 		case strings.HasPrefix(r.URL.Path, "/check/"):
 			// A report names its address and about 30 neighbors'. Keep shared
 			// links out of search results. This is a header, not a robots.txt
@@ -476,12 +499,19 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 	})
 }
 
-// pinInPath is a PIN in a /check/ path, dashed or not.
-var pinInPath = regexp.MustCompile(`^/check/[0-9-]+`)
+// pinInPath is a PIN in a /check/ path, dashed or not; lakePINInPath is the
+// whole segment after /lake/check/, however the PIN was written.
+var (
+	pinInPath     = regexp.MustCompile(`^/check/[0-9-]+`)
+	lakePINInPath = regexp.MustCompile(`^/lake/check/[^/]+`)
+)
 
 // maskPIN keeps PINs out of the server's log: a log line with a PIN, an IP's
 // time and a signup's hour could be lined up.
-func maskPIN(path string) string { return pinInPath.ReplaceAllString(path, "/check/{pin}") }
+func maskPIN(path string) string {
+	path = lakePINInPath.ReplaceAllString(path, "/lake/check/{pin}")
+	return pinInPath.ReplaceAllString(path, "/check/{pin}")
+}
 
 // unlogged are the email routes. A signup's time in a request log, next to
 // the page views from the same address, could tie an email to a PIN, so

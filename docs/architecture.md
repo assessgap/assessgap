@@ -38,11 +38,16 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 | | `internal/web/views` | templ templates and the view structs they render (`types.go`) |
 | | `internal/packet` | The evidence report PDF: one file per page (`summary.go`, `grid.go`, `steps.go`), the homeowner's answers as added sentences (`owner.go`), with its own minimal PDF writer (`pdf.go`) |
 | Engine and facts | `internal/comps` | The comparison: types (`types.go`), loading (`load.go`), selection (`select.go`), statistics and reasons (`analyze.go`), wording of differences (`describe.go`), scope (`scope.go`) |
-| | `internal/bor` | Board of Review calendar and filing facts, township names, Chicago time |
+| | `internal/county` | Each county's profile: name, PIN format, stages, appeal bodies, calendar source, and its comparison scheme (`comps.Scheme`). [design/multi-county.md](design/multi-county.md) |
+| | `internal/illinois` | The state layer: what the Property Tax Code sets for every county (PTAB's 30 days, the Board deadline, the level of assessment), cited once |
+| | `internal/bor` | Cook's Board of Review calendar and filing facts, township names, Chicago time |
 | | `internal/assessor` | Assessor appeal windows and reassessment triads (sources in `docs/assessor-filing-facts.md`) |
 | | `internal/search` | PIN parsing, address lookup |
 | | `internal/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
 | Data | `internal/socrata` | Socrata API client |
+| | `internal/arcgis` | A public ArcGIS REST layer, page by page, only the fields asked for, with a request cap (Lake County's GIS) |
+| | `internal/pdftext` | A small PDF reader with no dependency: each page's text (`tools/ptab`'s PTAB decisions) or where each character sits (Lake's docket books) |
+| | `internal/lakeingest` | Lake County's adapter: the GIS fetch, the optional Data Extract import (an allow-list of columns), `lake.sql` into the same typed tables, and `db lake-validate`'s checks |
 | | `internal/store` | Opening SQLite (pragmas), loading raw CSV pages, the app database's schema and its migration (`app.go`) |
 | | `internal/signup` | The email signups' reads and writes in `app.db`: an address, a township and a reason, never a PIN; the outbox, the per-address guard, the counts |
 | Email | `internal/mail` | The emails (`message.go`, plain text and HTML), signed link tokens (`token.go`), the Resend client (`resend.go`) and the job that sends what is due (`job.go`), run by `assessgap mail send` and by the website for a prompt confirmation |
@@ -57,16 +62,18 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 ```
 cmd/assessgap ─► cli ─► web ─► web/views
                   │      ├───► packet ─┐
-                  ├──────┴───► mail ───┼─► comps, bor, assessor, search, format, signup   (leaves)
+                  ├──────┴───► mail ───┼─► county ─► comps, bor ─► illinois
+                  │                    └─► comps, bor, assessor, search, format, signup   (leaves)
                   ├─► live ─► ingest ─► store ─► socrata        (leaf)
                   └─► refresh ─► ingest
 ```
 
-1. **Leaves import nothing from this module:** `comps`, `bor`, `assessor`, `search`, `format`, `socrata`, `signup`. The one exception is `search`, which uses `format` for `FormatPIN`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
+1. **Leaves import nothing from this module:** `comps`, `bor`, `assessor`, `search`, `format`, `socrata`, `signup`, `illinois`. The exceptions are `search`, which uses `format` for `FormatPIN`, and `bor`, which reads the state layer (`illinois`). `county` sits above the leaves: it imports `comps` and `illinois`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
 2. **Presentation (`web`, `web/views`, `packet`) never imports the data side** (`store`, `ingest`, `refresh`, `live`, `socrata`). It reads a `comps.Report`, or the served tables through the `*sql.DB` it's given.
 3. **The data side never imports presentation or `cli`.**
 4. **Only `cli` imports `web`; only `web` imports `web/views`; only `cmd/assessgap` imports `cli`.** `mail` imports only the leaves (`bor`, `format`, `signup`); `web` and `cli` use it. `fixture` and `golden` are imported only by tests; `e2e` holds only tests.
-5. **`tools/*` may import only `comps`, `ingest` and `store`.**
+5. **`tools/*` may import only `comps`, `ingest`, `store` and `pdftext`.**
+6. **County adapters are on the data side:** `lakeingest` imports `arcgis`, `pdftext`, `ingest` (for `SplitSQL`) and `store`, and nothing on the read side.
 
 `cmd/assessgap/imports_test.go` enforces these as an allow-list per package, so a new import edge or a new package fails `go test` until the list (and this page) says so.
 
@@ -117,6 +124,6 @@ Counts are source files you edit, not counting generated files (`*_templ.go`, `a
 
 **A page:** route in `web/server.go`, the template in `web/views/pages.templ` (or a new `.templ`), `indexedPaths` in `web/seo.go` for the sitemap, the header or footer in `web/views/nav.go` and `nav.templ`, and `PAGES` in `ops/stats.py`.
 
-**Another assessment stage or year:** a new year needs a new `bor` schedule. Data years roll forward on their own. A new stage (say Board of Review final values, already in `build.sql`) touches the "certified, else mailed" choice, which is written in SQL in `comps/load.go`, `refresh/refresh.go` and `live/queries.go` (`subjectYear`), plus each surface's wording (`web/report.go`, `packet/summary.go`, `cli/check.go`).
+**Another assessment stage or year:** a new year needs a new `bor` schedule. Data years roll forward on their own. A new stage (say Board of Review final values, already in `build.sql`) touches the "certified, else mailed" choice, which is each county's `comps.Scheme.Stage` (`comps/scheme.go`), and in SQL in `refresh/refresh.go` and `live/queries.go` (`subjectYear`), plus each surface's wording (`web/report.go`, `packet/summary.go`, `cli/check.go`).
 
-**Another county:** not planned. The seam would be the typed tables: a county fills the same schema from its own `ingest`. Cook specifics are 14-digit PINs (`search`), class codes (`comps/scope.go`), 5-digit neighborhoods and PIN blocks (`live`), and the `bor` package.
+**Another county:** see [design/multi-county.md](design/multi-county.md). Each county has its own database filled into the same typed tables by its own adapter, a `comps.Scheme` (class scheme, stage, tiers, which extras its data supports) and a `county.Profile` (PIN format, stages, appeal bodies, calendar). Cook's are `comps.Cook` and `county.Cook`; `comps.New(db)` is still Cook. Cook-only code that a county doesn't use stays where it is: `bor`, `assessor`, `live`, the guides and `/data`.

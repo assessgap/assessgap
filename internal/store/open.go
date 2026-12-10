@@ -24,6 +24,19 @@ func OpenReadOnly(path string) (*sql.DB, error) {
 	return db, db.Ping()
 }
 
+// OpenReadOnlySmall is OpenReadOnly with a smaller pool, for a second
+// county's database on the same server (docs/design/multi-county.md): its
+// connections add to Cook's, so at most 2 open and 1 idle.
+func OpenReadOnlySmall(path string) (*sql.DB, error) {
+	db, err := OpenReadOnly(path)
+	if err != nil {
+		return nil, err
+	}
+	db.SetMaxOpenConns(2)
+	db.SetMaxIdleConns(1)
+	return db, nil
+}
+
 // OpenRecords opens the full county database read-only on a single
 // connection, with res_char replaced by year's characteristic records from
 // res_char_year. SQLite resolves an unqualified name to the TEMP table first,

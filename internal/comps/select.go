@@ -73,14 +73,10 @@ func DefaultParams() Params {
 	return p
 }
 
-// minComps is the default widening threshold; decide also uses it as the
-// smallest group a top-tier report may rest on.
-var minComps = defaults.MinComps
-
-func (s Search) describe(class string) string {
-	who := "class " + class
+func (s Search) describe(sc Scheme, subject Home) string {
+	who := sc.ClassWords(subject)
 	if !s.SameClass {
-		who = classGroup[class] + " homes"
+		who = sc.GroupWords(subject)
 	}
 	age := fmt.Sprintf(", built within ±%d years", s.AgeTol)
 	if s.AgeTol == 0 {
@@ -156,12 +152,17 @@ func usable(subject, h Home) bool {
 	return h.PIN != subject.PIN && h.NumCards == 1 && h.BldgSF > 0 && h.AV > 0 && h.HasSplit
 }
 
-func (s Search) admits(subject, h Home) bool {
+func (s Search) admits(sc Scheme, subject, h Home) bool {
 	if s.SameClass && h.Class != subject.Class {
 		return false
 	}
-	if !s.SameClass && classGroup[h.Class] != classGroup[subject.Class] {
-		return false
+	if !s.SameClass {
+		// A subject without a group (Lake: no stories on record) widens
+		// within its own class. Cook's in-scope classes all have one.
+		g := sc.Group(subject)
+		if (g == "" && h.Class != subject.Class) || (g != "" && sc.Group(h) != g) {
+			return false
+		}
 	}
 	if math.Abs(h.BldgSF-subject.BldgSF) > s.SFTolerance*subject.BldgSF {
 		return false
@@ -193,14 +194,21 @@ func (p Params) strictAdmits(subject, h Home) bool {
 
 func (p Params) hasStrict() bool { return p.SameTypeResd || p.SameBasement || p.MaxMiles > 0 }
 
-// selectComps chooses comps with the rules every report uses.
+// selectComps chooses comps with the rules every Cook report uses.
 func selectComps(subject Home, pool []Home) ([]Comp, Search) {
 	return defaults.SelectComps(subject, pool)
 }
 
-// SelectComps widens the search until it has MinComps candidates (or runs
-// out of steps) and returns the MaxComps most similar, nearest first.
+// SelectComps is SelectCompsIn with Cook's class scheme.
 func (p Params) SelectComps(subject Home, pool []Home) ([]Comp, Search) {
+	return p.SelectCompsIn(Cook, subject, pool)
+}
+
+// SelectCompsIn widens the search until it has MinComps candidates (or runs
+// out of steps) and returns the MaxComps most similar, nearest first. The
+// county's scheme says which classes share a widened step and how the steps
+// are described; p are the rules.
+func (p Params) SelectCompsIn(sc Scheme, subject Home, pool []Home) ([]Comp, Search) {
 	var cands []Home
 	var used Search
 	strict := p.hasStrict()
@@ -208,7 +216,7 @@ func (p Params) SelectComps(subject Home, pool []Home) ([]Comp, Search) {
 		cands = cands[:0]
 		last := i == len(p.Steps)-1
 		for _, h := range pool {
-			if usable(subject, h) && step.admits(subject, h) && (!strict || last || p.strictAdmits(subject, h)) {
+			if usable(subject, h) && step.admits(sc, subject, h) && (!strict || last || p.strictAdmits(subject, h)) {
 				cands = append(cands, h)
 			}
 		}
@@ -218,7 +226,11 @@ func (p Params) SelectComps(subject Home, pool []Home) ([]Comp, Search) {
 		}
 	}
 	used.Candidates = len(cands)
-	used.Description = used.describe(subject.Class)
+	used.Description = used.describe(sc, subject)
+	// The distance cap holds at every step but the last (strictAdmits).
+	if p.MaxMiles > 0 && used.Level < p.Steps[len(p.Steps)-1].Level {
+		used.Description += fmt.Sprintf(", within %g %s", p.MaxMiles, pick(p.MaxMiles == 1, "mile", "miles"))
+	}
 
 	comps := make([]Comp, len(cands))
 	for i, h := range cands {

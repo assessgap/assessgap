@@ -22,46 +22,57 @@ const module = "github.com/assessgap/assessgap/"
 var allowedImports = map[string][]string{
 	"cmd/assessgap": {"internal/cli"},
 
-	// Leaves: rules, facts and formatting, with no internal imports but format.
-	"internal/bor":      nil,
+	// Leaves: rules, facts and formatting, with no internal imports but format
+	// and the state layer.
+	"internal/illinois": nil, // the state layer: Illinois facts for every county
+	"internal/bor":      {"internal/illinois"},
 	"internal/assessor": nil,
 	"internal/comps":    nil,
 	"internal/format":   nil,
 	"internal/search":   {"internal/format"},
 	"internal/socrata":  nil,
+	"internal/arcgis":   nil, // a public ArcGIS REST layer, page by page
+	"internal/pdftext":  nil, // where each character sits on a PDF's pages (Lake's docket books)
 	"internal/signup":   nil, // the signup table's reads and writes; no PIN, no address in logs
+
+	// County profiles: each county's data shape and procedure, above the
+	// engine (docs/design/multi-county.md).
+	"internal/county": {"internal/comps", "internal/illinois"},
 
 	// Building the database (the write side).
 	"internal/store":   {"internal/signup", "internal/socrata"}, // signup: the migration checks old addresses
 	"internal/ingest":  {"internal/socrata", "internal/store"},
 	"internal/refresh": {"internal/ingest"},
-	"internal/live":    {"internal/comps", "internal/ingest", "internal/socrata", "internal/store"},
+	// Lake County's adapter (docs/design/multi-county.md); ingest for SplitSQL.
+	"internal/lakeingest": {"internal/arcgis", "internal/ingest", "internal/pdftext", "internal/store"},
+	"internal/live":       {"internal/comps", "internal/ingest", "internal/socrata", "internal/store"},
 
 	// Presentation (the read side).
 	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
 	"internal/mail":      {"internal/bor", "internal/format", "internal/signup"}, // the emails and their sender
 	"internal/web/views": {"internal/assessor", "internal/bor"},
-	"internal/web": {"internal/assessor", "internal/bor", "internal/comps", "internal/format", "internal/packet", "internal/search",
-		"internal/mail", "internal/signup", "internal/web/views"},
+	"internal/web": {"internal/assessor", "internal/bor", "internal/comps", "internal/county", "internal/format", "internal/illinois",
+		"internal/packet", "internal/search", "internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
-	"internal/cli": {"internal/bor", "internal/comps", "internal/format", "internal/ingest", "internal/live",
+	"internal/cli": {"internal/bor", "internal/comps", "internal/county", "internal/format", "internal/ingest", "internal/lakeingest", "internal/live",
 		"internal/mail", "internal/packet", "internal/refresh", "internal/search", "internal/signup", "internal/store", "internal/web"},
 
 	// Test support, imported only from _test.go files. internal/e2e holds only
 	// tests (it runs the command as a subprocess) and a doc.go.
-	"internal/fixture": {"internal/ingest", "internal/store"},
+	"internal/fixture": {"internal/ingest", "internal/lakeingest", "internal/store"},
 	"internal/golden":  nil,
 	"internal/e2e":     nil,
 
 	// Developer tools.
-	"tools/fixture":    {"internal/ingest", "internal/store"},
-	"tools/methodfigs": nil,
-	"tools/ogimage":    nil,
-	"tools/prcheck":    nil,
-	"tools/prloc":      nil,
-	"tools/ptab":       {"internal/comps", "internal/store"},
-	"tools/tune":       {"internal/comps", "internal/ingest", "internal/store"}, // ingest: build.sql's res_char, rerun on 2025 records
+	"tools/fixture":     {"internal/ingest", "internal/store"},
+	"tools/lakefixture": {"internal/store"},
+	"tools/methodfigs":  nil,
+	"tools/ogimage":     nil,
+	"tools/prcheck":     nil,
+	"tools/prloc":       nil,
+	"tools/ptab":        {"internal/comps", "internal/pdftext", "internal/store"}, // pdftext: the decisions' text
+	"tools/tune":        {"internal/comps", "internal/ingest", "internal/store"},  // ingest: build.sql's res_char, rerun on 2025 records
 }
 
 // TestImports fails when a package imports one of this module's packages that

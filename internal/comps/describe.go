@@ -129,7 +129,13 @@ const (
 // features the Board weighs: "0.3 mi away · 1 more full bath · built 12 years
 // later · 2-car garage vs none". The comp's value comes first, then the
 // subject's. Features unknown for either home are left out.
-func Differences(s Home, c Comp) string {
+func Differences(s Home, c Comp) string { return differences(Cook, s, c) }
+
+// DifferencesIn is Differences in a county's words for a different class.
+func DifferencesIn(sc Scheme, s Home, c Comp) string { return differences(sc, s, c) }
+
+// differences is Differences with the county's words for a different class.
+func differences(sc Scheme, s Home, c Comp) string {
 	var out []string
 	add := func(f string, a ...any) { out = append(out, fmt.Sprintf(f, a...)) }
 	vs := func(theirs, yours, suffix string) {
@@ -146,7 +152,7 @@ func Differences(s Home, c Comp) string {
 		add("%.1f mi away", c.Miles)
 	}
 	if c.Class != s.Class {
-		add("class %s vs %s", c.Class, s.Class)
+		add("%s", sc.ClassDiff(c.Class, s.Class))
 	}
 	vs(c.Stories(), s.Stories(), "")
 	vs(c.Construction(), s.Construction(), "")

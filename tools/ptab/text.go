@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/assessgap/assessgap/internal/pdftext"
 )
 
 // runText writes txt/DOCKET.txt for every pdf/DOCKET.pdf not yet converted.
@@ -26,7 +28,7 @@ func runText(dir string) error {
 		if err != nil {
 			return err
 		}
-		txt, err := pdfText(b)
+		txt, err := pdftext.Text(b)
 		if err != nil || strings.TrimSpace(txt) == "" {
 			log.Printf("%s: no text (%v)", filepath.Base(p), err)
 			failed++

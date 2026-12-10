@@ -20,11 +20,14 @@ const (
 	TownshipOpens = "township-opens" // the township's Board of Review window
 	CondoSupport  = "condo-support"  // when condos can be checked; nothing is sent automatically
 	Unsupported   = "unsupported"    // when another property type can be checked; same
+	// LakeTownshipOpens is a Lake County township's Board of Review dates
+	// (hidden until Lake launches). Nothing is sent automatically yet.
+	LakeTownshipOpens = "lake-township-opens"
 )
 
 // Reason maps a form value to a reason, defaulting to TownshipOpens.
 func Reason(s string) string {
-	if s == CondoSupport || s == Unsupported {
+	if s == CondoSupport || s == Unsupported || s == LakeTownshipOpens {
 		return s
 	}
 	return TownshipOpens

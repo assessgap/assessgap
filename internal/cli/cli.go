@@ -44,6 +44,8 @@ func init() {
 		{"backtest", "compare the method with actual Board of Review outcomes (full database)", runBacktest},
 		{"sample", "coverage and comparison mix on a random sample of homes (full database)", runSample},
 		{"live-eval", "compare live (API) reports with a full local database", runLiveEval},
+		{"lake-check", "Lake County, IL (hidden until launch): compare a home with similar homes", runLakeCheck},
+		{"lake-backtest", "Lake County: score its Board of Review complaints against the Lake comparison", runLakeBacktest},
 		{"version", "print the version, commit and build date", runVersion},
 	}
 }

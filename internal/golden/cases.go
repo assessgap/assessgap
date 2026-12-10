@@ -68,3 +68,17 @@ var PacketPINs = []Case{
 	{"land-rate-differs", []string{"13332060380000"}}, // the land "please verify" item
 	{"three-comps-above", []string{"16171190350000"}}, // the fewest comps a PDF is offered for
 }
+
+// LakeCases are Lake County's golden homes, from the Lake fixture
+// (testdata/lake/fixture: GIS neighborhoods 9457100 in Antioch Township, which
+// reports characteristics to the county, and 1504250 in Ela Township, which
+// doesn't). Single-family homes, chosen against their neighborhood's median
+// building AV per sq ft on the 2026 roll (testdata/README.md).
+var LakeCases = []Case{
+	{"lake-above", []string{"0207401105"}}, // +28% over the neighborhood median; a qualified sale on 2025-01-17
+	{"lake-near", []string{"0207401098"}},  // at the neighborhood median
+	{"lake-below", []string{"0207401022"}}, // -17%, one story
+	// Ela Township (characteristics from GIS only; the Board's rules point to
+	// the township assessor's grid there), with a 2023 Board of Review line.
+	{"lake-ela-appealed", []string{"1404104011"}},
+}

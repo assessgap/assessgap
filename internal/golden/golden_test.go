@@ -64,7 +64,12 @@ func TestGoldenNoOrphans(t *testing.T) {
 	for _, c := range answerCases {
 		want["pdf/"+c.name+".txt"] = true
 	}
-	for _, dir := range []string{"check", "pdf"} {
+	for _, c := range golden.LakeCases {
+		want["lake/data/"+c.Name+".txt"] = true
+		want["lake/check/"+c.Name+".txt"] = true
+		want["lake/pdf/"+c.Name+".txt"] = true
+	}
+	for _, dir := range []string{"check", "pdf", "lake/data", "lake/check", "lake/pdf"} {
 		files, err := os.ReadDir(filepath.Join(golden.Dir, dir))
 		if err != nil {
 			t.Fatal(err)

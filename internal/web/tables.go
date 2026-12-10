@@ -28,9 +28,29 @@ var ServingTables = []string{
 	"ccao_appeal",    // township pages' Assessor appeal outcomes
 }
 
+// LakeServingTables are the tables Lake County's pages read, from lake.db
+// (docs/design/multi-county.md); a Lake sync ships exactly these.
+var LakeServingTables = []string{
+	"parcel",     // search and the check's address
+	"assessment", // the values
+	"res_char",   // the characteristics
+	"sale",       // the recent qualified sale
+	"lake_meta",  // the roll year
+}
+
 // MissingTables lists the ServingTables db doesn't have, in ServingTables'
 // order.
 func MissingTables(ctx context.Context, db *sql.DB) ([]string, error) {
+	return missingFrom(ctx, db, ServingTables)
+}
+
+// MissingLakeTables lists the LakeServingTables db doesn't have.
+func MissingLakeTables(ctx context.Context, db *sql.DB) ([]string, error) {
+	return missingFrom(ctx, db, LakeServingTables)
+}
+
+// missingFrom lists the tables of want that db doesn't have, in want's order.
+func missingFrom(ctx context.Context, db *sql.DB, want []string) ([]string, error) {
 	rows, err := db.QueryContext(ctx, `SELECT name FROM sqlite_master WHERE type = 'table'`)
 	if err != nil {
 		return nil, fmt.Errorf("listing tables: %w", err)
@@ -48,7 +68,7 @@ func MissingTables(ctx context.Context, db *sql.DB) ([]string, error) {
 		return nil, err
 	}
 	var missing []string
-	for _, t := range ServingTables {
+	for _, t := range want {
 		if !slices.Contains(have, t) {
 			missing = append(missing, t)
 		}

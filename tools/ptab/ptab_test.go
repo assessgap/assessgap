@@ -8,6 +8,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/assessgap/assessgap/internal/pdftext"
 )
 
 // synthetic is a made-up decision in PTAB's usual wording: no real case,
@@ -147,13 +149,13 @@ func TestPDFText(t *testing.T) {
 	obj(7, "<</Type/Font/Subtype/TrueType/Encoding/WinAnsiEncoding/FirstChar 32/LastChar 126/Widths["+widths+"]>>")
 	obj(8, "<</Type/Font/Subtype/Type0/Encoding/Identity-H/ToUnicode 9 0 R>>")
 	stream(9, zc)
-	got, err := pdfText(b.Bytes())
+	got, err := pdftext.Text(b.Bytes())
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := "Docket 22\nless weight\n$½\n\f\nsecond (page)"
 	if got != want {
-		t.Errorf("pdfText = %q, want %q", got, want)
+		t.Errorf("pdftext.Text = %q, want %q", got, want)
 	}
 }
 

@@ -1,0 +1,182 @@
+package golden_test
+
+import (
+	"context"
+	"html"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/internal/fixture"
+	"github.com/assessgap/assessgap/internal/golden"
+	"github.com/assessgap/assessgap/internal/packet"
+	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/internal/web"
+)
+
+// lakeSite serves the Cook and Lake fixtures with Lake turned on, or off.
+func lakeSite(t *testing.T, on bool) *httptest.Server {
+	t.Helper()
+	app, err := store.OpenApp(filepath.Join(t.TempDir(), "app.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { app.Close() })
+	site, err := web.New(fixture.Open(t), app, false, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if on {
+		if err := site.EnableLake(fixture.OpenLake(t)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	<-site.Ready()
+	ts := httptest.NewServer(site.Handler())
+	t.Cleanup(ts.Close)
+	return ts
+}
+
+func get(t *testing.T, url string) (int, http.Header, string) {
+	t.Helper()
+	resp, err := http.Get(url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return resp.StatusCode, resp.Header, string(b)
+}
+
+var lakePaths = []string{"/lake", "/lake/townships", "/lake/townships/ela", "/lake/check/0207401105", "/lake/check/0207401105/file",
+	"/lake/check/0207401105/report.pdf", "/lake/search?q=0207401105"}
+
+// TestLakeHiddenWhenOff: without Lake's database every Lake path is the
+// site's 404, and a Lake signup is refused.
+func TestLakeHiddenWhenOff(t *testing.T) {
+	ts := lakeSite(t, false)
+	for _, p := range lakePaths {
+		if code, _, _ := get(t, ts.URL+p); code != http.StatusNotFound {
+			t.Errorf("Lake off: %s answers %d, want 404", p, code)
+		}
+	}
+	resp, err := http.PostForm(ts.URL+"/notify", map[string][]string{"reason": {"lake-township-opens"}, "township": {"ela"}, "email": {"a@example.com"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("Lake off: a Lake signup answers %d, want 404", resp.StatusCode)
+	}
+}
+
+// TestLakeHiddenWhenOn: with Lake on its pages answer, are noindex, and
+// nothing public links to them: not the sitemap, the home page or Cook's search.
+func TestLakeHiddenWhenOn(t *testing.T) {
+	ts := lakeSite(t, true)
+	for _, p := range lakePaths {
+		code, h, _ := get(t, ts.URL+p)
+		if code != http.StatusOK && code != http.StatusSeeOther {
+			t.Errorf("Lake on: %s answers %d", p, code)
+		}
+		if !strings.Contains(h.Get("X-Robots-Tag"), "noindex") {
+			t.Errorf("Lake on: %s is not noindex", p)
+		}
+	}
+	// The township page's signup takes a Lake township and nothing else.
+	for _, tc := range []struct {
+		township, pin string
+		want          int
+	}{{"ela", "", http.StatusOK}, {"nowhere", "", http.StatusNotFound}} {
+		resp, err := http.PostForm(ts.URL+"/notify", map[string][]string{"reason": {"lake-township-opens"}, "township": {tc.township},
+			"pin": {tc.pin}, "email": {"a@example.com"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != tc.want {
+			t.Errorf("Lake signup for %q (pin %q): %d, want %d", tc.township, tc.pin, resp.StatusCode, tc.want)
+		}
+	}
+	for _, p := range []string{"/sitemap.xml", "/", "/townships", "/search?q=0207401105", "/how-it-works"} {
+		// Cook's own Lake Township is /townships/lake: only a Lake County path counts.
+		if _, _, body := get(t, ts.URL+p); strings.Contains(body, `href="/lake`) || strings.Contains(body, ts.URL+"/lake") {
+			t.Errorf("Lake on: %s links to a Lake page", p)
+		}
+	}
+}
+
+// TestComplianceLakePages scans the Lake pages' own content (the <main>
+// element: the site's shared header and footer are Cook's until launch) for
+// every home in the Lake fixture, and every Lake evidence report.
+func TestComplianceLakePages(t *testing.T) {
+	ts := lakeSite(t, true)
+	paths := []string{"/lake", "/lake/townships"}
+	for _, tw := range county.LakeTownships {
+		paths = append(paths, "/lake/townships/"+county.Slug(tw))
+	}
+	for _, pin := range lakePINs(t) {
+		paths = append(paths, "/lake/check/"+pin, "/lake/check/"+pin+"/file")
+	}
+	mainRe := regexp.MustCompile(`(?s)<main[^>]*>(.*)</main>`)
+	tags := regexp.MustCompile(`(?s)<script.*?</script>|<style.*?</style>|<[^>]*>`)
+	for _, p := range paths {
+		code, _, body := get(t, ts.URL+p)
+		if code != http.StatusOK {
+			t.Errorf("%s: status %d", p, code)
+			continue
+		}
+		m := mainRe.FindStringSubmatch(body)
+		if m == nil {
+			t.Fatalf("%s: no <main>", p)
+		}
+		text := html.UnescapeString(tags.ReplaceAllString(m[1], " "))
+		for _, bad := range lakeViolations(text) {
+			t.Errorf("%s: %s", p, bad)
+		}
+	}
+	e := comps.NewFor(fixture.OpenLake(t), comps.Lake)
+	for _, pin := range lakePINs(t) {
+		r, err := e.Report(context.Background(), pin, 0)
+		if err != nil {
+			continue
+		}
+		txt, err := packet.TextCounty(r, generated, web.LakePacket(r))
+		if err != nil {
+			continue // no evidence report for this home
+		}
+		for _, bad := range lakeViolations(txt) {
+			t.Errorf("%s: evidence report: %s", pin, bad)
+		}
+	}
+}
+
+// TestGoldenLakePacket compares the Lake evidence report's text with
+// testdata/golden/lake/pdf for the Lake golden homes.
+func TestGoldenLakePacket(t *testing.T) {
+	e := comps.NewFor(fixture.OpenLake(t), comps.Lake)
+	for _, c := range golden.LakeCases {
+		t.Run(c.Name, func(t *testing.T) {
+			r, err := e.Report(context.Background(), c.Args[0], 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			txt, err := packet.TextCounty(r, generated, web.LakePacket(r))
+			if err != nil {
+				t.Fatal(err)
+			}
+			header := "Lake evidence report text for PIN " + c.Args[0] + ", prepared " + generated.Format("2006-01-02") + "\n" + regenerate
+			golden.CheckLines(t, "lake/pdf/"+c.Name+".txt", c.Name+" ("+c.Args[0]+")", header, strings.Split(txt, "\n"))
+		})
+	}
+}

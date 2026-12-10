@@ -271,8 +271,8 @@ func TestVerdict(t *testing.T) {
 			}
 			r := &Report{Subject: &s, Comps: cs, Search: &Search{}}
 			st := computeStats(s, cs)
-			r.Stats, r.Evidence = &st, evidenceComps(s, cs)
-			got, why := decide(r)
+			r.Stats, r.Evidence = &st, evidenceComps(Cook, s, cs)
+			got, why := decide(Cook, r)
 			if got != tt.want {
 				t.Errorf("verdict %s, want %s (gap %.4f, evidence %d)\n%s",
 					got, tt.want, st.PctAboveMedian, len(r.Evidence), strings.Join(why, "\n"))

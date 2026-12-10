@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/assessgap/assessgap/internal/illinois"
 	// America/Chicago must load even on a host without zoneinfo: mustLoc's
 	// fixed UTC-6 fallback is an hour off in daylight time, when groups 1-3 close.
 	_ "time/tzdata"
@@ -19,7 +21,7 @@ const (
 	ScheduleAsOf  = "2026-12-02"
 	SessionYear   = 2026
 	AppealType    = "Property Over-Assessed"
-	PTABDays      = 30
+	PTABDays      = illinois.PTABDays // the state layer: the same in every county
 	ReReviewDays  = 3
 	DecisionWeeks = "8–16"
 	// ReReviewDatesURL is the Board's re-review and decision dates by township

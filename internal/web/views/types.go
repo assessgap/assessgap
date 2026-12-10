@@ -25,12 +25,16 @@ func emailAttrs(errMsg string) templ.Attributes {
 const (
 	reasonTownship = "township-opens"
 	reasonCondo    = "condo-support"
+	reasonLake     = "lake-township-opens"
 )
 
 // notifyAsk is a one-list form's label.
 func notifyAsk(reason string) string {
-	if reason == reasonTownship {
+	switch reason {
+	case reasonTownship:
 		return "Email me my township's appeal dates"
+	case reasonLake:
+		return "Email me when this township's dates are posted"
 	}
 	return "Email me when this property type is supported"
 }
@@ -52,6 +56,8 @@ func notifySends(reasons []string) string {
 	s := "First a link to confirm."
 	for _, r := range reasons {
 		switch {
+		case r == reasonLake:
+			s += " Then one email when the Board posts this township's dates. Nothing else is sent."
 		case r == reasonTownship && len(reasons) == 1:
 			s += " Then at most two emails each time your township is open for appeals: one with its dates, and one 7 days before it closes."
 		case r == reasonTownship:

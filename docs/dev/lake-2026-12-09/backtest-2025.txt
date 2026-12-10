@@ -1,0 +1,24 @@
+Lake County Board of Review, tax year 2025: 6928 single-PIN residential complaints, 6102 scored.
+Characteristics are today's GIS records. "Reduced" is a lower AV after the Board; "no change" also covers withdrawals and no-shows.
+  skipped 9: no pre-Board value for the year (import that year's Data Extract)
+  skipped 207: not compared: The county has no house type on record for this PIN, so there's nothing to compare it with.
+  skipped 77: not compared: This property has more than one building on record. We can't check those yet.
+  skipped 64: not compared: We can't check condos yet.
+  skipped 74: not compared: We can't check townhouses yet.
+  skipped 82: not compared: We can't check two-flats and other buildings with more than one home yet.
+  skipped 238: not compared: We check single-family homes. In the county's records, most homes of this house type are condos, townhouses or buildings with more than one home, so we can't compare it yet.
+  skipped 75: too few similar homes
+
+               group   all  reduced  self-filed  reduced
+         tier strong  1340    30.7%         268    32.8%
+       tier possible  2239    21.3%         495    20.8%
+           tier weak  2523    25.2%         665    21.5%
+   20% or more above   592    35.6%         112    38.4%
+        10-20% above   798    27.8%         168    30.4%
+         5-10% above   951    22.1%         185    22.7%
+          1-5% above  1243    20.1%         299    18.7%
+           within 1%   691    19.1%         176    21.0%
+  more than 1% below  1827    27.5%         488    21.5%
+                 all  6102    25.0%        1428    23.4%
+
+AUC, reduced vs not: gap 0.511 (self-filed 0.548); Cook's rank score 0.494 (self-filed 0.537)
