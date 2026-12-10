@@ -44,7 +44,7 @@ func (s *Server) EnableLake(db *sql.DB) error {
 		return fmt.Errorf("the Lake database lacks %s", strings.Join(missing, ", "))
 	}
 	s.lake = &lakeSite{db: db, eng: comps.NewFor(db, comps.Lake)}
-	s.site.Lake = views.LakeSources{DatesURL: county.LakeDatesURL, RulesURL: county.LakeRulesURL}
+	s.site.Lake = views.LakeSources{DatesURL: county.LakeDatesURL, RulesURL: county.LakeRulesURL, RulesYear: county.LakeRulesYear}
 	return nil
 }
 
@@ -349,7 +349,7 @@ func (s *Server) handleLakePDF(w http.ResponseWriter, r *http.Request) {
 	err := packet.RenderCounty(&buf, rep, time.Now(), LakePacket(rep))
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
-		s.render(w, r, views.NoReport(s.site, lakeName(rep), noReportWhy(rep), "/lake/check/"+rep.PIN))
+		s.render(w, r, views.LakeNoReport(s.site, lakeName(rep), noReportWhy(rep), "/lake/check/"+rep.PIN+"/file"))
 		return
 	}
 	if err != nil {

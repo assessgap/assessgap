@@ -127,16 +127,41 @@ func TestLakeFrame(t *testing.T) {
 		cookFooter = "We're not affiliated with the Cook County Assessor"
 	)
 	on := lakeSite(t, true)
-	for _, p := range []string{"/lake", "/lake/townships", "/lake/townships/ela", "/lake/check/0207401105", "/lake/check/0207401105/file",
-		"/lake/search?q=lake", "/lake/nope", "/lake/check/0207409999", "/lake/townships/nowhere"} {
-		code, _, body := get(t, on.URL+p)
-		if code != http.StatusOK && code != http.StatusNotFound {
-			t.Errorf("%s: status %d", p, code)
-		}
-		if !strings.Contains(body, lakeBrand) || !strings.Contains(body, lakeFooter) || strings.Contains(body, cookFooter) {
-			t.Errorf("Lake on: %s (%d) hasn't Lake's frame", p, code)
+	lakeFrame := func(p string, code int, body string) {
+		t.Helper()
+		// The whole document, head included: link previews too must not say Cook.
+		if !strings.Contains(body, lakeBrand) || !strings.Contains(body, lakeFooter) || strings.Contains(body, cookFooter) ||
+			strings.Contains(body, "Cook County") {
+			t.Errorf("Lake on: %s (%d) hasn't Lake's frame, or names Cook County", p, code)
 		}
 	}
+	for _, tc := range []struct {
+		path string
+		want int
+	}{
+		{"/lake", 200}, {"/lake/townships", 200}, {"/lake/townships/ela", 200}, {"/lake/check/0207401105", 200},
+		{"/lake/check/0207401105/file", 200}, {"/lake/search?q=lake", 200},
+		{"/lake/nope", 404}, {"/lake/check/0207409999", 404}, {"/lake/townships/nowhere", 404},
+		// A home with no house type has no evidence report.
+		{"/lake/check/1404104037/report.pdf", 404},
+	} {
+		code, _, body := get(t, on.URL+tc.path)
+		if code != tc.want {
+			t.Errorf("Lake on: %s answers %d, want %d", tc.path, code, tc.want)
+		}
+		lakeFrame(tc.path, code, body)
+	}
+	// A Lake township's signup posted without JavaScript.
+	resp, err := http.PostForm(on.URL+"/notify", map[string][]string{"reason": {"lake-township-opens"}, "township": {"ela"}, "email": {"a@example.com"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	lakeFrame("a Lake signup's result", resp.StatusCode, string(b))
 	for _, p := range []string{"/", "/townships/lake", "/nope", "/check/13331030130000"} {
 		if _, _, body := get(t, on.URL+p); strings.Contains(body, lakeFooter) || !strings.Contains(body, cookFooter) {
 			t.Errorf("Lake on: Cook's %s hasn't Cook's frame", p)

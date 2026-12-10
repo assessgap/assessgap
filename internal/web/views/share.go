@@ -105,6 +105,9 @@ const (
 	shareTitle = "AssessGap: free Cook County property tax appeal check"
 	shareDesc  = "Free, open-source check that compares a Cook County home's assessed value with similar homes nearby, using public county data."
 	shareAlt   = "AssessGap: Free, open-source Cook County property tax appeal check"
+
+	lakeShareTitle = "AssessGap: free Lake County property tax appeal check"
+	lakeShareDesc  = "Free, open-source check that compares a Lake County, Illinois home's assessed value with similar homes nearby, using public county data."
 )
 
 // previewText is the title and description a link preview shows.

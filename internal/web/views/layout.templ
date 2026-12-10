@@ -20,7 +20,11 @@ templ frame(s Site, title, desc string, lake bool) {
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>{ TabTitle(title) }</title>
 			<meta name="description" content={ desc }/>
-			@shareTags(TabTitle(title), desc)
+			if lake {
+				@lakeShareTags()
+			} else {
+				@shareTags(TabTitle(title), desc)
+			}
 			if s.Dev {
 				<meta name="robots" content="noindex, nofollow"/>
 			}

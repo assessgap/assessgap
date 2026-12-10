@@ -109,8 +109,11 @@ type Site struct {
 }
 
 // LakeSources are the Lake County Board of Review pages Lake's footer links:
-// its filing dates and its rules.
-type LakeSources struct{ DatesURL, RulesURL string }
+// its filing dates and its rules, and the rules' year.
+type LakeSources struct {
+	DatesURL, RulesURL string
+	RulesYear          int
+}
 
 func (s Site) WinRate() string { return fmt.Sprintf("%.0f%%", 100*s.ProSeWinRate) }
 

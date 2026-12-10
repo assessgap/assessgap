@@ -24,3 +24,20 @@ templ shareTags(title, desc string) {
 		<meta name="twitter:image" content={ sh.Image }/>
 	}
 }
+
+// lakeShareTags are Lake's link-preview tags: every Lake page is unindexed
+// until launch, so each gets Lake's generic preview pointing at /lake, never
+// its own address or PIN, and no image (the site's names Cook County).
+templ lakeShareTags() {
+	{{ sh := shareFrom(ctx) }}
+	if sh.Origin != "" {
+		<meta property="og:type" content="website"/>
+		<meta property="og:site_name" content="AssessGap"/>
+		<meta property="og:title" content={ lakeShareTitle }/>
+		<meta property="og:description" content={ lakeShareDesc }/>
+		<meta property="og:url" content={ sh.Origin + "/lake" }/>
+		<meta name="twitter:card" content="summary"/>
+		<meta name="twitter:title" content={ lakeShareTitle }/>
+		<meta name="twitter:description" content={ lakeShareDesc }/>
+	}
+}

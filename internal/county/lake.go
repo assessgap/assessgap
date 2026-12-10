@@ -13,8 +13,10 @@ import (
 // snapshot date is in docs/design/multi-county.md's sources) or, for the
 // Rules, in the PDF itself.
 const (
-	// LakeRulesURL is the Board of Review's 2026 Rules (dated 08/19/2026).
-	LakeRulesURL = "https://www.lakecountyil.gov/DocumentCenter/View/91439/2026-Rules-of-the-Lake-County--Board-of-Review"
+	// LakeRulesURL is the Board of Review's 2026 Rules (dated 08/19/2026);
+	// LakeRulesYear is their year, for the pages that name them.
+	LakeRulesURL  = "https://www.lakecountyil.gov/DocumentCenter/View/91439/2026-Rules-of-the-Lake-County--Board-of-Review"
+	LakeRulesYear = 2026
 	// LakeSmartfileURL is the Board's e-filing portal, as the Rules name it
 	// (pp. 3-4): lakecountyil.gov/smartfile.
 	LakeSmartfileURL = "https://www.lakecountyil.gov/smartfile"

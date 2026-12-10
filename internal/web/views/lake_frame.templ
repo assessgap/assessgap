@@ -1,5 +1,7 @@
 package views
 
+import "fmt"
+
 // Lake County's frame (docs/design/multi-county.md): its pages' own header
 // and footer, so a Lake owner sees where they are, which county's offices the
 // disclaimer names, and where the figures come from. Cook's frame is
@@ -37,7 +39,7 @@ templ lakeFooter(s Site) {
 							@footerLink(s.Lake.DatesURL, "The Board's filing dates")
 						}
 						if s.Lake.RulesURL != "" {
-							@footerLink(s.Lake.RulesURL, "The Board's 2026 rules")
+							@footerLink(s.Lake.RulesURL, fmt.Sprintf("The Board's %d rules", s.Lake.RulesYear))
 						}
 					</ul>
 				</nav>
@@ -53,7 +55,7 @@ templ lakeFooter(s Site) {
 				</nav>
 				<div class="col-span-2 space-y-3 text-stone-400 sm:order-first">
 					<p>
-						Figures are assessed values from Lake County's public data: the county's GIS parcel layer and its Data Extract. The filing steps follow the Lake County Board of Review's 2026 rules.
+						Assessed values, building records and sales are from Lake County's public data: the county's GIS parcel layer and its Data Extract. The filing steps follow the Lake County Board of Review's { fmt.Sprint(s.Lake.RulesYear) } rules.
 					</p>
 					<p>
 						AssessGap is a free, independent tool from AssessGap LLC. We're not affiliated with Lake County, its Board of Review, the Chief County Assessment Office, any township assessor or any government office. We're not a law firm, we don't give legal advice, and nothing here is an appraisal.
@@ -62,4 +64,76 @@ templ lakeFooter(s Site) {
 			</div>
 		</div>
 	</footer>
+}
+
+// LakeNotifyPage is the email signup's result from a Lake township page,
+// posted without JavaScript.
+templ LakeNotifyPage(s Site, result templ.Component) {
+	@LakeLayout(s, "Email updates", "") {
+		@Page() {
+			@PageHeader(nil, false)
+			@Card("div", Plain, "", nil) {
+				@result
+			}
+			@lakeLinks()
+		}
+	}
+}
+
+// LakeError is the error page on a Lake path.
+templ LakeError(s Site) {
+	@LakeLayout(s, "Something went wrong", "") {
+		@Page() {
+			@PageHeader(nil, false) {
+				@Heading(1, Title, "", "") {
+					Something went wrong on our end
+				}
+				<p class="mt-3 text-slate-600">
+					Please try again in a minute. If it keeps happening, email{ " " }
+					@TextLink("mailto:support@assessgap.com", "", nil) {
+						support@assessgap.com
+					}.
+				</p>
+			}
+			@lakeLinks()
+		}
+	}
+}
+
+// LakeNoReport answers a Lake home's report.pdf when the home has no
+// evidence report: why, and the way on to the filing steps.
+templ LakeNoReport(s Site, name, why, steps string) {
+	@LakeLayout(s, "Evidence report · "+name, "") {
+		@Page() {
+			@PageHeader(nil, false) {
+				@Heading(1, Title, "", "") {
+					{ why }
+				}
+				@Measure("p", "mt-3 text-slate-700") {
+					The evidence report compares a home with similar homes nearby, so there's none for this one. The Board of Review's filing steps are the same for every home.
+				}
+			}
+			<p>
+				@ActionLink(steps, "→", "", nil) {
+					See how appeals work in Lake County
+				}
+			</p>
+		}
+	}
+}
+
+// lakeLinks are the way onward from a Lake page with nothing else to offer.
+templ lakeLinks() {
+	<ul class="mt-8 flex flex-wrap gap-x-6">
+		<li>
+			@ActionLink("/lake", "", "", nil) {
+				Lake County home page
+			}
+		</li>
+		<li>
+			@ActionLink("/lake/townships", "", "", nil) {
+				Townships
+			}
+		</li>
+	</ul>
 }

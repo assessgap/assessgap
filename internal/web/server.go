@@ -240,6 +240,10 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c templ.Componen
 func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	s.Log.Error("request", "path", maskPIN(r.URL.Path), "err", err)
 	w.WriteHeader(http.StatusInternalServerError)
+	if s.lake != nil && lakeHidden(r.URL.Path) {
+		s.render(w, r, views.LakeError(s.site))
+		return
+	}
 	s.render(w, r, views.Error(s.site))
 }
 
