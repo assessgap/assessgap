@@ -251,6 +251,17 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 // it writes the response (404 for a malformed or unknown PIN) and returns nil.
 func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) *comps.Report {
 	pin := strings.ReplaceAll(r.PathValue("pin"), "-", "")
+	// 10 digits are never a Cook parcel: say so, and with Lake on, offer
+	// the Lake home it names.
+	if county.Lake.PIN.Valid(pin) {
+		sp, err := s.shortPIN(r.Context(), pin, views.ForHome)
+		if err != nil {
+			s.fail(w, r, err)
+			return nil
+		}
+		s.renderNotFound(w, r, views.CheckShortPIN(s.site, sp))
+		return nil
+	}
 	if !county.Cook.PIN.Valid(pin) {
 		s.notFound(w, r)
 		return nil

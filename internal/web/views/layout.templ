@@ -201,6 +201,13 @@ templ matchAddress(m Match) {
 }
 
 templ SearchPage(s Site, q string, ms []Match, f SearchFor) {
+	@searchPage(s, q, f) {
+		@SearchResults(q, ms, f, true)
+	}
+}
+
+// searchPage is /search's page around its list of results.
+templ searchPage(s Site, q string, f SearchFor) {
 	@Layout(s, "Search", "Find your Cook County home.") {
 		@Page() {
 			@PageHeader(nil, false) {
@@ -214,7 +221,7 @@ templ SearchPage(s Site, q string, ms []Match, f SearchFor) {
 			}
 			@searchForm(q, false, f, PageResults)
 			<div id={ PageResults } aria-live="polite" class="mt-6">
-				@SearchResults(q, ms, f, true)
+				{ children... }
 			</div>
 		}
 	}

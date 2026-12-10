@@ -81,7 +81,8 @@ func TestLakeHiddenWhenOff(t *testing.T) {
 }
 
 // TestLakeHiddenWhenOn: with Lake on its pages answer, are noindex, and
-// nothing public links to them: not the sitemap, the home page or Cook's search.
+// nothing public links to them: not the sitemap or the home page. (Cook's
+// search does link a Lake PIN to its Lake check: TestShortPINNeverCook.)
 func TestLakeHiddenWhenOn(t *testing.T) {
 	ts := lakeSite(t, true)
 	for _, p := range lakePaths {
@@ -108,7 +109,7 @@ func TestLakeHiddenWhenOn(t *testing.T) {
 			t.Errorf("Lake signup for %q (pin %q): %d, want %d", tc.township, tc.pin, resp.StatusCode, tc.want)
 		}
 	}
-	for _, p := range []string{"/sitemap.xml", "/", "/townships", "/search?q=0207401105", "/how-it-works"} {
+	for _, p := range []string{"/sitemap.xml", "/", "/townships", "/how-it-works"} {
 		// Cook's own Lake Township is /townships/lake: only a Lake County path counts.
 		if _, _, body := get(t, ts.URL+p); strings.Contains(body, `href="/lake`) || strings.Contains(body, ts.URL+"/lake") {
 			t.Errorf("Lake on: %s links to a Lake page", p)

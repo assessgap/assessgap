@@ -1,0 +1,52 @@
+package views
+
+// shortPINResult is the ShortPIN answer, in the dropdown or the page's list.
+templ shortPINResult(sp ShortPIN, inPage bool) {
+	@resultsFrame(inPage, "px-5 py-4 text-slate-700") {
+		if sp.Lake != nil {
+			<p class="font-medium text-slate-900">That looks like a Lake County PIN.</p>
+			<p class="mt-1">
+				@ActionLink(sp.Lake.URL, "→", "", nil) {
+					{ sp.Lake.Label }
+				}
+			</p>
+			<p class="mt-1 text-sm text-slate-600">{ notCookPIN }</p>
+		} else {
+			<p><span class="font-medium text-slate-900">That isn't a Cook County PIN.</span>{ " " + notCookPIN }</p>
+		}
+	}
+}
+
+// ShortPINResults is shortPINResult for htmx: the dropdown, or /search's list.
+templ ShortPINResults(sp ShortPIN, inPage bool) {
+	@shortPINResult(sp, inPage)
+}
+
+// ShortPINPage is /search's full page for a 10-digit PIN.
+templ ShortPINPage(s Site, q string, sp ShortPIN, f SearchFor) {
+	@searchPage(s, q, f) {
+		@shortPINResult(sp, true)
+	}
+}
+
+// CheckShortPIN is the 404 for /check/ with a 10-digit PIN.
+templ CheckShortPIN(s Site, sp ShortPIN) {
+	@Layout(s, "Not a Cook County PIN", "") {
+		@Page() {
+			@PageHeader(nil, false) {
+				@Heading(1, Title, "", "") {
+					That isn't a Cook County PIN
+				}
+				if sp.Lake == nil {
+					<p class="mt-3 text-slate-600">{ notCookPIN }</p>
+				}
+			}
+			if sp.Lake != nil {
+				<div class="mb-8">
+					@shortPINResult(sp, true)
+				</div>
+			}
+			@SearchBox("", false)
+		}
+	}
+}

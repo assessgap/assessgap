@@ -165,7 +165,7 @@ func searchMiss(q string, inPage bool) string {
 	switch digits {
 	case 0:
 		return "No Cook County address starts with “" + q + "”. Try the street number and name, like “1234 W Main”."
-	case 14, 10: // search.ParsePIN reads 10 digits as the PIN without its last 4 zeros
+	case 14: // 10 digits never get here: /search answers them first (ShortPIN)
 		return "No home in our data has the PIN “" + q + "”. Check it against your tax bill."
 	}
 	return fmt.Sprintf("No Cook County address starts with “%s”, and it isn't a PIN: a PIN has 14 digits, and this has %d.", q, digits)
