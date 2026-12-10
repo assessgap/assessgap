@@ -32,15 +32,15 @@ func TestTownshipMeta(t *testing.T) {
 			"Hyde Park Township, Cook County: the Board of Review's 2026 appeal window closed on December 8, 2026."},
 		{"Jefferson", at(time.November, 24),
 			"Jefferson Township (Cook County) appeal dates not posted yet",
-			"The Cook County Board of Review hasn't posted Jefferson Township's 2026 appeal dates yet (checked " + scheduleAsOf() + "). You can pre-register with the Board now."},
+			"The Cook County Board of Review hasn't posted Jefferson Township's 2026 appeal dates yet (checked " + longISODate(compiledDates.bor) + "). You can pre-register with the Board now."},
 		// Only the Assessor is open (South Chicago's 2026 window runs to
 		// December 15): its last day leads, with no day count.
 		{"South Chicago", at(time.December, 8),
 			"South Chicago Twp (Cook Co.) Assessor deadline Dec 15, 2026",
-			"South Chicago Township, Cook County, is open for appeals at the Cook County Assessor until December 15, 2026. The Cook County Board of Review hasn't posted South Chicago Township's 2026 appeal dates yet (checked " + scheduleAsOf() + "). You can pre-register with the Board now."},
+			"South Chicago Township, Cook County, is open for appeals at the Cook County Assessor until December 15, 2026. The Cook County Board of Review hasn't posted South Chicago Township's 2026 appeal dates yet (checked " + longISODate(compiledDates.bor) + "). You can pre-register with the Board now."},
 	}
 	for _, tt := range tests {
-		title, desc, lead := townshipMeta(tt.town, tt.now)
+		title, desc, lead := townshipMeta(tt.town, tt.now, compiledDates)
 		if title != tt.title || lead != tt.lead {
 			t.Errorf("%s on %s:\n title %q\n  want %q\n lead %q\n  want %q", tt.town, tt.now.Format(time.DateOnly), title, tt.title, lead, tt.lead)
 		}

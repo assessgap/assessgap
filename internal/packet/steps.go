@@ -15,7 +15,7 @@ func (p *pager) steps(now time.Time) {
 	p.newPage("Filing steps: Cook County Board of Review")
 	p.para(margin, contentW, regular, 9.5,
 		"How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked "+
-			format.LongISODate(bor.ScheduleAsOf)+"). Rules and dates change; the Board's website is the final word. This is general "+
+			format.LongISODate(max(bor.ScheduleAsOf, p.owner.BoardChecked))+"). Rules and dates change; the Board's website is the final word. This is general "+
 			"information, not legal advice. You file, sign and present your own appeal.")
 	p.y += 4
 	steps := []string{

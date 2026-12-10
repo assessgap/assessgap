@@ -40,9 +40,9 @@ func window(township string, now time.Time) views.Window {
 }
 
 // assessorView formats a township's Assessor stage for its page.
-func assessorView(township string, now time.Time) views.TownshipAssessor {
+func assessorView(township string, now time.Time, checked scheduleDates) views.TownshipAssessor {
 	st := assessor.StatusOf(township, now)
-	v := views.TownshipAssessor{State: st.State.Slug(), AsOf: longISODate(assessor.ScheduleAsOf)}
+	v := views.TownshipAssessor{State: st.State.Slug(), AsOf: longISODate(checked.assessor)}
 	if w := st.Window; w != nil {
 		v.Year, v.Open, v.LastFile = fmt.Sprint(w.Year), format.LongDate(w.Open), format.LongDate(w.LastFile)
 	}
@@ -86,10 +86,10 @@ func titleDate(t time.Time) string { return t.Format("Jan 2, 2006") }
 // is taking appeals, its last day leads, so "the Board hasn't posted dates"
 // never reads as "you can't appeal now". From bor and assessor alone: no
 // date is ever guessed, and no day count, since engines keep a copy.
-func townshipMeta(name string, now time.Time) (title, desc, lead string) {
+func townshipMeta(name string, now time.Time, checked scheduleDates) (title, desc, lead string) {
 	st := bor.StatusOf(name, now)
 	t := name + " Township"
-	title, desc, lead = boardMeta(t, st)
+	title, desc, lead = boardMeta(t, st, longISODate(checked.bor))
 	if a := assessor.StatusOf(name, now); a.State == assessor.Open && st.State != bor.Open {
 		last := a.Window.LastFile
 		title = views.FitTitle(
@@ -115,8 +115,9 @@ func townshipMeta(name string, now time.Time) (title, desc, lead string) {
 }
 
 // boardMeta is the title, the start of the description and the first
-// sentence for the Board's window alone, for township t ("Lake Township").
-func boardMeta(t string, st bor.Status) (title, desc, lead string) {
+// sentence for the Board's window alone, for township t ("Lake Township");
+// checked is when the Board's schedule was last checked ("December 2, 2026").
+func boardMeta(t string, st bor.Status, checked string) (title, desc, lead string) {
 	switch g := st.Group; st.State {
 	case bor.Open:
 		lead = fmt.Sprintf("%s, Cook County, is open for Board of Review appeals until %s. Evidence is due %s.", t, day(g.Close), day(g.EvidenceDue))
@@ -147,7 +148,7 @@ func boardMeta(t string, st bor.Status) (title, desc, lead string) {
 			fmt.Sprintf("%s (Cook Co.) appeals ended %s", t, titleDate(g.Close)),
 			fmt.Sprintf("%s appeals closed %s", t, titleDate(g.Close))), lead, lead
 	}
-	desc = fmt.Sprintf("The Cook County Board of Review hasn't posted %s's %d appeal dates yet (checked %s).", t, bor.SessionYear, scheduleAsOf())
+	desc = fmt.Sprintf("The Cook County Board of Review hasn't posted %s's %d appeal dates yet (checked %s).", t, bor.SessionYear, checked)
 	return views.FitTitle(
 			fmt.Sprintf("%s (Cook County) appeal dates not posted yet", t),
 			fmt.Sprintf("%s (Cook Co.) appeal dates not posted yet", t),

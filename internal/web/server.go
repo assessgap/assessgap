@@ -71,6 +71,10 @@ type Server struct {
 	// every /lake path is the site's 404 (docs/design/multi-county.md).
 	lake *lakeSite
 
+	// checked is the schedules' re-check file (WatchScheduleChecked); nil
+	// shows the compiled dates.
+	checked *scheduleCheck
+
 	// problems are what /healthz reports (unhealthy, health).
 	healthMu sync.Mutex
 	problems []string
@@ -331,7 +335,10 @@ func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var buf bytes.Buffer // render fully first so an error never sends half a PDF
-	err := packet.RenderFor(&buf, rep, time.Now(), parseAnswers(r.URL.Query()).owner())
+	now := time.Now()
+	o := parseAnswers(r.URL.Query()).owner()
+	o.BoardChecked = s.checked.dates(now).bor
+	err := packet.RenderFor(&buf, rep, now, o)
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
 		s.render(w, r, views.NoReport(s.site, flowName(rep), noReportWhy(rep), "/check/"+rep.PIN))

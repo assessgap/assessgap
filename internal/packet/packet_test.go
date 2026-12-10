@@ -17,6 +17,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/fixture"
 	"github.com/assessgap/assessgap/internal/format"
@@ -302,6 +303,29 @@ func TestPreparedDateInChicago(t *testing.T) {
 	}
 	if !strings.Contains(txt, "Prepared November 24, 2026") {
 		t.Errorf("want the Chicago date, Prepared November 24, 2026:\n%.300s", txt)
+	}
+}
+
+// TestBoardChecked: page 3's "checked" date is the website's re-check date
+// when it's later than bor.ScheduleAsOf, and the constant otherwise.
+func TestBoardChecked(t *testing.T) {
+	r, err := comps.New(fixture.Open(t)).Report(context.Background(), "13331030130000", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	constant := "(checked " + format.LongISODate(bor.ScheduleAsOf) + ")"
+	for checked, want := range map[string]string{
+		"2027-06-01": "(checked June 1, 2027)",
+		"2026-01-01": constant, // earlier than the constant
+		"":           constant,
+	} {
+		txt, err := TextFor(r, time.Date(2027, 6, 2, 12, 0, 0, 0, time.UTC), Owner{BoardChecked: checked})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(strings.ReplaceAll(txt, "\n", " "), want) {
+			t.Errorf("BoardChecked %q: want %q in page 3", checked, want)
+		}
 	}
 }
 

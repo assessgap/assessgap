@@ -39,7 +39,7 @@ func TestTownshipICS(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.township, func(t *testing.T) {
-			raw := string(townshipICS(tt.township))
+			raw := string(townshipICS(tt.township, compiledDates))
 			if !strings.HasSuffix(raw, "\r\n") || strings.Contains(strings.ReplaceAll(raw, "\r\n", ""), "\n") {
 				t.Fatal("lines must end in CRLF, with no bare LF")
 			}
@@ -83,7 +83,7 @@ func TestTownshipICS(t *testing.T) {
 					t.Errorf("event %d = %v; want %v", i, got[i], tt.want[i])
 				}
 			}
-			if string(townshipICS(tt.township)) != raw {
+			if string(townshipICS(tt.township, compiledDates)) != raw {
 				t.Error("a second build differs: the file must be the same until the constants change")
 			}
 		})

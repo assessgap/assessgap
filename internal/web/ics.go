@@ -23,8 +23,10 @@ type icsEvent struct {
 }
 
 // townshipEvents are township t's events: for a window, the first and last
-// day; for an evidence deadline, the day.
-func townshipEvents(t string) []icsEvent {
+// day; for an evidence deadline, the day. The description says when the
+// source was last checked; DTSTAMP stays on the constant, which moves only
+// when the dates do, like the sitemap's lastmod.
+func townshipEvents(t string, checked scheduleDates) []icsEvent {
 	slug := townshipSlug(t)
 	var evs []icsEvent
 	for _, d := range deadlines() {
@@ -44,7 +46,7 @@ func townshipEvents(t string) []icsEvent {
 			dates += ", for appeals filed in the Board's " + dateRange(d.filed[0], d.filed[1]) + " window"
 		}
 		desc := fmt.Sprintf("%s, %s Township: %s. Source: %s, checked %s.",
-			d.what(), t, dates, d.source, longISODate(d.checked))
+			d.what(), t, dates, d.source, longISODate(checked.of(d.office)))
 		if d.reopened {
 			desc = "Reopened. " + desc
 		}
@@ -66,7 +68,7 @@ func townshipEvents(t string) []icsEvent {
 }
 
 // townshipICS is township t's calendar file.
-func townshipICS(t string) []byte {
+func townshipICS(t string, checked scheduleDates) []byte {
 	var b strings.Builder
 	line := func(s string) { b.WriteString(foldICS(s)) }
 	line("BEGIN:VCALENDAR")
@@ -76,7 +78,7 @@ func townshipICS(t string) []byte {
 	line("METHOD:PUBLISH")
 	line("X-WR-CALNAME:" + escapeICS(t+" Township appeal dates"))
 	line("X-WR-TIMEZONE:America/Chicago")
-	for _, e := range townshipEvents(t) {
+	for _, e := range townshipEvents(t, checked) {
 		line("BEGIN:VEVENT")
 		line("UID:" + e.uid)
 		line("DTSTAMP:" + e.stamp.Format("20060102") + "T000000Z")
@@ -132,5 +134,5 @@ func (s *Server) handleTownshipICS(w http.ResponseWriter, r *http.Request, seg s
 	}
 	w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+townshipSlug(name)+`-appeal-dates.ics"`)
-	w.Write(townshipICS(name))
+	w.Write(townshipICS(name, s.checked.dates(time.Now())))
 }

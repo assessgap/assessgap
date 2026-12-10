@@ -7,10 +7,14 @@ import (
 	"github.com/assessgap/assessgap/internal/format"
 )
 
-// Owner is what the homeowner told the website's guided check, as yes/no
-// answers about public facts. Each answer adds a sentence that says who
+// Owner is what the website adds to the report: what the homeowner told its
+// guided check, as yes/no answers about public facts, and when the Board's
+// schedule was last checked. Each answer adds a sentence that says who
 // reported it; none changes a figure, and none argues anything.
 type Owner struct {
+	// BoardChecked is the day ("2026-12-10") the site last verified the
+	// Board's schedule, for page 3. Empty or earlier means bor.ScheduleAsOf.
+	BoardChecked string
 	// RecordWrong: the homeowner says the recorded description doesn't match
 	// the home. Mismatched names which details (RecordDetails' keys); empty
 	// means they didn't say.

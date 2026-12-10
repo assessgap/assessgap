@@ -147,17 +147,17 @@ func appealsView(t appealTotals, has bool) *views.TownshipAppeals {
 	return v
 }
 
-func townshipView(name string, f townshipFacts, now time.Time) views.TownshipData {
+func townshipView(name string, f townshipFacts, now time.Time, checked scheduleDates) views.TownshipData {
 	v := views.TownshipData{
 		Name: name, Slug: townshipSlug(name),
 		Window:        townshipWindow(name, now),
-		ScheduleAsOf:  scheduleAsOf(),
-		Assessor:      assessorView(name, now),
+		ScheduleAsOf:  longISODate(checked.bor),
+		Assessor:      assessorView(name, now, checked),
 		CalendarAhead: hasUpcoming(name, now),
 		ProSe:         appealsView(f.proSe, f.hasProSe),
 		Attorney:      appealsView(f.attorney, f.hasAtt),
 	}
-	v.Title, v.Desc, v.Lead = townshipMeta(name, now)
+	v.Title, v.Desc, v.Lead = townshipMeta(name, now, checked)
 	v.ResultsRev, v.ResultsAsOf = longISODate(bor.ResultsRev), longISODate(bor.ResultsAsOf)
 	if f.found { // otherwise show no count rather than a confident 0
 		v.Homes = humanize.Comma(int64(f.homes))
@@ -180,11 +180,8 @@ func townshipLinks() []views.TownshipLink {
 	return ls
 }
 
-// scheduleAsOf renders bor.ScheduleAsOf ("2026-11-24") as "November 24, 2026".
-func scheduleAsOf() string { return longISODate(bor.ScheduleAsOf) }
-
 // townshipIndex groups every township by its window's state at now.
-func townshipIndex(now time.Time) views.TownshipIndex {
+func townshipIndex(now time.Time, checked scheduleDates) views.TownshipIndex {
 	groups := []views.TownshipGroup{
 		{State: bor.Open.Slug(), Heading: "Open now"},
 		{State: bor.Upcoming.Slug(), Heading: "Opening soon"},
@@ -210,11 +207,12 @@ func townshipIndex(now time.Time) views.TownshipIndex {
 			}
 		}
 	}
-	return views.TownshipIndex{All: townshipLinks(), Groups: groups, ScheduleAsOf: scheduleAsOf(), Lead: townshipsLead(now), Desc: townshipsDesc(now)}
+	return views.TownshipIndex{All: townshipLinks(), Groups: groups, ScheduleAsOf: longISODate(checked.bor), Lead: townshipsLead(now), Desc: townshipsDesc(now)}
 }
 
 func (s *Server) handleTownships(w http.ResponseWriter, r *http.Request) {
-	s.render(w, r, views.Townships(s.site, townshipIndex(time.Now())))
+	now := time.Now()
+	s.render(w, r, views.Townships(s.site, townshipIndex(now, s.checked.dates(now))))
 }
 
 func (s *Server) handleTownship(w http.ResponseWriter, r *http.Request) {
@@ -231,7 +229,8 @@ func (s *Server) handleTownship(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, (&url.URL{Path: townshipPath(name)}).String(), http.StatusMovedPermanently)
 		return
 	}
-	v := townshipView(name, s.towns[name], time.Now())
+	now := time.Now()
+	v := townshipView(name, s.towns[name], now, s.checked.dates(now))
 	v.Nbhds = s.nbhdLinks(name)
 	if m := s.ccao.Load(); m != nil {
 		v.AssessorOutcomes = assessorOutcomesView(name, (*m)[name])

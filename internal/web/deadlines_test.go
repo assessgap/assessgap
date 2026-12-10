@@ -15,7 +15,7 @@ func TestDeadlinesPage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	v := deadlinesPage(time.Date(2026, 12, 6, 15, 0, 0, 0, chicago))
+	v := deadlinesPage(time.Date(2026, 12, 6, 15, 0, 0, 0, chicago), compiledDates)
 	row := func(what, status string, towns ...string) string {
 		return what + " | " + status + " | " + strings.Join(towns, ", ")
 	}

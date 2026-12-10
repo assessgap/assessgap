@@ -26,7 +26,7 @@ type deadline struct {
 	reopened   bool
 	filed      [2]time.Time // evidence: the filing window it belongs to
 	source     string
-	checked    string // "2026-12-06"
+	checked    string // the constant, "2026-12-06"; pages show scheduleDates.of(office)
 }
 
 // deadlines is every posted Assessor window and Board of Review window and
@@ -88,7 +88,7 @@ func dateRange(a, b time.Time) string {
 
 // deadlinesPage sorts the deadlines for /deadlines: what's open or coming,
 // soonest first, then the past (most recent first).
-func deadlinesPage(now time.Time) views.DeadlinesData {
+func deadlinesPage(now time.Time, checked scheduleDates) views.DeadlinesData {
 	today := assessor.Today(now)
 	var v views.DeadlinesData
 	var current, past []deadline
@@ -111,7 +111,7 @@ func deadlinesPage(now time.Time) views.DeadlinesData {
 	slices.SortStableFunc(past, func(a, b deadline) int { return b.end.Compare(a.end) })
 	row := func(d deadline, state string) views.DeadlineRow {
 		r := views.DeadlineRow{State: state, What: d.what(), Dates: dateRange(d.start, d.end),
-			Office: d.office, Reopened: d.reopened, Source: d.source, Checked: longISODate(d.checked)}
+			Office: d.office, Reopened: d.reopened, Source: d.source, Checked: longISODate(checked.of(d.office))}
 		for _, t := range d.townships {
 			r.Townships = append(r.Townships, views.TownshipLink{Name: t, Slug: townshipSlug(t)})
 		}
@@ -150,7 +150,7 @@ func deadlinesPage(now time.Time) views.DeadlinesData {
 		}
 	}
 	v.Calendars = townshipLinks()
-	v.AssessorAsOf, v.BORAsOf = longISODate(assessor.ScheduleAsOf), scheduleAsOf()
+	v.AssessorAsOf, v.BORAsOf = longISODate(checked.assessor), longISODate(checked.bor)
 	v.NextAssessorYear = fmt.Sprint(latestAssessorYear() + 1)
 	v.CityYear = fmt.Sprint(assessor.City.Next)
 	return v
@@ -173,7 +173,8 @@ func calendarDays(a, b time.Time) int {
 }
 
 func (s *Server) handleDeadlines(w http.ResponseWriter, r *http.Request) {
-	s.render(w, r, views.Deadlines(s.site, deadlinesPage(time.Now())))
+	now := time.Now()
+	s.render(w, r, views.Deadlines(s.site, deadlinesPage(now, s.checked.dates(now))))
 }
 
 // icsPath is a township's calendar file: "/townships/bloom.ics".
