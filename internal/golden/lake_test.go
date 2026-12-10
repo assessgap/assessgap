@@ -12,8 +12,8 @@ import (
 )
 
 // TestGoldenLakeData compares what Lake's adapter builds for each Lake golden
-// home (its parcel, assessed values, characteristics, qualified sales and
-// Board of Review docket lines)
+// home (its parcel, assessed values, characteristics today and by extract
+// year, qualified sales and Board of Review docket lines)
 // with testdata/golden/lake/data, so a change to lakeingest's build that
 // moves a figure shows up as a field.
 func TestGoldenLakeData(t *testing.T) {
@@ -26,6 +26,7 @@ func TestGoldenLakeData(t *testing.T) {
 				{"parcel", `SELECT * FROM parcel WHERE pin = ?`},
 				{"assessment", `SELECT * FROM assessment WHERE pin = ? ORDER BY year`},
 				{"res_char", `SELECT * FROM res_char WHERE pin = ?`},
+				{"res_char_year", `SELECT * FROM res_char_year WHERE pin = ? ORDER BY year`},
 				{"sale", `SELECT * FROM sale WHERE pin = ? ORDER BY sale_date`},
 				{"bor_appeal", `SELECT * FROM bor_appeal WHERE pin = ? ORDER BY tax_year, case_no`},
 			} {

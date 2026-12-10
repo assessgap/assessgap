@@ -26,7 +26,7 @@ Split in two, because the engine (`comps`) must stay a leaf that every surface a
   - the class scheme: which classes are compared (`InScope`, and the same filter as SQL), the widening group of a home (`Group`), and how a search step and a class difference are worded;
   - the assessment stage a report compares (`Stage`: the one it uses when the year has it, else the other; Cook certified, else mailed; Lake the Board's final value, else the township assessor's roll, with a pre-Board copy for the backtest);
   - the search rules (`Params`), including Lake's distance cap;
-  - the tiers (`Tiers`): the two cut points (strong and possible), the least similar homes a strong tier needs (`Params.MinComps`), the quoted rates (nil for a county without its own published backtest) and whether they are provisional. Cook's rates are by Cook's five groups (`comps.Group`); a county whose backtest buckets homes differently adds its own shape when it has rates to quote, not before;
+  - the tiers (`Tiers`): the two cut points (strong and possible), the least similar homes a strong tier needs (`Params.MinComps`), and the quoted rates (nil for a county without its own published backtest). Cook's rates are by Cook's five groups (`comps.Group`); a county whose backtest buckets homes differently adds its own shape when it has rates to quote, not before;
   - the comparison methods and extras the county's data supports: the record checks against peers, exemptions (Cook's PTAXSIM), neighborhood Board outcomes and recorded sales. Lake's recent qualified sale is added in layer 3;
   - the words that name who sets values ("Assessor", "Township Assessor"), the disclaimer and the land note.
 - **`county.Profile`**, what the pages and the procedure need: ID, name, URL prefix, PIN format (`PINFormat`: dash groups, and Cook's short form), the assessment stages and who sets each, the appeal bodies in order, the calendar's source and the sources pages cite.
@@ -96,7 +96,7 @@ From the spike's risks:
 - **The terms for the MapServer.** The county's Hub terms grant reuse; whether they cover this service isn't confirmed. Confirm before launch (an email to GIS); the build can go ahead.
 - **One neighborhood source.** GIS and the extract disagree on the neighborhood for 27.5% of Warren's homes. Lake uses GIS's (`nghbr_num`), because GIS is the primary source and the one every home has.
 - **2027 is a reassessment year.** Values, and maybe neighborhood codes, change. Re-run the coverage checks (`db lake-validate` does part of it) as soon as GIS shows the 2027 roll.
-- **Lake's tiers are provisional** until the 2023–24 backtest (layer 3).
+- **Lake's tiers** were set from the 2023–25 backtest on 2026-12-10 ([methodology](../methodology.md#lake-county-illinois-hidden-until-launch)). The six non-reporting townships were scored on today's GIS records, so the sq ft question above also bears on them.
 
 ## Lake's data, in short
 
@@ -111,7 +111,7 @@ From `claude-directed-app/docs/research/2026-12-lake-spike.md` (2026-12-08), whi
 
 - Building AV per sq ft of above-grade living area against similar homes in the same GIS neighborhood, the Board's own key metric (2026 Rules, p. 9).
 - Neighborhoods can be large (15% of homes are in one with more than 500), so every search step but the last admits only homes within a distance cap.
-- **Tiers are Lake's own and provisional.** Cook's rank score didn't predict Lake outcomes (AUC 0.49 in the spike); gaps of 10% or more did. They are marked provisional in code and on this page until `assessgap lake-backtest` has run on the 2023–24 Board outcomes.
+- **Tiers are Lake's own.** Cook's rank score didn't predict Lake outcomes (AUC 0.49 in the spike); gaps of 10% or more did. `assessgap lake-backtest` on the Board's 2023, 2024 and 2025 complaints confirmed the 10% cut in every year (2026-12-10), so the tiers are no longer provisional; [methodology](../methodology.md#lake-county-illinois-hidden-until-launch) has the evidence.
 - **No Cook rates for Lake, ever.** `comps.Lake` has no rates; a Lake report quotes none.
 - **A recent qualified sale** (where the Data Extract is loaded) is stated as a fact: the price, the date and that the county marks it qualified, with the Board's rule on sales (2026 Rules, p. 6). No arithmetic is done with it. The one-third level of assessment is stated once, with its source, where the page explains how Lake assesses, never beside the sale: the 2026 roll carries 2023 values forward with township multipliers, so a third of a recent price isn't what the roll means to state, and putting the two side by side reads as a market-value verdict. The maintainer signs off on this wording.
 
@@ -119,6 +119,6 @@ From `claude-directed-app/docs/research/2026-12-lake-spike.md` (2026-12-08), whi
 
 1. This design, `comps.Scheme`, `county.Profile` and `internal/illinois`, with Cook running through them unchanged.
 2. Lake data: the GIS fetcher, the optional extract import, `db build` and validation for Lake, a small fixture and 3 golden homes.
-3. Lake's comparison: `comps.Lake`, its provisional tiers, the recent-sale fact, the backtest command.
+3. Lake's comparison: `comps.Lake`, its tiers (provisional until the 2026-12-10 backtest), the recent-sale fact, the backtest command.
 4. Lake pages behind the switch: the guided check, a township page pattern, the evidence report.
 5. Lake Board outcomes: the docket parser (`db import-lake-docket`, through `internal/pdftext`) into `bor_appeal`, data only: year, PIN, case, appeal type, agent listed or not, AV before, change and after, land use. It reproduces the spike's line counts for 2023–2025 exactly (36,508 lines; 0 that don't add up) and feeds `lake-backtest`; a Lake outcomes table needs the maintainer's approval.

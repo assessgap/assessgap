@@ -22,18 +22,29 @@ const LakeLandNote = "We compare buildings only, by assessed value per square fo
 // LakeMaxMiles caps how far a similar home may be at every search step but
 // the last: some Lake neighborhoods are large (15% of homes are in one with
 // more than 500, the spike's risk 7), so "same neighborhood" alone limits
-// distance only weakly. Provisional, like the tiers.
+// distance only weakly. A judgment, not tested by the backtest: the tiers
+// were set with it in place.
 const LakeMaxMiles = 1.0
 
-// lakeStrongGap is Lake's provisional strong tier: the gap alone. Cook's
-// rank score didn't separate Lake's 2025 Board outcomes (AUC 0.49 in the
-// spike); gaps of 10% or more above the median did (31–40% of those appeals
-// were reduced, against about 20% otherwise). assessgap lake-backtest
-// re-measures it; set it from the 2023–24 run before Lake launches.
+// lakeStrongGap is Lake's strong tier: a gap of 10% or more above the median
+// (with Params.MinComps similar homes and 3 assessed lower), the gap alone.
+// Set from assessgap lake-backtest on the Board's 2023, 2024 and 2025
+// complaints together (docs/methodology.md; docs/dev/lake-2026-12-10/): in
+// each year this tier was reduced more often than the other complaints, for
+// self-filers too, on 1,290 or more complaints a year. Higher cuts (15%,
+// 20%) rise smoothly with no step that would justify one, and Cook's share
+// rule (above three quarters of similar homes) moved the rate by a point or
+// less, so neither is used. Cook's rank score separates Lake's outcomes no better than the
+// gap (AUC 0.49–0.55 for both), so it isn't used either.
+//
+// The possible tier stays at the 1% line every surface uses for "above the
+// median" (possibleGap). It isn't a prediction: in the backtest, homes 1–10%
+// above were reduced no more often than homes at or below the median. On
+// Lake's pages it changes only the wording of the link to the filing steps.
 const lakeStrongGap = 0.10
 
-// Lake is Lake County's scheme. It quotes no rates: Lake has no published
-// backtest of its own, and Cook's never apply.
+// Lake is Lake County's scheme. It quotes no rates: its backtest sets the
+// tiers, but no rate is shown, and Cook's never apply.
 var Lake = Scheme{
 	Params:      lakeParams(),
 	InScope:     lakeInScope,
@@ -52,7 +63,7 @@ var Lake = Scheme{
 	// assessor's roll as published (the year now under appeal), as Cook
 	// uses the later stage.
 	Stage:      Stage{Use: "board", Else: "mailed", UseName: "board", ElseName: "assessor"},
-	Tiers:      Tiers{StrongGap: lakeStrongGap, PossibleGap: possibleGap, Provisional: true},
+	Tiers:      Tiers{StrongGap: lakeStrongGap, PossibleGap: possibleGap},
 	Valuer:     "Township Assessor",
 	Disclaimer: LakeDisclaimer,
 	LandNote:   LakeLandNote,

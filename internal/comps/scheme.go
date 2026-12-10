@@ -79,9 +79,6 @@ type Tiers struct {
 	// nil means none is quoted. A county never quotes another county's rates.
 	// One whose backtest buckets homes differently adds its own shape then.
 	Rates *[5]int
-	// Provisional marks tiers not yet set by a backtest of this county's own
-	// outcomes (docs/design/multi-county.md).
-	Provisional bool
 }
 
 // Cook is Cook County's scheme: the engine's rules as every Cook report has
