@@ -15,7 +15,7 @@ func (p *pager) steps(now time.Time) {
 	p.newPage("Filing steps: Cook County Board of Review")
 	p.para(margin, contentW, regular, 9.5,
 		"How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked "+
-			format.LongISODate(max(bor.ScheduleAsOf, p.owner.BoardChecked))+"). Rules and dates change; the Board's website is the final word. This is general "+
+			format.LongISODate(p.owner.boardChecked())+"). Rules and dates change; the Board's website is the final word. This is general "+
 			"information, not legal advice. You file, sign and present your own appeal.")
 	p.y += 4
 	steps := []string{
@@ -54,6 +54,15 @@ func (p *pager) steps(now time.Time) {
 	}
 	p.y += 8
 	p.boxed(r.Disclaimer) // NotAffiliated is in the footer (#77)
+}
+
+// boardChecked is BoardChecked when it's a date later than bor.ScheduleAsOf,
+// else the constant: a value that isn't a date never reaches the page.
+func (o Owner) boardChecked() string {
+	if _, err := time.Parse(time.DateOnly, o.BoardChecked); err != nil {
+		return bor.ScheduleAsOf
+	}
+	return max(bor.ScheduleAsOf, o.BoardChecked)
 }
 
 // windowStep describes the township's filing window at time now.

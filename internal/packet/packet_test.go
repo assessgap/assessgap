@@ -313,13 +313,20 @@ func TestBoardChecked(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Half a year after the constant, so a calendar PR doesn't break the test.
+	c, err := time.Parse(time.DateOnly, bor.ScheduleAsOf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	later := c.AddDate(0, 0, 183)
 	constant := "(checked " + format.LongISODate(bor.ScheduleAsOf) + ")"
 	for checked, want := range map[string]string{
-		"2027-06-01": "(checked June 1, 2027)",
-		"2026-01-01": constant, // earlier than the constant
-		"":           constant,
+		later.Format(time.DateOnly): "(checked " + format.LongDate(later) + ")",
+		"2026-01-01":                constant, // earlier than the constant
+		"9999-99-99":                constant, // not a date
+		"":                          constant,
 	} {
-		txt, err := TextFor(r, time.Date(2027, 6, 2, 12, 0, 0, 0, time.UTC), Owner{BoardChecked: checked})
+		txt, err := TextFor(r, later.AddDate(0, 0, 1), Owner{BoardChecked: checked})
 		if err != nil {
 			t.Fatal(err)
 		}

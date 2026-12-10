@@ -3,6 +3,7 @@ package web
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -58,7 +59,7 @@ type scheduleCheck struct {
 	mod      time.Time // that version's modification time and size
 	size     int64
 	date     string // the file's date if well-formed, else ""
-	problem  string // the last problem logged, so a repeat isn't
+	problem  string // the last problem logged (its key), so a repeat isn't
 	toldLate bool   // whether this version's future date was logged
 }
 
@@ -103,19 +104,23 @@ func (c *scheduleCheck) refresh() {
 	}
 	if err != nil {
 		c.forget()
-		c.report("schedule-checked file unreadable; showing the compiled dates", err.Error())
+		c.report("schedule-checked file unreadable; showing the compiled dates", err.Error(), err.Error())
 		return
 	}
 	if c.read && c.mod.Equal(fi.ModTime()) && c.size == fi.Size() {
 		return
 	}
 	c.forget()
-	c.read, c.mod, c.size = true, fi.ModTime(), fi.Size()
 	date, err := readScheduleDate(c.path)
 	if err != nil {
-		c.report("schedule-checked file ignored; showing the compiled dates", err.Error())
+		// Not marked read, so the next look retries: a chown or chmod that
+		// makes it readable changes neither its modification time nor its
+		// size. The key logs each version's problem once.
+		c.report("schedule-checked file ignored; showing the compiled dates", err.Error(),
+			fmt.Sprintf("%s|%d|%s", fi.ModTime(), fi.Size(), err))
 		return
 	}
+	c.read, c.mod, c.size = true, fi.ModTime(), fi.Size()
 	c.date, c.problem = date, ""
 }
 
@@ -123,12 +128,12 @@ func (c *scheduleCheck) forget() {
 	c.read, c.mod, c.size, c.date, c.toldLate = false, time.Time{}, 0, "", false
 }
 
-// report logs a problem unless it's the one logged last.
-func (c *scheduleCheck) report(msg, problem string) {
-	if problem == c.problem {
+// report logs a problem unless key is the one logged last.
+func (c *scheduleCheck) report(msg, problem, key string) {
+	if key == c.problem {
 		return
 	}
-	c.problem = problem
+	c.problem = key
 	c.log.Warn(msg, "path", c.path, "err", problem)
 }
 
