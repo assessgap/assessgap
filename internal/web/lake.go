@@ -34,7 +34,8 @@ type lakeSite struct {
 }
 
 // EnableLake turns Lake's pages on, reading db (lake.db, read-only). Call it
-// before Handler.
+// before Handler. It refuses a database without Lake's serving tables or its
+// roll year; the caller keeps Lake off then (LakeUnavailable).
 func (s *Server) EnableLake(db *sql.DB) error {
 	missing, err := MissingLakeTables(context.Background(), db)
 	if err != nil {
@@ -43,10 +44,19 @@ func (s *Server) EnableLake(db *sql.DB) error {
 	if len(missing) > 0 {
 		return fmt.Errorf("the Lake database lacks %s", strings.Join(missing, ", "))
 	}
+	var roll int
+	if err := db.QueryRow(`SELECT roll_year FROM lake_meta LIMIT 1`).Scan(&roll); err != nil {
+		return fmt.Errorf("the Lake database has no roll year: %w", err)
+	}
 	s.lake = &lakeSite{db: db, eng: comps.NewFor(db, comps.Lake)}
 	s.site.Lake = views.LakeSources{DatesURL: county.LakeDatesURL, RulesURL: county.LakeRulesURL, RulesYear: county.LakeRulesYear}
 	return nil
 }
+
+// LakeUnavailable records that Lake was asked for (-lake, ASSESSGAP_LAKE_DB)
+// and can't be served: Lake stays off, and /healthz answers 503 with the
+// reason, while Cook serves as usual.
+func (s *Server) LakeUnavailable(reason string) { s.unhealthy("lake: " + reason) }
 
 // lakeRoutes adds Lake's routes, sharing the heavy-request limiter with
 // Cook's so both counties together run at most its count at once.

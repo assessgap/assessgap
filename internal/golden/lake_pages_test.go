@@ -61,6 +61,37 @@ func get(t *testing.T, url string) (int, http.Header, string) {
 var lakePaths = []string{"/lake", "/lake/townships", "/lake/townships/ela", "/lake/check/0207401105", "/lake/check/0207401105/file",
 	"/lake/check/0207401105/report.pdf", "/lake/search?q=0207401105"}
 
+// TestLakeUnavailable: a Lake file that isn't Lake's (here Cook's) is
+// refused; as serve does then, Lake stays off and /healthz answers 503 with a
+// "lake:" line, while Cook serves as usual.
+func TestLakeUnavailable(t *testing.T) {
+	app, err := store.OpenApp(filepath.Join(t.TempDir(), "app.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { app.Close() })
+	site, err := web.New(fixture.Open(t), app, false, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = site.EnableLake(fixture.Open(t))
+	if err == nil {
+		t.Fatal("EnableLake took Cook's database")
+	}
+	site.LakeUnavailable(err.Error())
+	<-site.Ready()
+	ts := httptest.NewServer(site.Handler())
+	t.Cleanup(ts.Close)
+	if code, _, body := get(t, ts.URL+"/healthz"); code != http.StatusServiceUnavailable || !strings.Contains(body, "lake: the Lake database lacks lake_meta") {
+		t.Errorf("/healthz: %d %q, want 503 naming Lake's missing table", code, body)
+	}
+	for p, want := range map[string]int{"/lake": 404, "/lake/check/0207401105": 404, "/": 200, "/check/13331030130000": 200} {
+		if code, _, _ := get(t, ts.URL+p); code != want {
+			t.Errorf("%s: %d, want %d", p, code, want)
+		}
+	}
+}
+
 // TestLakeHiddenWhenOff: without Lake's database every Lake path is the
 // site's 404, and a Lake signup is refused.
 func TestLakeHiddenWhenOff(t *testing.T) {

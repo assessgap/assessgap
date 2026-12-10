@@ -442,13 +442,35 @@ expect /no-such-page 404 text/html || true
 # against a server started with -lake on the Lake fixture, its pages must
 # work and stay noindex and unlinked; otherwise /lake must be the site's 404.
 lakepin=0207401105 # testdata/golden/lake/check/lake-above.txt
+# 10 digits are never a Cook parcel (a Lake owner's PIN would land on a
+# stranger's Cook home ending in 0000): Cook's search answers, no redirect.
+short=${pin:0:10}
+if expect "/search?q=$short" 200 text/html; then
+  if grep -q "href=\"/check/$pin\"" "$tmp/body"; then
+    bad "/search?q=$short: links the Cook home $pin"
+  else
+    ok "/search?q=$short: no Cook home for 10 digits"
+  fi
+fi
 if [ "${SMOKE_LAKE:-0}" = 1 ]; then
   if expect /lake 200 text/html; then
     case "$(header X-Robots-Tag)" in
       *noindex*) ok "/lake: noindex" ;;
       *) bad "/lake: X-Robots-Tag \"$(header X-Robots-Tag)\", want noindex" ;;
     esac
+    # Lake's frame (its brand, menu and footer) and its PIN search.
+    has /lake 'href="/lake" class=' && has /lake 'href="/lake/townships"' &&
+      has /lake "affiliated with Lake County, its Board of Review" && has /lake 'action="/lake/search"' &&
+      ! grep -q "Cook County Assessor" "$tmp/body" && ok "/lake: Lake's frame and PIN search"
   fi
+  # PIN routing: a Lake PIN on Cook's search and /check/ points to Lake; a
+  # dashed one on Lake's search goes to its check; a Cook PIN there, to Cook.
+  expect "/search?q=$lakepin" 200 text/html && has "/search?q=$lakepin" "That looks like a Lake County PIN" &&
+    has "/search?q=$lakepin" "href=\"/lake/check/$lakepin\"" && ok "/search?q=$lakepin: offers the Lake check"
+  expect "/check/$lakepin" 404 text/html && has "/check/$lakepin" "href=\"/lake/check/$lakepin\"" && ok "/check/$lakepin: points to Lake"
+  expect_redirect "/lake/search?q=${lakepin:0:2}-${lakepin:2:2}-${lakepin:4:3}-${lakepin:7:3}" 303 "/lake/check/$lakepin"
+  expect "/lake/search?q=$pin" 200 text/html && has "/lake/search?q=$pin" "href=\"/check/$pin\"" && ok "/lake/search?q=$pin: a Cook PIN goes to Cook"
+  expect /lake/nope 404 text/html && has /lake/nope 'href="/lake" class=' && ok "/lake/nope: Lake's 404"
   expect /lake/townships/antioch 200 text/html && has /lake/townships/antioch "hasn&#39;t posted Antioch Township" && ok "/lake/townships/antioch: dates not posted"
   expect_redirect "/lake/search?q=$lakepin" 303 "/lake/check/$lakepin"
   lp=/lake/check/$lakepin

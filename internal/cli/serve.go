@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -49,18 +50,20 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 		return err
 	}
 	if *lakePath != "" {
-		if _, err := os.Stat(*lakePath); err != nil {
-			return fmt.Errorf("lake database: %w", err)
+		// A Lake file that is missing or incomplete never takes Cook down:
+		// Lake stays off (its paths 404) and /healthz answers 503 saying why,
+		// so the deploy and sync health checks stop on it.
+		lake, err := openLake(*lakePath)
+		if err == nil {
+			defer lake.Close()
+			err = site.EnableLake(lake)
 		}
-		lake, err := store.OpenReadOnlySmall(*lakePath)
 		if err != nil {
-			return fmt.Errorf("lake database %s: %w", *lakePath, err)
+			log.Error("Lake County stays off", "err", err)
+			site.LakeUnavailable(err.Error())
+		} else {
+			log.Warn("Lake County pages are on (hidden: noindex, unlinked)", "db", *lakePath)
 		}
-		defer lake.Close()
-		if err := site.EnableLake(lake); err != nil {
-			return err
-		}
-		log.Warn("Lake County pages are on (hidden: noindex, unlinked)", "db", *lakePath)
 	}
 	// Email: links need the signing secret; prompt confirmations need the
 	// Resend key too. Without them signups are stored and nothing is sent.
@@ -105,4 +108,17 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 	}
 	<-drained
 	return nil
+}
+
+// openLake opens Lake County's database read-only, with a small pool
+// (docs/design/multi-county.md), or says why it can't.
+func openLake(path string) (*sql.DB, error) {
+	if _, err := os.Stat(path); err != nil {
+		return nil, fmt.Errorf("lake database: %w", err)
+	}
+	db, err := store.OpenReadOnlySmall(path)
+	if err != nil {
+		return nil, fmt.Errorf("lake database %s: %w", path, err)
+	}
+	return db, nil
 }
