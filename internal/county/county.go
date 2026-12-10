@@ -49,7 +49,9 @@ type PINFormat struct {
 	// 13-28-100-027-0000 is 2, 2, 3, 3, 4.
 	Groups []int
 	// ShortSuffix, if set, completes a PIN typed without its last group:
-	// Cook's 10-digit PIN is the parcel without a unit, "…0000".
+	// Cook's 10-digit PIN is the parcel without a unit, "…0000". Only the
+	// CLI reads it so: the website answers 10 digits as "not a full Cook
+	// County PIN" (they may be Lake County's), web.Server.shortPIN.
 	ShortSuffix string
 }
 

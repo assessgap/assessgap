@@ -76,7 +76,9 @@ func normalize(q string, dirWords int) string {
 }
 
 // ParsePIN recognizes a PIN typed with or without dashes or spaces. A 10-digit
-// PIN is the parcel without its unit suffix, so it maps to "...0000".
+// PIN is the parcel without its unit suffix, so it maps to "...0000". The
+// website never gets here with 10 digits (they may be a Lake County PIN, so
+// /search answers them first); the CLI does.
 func ParsePIN(q string) (string, bool) {
 	var digits strings.Builder
 	for _, r := range strings.TrimSpace(q) {

@@ -12,7 +12,7 @@ templ shortPINResult(sp ShortPIN, inPage bool) {
 			</p>
 			<p class="mt-1 text-sm text-slate-600">{ notCookPIN }</p>
 		} else {
-			<p><span class="font-medium text-slate-900">That isn't a Cook County PIN.</span>{ " " + notCookPIN }</p>
+			<p><span class="font-medium text-slate-900">That isn't a full Cook County PIN.</span>{ " " + notCookPIN }</p>
 		}
 	}
 }
@@ -31,11 +31,11 @@ templ ShortPINPage(s Site, q string, sp ShortPIN, f SearchFor) {
 
 // CheckShortPIN is the 404 for /check/ with a 10-digit PIN.
 templ CheckShortPIN(s Site, sp ShortPIN) {
-	@Layout(s, "Not a Cook County PIN", "") {
+	@Layout(s, "Not a full Cook County PIN", "") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
-					That isn't a Cook County PIN
+					That isn't a full Cook County PIN
 				}
 				if sp.Lake == nil {
 					<p class="mt-3 text-slate-600">{ notCookPIN }</p>

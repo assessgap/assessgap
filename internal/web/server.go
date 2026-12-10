@@ -254,7 +254,9 @@ func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) *comps.Repor
 	// 10 digits are never a Cook parcel: say so, and with Lake on, offer
 	// the Lake home it names.
 	if county.Lake.PIN.Valid(pin) {
-		sp, err := s.shortPIN(r.Context(), pin, views.ForHome)
+		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+		defer cancel()
+		sp, err := s.shortPIN(ctx, pin, views.ForHome)
 		if err != nil {
 			s.fail(w, r, err)
 			return nil
