@@ -63,14 +63,31 @@ step() {
 }
 die() { log "FAILED: $*"; exit 1; }
 
+# One refresh at a time. The lock holds the owner's PID, so a lock left by a
+# killed run (power loss, SIGKILL) doesn't block every later week.
+take_lock() {
+  if mkdir "$lock" 2>/dev/null; then
+    echo $$ > "$lock/pid"
+    return
+  fi
+  local pid
+  pid=$(cat "$lock/pid" 2>/dev/null || true)
+  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+    die "another Lake refresh is running (pid $pid)"
+  fi
+  log "removing stale lock (pid ${pid:-unknown} is gone)"
+  rm -rf "$lock"
+  mkdir "$lock" || die "could not take lock $lock"
+  echo $$ > "$lock/pid"
+}
 mkdir -p "$data"
-mkdir "$lock" 2>/dev/null || die "another Lake refresh holds $lock (remove it if none is running)"
+take_lock
 trap 'rm -rf "$lock"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
 [ -s "$db" ] || die "no $db: build the first one by hand (docs/dev/lake-launch-checklist.md)"
-[ -e "$raw" ] && die "$raw already exists: one fetch a day; remove it to fetch again"
+[ -e "$raw" ] && die "$raw already exists: one fetch a day; remove it to fetch again (e.g. after a failed run)"
 
 step "build binary" go build -o bin/ ./cmd/assessgap
 rm -f "$new" "$new-wal" "$new-shm"
@@ -79,11 +96,12 @@ step "load" ./bin/assessgap db lake-load -raw "$raw" -db "$new"
 
 # The extracts and docket books aren't fetched: carry them over.
 carry() {
-  local t n
+  local t n old
+  old=${db//\'/\'\'} # the path as an SQL string
   for t in raw_lake_extract raw_lake_docket; do
     n=$(sqlite3 "$db" "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = '$t'")
     if [ "$n" = 1 ]; then
-      sqlite3 "$new" "ATTACH '$db' AS old; DROP TABLE IF EXISTS main.$t; CREATE TABLE main.$t AS SELECT * FROM old.$t;"
+      sqlite3 "$new" "ATTACH '$old' AS old; DROP TABLE IF EXISTS main.$t; CREATE TABLE main.$t AS SELECT * FROM old.$t;"
       log "$t: $(sqlite3 "$new" "SELECT count(*) FROM $t") rows carried over"
     else
       log "$t: none in $db"

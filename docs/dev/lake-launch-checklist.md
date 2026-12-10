@@ -8,7 +8,7 @@ A broken or missing Lake file never takes Cook down: the server logs it, keeps L
 
 ## 1. Build lake.db (once; then the weekly refresh keeps it)
 
-On the MBP, in the checkout the weekly refresh uses (its `data/` is where `ops/refresh-lake.sh` looks), at the commit production runs. The Data Extracts and docket books are downloaded by hand from the county (behind a browser check); keep them outside the repo.
+On the MBP, in the checkout the weekly refresh uses (its `data/` is where `ops/refresh-lake.sh` and `ops/deploy/sync-data.sh` look; run step 2 from the same checkout), at the commit production runs. If that checkout is one you don't write to by hand, build `lake.db` elsewhere and copy it into its `data/` once, or give `ops/refresh-lake.sh -data` a directory of its own. The Data Extracts and docket books are downloaded by hand from the county (behind a browser check); keep them outside the repo.
 
 ```sh
 go build -o bin/ ./cmd/assessgap
@@ -24,7 +24,7 @@ bin/assessgap lake-check -db data/lake.db 0207401105                            
 bin/assessgap db finalize -db data/lake.db
 ```
 
-Expect about 222,500 parcels, 97% of homes usable, and "Data Extract 2025: … final values match GIS" near 99.8%.
+Expect about 222,500 parcels, 97% of homes usable, and "Data Extract 2025: … final values match GIS" near 99.8%. A fetch writes `data/raw-lake-YYYYMMDD`; to fetch again the same day (after a failure), remove that directory first.
 
 ## 2. Deploy the code and ship the file (Lake still off)
 
@@ -34,7 +34,7 @@ Expect about 222,500 parcels, 97% of homes usable, and "Data Extract 2025: … f
 ## 3. Turn Lake on (the one step)
 
 ```sh
-ssh assessgap-web 'echo ASSESSGAP_LAKE_DB=/srv/assessgap/data/lake.db | sudo tee /etc/assessgap/lake.env >/dev/null && sudo chmod 644 /etc/assessgap/lake.env && sudo systemctl restart assessgap'
+ssh assessgap-web 'sudo install -d /etc/assessgap && echo ASSESSGAP_LAKE_DB=/srv/assessgap/data/lake.db | sudo tee /etc/assessgap/lake.env >/dev/null && sudo chmod 644 /etc/assessgap/lake.env && sudo systemctl restart assessgap'
 ```
 
 Then check, from the MBP:
@@ -45,7 +45,9 @@ SMOKE_LAKE=1 scripts/smoke.sh https://assessgap.com          # Lake's frame, lan
 ssh assessgap-web 'systemctl show assessgap -p MemoryCurrent' # against MemoryMax=600M; the MBP measured +5 MB at peak
 ```
 
-Against the live site the smoke compares the Lake golden home's figures with the frozen fixture as warnings, not failures, as it does for Cook's.
+Against the live site the smoke checks the Lake golden home's sale and similar homes against the frozen fixture as warnings, not failures, as it does Cook's figures; everything else (the frame, the routing, the steps, the PDF) must pass.
+
+**If `/healthz` says `lake:` at any point, turn Lake off at once (step 6).** A Lake problem keeps Lake off but makes every health check, Cook's deploys and syncs included, stop on it until it is fixed or the switch file is gone. The mail sender sends Lake emails whenever the switch file names a Lake file that exists, so removing the switch also stops them.
 
 The mail timer reads the same file on its next hourly run. No Lake email goes out until 2027 dates are entered (step 5).
 
@@ -54,17 +56,22 @@ The mail timer reads the same file on its next hourly run. No Lake email goes ou
 In the operations repo's `ops/weekly-refresh.sh`, after Cook's smoke passes, add:
 
 ```sh
-ops/refresh-lake.sh >> data/refresh-lake.log 2>&1 || fail "Lake refresh (see $work/data/refresh-lake.log); production untouched"
-ops/deploy/sync-data.sh lake >> data/sync.log 2>&1 || fail "Lake sync (see $work/data/sync.log)"
-if ! SMOKE_LAKE=1 scripts/smoke.sh https://assessgap.com >> data/smoke.log 2>&1; then
+lake_rollback() {
   mv data/lake.db data/lake.db.failed && ln data/lake.db.prev data/lake.db \
     && ops/deploy/sync-data.sh lake >> data/sync.log 2>&1 \
-    && fail "Lake smoke failed; rolled back to the previous Lake data"
-  fail "Lake smoke failed AND the rollback failed"
-fi
+    && fail "$1; rolled back to the previous Lake data (bad build kept as data/lake.db.failed)"
+  fail "$1 AND the rollback failed: turn Lake off (docs/dev/lake-launch-checklist.md, step 6)"
+}
+ops/refresh-lake.sh >> data/refresh-lake.log 2>&1 || fail "Lake refresh (see $work/data/refresh-lake.log); production untouched"
+ops/deploy/sync-data.sh lake >> data/sync.log 2>&1 || lake_rollback "Lake sync failed"
+SMOKE_LAKE=1 scripts/smoke.sh https://assessgap.com >> data/smoke.log 2>&1 || lake_rollback "Lake smoke failed"
 ```
 
+Put it after Cook's own sync and smoke, so a Lake failure can't roll Cook back. Each sync restarts the site once (the `/data` page reloads its tables for a minute or two); to restart once a week, run both refreshes first and then `ops/deploy/sync-data.sh all`.
+
 `ops/refresh-lake.sh` fetches the GIS layer once (about 225 requests, half a second apart, capped at 300), carries over the imported extracts and docket books, rebuilds, validates against the current `lake.db` (no table shrinks more than 2%, the roll year doesn't go back), checks two golden homes, then swaps, keeping `lake.db.prev`. Each new Data Extract (once a year) and docket book is imported by hand as in step 1, then the next refresh carries it.
+
+**The yearly roll-over.** The GIS layer doesn't name its roll year, so it is set in code (`lakeingest.RollYear`, 2026). When the county rolls the layer to 2027 (each summer), the weekly Lake refresh fails its validation, safely (production keeps the last good file), until `RollYear` is changed and deployed and the new year's Data Extract is imported. Then re-run the coverage checks the design doc lists (2027 is expected to be a reassessment year).
 
 ## 5. Enter the 2027 dates (when the county posts them)
 
