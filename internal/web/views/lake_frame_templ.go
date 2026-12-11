@@ -267,7 +267,7 @@ func lakeFooter(s Site) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = Msg("lake.footer.about_head").Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Msg("frame.footer.about_head").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -275,19 +275,19 @@ func lakeFooter(s Site) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = footerLink("/about", T(ctx, "lake.footer.about")).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = footerLink("/about", T(ctx, "frame.footer.about")).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = footerLink("/terms", T(ctx, "lake.footer.terms")).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = footerLink("/terms", T(ctx, "frame.footer.terms")).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = footerLink("/privacy", T(ctx, "lake.footer.privacy")).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = footerLink("/privacy", T(ctx, "frame.footer.privacy")).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = footerLink("https://github.com/assessgap/assessgap", T(ctx, "lake.footer.source")).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = footerLink("https://github.com/assessgap/assessgap", T(ctx, "frame.footer.source")).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

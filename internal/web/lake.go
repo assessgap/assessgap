@@ -195,23 +195,23 @@ func lakeStandView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeStan
 	v.Township, v.TownshipURL = i18n.T(l, "lake.check.township", i18n.A("township", rep.Township)), "/lake/townships/"+county.Slug(rep.Township)
 	switch {
 	case rep.Unsupported != "":
-		v.Pre = rep.Unsupported
+		v.Pre = phraseText(l, rep.UnsupportedPhrase)
 		v.NextText = i18n.T(l, "lake.check.see_how")
 		return v
 	case rep.Stats.TooFewToCompare():
-		v.Pre = tooFewSentence(i18n.En)
+		v.Pre = tooFewSentence(l)
 		if len(rep.Reasons) > 0 {
-			v.Detail = reasonText(i18n.En, rep, 0)
+			v.Detail = reasonText(l, rep, 0)
 		}
 	default:
 		st := rep.Stats
-		v.Pre, v.Gap, v.Post = headlineParts(i18n.En, st)
-		v.Fact = badge(i18n.En, rep) + "."
+		v.Pre, v.Gap, v.Post = headlineParts(l, st)
+		v.Fact = badge(l, rep) + "."
 		gap := !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
 		v.HasChart = true
-		v.Chart = newChart(i18n.En, *rep.Subject, rep.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
+		v.Chart = newChart(l, *rep.Subject, rep.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
 		for i := range v.Chart.Dots {
-			v.Chart.Dots[i].Title = lakePINText.ReplaceAllString(v.Chart.Dots[i].Title, "PIN $1-$2-$3-$4")
+			v.Chart.Dots[i].Title = lakePINText.ReplaceAllString(v.Chart.Dots[i].Title, "$1-$2-$3-$4")
 		}
 		s := rep.Subject
 		v.Record = i18n.T(l, "lake.check.record", i18n.A("av", i18n.Money(l, s.AV)), i18n.A("building", i18n.Money(l, s.BldgAV)),
@@ -223,8 +223,9 @@ func lakeStandView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeStan
 }
 
 // lakePINText is a 10-digit PIN in the shared chart's labels, which write
-// PINs Cook's way.
-var lakePINText = regexp.MustCompile(`PIN (\d{2})(\d{2})(\d{3})(\d{3})\b`)
+// PINs Cook's way; matched by its digits alone, since the word "PIN" around
+// it is the catalog's (flow.chart.dot_*) and may be translated.
+var lakePINText = regexp.MustCompile(`\b(\d{2})(\d{2})(\d{3})(\d{3})\b`)
 
 // lakeYearLine says which values the page compares, and which year's appeal
 // comes next: the values are a year the appeals for have been filed, and the

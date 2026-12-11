@@ -20,11 +20,6 @@ func init() {
 		"lake.pin": "PIN {pin}",
 
 		// The footer.
-		"lake.footer.about_head": "About",
-		"lake.footer.about":      "About",
-		"lake.footer.terms":      "Terms",
-		"lake.footer.privacy":    "Privacy",
-		"lake.footer.source":     "Free and open source",
 		// A link to the county's page of each township's filing dates.
 		"lake.footer.dates": "The Board's filing dates",
 		// A link to the Board of Review's rules (a PDF); {year} is their year.
