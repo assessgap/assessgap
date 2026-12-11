@@ -1,102 +1,96 @@
 package views
 
-import "github.com/assessgap/assessgap/internal/bor"
+import (
+	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
+)
 
 // guideEvidenceBody is the evidence guide: the required photo, similar homes,
 // evidence by ground and the deadline.
 templ guideEvidenceBody() {
-	@ProseSection("photo", "The photo the rules require in your brief") {
-		<p>Board Rule 14(A) says every party submits a brief as part of its evidence. The brief has to include a color photo of the front of your home:</p>
+	@ProseSection("photo", T(ctx, "guide.evidence.photo.title")) {
+		<p>@Msg("guide.evidence.photo.p1")</p>
 		<ul>
-			<li>Taken within the last 12 months.</li>
-			<li>Showing the home's condition as of the lien date.</li>
-			<li>Marked with the date it was taken (the Board's FAQ says on the back of a print).</li>
+			<li>@Msg("guide.evidence.photo.li1")</li>
+			<li>@Msg("guide.evidence.photo.li2")</li>
+			<li>@Msg("guide.evidence.photo.li3")</li>
 		</ul>
-		<p>The photo can go in the body of the brief or be attached as an exhibit. The FAQ calls photos of comparable homes "strongly encouraged". For the rest of the brief, see <a href="/guides/written-statement">the written statement guide</a>.</p>
+		<p>@Msg("guide.evidence.photo.p2", i18n.A("link", guideLink("/guides/written-statement")))</p>
 	}
-	@ProseSection("similar-homes", "Similar homes for a uniformity appeal") {
-		<p>When you file online, listing comparable homes is optional. The Board's analysts pull their own either way. If you bring them, the Board's uniformity page suggests 3 to 5 and lays out how to pick them.</p>
+	@ProseSection("similar-homes", T(ctx, "guide.evidence.similar_homes.title")) {
+		<p>@Msg("guide.evidence.similar_homes.p1")</p>
 		@GuideSteps() {
 			@GuideStep("1") {
-				<p>Use homes in your neighborhood with the same class code as yours (a 2-03 compares with 2-03s). The page prefers your own block, or a block or two away.</p>
+				<p>@Msg("guide.evidence.similar_homes.step1")</p>
 			}
 			@GuideStep("2") {
-				<p>Look for homes like yours in size, type of construction, age, materials and general condition.</p>
+				<p>@Msg("guide.evidence.similar_homes.step2")</p>
 			}
 			@GuideStep("3") {
-				<p>For each home, divide the building assessment by the building square feet. That's its building assessment per square foot, the number the Board compares.</p>
+				<p>@Msg("guide.evidence.similar_homes.step3")</p>
 			}
 			@GuideStep("4") {
-				<p>Under each home's photo, write its address, PIN and assessed value, with the land and building amounts and the total. Do the same for your own home.</p>
+				<p>@Msg("guide.evidence.similar_homes.step4")</p>
 			}
 		}
 		<p>
-			The Board's FAQ points to CookViewer, the county's map, for finding comparable homes
-			{ " " }
-			@ext("https://www.cookcountypropertyinfo.com", "on cookcountypropertyinfo.com")
-			. The Board's staff can also help you find them.
+			@Msg("guide.evidence.similar_homes.p2", i18n.A("ext", guideExt("https://www.cookcountypropertyinfo.com")))
 		</p>
-		<p>Our <a href="#check">check</a> runs the same per-square-foot comparison. When enough similar homes are assessed lower than yours, it offers a free PDF that sets your home beside its most similar homes, whether assessed lower or higher. <a href="/how-it-works">How it works</a>.</p>
+		<p>@Msg("guide.evidence.similar_homes.p3", i18n.A("link", guideLink("#check")), i18n.A("link2", guideLink("/how-it-works")))</p>
 	}
-	@ProseSection("by-ground", "What the Board lists for each ground") {
-		<p>The Board's "How to Present a Case" page names five usual grounds for people filing on their own. Which one fits, if any, is your call.</p>
-		@Fold(FoldTile, Text("Evidence by ground, from the Board's page"), "", nil) {
+	@ProseSection("by-ground", T(ctx, "guide.evidence.by_ground.title")) {
+		<p>@Msg("guide.evidence.by_ground.p1")</p>
+		@Fold(FoldTile, Text(T(ctx, "guide.evidence.by_ground.fold")), "", nil) {
 			<div class="mt-3 space-y-3">
 				<div class="overflow-x-auto">
 					<table class="w-full text-sm">
 						<thead>
 							<tr>
-								<th scope="col" class="px-2 py-2 text-left font-medium">Ground</th>
-								<th scope="col" class="px-2 py-2 text-left font-medium">What the Board lists</th>
+								<th scope="col" class="px-2 py-2 text-left font-medium">@Msg("guide.evidence.by_ground.th_ground")</th>
+								<th scope="col" class="px-2 py-2 text-left font-medium">@Msg("guide.evidence.by_ground.th_lists")</th>
 							</tr>
 						</thead>
 						<tbody>
 							<tr>
-								<td class="px-2 py-2">Lack of uniformity</td>
-								<td class="px-2 py-2">Similar homes in your neighborhood and class, compared by building assessment per square foot</td>
+								<td class="px-2 py-2">@Msg("guide.evidence.by_ground.uniformity")</td>
+								<td class="px-2 py-2">@Msg("guide.evidence.by_ground.uniformity_lists")</td>
 							</tr>
 							<tr>
-								<td class="px-2 py-2">Recent purchase</td>
-								<td class="px-2 py-2">Your closing documents, for an arm's-length purchase in the past 3 years</td>
+								<td class="px-2 py-2">@Msg("guide.evidence.by_ground.purchase")</td>
+								<td class="px-2 py-2">@Msg("guide.evidence.by_ground.purchase_lists")</td>
 							</tr>
 							<tr>
-								<td class="px-2 py-2">Recent sales of similar homes</td>
-								<td class="px-2 py-2">Sales of similar homes within the last 3 years</td>
+								<td class="px-2 py-2">@Msg("guide.evidence.by_ground.sales")</td>
+								<td class="px-2 py-2">@Msg("guide.evidence.by_ground.sales_lists")</td>
 							</tr>
 							<tr>
-								<td class="px-2 py-2">Factual error</td>
-								<td class="px-2 py-2">A plat of survey, a certified architect's letter or an architect's drawing (for example, for the square footage of living area)</td>
+								<td class="px-2 py-2">@Msg("guide.evidence.by_ground.factual")</td>
+								<td class="px-2 py-2">@Msg("guide.evidence.by_ground.factual_lists")</td>
 							</tr>
 							<tr>
-								<td class="px-2 py-2">Special circumstances</td>
-								<td class="px-2 py-2">Fire, flood, demolition or something else unforeseeable that made the home uninhabitable</td>
+								<td class="px-2 py-2">@Msg("guide.evidence.by_ground.special")</td>
+								<td class="px-2 py-2">@Msg("guide.evidence.by_ground.special_lists")</td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
-				<p>Whatever the ground, Board Rule 18 says a purchase within 3 years of the lien date has to be disclosed, with the sales documents.</p>
+				<p>@Msg("guide.evidence.by_ground.rule18")</p>
 			</div>
 		}
 	}
-	@ProseSection("deadline", "When evidence is due") {
+	@ProseSection("deadline", T(ctx, "guide.evidence.deadline.title")) {
 		<p>
-			When you file online, you upload evidence after you submit the appeal, in the Board's
-			{ " " }
-			@ext(bor.PortalURL, "appeals portal")
-			.
+			@Msg("guide.evidence.deadline.p1", i18n.A("ext", guideExt(bor.PortalURL)))
 		</p>
 		<p>
-			It's due by your township's evidence deadline, about 10 days after the township closes. The Board doesn't accept late evidence, and asking for a hearing doesn't extend the deadline. Find yours on <a href="/townships">appeal dates by township</a> or
-			{ " " }
-			@ext(bor.DatesURL, "the Board's dates page")
-			.
+			@Msg("guide.evidence.deadline.p2", i18n.A("link", guideLink("/townships")), i18n.A("ext", guideExt(bor.DatesURL)))
 		</p>
-		@Fold(FoldTile, Text("Before you upload"), "", nil) {
+		@Fold(FoldTile, Text(T(ctx, "guide.evidence.deadline.fold")), "", nil) {
 			<div class="mt-3 space-y-3">
-				<p>The Board's 2026 presentation for attorneys asks filers to remove personal details from documents: Social Security or tax ID numbers, and all but the last 4 digits of account numbers.</p>
-				<p>It also says everything taxpayers submit is subject to public records (FOIA) requests.</p>
+				<p>@Msg("guide.evidence.deadline.before1")</p>
+				<p>@Msg("guide.evidence.deadline.before2")</p>
 			</div>
 		}
-		<p>For what happens next, see <a href="/guides/after-you-file">after you file</a>.</p>
+		<p>@Msg("guide.evidence.deadline.next", i18n.A("link", guideLink("/guides/after-you-file")))</p>
 	}
 }

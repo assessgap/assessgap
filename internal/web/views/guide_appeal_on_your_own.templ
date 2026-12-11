@@ -1,110 +1,95 @@
 package views
 
 import (
-	"fmt"
-
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // guideOnYourOwnBody is the body of /guides/appeal-on-your-own: the Board of
 // Review filing, step by step, for a homeowner without a lawyer.
 templ guideOnYourOwnBody() {
-	@ProseSection("steps", "The steps, from your township's dates to the decision") {
+	@ProseSection("steps", T(ctx, "guide.appeal_on_your_own.steps.title")) {
 		@GuideSteps() {
 			@GuideStep("1") {
 				<p>
-					Find your township's filing window. The Board opens each township for at least 30 days, after the Assessor finishes it. The dates aren't set in advance. Our <a href="/townships">appeal dates by township</a> list what the Board has posted.
+					@Msg("guide.appeal_on_your_own.steps.step1", i18n.A("link", guideLink("/townships")))
 				</p>
 				<p>
-					Not open yet? Pre-register on the{ " " }
-					@ext(bor.PortalURL, "Board's appeals portal")
-					{ " " }or call (312) 603-5542 with your township, name, address and PIN. Once a township closes, you wait for the next assessment year.
+					@Msg("guide.appeal_on_your_own.steps.step1_pre", i18n.A("ext", guideExt(bor.PortalURL)))
 				</p>
 			}
 			@GuideStep("2") {
 				<p>
-					Find your 14-digit PIN. It's on your tax bill, or look up your address on the
-					<span>
-						@ext("https://www.cookcountyassessoril.gov/address-search", "Assessor's address search")
-					</span>.
+					@Msg("guide.appeal_on_your_own.steps.step2", i18n.A("ext", guideExtSpan("https://www.cookcountyassessoril.gov/address-search")))
 				</p>
 			}
 			@GuideStep("3") {
 				<p>
-					Check what the Assessor has on file for your home, such as the living area. <a href="/guides/evidence">The evidence guide</a> shows where to look. To change a recorded characteristic, the Assessor has a year-round{ " " }
-					@ext("https://www.cookcountyassessoril.gov/online-appeals", "Correct Property Characteristics")
-					{ " " }filing, which isn't an appeal.
+					@Msg("guide.appeal_on_your_own.steps.step3", i18n.A("link", guideLink("/guides/evidence")), i18n.A("ext", guideExt("https://www.cookcountyassessoril.gov/online-appeals")))
 				</p>
 			}
 			@GuideStep("4") {
 				<p>
-					While your township is open, file on the
-					<span>
-						@ext(bor.PortalURL, "Board's portal")
-					</span>. The Board's how-to lists these screens:
+					@Msg("guide.appeal_on_your_own.steps.step4", i18n.A("ext", guideExtSpan(bor.PortalURL)))
 				</p>
 				<ul>
-					<li>Click “Submit an Appeal”, then create an account, log in or continue as a guest.</li>
-					<li>Choose “{ bor.AppealType }” as the type of appeal and enter your PIN.</li>
-					<li>Answer whether you're a Board of Review attorney (the how-to says this is usually No).</li>
-					<li>Enter any added PINs, your phone, email and appellant type (owner, beneficiary, executor and others).</li>
-					<li>Say whether you want a formal hearing, and give the year you bought the home (or “Older”).</li>
-					<li>Comparable homes are optional. The Board's analysts pull their own.</li>
-					<li>Review, initial, check the confirmation box and submit.</li>
+					<li>@Msg("guide.appeal_on_your_own.steps.screen1")</li>
+					<li>@Msg("guide.appeal_on_your_own.steps.screen2", i18n.A("appeal_type", bor.AppealType))</li>
+					<li>@Msg("guide.appeal_on_your_own.steps.screen3")</li>
+					<li>@Msg("guide.appeal_on_your_own.steps.screen4")</li>
+					<li>@Msg("guide.appeal_on_your_own.steps.screen5")</li>
+					<li>@Msg("guide.appeal_on_your_own.steps.screen6")</li>
+					<li>@Msg("guide.appeal_on_your_own.steps.screen7")</li>
 				</ul>
 				<p>
-					Keep your complaint number. The Board calls it proof that an appeal has been filed. Hearings for people filing on their own are by phone, and you aren't penalized for not asking for one.
+					@Msg("guide.appeal_on_your_own.steps.step4_keep")
 				</p>
 			}
 			@GuideStep("5") {
 				<p>
-					Upload your evidence by the township's evidence deadline, about 10 days after it closes. The Board doesn't accept late evidence, and a hearing doesn't extend the deadline.
+					@Msg("guide.appeal_on_your_own.steps.step5")
 				</p>
 				<p>
-					Board Rule 14 says every party submits a brief, and the brief must include a color photo of the front of your home taken within the last 12 months. <a href="/guides/written-statement">The written statement guide</a> covers what goes in it. If you list similar homes, our free evidence report (a PDF) lists the ones most like yours, whether assessed lower or higher: start at <a href="#check">Check my home</a>.
+					@Msg("guide.appeal_on_your_own.steps.step5_brief", i18n.A("link", guideLink("/guides/written-statement")), i18n.A("link2", guideLink("#check")))
 				</p>
 			}
 			@GuideStep("6") {
 				<p>
-					Wait for the decision. The Board says it comes { bor.DecisionWeeks } weeks after the township's filing deadline, by email and mail if you logged in, by mail only if you filed as a guest. You can also look it up in the
-					<span>
-						@ext(bor.DecisionsURL, "Board's decision search")
-					</span>.
-					{ bor.TaxBill } More in <a href="/guides/after-you-file">after you file</a>.
+					@Msg("guide.appeal_on_your_own.steps.step6", i18n.A("weeks", bor.DecisionWeeks), i18n.A("ext", guideExtSpan(bor.DecisionsURL)), i18n.A("tax_bill", T(ctx, "guide.appeal_on_your_own.tax_bill")), i18n.A("link", guideLink("/guides/after-you-file")))
 				</p>
 			}
 			@GuideStep("7") {
 				<p>
-					{ bor.ReReview } Or you can appeal to the state Property Tax Appeal Board within { fmt.Sprint(bor.PTABDays) } days of the Board's written decision. More in <a href="/guides/after-you-file#disagree">after you file</a>.
+					@Msg("guide.appeal_on_your_own.steps.step7", i18n.A("rereview", guideReReview(ctx)), i18n.A("days", bor.PTABDays), i18n.A("link", guideLink("/guides/after-you-file#disagree")))
 				</p>
 			}
 		}
 	}
-	@ProseSection("who", "Who can file without a lawyer") {
+	@ProseSection("who", T(ctx, "guide.appeal_on_your_own.who.title")) {
 		<p>
-			You can file for a home titled in your own name. Anyone else filing for an owner needs to be an attorney.
+			@Msg("guide.appeal_on_your_own.who.p1")
 		</p>
-		@Fold(FoldTile, Text("Board Rule 1 and the edge cases"), "", nil) {
+		@Fold(FoldTile, Text(T(ctx, "guide.appeal_on_your_own.who.fold")), "", nil) {
 			<div class="mt-3 space-y-3">
 				<p>
-					Rule 1: “Individual taxpayers may represent properties titled in their own names pro se, or they may retain an attorney to represent them before the Board.” And: “A person who is not an attorney may not represent a taxpayer before the Board of Review.”
+					@Msg("guide.appeal_on_your_own.who.rule1")
 				</p>
 				<ul>
-					<li>A consultant can't represent a homeowner at the Board.</li>
-					<li>A home owned by a corporation or an LLC has to be appealed by an attorney.</li>
-					<li>The taxpayer or their attorney signs the complaint (Rule 16).</li>
-					<li>A family member filing for an owner: no Board page says this is allowed, and Rule 1 points against it.</li>
-					<li>If you file and an attorney has also filed for the same PIN, your complaint overrides theirs (Rule 10).</li>
+					<li>@Msg("guide.appeal_on_your_own.who.li1")</li>
+					<li>@Msg("guide.appeal_on_your_own.who.li2")</li>
+					<li>@Msg("guide.appeal_on_your_own.who.li3")</li>
+					<li>@Msg("guide.appeal_on_your_own.who.li4")</li>
+					<li>@Msg("guide.appeal_on_your_own.who.li5")</li>
 				</ul>
 			</div>
 		}
 	}
-	@ProseSection("other-ways", "Paper filing and help from the Board") {
+	@ProseSection("other-ways", T(ctx, "guide.appeal_on_your_own.other_ways.title")) {
 		<p>
-			You can also file the official Complaint Form in person at Room 601, 118 N. Clark St., or by mail, where the postmark is the filing date. Faxed forms aren't accepted, and each property needs its own complaint. <a href="/guides/appeal-forms">The forms guide</a> has the details.
+			@Msg("guide.appeal_on_your_own.other_ways.p1", i18n.A("link", guideLink("/guides/appeal-forms")))
 		</p>
 		<p>
-			The Board's FAQ says filing is free and its staff will help with any part of an appeal. You can file at the Board even if you already appealed to the Assessor: <a href="/guides/board-of-review-vs-assessor">how the two differ</a>.
+			@Msg("guide.appeal_on_your_own.other_ways.p2", i18n.A("link", guideLink("/guides/board-of-review-vs-assessor")))
 		</p>
 	}
 }
