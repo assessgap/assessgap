@@ -15,7 +15,6 @@ func init() {
 		"report.title":         "All the details · {name}",
 		"report.description":   "How {name}'s assessment compares with similar homes.",
 		"report.back":          "Back to your steps",
-		"report.crumb.home":    "Home",
 		"report.crumb.details": "All the details",
 		"report.pin":           "PIN {pin}",
 		// Under the address: "Chicago · Jefferson Township · PIN 13-33-… · Tax
@@ -23,18 +22,8 @@ func init() {
 		"report.place":    "{location} · <nowrap>PIN {pin}</nowrap> · Tax year {year}",
 		"report.township": "{township} Township",
 
-		// ---- The headline: a fact, never a verdict. The gap is its own piece
-		// ("45% higher"), drawn in the gap color; the three pieces read as one
-		// sentence.
-		"report.headline.too_few":    "We found too few similar homes nearby to compare.",
-		"report.headline.in_line":    "Your home is assessed about the same per square foot as similar homes nearby.",
-		"report.headline.above_pre":  "Your home is assessed ",
-		"report.headline.above_gap":  "{pct} higher",
-		"report.headline.above_post": " per square foot than similar homes nearby.",
-		"report.headline.below":      "Your home is assessed {pct} lower per square foot than similar homes nearby.",
-		// The short fact above the details: {lower} of {n} homes.
-		"report.badge#one":         "{lower} of {n} similar home is assessed lower per sq ft",
-		"report.badge#other":       "{lower} of {n} similar homes are assessed lower per sq ft",
+		// ---- The headline and its badge are flow.headline.* and flow.badge.*;
+		// this badge is for a home with too few similar homes to compare.
 		"report.badge.too_few":     "Too few similar homes",
 		"report.badge_sentence":    "{badge}.",
 		"report.result.rate#one":   "Your building: {rate}. The median (the middle) of {n} similar home nearby: {median}.",
@@ -45,15 +34,7 @@ func init() {
 		// A rate with its unit: "$12.34/sq ft".
 		"report.per_sq_ft_short": "{rate}/sq ft",
 
-		// ---- The one past-appeal rate quoted, then its caveat. {group} is
-		// one of report.group.*; {rate} is a whole number before "%".
-		"report.group_rate":      "Of homeowners who appealed on their own in 2025 with a home {group}, as yours is, about {rate}% got a reduction.",
-		"report.group.top":       "near the top of similar homes",
-		"report.group.above":     "above the middle of similar homes",
-		"report.group.middle":    "in the middle of similar homes",
-		"report.group.below":     "below the middle of similar homes",
-		"report.group.bottom":    "near the bottom of similar homes",
-		"report.past_results":    "Past results for people who chose to appeal, not a prediction for any one home.",
+		// ---- The past-appeal rate is flow.rate; its caveat frame.past_results.
 		"report.appeals.heading": "Past appeals",
 
 		// ---- Back to the guided check.
@@ -62,18 +43,10 @@ func init() {
 		"report.next.steps":       "Your township's dates and the filing steps, one screen at a time.",
 		"report.next.button":      `Go to the steps <span aria-hidden="true">→</span>`,
 
-		// ---- The chart. Labels: "Your home $12.34/sq ft", "Median $10.00/sq
-		// ft"; the gap: "+19% · $3.06 per sq ft". A dot's tooltip is the home
-		// (address, PIN) and its rate.
-		"report.compare.heading": "How your home compares",
-		"report.compare.lead":    "Building assessment per square foot, from the county's public data. Land isn't part of it. <link>How it works →</link>",
-		"report.chart.subject":   "Your home {rate}",
-		"report.chart.median":    "Median {rate}",
-		"report.chart.gap":       "{pct} · {rate} per sq ft",
-		"report.chart.dot":       "{home}: {rate}",
-		// The chart's description for screen readers.
-		"report.chart.label":      "{subject}; {median}",
-		"report.chart.label_gap":  "{subject}; {median}; the gap: {gap}",
+		// ---- The chart. Its labels, tooltips and screen-reader description
+		// are flow.chart.*.
+		"report.compare.heading":  "How your home compares",
+		"report.compare.lead":     "Building assessment per square foot, from the county's public data. Land isn't part of it. <link>How it works →</link>",
 		"report.chart.closest":    "{homes} (listed below)",
 		"report.chart.others":     "Other similar homes",
 		"report.chart.similar":    "Similar homes",

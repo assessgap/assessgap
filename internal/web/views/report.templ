@@ -24,7 +24,7 @@ templ Report(s Site, r ReportData) {
 					}
 				</p>
 			}
-			@PageHeader([]Crumb{{Name: T(ctx, "report.crumb.home"), Path: "/"}, {Name: reportName(ctx, r), Path: r.BackTo}, {Name: T(ctx, "report.crumb.details"), Path: "/check/" + r.PIN + "/details"}}, false) {
+			@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: reportName(ctx, r), Path: r.BackTo}, {Name: T(ctx, "report.crumb.details"), Path: "/check/" + r.PIN + "/details"}}, false) {
 				@Heading(1, Title, "", "") {
 					{ r.Address }
 				}
@@ -245,7 +245,7 @@ templ nbhd(r ReportData) {
 			@Measure("p", "mt-1 text-slate-700") {
 				{ r.GroupRate }
 			}
-			<p class="mt-3 text-sm text-slate-600">@Msg("report.past_results")</p>
+			<p class="mt-3 text-sm text-slate-600">@Msg("frame.past_results")</p>
 		}
 	}
 }

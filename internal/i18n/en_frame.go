@@ -47,12 +47,6 @@ func init() {
 		"frame.on_this_page": "On this page",
 		// The first link on every page, for keyboard users.
 		"frame.skip": "Skip to content",
-		// A Back link in the guided check.
-		"frame.back": "Back",
-		// The guided check's step bar: its name, and what a screen reader
-		// says before each step's name ({n} and {total} are numbers).
-		"frame.step.progress": "Progress",
-		"frame.step.of":       "Step {n} of {total}:",
 		// The side column beside a long page (its landmark's name).
 		"frame.side.more": "More",
 
@@ -64,9 +58,9 @@ func init() {
 		"frame.share.lake_title": "AssessGap: free Lake County property tax appeal check",
 		"frame.share.lake_desc":  "Free, open-source check that compares a Lake County, Illinois home's assessed value with similar homes nearby, using public county data.",
 
-		// The email signup form's errors.
-		"frame.notify.email_invalid": "That email address doesn't look right.",
-		"frame.notify.no_township":   "We couldn't find this home's township. Sign up on your township's page instead.",
+		// The caveat after every past-appeal rate or results table, on every
+		// page that shows one (views.PastResults keeps the English for the CSV).
+		"frame.past_results": "Past results for people who chose to appeal, not a prediction for any one home.",
 
 		// The 404 page: its tab title, heading and line.
 		"notfound.title": "Not found",

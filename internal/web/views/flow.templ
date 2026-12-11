@@ -99,7 +99,7 @@ templ StandPage(s Site, v Stand) {
 			<div class="lg:col-start-1">
 				if v.Rate != "" {
 					@Measure("p", "mt-4 text-sm text-slate-700") {
-						{ v.Rate } { T(ctx, "flow.stand.past_results") }
+						{ v.Rate } { T(ctx, "frame.past_results") }
 					}
 				}
 				@flowStatus(v.Status, v.Assessor)

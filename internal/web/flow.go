@@ -187,7 +187,7 @@ func flowName(l i18n.Lang, r *comps.Report) string {
 // noReportWhy is why a home has no evidence report, in step 1's words.
 func noReportWhy(l i18n.Lang, r *comps.Report) string {
 	if r.Unsupported != "" {
-		return r.Unsupported
+		return phraseText(l, r.UnsupportedPhrase)
 	}
 	return tooFewSentence(l)
 }
@@ -252,7 +252,7 @@ func (f flow) stand() views.Stand {
 	v.NextText = f.t("flow.stand.next")
 	switch f.path {
 	case pathUnsupported:
-		v.Pre = r.Unsupported
+		v.Pre = phraseText(f.l, r.UnsupportedPhrase)
 		// Only promises we keep (launch gate 2): no word on when condos come,
 		// and what the check does for them today.
 		if r.Class == "299" && r.Exemptions != nil {
@@ -265,7 +265,7 @@ func (f flow) stand() views.Stand {
 	if st.TooFewToCompare() {
 		v.Pre = tooFewSentence(f.l)
 		if len(r.Reasons) > 0 {
-			v.Detail = reasonText(r, 0)
+			v.Detail = reasonText(f.l, r, 0)
 		}
 		return v
 	}
@@ -467,7 +467,7 @@ func (f flow) taxNotes() []string {
 	var out []string
 	for _, y := range f.r.Exemptions.Years {
 		if y.OnRecord && !y.Homeowner && y.TaxNote != "" {
-			out = append(out, y.TaxNote)
+			out = append(out, phraseText(f.l, y.TaxNotePhrase))
 		}
 	}
 	return out

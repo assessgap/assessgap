@@ -30,7 +30,6 @@ func init() {
 		"flow.stand.next":             "Next: a few quick checks",
 		"flow.stand.next_unsupported": "See what you can still do",
 		"flow.stand.condo_detail":     "We can still show whether this home's tax bills have the homeowner exemption.",
-		"flow.stand.past_results":     "Past results for people who chose to appeal, not a prediction for any one home.",
 
 		// Step 1's headline. <gap>…</gap> is drawn in the gap color. {pct}: "45%".
 		"flow.headline.too_few": "We found too few similar homes nearby to compare.",
@@ -48,12 +47,11 @@ func init() {
 		"flow.rate.group.below":  "below the middle of similar homes",
 		"flow.rate.group.bottom": "near the bottom of similar homes",
 
-		// The chart. {rate}: "$12.34/sq ft" (flow.chart.per_sf).
+		// The chart. {rate}: "$12.34/sq ft" (report.per_sq_ft_short).
 		"flow.chart.caption":        "Building assessment per sq ft",
 		"flow.chart.legend.home":    "Your home",
 		"flow.chart.legend.similar": "Similar homes nearby",
 		"flow.chart.legend.gap":     "The gap",
-		"flow.chart.per_sf":         "{amount}/sq ft",
 		"flow.chart.your_home":      "Your home {rate}",
 		"flow.chart.median":         "Median {rate}",
 		// The gap's label above the chart: {sign} is + or −, {rate} a dollar amount.

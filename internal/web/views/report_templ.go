@@ -153,7 +153,7 @@ func Report(s Site, r ReportData) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = PageHeader([]Crumb{{Name: T(ctx, "report.crumb.home"), Path: "/"}, {Name: reportName(ctx, r), Path: r.BackTo}, {Name: T(ctx, "report.crumb.details"), Path: "/check/" + r.PIN + "/details"}}, false).Render(templ.WithChildren(ctx, templ_7745c5c3_Var5), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: reportName(ctx, r), Path: r.BackTo}, {Name: T(ctx, "report.crumb.details"), Path: "/check/" + r.PIN + "/details"}}, false).Render(templ.WithChildren(ctx, templ_7745c5c3_Var5), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1723,7 +1723,7 @@ func nbhd(r ReportData) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = Msg("report.past_results").Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = Msg("frame.past_results").Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

@@ -31,8 +31,6 @@ func init() {
 		"home.stat.thousands":  "{n}k",
 		"home.stat.free":       "Free",
 		"home.stat.free_label": "to file at the Board of Review. No lawyer needed.",
-		// The caveat after the past-appeal rate.
-		"home.past_results": "Past results for people who chose to appeal, not a prediction for any one home.",
 
 		"home.township.h2":   "Find your township",
 		"home.township.body": "When each of the county's 38 townships opens for Board of Review appeals, once the Board posts the dates.",

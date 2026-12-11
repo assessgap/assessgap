@@ -117,14 +117,10 @@ func upperFirst(s string) string {
 	return string(unicode.ToUpper(r)) + s[n:]
 }
 
-// reasonText is the report's i-th reason in the page's language l (English
-// when none is given), for a screen that quotes one reason.
-func reasonText(r *comps.Report, i int, l ...i18n.Lang) string {
-	lang := i18n.En
-	if len(l) > 0 {
-		lang = l[0]
-	}
-	return phraseText(lang, r.ReasonPhrases[i])
+// reasonText is the report's i-th reason in the page's language l, for a
+// screen that quotes one reason.
+func reasonText(l i18n.Lang, r *comps.Report, i int) string {
+	return phraseText(l, r.ReasonPhrases[i])
 }
 
 // phraseTexts words each phrase; nil for none, as the engine's lists are.

@@ -54,7 +54,7 @@ func howTestedArgs(ctx context.Context, h HowFigures) []i18n.Arg {
 		i18n.A("low_share", T(ctx, ShareKey(h.LowShare))),
 		i18n.A("above_rate", i18n.Pct(l, h.AboveRate)),
 		i18n.A("below_rate", i18n.Pct(l, h.BelowRate)),
-		i18n.A("past", PastResults),
+		i18n.A("past", T(ctx, "frame.past_results")),
 	}
 }
 
