@@ -31,67 +31,67 @@ const (
 )
 
 // notifyAsk is a one-list form's label.
-func notifyAsk(reason string) string {
+func notifyAsk(ctx context.Context, reason string) string {
 	switch reason {
 	case reasonTownship:
-		return "Email me my township's appeal dates"
+		return T(ctx, "notify.ask.township")
 	case reasonLake:
-		return "Email me when this township's dates are posted"
+		return T(ctx, "notify.ask.lake")
 	}
-	return "Email me when this property type is supported"
+	return T(ctx, "notify.ask.other")
 }
 
 // notifyChoice is one list's checkbox in a form that offers two.
-func notifyChoice(reason string) string {
+func notifyChoice(ctx context.Context, reason string) string {
 	switch reason {
 	case reasonTownship:
-		return "My township's appeal dates"
+		return T(ctx, "notify.choice.township")
 	case reasonCondo:
-		return "When you can check condos"
+		return T(ctx, "notify.choice.condo")
 	}
-	return "When you can check this property type"
+	return T(ctx, "notify.choice.other")
 }
 
 // notifySends says what each list sends, so nobody wonders which list they
 // joined (#88).
-func notifySends(reasons []string) string {
-	s := "First a link to confirm."
+func notifySends(ctx context.Context, reasons []string) string {
+	s := T(ctx, "notify.sends.first")
 	for _, r := range reasons {
+		key := "notify.sends.other_of_two"
 		switch {
 		case r == reasonLake:
-			s += " Then one email a year, when the county posts this township's dates. Nothing else is sent."
+			key = "notify.sends.lake"
 		case r == reasonTownship && len(reasons) == 1:
-			s += " Then at most two emails each time your township is open for appeals: one with its dates, and one 7 days before it closes."
+			key = "notify.sends.township"
 		case r == reasonTownship:
-			s += " Appeal dates: at most two emails each time your township is open for appeals, one with its dates and one 7 days before it closes."
+			key = "notify.sends.township_of_two"
 		case len(reasons) == 1:
-			s += " There's no date for this, and nothing is sent automatically. If we add it, we'll write once."
+			key = "notify.sends.other"
 		case r == reasonCondo:
-			s += " Condos: there's no date for this, and nothing is sent automatically. If we add it, we'll write once."
-		default:
-			s += " This property type: there's no date for this, and nothing is sent automatically. If we add it, we'll write once."
+			key = "notify.sends.condo_of_two"
 		}
+		s += " " + T(ctx, key)
 	}
-	return s + " Every email has a link to unsubscribe."
+	return s + " " + T(ctx, "notify.sends.last")
 }
 
-// NotifyChooseOne is the two-list form's error when no list is ticked; it is
-// about the boxes, not the address.
-const NotifyChooseOne = "Choose at least one of the emails."
+// NotifyChooseOne is the key of the two-list form's error when no list is
+// ticked; it is about the boxes, not the address.
+const NotifyChooseOne = "notify.error.choose_one"
 
 // emailError is errMsg when it is about the address.
-func emailError(errMsg string) string {
-	if errMsg == NotifyChooseOne {
+func emailError(ctx context.Context, errMsg string) string {
+	if errMsg == T(ctx, NotifyChooseOne) {
 		return ""
 	}
 	return errMsg
 }
 
 // notifyLabel names a NotifyCard by its heading, when it has one.
-func notifyLabel(title string) templ.Attributes {
+func notifyLabel(ctx context.Context, title string) templ.Attributes {
 	if title == "" {
 		// No heading to point at; the section still needs a name (#79).
-		return templ.Attributes{"aria-label": "Email updates"}
+		return templ.Attributes{"aria-label": T(ctx, "notify.region")}
 	}
 	return templ.Attributes{"aria-labelledby": "notify-h"}
 }

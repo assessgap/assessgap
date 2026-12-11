@@ -50,7 +50,8 @@ type Server struct {
 	site    views.Site
 	towns   map[string]townshipFacts
 	nbhds   map[string]*nbhdFacts // by neighborhood code
-	method  views.Methodology     // the /methodology page's data, also used by /how-it-works
+	method  views.Methodology     // the /methodology page's data
+	how     views.HowFigures      // the figures /how-it-works quotes
 	ogImage string                // share image path with a cache-busting hash
 
 	mailKeys *mail.Keys // signs and checks email links; nil when not configured
@@ -122,6 +123,9 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 	}
 	s.ogImage = "/static/og.png?v=" + fileHash("static/og.png")
 	if s.method, err = loadMethodology(); err != nil {
+		return nil, err
+	}
+	if s.how, err = loadHow(); err != nil {
 		return nil, err
 	}
 	s.towns, err = loadTownshipFacts(context.Background(), cook)
@@ -199,7 +203,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /guides/{slug}", s.handleGuide)
 
 	mux.HandleFunc("GET /{$}", s.page(func(r *http.Request) templ.Component { return views.Home(s.site) }))
-	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.method) }))
+	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.how) }))
 	mux.HandleFunc("GET /methodology", s.page(func(r *http.Request) templ.Component { return views.MethodologyPage(s.site, s.method) }))
 	mux.HandleFunc("GET /about", s.page(func(r *http.Request) templ.Component { return views.About(s.site) }))
 	mux.HandleFunc("GET /terms", s.page(func(r *http.Request) templ.Component { return views.Terms(s.site) }))
@@ -407,12 +411,12 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(chosen) == 0 {
 		chosen = []string{} // not nil: the form shows the boxes as they were, unticked
-		again(views.NotifyChooseOne)
+		again(i18n.T(i18n.From(r.Context()), views.NotifyChooseOne))
 		return
 	}
 	email, err := signup.Address(r.PostForm.Get("email"))
 	if err != nil {
-		again(i18n.T(i18n.From(r.Context()), "frame.notify.email_invalid"))
+		again(i18n.T(i18n.From(r.Context()), "notify.error.address"))
 		return
 	}
 	// A report's form sends its PIN only to find the township here. The PIN
@@ -427,7 +431,7 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	if slices.Contains(chosen, signup.TownshipOpens) && !slices.Contains(chosen, signup.LakeTownshipOpens) {
 		if _, ok := bor.LookupTownship(township); !ok {
 			// Nothing could ever be sent for it.
-			again(i18n.T(i18n.From(r.Context()), "frame.notify.no_township"))
+			again(i18n.T(i18n.From(r.Context()), "notify.error.no_township"))
 			return
 		}
 	}
