@@ -81,6 +81,7 @@ func build(r *comps.Report, generated time.Time, o Owner) (*doc, error) {
 	p := &pager{doc: newDoc(fmt.Sprintf("Evidence report, PIN %s, tax year %d", format.PIN(r.PIN), r.Year)), r: r, owner: o}
 	for _, page := range []func(){func() { p.summary(generated) }, p.grid, func() { p.steps(generated) }} {
 		page()
+		p.footer()
 		if p.y > p.bottom() {
 			return nil, fmt.Errorf("packet: page %d content runs into the footer (y=%.0f > %.0f)", p.page, p.y, p.bottom())
 		}
@@ -129,26 +130,39 @@ func (p *pager) newPageSized(title string, w, h, m float64) {
 	p.page++
 	p.m = m
 	p.y = m + 14
-	p.text(m, p.y, bold, 16, title)
+	p.tag("H1", func() { p.text(m, p.y, bold, 16, title) })
 	p.y += 8
 	p.line(m, p.y, w-m, p.y, 1)
 	p.y += 20
-	p.footer()
 }
 
+// footer draws the current page's running footer. It is drawn after the
+// page's body, so the content stream reads in order, and it is a pagination
+// artifact, outside the structure a screen reader reads (#184). The
+// not-affiliated line is printed nowhere else (#77), so on the last page it
+// is a paragraph, the last thing a screen reader reads; on the other pages it
+// is part of the artifact, so it isn't read three times.
 func (p *pager) footer() {
 	m, w := p.m, p.cur.w
 	y := p.cur.h - m + 6
-	p.line(m, y-12, w-m, y-12, 0.5)
+	pin := fmt.Sprintf("PIN %s · Tax year %d", format.PIN(p.r.PIN), p.r.Year)
+	notAffiliated := NotAffiliated
 	if c := p.county; c != nil {
-		p.text(m, y, regular, 8, fmt.Sprintf("PIN %s · %s · %d assessment", c.PIN(p.r.PIN), c.Name, p.r.Year))
-		p.textRight(w-m, y, regular, 8, fmt.Sprintf("Page %d of %d", p.page, Pages))
-		p.text(m, y+11, regular, 8, "AssessGap is not affiliated with "+c.Name+". You file and sign your own appeal.")
-		return
+		pin = fmt.Sprintf("PIN %s · %s · %d assessment", c.PIN(p.r.PIN), c.Name, p.r.Year)
+		notAffiliated = "AssessGap is not affiliated with " + c.Name + ". You file and sign your own appeal."
 	}
-	p.text(m, y, regular, 8, fmt.Sprintf("PIN %s · Tax year %d", format.PIN(p.r.PIN), p.r.Year))
-	p.textRight(w-m, y, regular, 8, fmt.Sprintf("Page %d of %d", p.page, Pages))
-	p.text(m, y+11, regular, 8, NotAffiliated)
+	last := p.page == Pages
+	p.drawArtifact("<< /Type /Pagination /Subtype /Footer >>", func() {
+		p.line(m, y-12, w-m, y-12, 0.5)
+		p.text(m, y, regular, 8, pin)
+		p.textRight(w-m, y, regular, 8, fmt.Sprintf("Page %d of %d", p.page, Pages))
+		if !last {
+			p.text(m, y+11, regular, 8, notAffiliated)
+		}
+	})
+	if last {
+		p.tag("P", func() { p.text(m, y+11, regular, 8, notAffiliated) })
+	}
 }
 
 // pin writes a PIN in the report's county's format.
@@ -161,41 +175,62 @@ func (p *pager) pin(s string) string {
 
 func (p *pager) heading(s string) {
 	p.y += 6
-	p.text(margin, p.y, bold, 12, s)
+	p.tag("H2", func() { p.text(margin, p.y, bold, 12, s) })
 	p.y += leading + 2
 }
 
-// para writes wrapped text at x with width w and advances the cursor.
+// para writes wrapped text at x with width w as a paragraph and advances the
+// cursor.
 func (p *pager) para(x, w float64, f font, size float64, s string) {
 	lead := size * 1.38
-	for _, ln := range wrap(f, size, w, s) {
-		p.text(x, p.y, f, size, ln)
-		p.y += lead
-	}
+	p.tag("P", func() {
+		for _, ln := range wrap(f, size, w, s) {
+			p.text(x, p.y, f, size, ln)
+			p.y += lead
+		}
+	})
 	p.y += 4
 }
 
 func (p *pager) body(s string) { p.para(margin, contentW, regular, bodySize, s) }
 
+// keyValues writes a two-column table, each key the header of its row.
 func (p *pager) keyValues(rows [][2]string) {
 	const keyW = 105
-	for _, kv := range rows {
-		p.text(margin, p.y, bold, bodySize, kv[0])
-		lines := wrap(regular, bodySize, contentW-keyW, kv[1])
-		for i, ln := range lines {
-			p.text(margin+keyW, p.y, regular, bodySize, ln)
-			if i < len(lines)-1 {
-				p.y += leading
-			}
+	p.tag("Table", func() {
+		for _, kv := range rows {
+			p.tag("TR", func() {
+				p.tagWith("TH", "/A << /O /Table /Scope /Row >>", func() { p.text(margin, p.y, bold, bodySize, kv[0]) })
+				p.tag("TD", func() {
+					lines := wrap(regular, bodySize, contentW-keyW, kv[1])
+					for i, ln := range lines {
+						p.text(margin+keyW, p.y, regular, bodySize, ln)
+						if i < len(lines)-1 {
+							p.y += leading
+						}
+					}
+				})
+			})
+			p.y += leading
 		}
-		p.y += leading
-	}
+	})
 	p.y += 4
 }
 
+// list draws f's items as a list (L); bullet and checkItem draw the items.
+func (p *pager) list(f func()) { p.tag("L", f) }
+
+// item writes one list item: its label (Lbl) at x and its text (LBody) at
+// indent from the margin.
+func (p *pager) item(lbl func(), indent float64, s string) {
+	p.tag("LI", func() {
+		p.tag("Lbl", lbl)
+		p.tag("LBody", func() { p.para(margin+indent, contentW-indent, regular, bodySize, s) })
+	})
+}
+
 func (p *pager) bullet(s string) {
-	p.text(margin+4, p.y, regular, bodySize, "•")
-	p.para(margin+16, contentW-16, regular, bodySize, s)
+	p.item(func() { p.text(margin+4, p.y, regular, bodySize, "•") }, 16, s)
 }
 
 // boxed writes s inside a light gray bordered box.
@@ -206,9 +241,11 @@ func (p *pager) boxed(s string) {
 	p.fillRect(margin, p.y, contentW, h, 0.95)
 	p.strokeRect(margin, p.y, contentW, h, 0.5)
 	y := p.y + pad + size
-	for _, ln := range lines {
-		p.text(margin+pad, y, regular, size, ln)
-		y += size * 1.38
-	}
+	p.tag("P", func() {
+		for _, ln := range lines {
+			p.text(margin+pad, y, regular, size, ln)
+			y += size * 1.38
+		}
+	})
 	p.y += h + 8
 }

@@ -42,10 +42,12 @@ func TestSearchPage(t *testing.T) {
 		"21":             "Type at least 3 characters",
 		"":               "Type at least 3 characters",
 		"1617302099":     "We check Cook County homes, whose PINs have 14 digits. Type all 14 from your tax bill.",
-		"---":            "No Cook County address starts with “---”. Try",
+		"---":            "No Cook County address starts with “---”. Start with the house number",
 		"99999999999999": "No home in our data has the PIN “99999999999999”",
 		"9999999":        "a PIN has 14 digits, and this has 7",
-		"Nowhere Lane":   "No Cook County address starts with “Nowhere Lane”",
+		// No house number: told to start with one; with one: the spelling (#179).
+		"Nowhere Lane":   "No Cook County address starts with “Nowhere Lane”. Start with the house number",
+		"9999 N Nowhere": "No Cook County address starts with “9999 N Nowhere”. Check the street",
 	} {
 		if got := page(q, nil); !strings.Contains(got, want) {
 			t.Errorf("/search?q=%s: lacks %q", q, want)

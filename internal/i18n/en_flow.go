@@ -141,6 +141,7 @@ func init() {
 		// Your evidence / What you can do.
 		"flow.packet.size_note":             "Step 1 compared your home using the size on record, {sqft} sq ft. The comparison is per square foot, so a smaller size would put your home higher and a larger one lower, and the similar homes could change too.",
 		"flow.packet.intro":                 "The Board requires a photo and a short statement. Your evidence report is ready to add to them.",
+		"flow.packet.intro_purchase":        "The Board requires a photo and a short statement, and its Rule 18 requires the sales documents. Your evidence report is ready to add to them.",
 		"flow.packet.upload_open":           "You can file now and upload them later, by {date}.",
 		"flow.packet.upload_upcoming":       "You can file once the township opens on {open} and upload them by {evidence}.",
 		"flow.packet.upload_later":          "You can file first and upload them later.",
@@ -149,6 +150,9 @@ func init() {
 		"flow.packet.statement.title":       "A short written statement",
 		"flow.packet.statement.text":        "The Board calls this a brief and requires one, with the photo in it. It has no form for it and sets no length.",
 		"flow.packet.statement.link":        "What goes in it, with a template",
+		"flow.packet.purchase.title":        "The sales documents",
+		"flow.packet.purchase.text":         `County records show a sale of this home on {date}. Under the Board's Rule 18, a taxpayer "shall disclose the purchase price of the property" and "the date of purchase if it occurred within three years of the lien date", and "file with the Board of Review all appropriate and relevant sales documents". The lien date is {lien}.`,
+		"flow.packet.purchase.link":         "The Board's rules",
 		"flow.packet.next":                  "Next: how to file",
 		"flow.packet.also":                  "Separate from your appeal",
 		"flow.packet.nothing":               "Nothing to fix from these checks.",

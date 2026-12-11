@@ -13,12 +13,18 @@ import (
 )
 
 // emailAttrs are the signup form's email field, marked invalid with errMsg.
-func emailAttrs(errMsg string) templ.Attributes {
+// email is the address typed before an error, shown again so it can be
+// corrected rather than retyped (#182).
+func emailAttrs(errMsg, email string) templ.Attributes {
 	a := templ.Attributes{"id": "email", "name": "email", "type": "email", "required": true,
 		"autocomplete": "email", "placeholder": "you@example.com"}
+	if email != "" {
+		a["value"] = email
+	}
 	if errMsg != "" {
 		a["aria-invalid"] = "true"
 		a["aria-describedby"] = "email-error"
+		a["autofocus"] = true
 	}
 	return a
 }
@@ -79,9 +85,11 @@ func notifySends(ctx context.Context, reasons []string) string {
 // ticked; it is about the boxes, not the address.
 const NotifyChooseOne = "notify.error.choose_one"
 
-// emailError is errMsg when it is about the address.
+// emailError is errMsg when it is about the address. The others (no list
+// ticked, no township for the home) aren't, so the address isn't marked
+// wrong and focus goes to the message (#182).
 func emailError(ctx context.Context, errMsg string) string {
-	if errMsg == T(ctx, NotifyChooseOne) {
+	if errMsg != T(ctx, "notify.error.address") {
 		return ""
 	}
 	return errMsg
@@ -154,6 +162,11 @@ func searchMiss(ctx context.Context, q string, inPage bool) string {
 		}
 		return ""
 	}
+	// Every address starts with its house number, so a query that doesn't
+	// is told to (#179).
+	if t := strings.TrimLeft(q, " -#"); t == "" || t[0] < '0' || t[0] > '9' {
+		return withQuery(T(ctx, "search.miss.no_number", typed), q)
+	}
 	digits := 0
 	for _, r := range q {
 		switch {
@@ -165,8 +178,6 @@ func searchMiss(ctx context.Context, q string, inPage bool) string {
 		}
 	}
 	switch digits {
-	case 0:
-		return withQuery(T(ctx, "search.miss.address", typed), q)
 	case 14: // 10 digits never get here: /search answers them first (ShortPIN)
 		return withQuery(T(ctx, "search.miss.pin", typed), q)
 	}

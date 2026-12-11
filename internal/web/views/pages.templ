@@ -11,8 +11,12 @@ import (
 // colour rather than picking one that fails contrast on the other. With one
 // reason the form is that list's; with two (a property we can't check yet:
 // its township's dates, and when we can check it) each is a checkbox, both
-// ticked, so one form covers both (#88).
-templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg string) {
+// ticked, so one form covers both (#88). Shown again after an error, it
+// keeps the address typed (email) and marks where focus goes: the address,
+// or the message when the address wasn't the problem (#182). The page's
+// script (htmx, or flow.js on the guided check) moves focus there after
+// the swap; without JavaScript the result page's autofocus does.
+templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg, email string) {
 	<form hx-post={ HrefString(ctx, "/notify") } hx-swap="outerHTML" action={ HrefString(ctx, "/notify") } method="post" class="space-y-2">
 		<input type="hidden" name="pin" value={ pin }/>
 		if township != "" {
@@ -22,7 +26,11 @@ templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg strin
 			<input type="hidden" name="reason" value={ reasons[0] }/>
 			<label for="email" class="block text-sm font-medium">{ notifyAsk(ctx, reasons[0]) }</label>
 		} else {
-			<fieldset>
+			<fieldset
+				if errMsg != "" && emailError(ctx, errMsg) == "" {
+					aria-describedby="email-error"
+				}
+			>
 				<legend class="text-sm font-medium">@Msg("notify.choose")</legend>
 				<div class="mt-2 grid gap-2">
 					for _, r := range reasons {
@@ -36,13 +44,22 @@ templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg strin
 			<label for="email" class="sr-only">@Msg("notify.email")</label>
 		}
 		<div class="flex gap-2">
-			@Input(emailAttrs(emailError(ctx, errMsg)))
+			@Input(emailAttrs(emailError(ctx, errMsg), email))
 			@Button(Secondary, Regular, "", templ.Attributes{"type": "submit"}) {
 				@Msg("notify.submit")
 			}
 		</div>
 		if errMsg != "" {
-			<p id="email-error" role="alert" class="text-sm font-semibold"><span aria-hidden="true">⚠ </span>{ errMsg }</p>
+			// Focus goes to the address, which this describes, or here. Either
+			// way it is read with the focus, so it isn't also an alert.
+			<p
+				id="email-error"
+				if emailError(ctx, errMsg) == "" {
+					tabindex="-1"
+					autofocus
+				}
+				class="text-sm font-semibold"
+			><span aria-hidden="true">⚠ </span>{ errMsg }</p>
 		}
 		<p class="text-xs opacity-80">{ notifySends(ctx, reasons) }</p>
 	</form>
@@ -59,13 +76,13 @@ templ NotifyCard(pin, township string, reasons []string, title, intro, class str
 			@Columns(Halves, "lg:items-center") {
 				@notifyHead(title, intro)
 				<div class={ "lg:mt-0", templ.KV("mt-3", title != "" || intro != "") }>
-					@NotifyFormFor(pin, township, reasons, nil, "")
+					@NotifyFormFor(pin, township, reasons, nil, "", "")
 				</div>
 			}
 		} else {
 			@notifyHead(title, intro)
 			<div class={ templ.KV("mt-3", title != "" || intro != "") }>
-				@NotifyFormFor(pin, township, reasons, nil, "")
+				@NotifyFormFor(pin, township, reasons, nil, "", "")
 			</div>
 		}
 	}
@@ -85,11 +102,16 @@ templ notifyHead(title, intro string) {
 }
 
 // NotifyThanks answers every signup the same way, new or repeated, so the
-// form doesn't tell anyone who is on the list.
+// form doesn't tell anyone who is on the list. It takes focus after the
+// swap, so a screen reader reads it and the next Tab continues from here
+// (#182).
 templ NotifyThanks() {
-	@Notice() {
-		<p class="font-medium">@Msg("notify.thanks.title")</p>
-		<p class="text-sm opacity-80">@Msg("notify.thanks.body")</p>
+	// Read once, as the focused group's name and description; a live role
+	// as well would say it twice.
+	@Notice(templ.Attributes{"role": "group", "tabindex": "-1", "autofocus": true,
+		"aria-labelledby": "notify-thanks", "aria-describedby": "notify-thanks-more"}) {
+		<p id="notify-thanks" class="font-medium">@Msg("notify.thanks.title")</p>
+		<p id="notify-thanks-more" class="text-sm opacity-80">@Msg("notify.thanks.body")</p>
 	}
 }
 

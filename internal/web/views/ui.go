@@ -250,5 +250,10 @@ const footerLinkClass = "inline-flex min-h-11 items-center [overflow-wrap:anywhe
 // brandLinkClass is the logo's link in the header and footer.
 const brandLinkClass = "-ml-1 inline-flex h-11 shrink-0 items-center gap-2 rounded-control px-1"
 
+// brandPlaceLinkClass is the logo's link in a header that names a county
+// beside the wordmark: it may shrink, so the name wraps under the wordmark
+// on a narrow phone instead of pushing the menu off screen (#185).
+const brandPlaceLinkClass = "-ml-1 inline-flex h-11 min-w-0 items-center gap-2 rounded-control px-1"
+
 // listRowClass is a link that fills a row of a Flush card's list.
 const listRowClass = "flex px-5 py-3 hover:bg-stone-100"

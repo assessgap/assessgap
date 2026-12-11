@@ -60,7 +60,7 @@ func init() {
 		"guide.appeal_forms.evidence.p1":  "El formulario inicia la apelación. Su evidencia se sube después de enviarlo, antes de la fecha límite para la evidencia que la Board publica con las fechas de su municipio, unos 10 días después del cierre. La Board no acepta evidencia tardía, y una audiencia no extiende la fecha límite.",
 		"guide.appeal_forms.evidence.li1": "Un brief (escrito): su declaración escrita. La Regla 14(A) lo exige, con una foto a color del frente de la vivienda tomada en los últimos 12 meses. Vea <link>la declaración escrita</link>.",
 		"guide.appeal_forms.evidence.li2": "Las viviendas comparables son opcionales. Los analistas de la Board buscan las suyas.",
-		"guide.appeal_forms.evidence.li3": "Si compró la vivienda dentro de los 3 años anteriores a la fecha de gravamen (lien date), la Regla 18 le exige declararlo, con los documentos de la venta.",
+		"guide.appeal_forms.evidence.li3": "Si compró la vivienda dentro de los 3 años de la fecha de gravamen (lien date), la Regla 18 le exige declararlo, con los documentos de la venta.",
 		// <link>: the check on this page; <link2>: the evidence guide.
 		"guide.appeal_forms.evidence.p2": "Nuestra <link>revisión</link> compara el valor tasado de la construcción por pie cuadrado con el de viviendas similares y puede crear un informe de evidencia gratis (en inglés), un PDF que pone su vivienda junto a las viviendas más similares, ya sea que tengan un valor tasado más bajo o más alto. Más sobre cómo reunir evidencia: <link2>evidencia para su apelación</link2>.",
 

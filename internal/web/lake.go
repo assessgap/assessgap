@@ -333,16 +333,15 @@ func lakeFileView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeFile 
 func lakeSteps(l i18n.Lang, rep *comps.Report) []views.Todo {
 	t := i18n.A("township", i18n.T(l, "lake.check.township", i18n.A("township", rep.Township)))
 	grid := views.Todo{Title: i18n.T(l, "lake.steps.grid"),
-		// Rules pp. 3, 9: the Lake County Comparable Property Grid in
-		// Smartfile, at least 3 comparables, the grid allows 5, filled from
-		// the county's validated database.
+		// Rules p. 3 (II.B), pp. 7, 9 (IV.C.4, IV.D.3): the Lake County
+		// Comparable Property Grid in Smartfile, at least 3 comparables, the
+		// grid allows 5, filled from the county's validated database.
 		Text: i18n.T(l, "lake.steps.grid_text")}
+	if county.NonReporting(rep.Township) {
+		grid.Text = lakeGridNonReporting(l, rep)
+	}
 	if packet.Available(rep) {
 		grid.Notes = append(grid.Notes, i18n.T(l, "lake.steps.grid_ours"))
-	}
-	if county.NonReporting(rep.Township) {
-		// Rules p. 3.
-		grid.Notes = append(grid.Notes, i18n.T(l, "lake.nonreporting", t))
 	}
 	return []views.Todo{
 		{Title: i18n.T(l, "lake.steps.talk"),
@@ -358,6 +357,18 @@ func lakeSteps(l i18n.Lang, rep *comps.Report) []views.Todo {
 			Text:     i18n.T(l, "lake.steps.after_text", i18n.A("days", illinois.PTABDays)),
 			LinkText: i18n.T(l, "lake.steps.rules"), LinkURL: county.LakeRulesURL, External: true},
 	}
+}
+
+// lakeGridNonReporting is the comparable-grid step in the six townships the
+// Rules set apart (p. 3, the Important Note in II): their appeals "rely on
+// preparing a comparable property grid found at the respective township
+// assessor website", for which the Rules give no address. It says that once,
+// in place of the county grid's text, on the page and in the evidence report
+// (#186). Help with e-filing: the Chief County Assessment Office and the
+// local Assessor's Office (II.B, p. 3).
+func lakeGridNonReporting(l i18n.Lang, rep *comps.Report) string {
+	return i18n.T(l, "lake.steps.grid_text_nonreporting",
+		i18n.A("township", i18n.T(l, "lake.check.township", i18n.A("township", rep.Township))))
 }
 
 func (s *Server) handleLakePDF(w http.ResponseWriter, r *http.Request) {
@@ -420,12 +431,12 @@ func LakePacket(rep *comps.Report) packet.County {
 			"'s deadline: 30 days after its assessments are published. The county posts each township's dates (" + county.LakeDatesURL + ").",
 		// Rules p. 4.
 		"The Board requires your evidence when you file. More evidence is due 5 business days before a hearing, and rebuttal 48 hours before.",
-		// Rules pp. 3, 9.
+		// Rules p. 3 (II.B), pp. 7, 9 (IV.C.4, IV.D.3).
 		"Build the Lake County Comparable Property Grid in Smartfile with at least 3 comparable homes (the grid takes 5). Type each home's PIN and the grid fills in its details from the county's records. Page 2 lists your home's most similar homes, lower and higher alike.",
 	}
 	if county.NonReporting(rep.Township) {
-		// Rules p. 3.
-		steps = append(steps, t+" is one of six townships whose appeals rely on a comparable property grid from the township assessor's website, the Board's rules say.")
+		// The page's words, in English (the report is English only).
+		steps[len(steps)-1] = lakeGridNonReporting(i18n.En, rep) + " Page 2 lists your home's most similar homes, lower and higher alike."
 	}
 	steps = append(steps,
 		// Rules p. 4.

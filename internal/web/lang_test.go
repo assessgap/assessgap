@@ -130,7 +130,7 @@ func TestLangsOn(t *testing.T) {
 		if strings.Contains(menu, "hreflang") {
 			t.Errorf("%s: the phone menu repeats the language links", p)
 		}
-		if p == "/lake" && !strings.Contains(bar, `<span class="text-sm font-medium text-slate-600 sr-only sm:not-sr-only">Lake County</span>`) {
+		if p == "/lake" && !strings.Contains(bar, `<span class="text-sm leading-4 font-medium text-slate-600 sr-only sm:not-sr-only">Lake County</span>`) {
 			t.Error("/lake: the county label isn't kept for screen readers on a phone")
 		}
 	}

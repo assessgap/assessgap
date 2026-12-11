@@ -1,9 +1,6 @@
 # Evidence report text for PIN 13331110210000, prepared 2026-11-24
 # Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
 Evidence report: tax year 2026
-PIN 13-33-111-021-0000 · Tax year 2026
-Page 1 of 3
-AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Prepared November 24, 2026 from public Cook County Assessor data. Figures are assessed values (AV) as published by the
 Assessor.
 Property
@@ -40,10 +37,10 @@ feet, and adding the property's land AV of $6,825, gives an assessed value of $2
 the current assessed value of $27,000: the building's rate is within 1% of the median.
 This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
 home would sell for.
-Similar homes, side by side
 PIN 13-33-111-021-0000 · Tax year 2026
-Page 2 of 3
+Page 1 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+Similar homes, side by side
 Tax year 2026 assessed values from the Cook County Assessor, mailed stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
 building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the property's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
 property, whether assessed lower or higher. "vs property" says whether a home's building is assessed lower, higher or the same per square foot as the property's. Away = straight-line distance from the
@@ -704,13 +701,16 @@ Lower
 Median building AV / sq ft of the 30 similar homes: $13.75. The property: $13.87 (about equal to the median).
 The 3 most similar homes have buildings assessed from $13.72 to $15.13 per square foot. At $13.87, the property is within that range, not above it: 1 of the 3 is assessed lower per square foot.
 Differences of each of the most similar homes from the property (theirs vs the property's):
-1. 2154 N Latrobe Ave (13-33-111-022-0000): under 0.1 mi away · 1 more half bath
-2. 2152 N Latrobe Ave (13-33-111-023-0000): under 0.1 mi away · 1 more half bath · finished basement vs unfinished
-3. 2142 N Latrobe Ave (13-33-111-026-0000): under 0.1 mi away · 1 more half bath · central air vs none · 2-car garage vs 1-car
-Filing steps: Cook County Board of Review
+1.
+2154 N Latrobe Ave (13-33-111-022-0000): under 0.1 mi away · 1 more half bath
+2.
+2152 N Latrobe Ave (13-33-111-023-0000): under 0.1 mi away · 1 more half bath · finished basement vs unfinished
+3.
+2142 N Latrobe Ave (13-33-111-026-0000): under 0.1 mi away · 1 more half bath · central air vs none · 2-car garage vs 1-car
 PIN 13-33-111-021-0000 · Tax year 2026
-Page 3 of 3
+Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+Filing steps: Cook County Board of Review
 How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked
 December 2, 2026). Rules and dates change; the Board's website is the final word. This is general information, not legal
 advice. You file, sign and present your own appeal.
@@ -754,3 +754,6 @@ within 3 days of the letter's date (the rule doesn't say which kind of days), on
 no new arguments, or appeal to the Property Tax Appeal Board within 30 days of its decision.
 This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
 home would sell for.
+PIN 13-33-111-021-0000 · Tax year 2026
+Page 3 of 3
+AssessGap is not affiliated with Cook County. You file and sign your own appeal.

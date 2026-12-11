@@ -137,6 +137,16 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
+	// No address starts with q: offer the closest spellings, as a list to
+	// pick from (#179). They are guesses, so even one is never opened.
+	near := false
+	if len(ms) == 0 {
+		if ms, err = search.Near(ctx, s.Cook, q); err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		near = len(ms) > 0
+	}
 	pins := make([]string, len(ms))
 	for i, m := range ms {
 		pins[i] = m.PIN
@@ -156,12 +166,12 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Header.Get("HX-Request") == "true" {
 		// htmx names the element it fills: /search's own list, or a dropdown.
-		s.render(w, r, views.SearchResults(q, results, f, r.Header.Get("HX-Target") == views.PageResults))
+		s.render(w, r, views.SearchResults(q, results, f, r.Header.Get("HX-Target") == views.PageResults, near))
 		return
 	}
 	// A full-page submit of an exact match goes straight to the report, or
 	// from the townships page to the home's township.
-	if len(ms) == 1 {
+	if len(ms) == 1 && !near {
 		switch {
 		case f == views.ForHome:
 			http.Redirect(w, r, "/check/"+ms[0].PIN, http.StatusSeeOther)
@@ -171,5 +181,5 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	s.render(w, r, views.SearchPage(s.site, q, results, f))
+	s.render(w, r, views.SearchPage(s.site, q, results, f, near))
 }
