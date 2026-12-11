@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/assessgap/assessgap/internal/mail"
@@ -49,6 +50,9 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 	if err != nil {
 		return err
 	}
+	// The ops side's re-check date for the schedules, beside app.db
+	// (ops/deploy/assessgap.service says who writes it).
+	site.WatchScheduleChecked(filepath.Dir(*appPath))
 	if *lakePath != "" {
 		// A Lake file that is missing or incomplete never takes Cook down:
 		// Lake stays off (its paths 404) and /healthz answers 503 saying why,

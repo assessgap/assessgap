@@ -86,7 +86,7 @@ func TestTownshipTitlesAllStates(t *testing.T) {
 	for now := time.Date(2026, 1, 1, 12, 0, 0, 0, chicago); now.Year() < 2028; now = now.AddDate(0, 0, 1) {
 		titles := map[string]string{}
 		for _, name := range bor.Townships {
-			title, desc, _ := townshipMeta(name, now)
+			title, desc, _ := townshipMeta(name, now, compiledDates)
 			where := fmt.Sprintf("%s on %s", name, now.Format(time.DateOnly))
 			checkMeta(t, where, views.TabTitle(title), desc)
 			if other, dup := titles[title]; dup {

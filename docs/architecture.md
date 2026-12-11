@@ -92,6 +92,7 @@ cmd/assessgap ─► cli ─► web ─► web/views
 | The published routes to correct a record, with their check date | `bor/correct.go` (`CorrectionRoutes`; sources in `docs/bor-filing-facts.md` §9) |
 | Filing windows, deadlines, portal URLs | `bor/bor.go` (one hand-edited session a year). `bor.StatusOf` decides the state and `State.Slug()` names it. Each surface words it: `web/window.go`, `cli/format.go` (`windowText`), `packet/steps.go` (`windowStep`) |
 | Assessor appeal windows, triads and reassessment years | `assessor/assessor.go` (edit `Windows` when the Assessor's calendar changes). `assessor.StatusOf` decides the state |
+| The "checked" date the site shows for those schedules | `ScheduleAsOf` in `bor` and `assessor`, or a later date from the optional `schedule-checked` file beside `app.db` (`web/checked.go`; who writes it is in `ops/deploy/assessgap.service`). Sitemap `lastmod`, calendar `DTSTAMP` and the CLI stay on the constants |
 | The Certificate of Error window (tax years covered for missed exemptions) and its source | `comps/exempt.go` (`CertificateOfError`, one edit a year), with `Engine.Exemptions`. The report gets it for every PIN, supported or not |
 | Datasets, columns kept, year floors | `ingest/ingest.go`; PTAXSIM's in `ingest/ptaxsim.go` |
 | Typed schema | `ingest/build.sql` |

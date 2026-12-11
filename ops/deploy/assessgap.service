@@ -15,6 +15,17 @@ EnvironmentFile=-/etc/assessgap/mail.env
 # its pages on (ops/deploy/lake.env.example; docs/dev/lake-launch-checklist.md).
 # Without the file Lake is off.
 EnvironmentFile=-/etc/assessgap/lake.env
+# Optional: /srv/assessgap/data/schedule-checked (beside -app) holds one date,
+# YYYY-MM-DD, Chicago's (TZ=America/Chicago date +%F). The ops side writes it
+# after a daily check of the Board's and the Assessor's calendars finds
+# nothing to change; the pages then say "checked <that date>" instead of the
+# date compiled into bor/assessor. Write it readable by the service and
+# atomically, in the same directory:
+#   d=$(TZ=America/Chicago date +%F); f=/srv/assessgap/data/schedule-checked
+#   printf '%s\n' "$d" | sudo install -m 644 -o assessgap -g assessgap /dev/stdin "$f.new" && sudo mv "$f.new" "$f"
+# The site looks at it at most once a minute, and ignores it (logging once)
+# when unreadable, malformed, after today or older than the compiled date.
+# Deleting it is safe: the pages go back to the compiled date.
 ExecStart=/srv/assessgap/assessgap serve -addr 127.0.0.1:8080 -db /srv/assessgap/data/cook.db -app /srv/assessgap/data/app.db -dev=false
 Restart=on-failure
 RestartSec=2

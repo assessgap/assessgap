@@ -17,6 +17,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/fixture"
 	"github.com/assessgap/assessgap/internal/format"
@@ -302,6 +303,36 @@ func TestPreparedDateInChicago(t *testing.T) {
 	}
 	if !strings.Contains(txt, "Prepared November 24, 2026") {
 		t.Errorf("want the Chicago date, Prepared November 24, 2026:\n%.300s", txt)
+	}
+}
+
+// TestBoardChecked: page 3's "checked" date is the website's re-check date
+// when it's later than bor.ScheduleAsOf, and the constant otherwise.
+func TestBoardChecked(t *testing.T) {
+	r, err := comps.New(fixture.Open(t)).Report(context.Background(), "13331030130000", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Half a year after the constant, so a calendar PR doesn't break the test.
+	c, err := time.Parse(time.DateOnly, bor.ScheduleAsOf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	later := c.AddDate(0, 0, 183)
+	constant := "(checked " + format.LongISODate(bor.ScheduleAsOf) + ")"
+	for checked, want := range map[string]string{
+		later.Format(time.DateOnly): "(checked " + format.LongDate(later) + ")",
+		"2026-01-01":                constant, // earlier than the constant
+		"9999-99-99":                constant, // not a date
+		"":                          constant,
+	} {
+		txt, err := TextFor(r, later.AddDate(0, 0, 1), Owner{BoardChecked: checked})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(strings.ReplaceAll(txt, "\n", " "), want) {
+			t.Errorf("BoardChecked %q: want %q in page 3", checked, want)
+		}
 	}
 }
 
