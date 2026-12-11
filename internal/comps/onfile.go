@@ -36,6 +36,10 @@ type Characteristic struct {
 	// Verify holds the please-verify messages about this row, from the
 	// report's Flags.
 	Verify []string `json:"please_verify,omitempty"`
+
+	// Recorded, Typical and Verify for the website's languages.
+	RecordedPhrase, TypicalPhrase Phrase   `json:"-"`
+	VerifyPhrases                 []Phrase `json:"-"`
 }
 
 // Peer groups and bases, as they appear in the JSON.
@@ -59,27 +63,38 @@ func (c Characteristic) Label() string { return characteristicLabels[c.Field] }
 // "20 of 30 similar homes", "median of 106 homes with 5 rooms and 2
 // bedrooms". s is the subject the row describes. "" for a basement finish
 // when the home has no basement.
-func (c Characteristic) Compared(s Home) string {
+func (c Characteristic) Compared(s Home) string { return c.compared(s).Text }
+
+// ComparedPhrase is Compared for the website's languages.
+func (c Characteristic) ComparedPhrase(s Home) Phrase { return c.compared(s).Phrase }
+
+func (c Characteristic) compared(s Home) Wording {
 	who := plural(c.Peers, "similar home")
 	layout := fmt.Sprintf("in the neighborhood with %d rooms and %d %s", s.Rooms, s.Beds, plural(s.Beds, "bedroom"))
+	layoutP := sub("layout", ph("engine.compared.layout#", arg("rooms", KindInt, s.Rooms), arg("n", KindInt, s.Beds)))
+	group := "similar"
 	if c.PeerGroup == SameLayout {
 		who = plural(c.Peers, "home") + " " + layout
+		group = "layout"
 	}
+	n := arg("n", KindInt, c.Peers)
 	switch {
 	case c.Recorded == noBasement:
-		return ""
+		return Wording{}
 	case c.Peers == 0 && c.PeerGroup == SameLayout && s.Rooms <= 0:
-		return "rooms not on record"
+		return wording("rooms not on record", ph("engine.compared.rooms_unknown"))
 	case c.Peers == 0 && c.PeerGroup == SameLayout:
-		return "no other home " + layout
+		return wording("no other home "+layout, ph("engine.compared.no_other_home", layoutP))
 	case c.Peers == 0:
-		return "no similar home has it on record"
+		return wording("no similar home has it on record", ph("engine.compared.none_similar"))
 	case c.Typical == "":
-		return fmt.Sprintf("only %d %s %s it on record", c.Peers, who, pick(c.Peers == 1, "has", "have"))
+		return wording(fmt.Sprintf("only %d %s %s it on record", c.Peers, who, pick(c.Peers == 1, "has", "have")),
+			ph("engine.compared.only_"+group+"#", n, layoutP))
 	case c.Basis == Median:
-		return fmt.Sprintf("median of %d %s", c.Peers, who)
+		return wording(fmt.Sprintf("median of %d %s", c.Peers, who), ph("engine.compared.median_"+group+"#", n, layoutP))
 	default:
-		return fmt.Sprintf("%d of %d %s", c.Matching, c.Peers, who)
+		return wording(fmt.Sprintf("%d of %d %s", c.Matching, c.Peers, who),
+			ph("engine.compared.of_"+group+"#", arg("m", KindInt, c.Matching), n, layoutP))
 	}
 }
 
@@ -112,26 +127,32 @@ func onFile(s Home, pool []Home, comps []Comp, flags []Flag) []Characteristic {
 	for i, c := range comps {
 		similar[i] = c.Home
 	}
-	sqft := func(x float64) string { return humanize.Comma(int64(math.Round(x))) + " sq ft" }
-	count := func(n int) string { return fmt.Sprint(n) }
+	sqft := func(x float64) Wording {
+		return wording(humanize.Comma(int64(math.Round(x)))+" sq ft", ph("engine.onfile.sqft", arg("n", KindNum, int64(math.Round(x)))))
+	}
+	count := func(n int) Wording { return wording(fmt.Sprint(n), alone(KindInt, n)) }
+	capWord := func(w Wording) Wording { return wording(capitalize(w.Text), capPhrase(w.Phrase)) }
 
 	rows := []Characteristic{
 		medianRow("bldg_sf", SameLayout, s, layout, func(h Home) (float64, bool) { return h.BldgSF, h.BldgSF > 0 }, sqft),
 		medianRow("land_sf", Similar, s, similar, func(h Home) (float64, bool) { return h.LandSF, h.LandSF > 0 }, sqft),
-		commonRow("rooms", Similar, s, similar, func(h Home) (string, float64) { return positive(h.Rooms, count) }),
-		commonRow("beds", Similar, s, similar, func(h Home) (string, float64) { return positive(h.Beds, count) }),
-		commonRow("baths", SameLayout, s, layout, func(h Home) (string, float64) { return bathsText(h), h.Baths() }),
-		commonRow("bsmt", Similar, s, similar, func(h Home) (string, float64) {
-			return capitalize(h.BasementType()), float64(basementRank[h.Basement])
+		commonRow("rooms", Similar, s, similar, func(h Home) (Wording, float64) { return positive(h.Rooms, count) }),
+		commonRow("beds", Similar, s, similar, func(h Home) (Wording, float64) { return positive(h.Beds, count) }),
+		commonRow("baths", SameLayout, s, layout, func(h Home) (Wording, float64) { return bathsText(h), h.Baths() }),
+		commonRow("bsmt", Similar, s, similar, func(h Home) (Wording, float64) {
+			return capWord(wordOf(basementWords, h.Basement)), float64(basementRank[h.Basement])
 		}),
-		finishRow(s, similar),
-		commonRow("garage", Similar, s, similar, func(h Home) (string, float64) { return capitalize(h.GarageText()), h.GarageCars() }),
-		commonRow("air", Similar, s, similar, func(h Home) (string, float64) { return capitalize(h.CentralAir()), 0 }),
-		commonRow("frpl", Similar, s, similar, func(h Home) (string, float64) {
-			return fireplaceCount(h.Fireplaces), float64(h.Fireplaces)
+		finishRow(s, similar, capWord),
+		commonRow("garage", Similar, s, similar, func(h Home) (Wording, float64) { return capWord(h.garage()), h.GarageCars() }),
+		commonRow("air", Similar, s, similar, func(h Home) (Wording, float64) { return capWord(wordOf(airWords, h.Air)), 0 }),
+		commonRow("frpl", Similar, s, similar, func(h Home) (Wording, float64) {
+			if h.Fireplaces < 0 {
+				return Wording{}, float64(h.Fireplaces)
+			}
+			return count(h.Fireplaces), float64(h.Fireplaces)
 		}),
 		medianRow("yrblt", Similar, s, similar, func(h Home) (float64, bool) { return float64(h.YearBuilt), h.YearBuilt > 0 },
-			func(x float64) string { return fmt.Sprint(int(math.Round(x))) }),
+			func(x float64) Wording { return count(int(math.Round(x))) }),
 	}
 	for _, f := range flags {
 		row := f.Field
@@ -141,34 +162,38 @@ func onFile(s Home, pool []Home, comps []Comp, flags []Flag) []Characteristic {
 		for i := range rows {
 			if rows[i].Field == row {
 				rows[i].Verify = append(rows[i].Verify, f.Message)
+				rows[i].VerifyPhrases = append(rows[i].VerifyPhrases, f.Phrase)
 			}
 		}
 	}
 	return rows
 }
 
-func positive(n int, text func(int) string) (string, float64) {
+func positive(n int, text func(int) Wording) (Wording, float64) {
 	if n <= 0 {
-		return "", 0
+		return Wording{}, 0
 	}
 	return text(n), float64(n)
 }
 
 // bathsText is "2 full, 1 half", or "2 full" without half baths.
-func bathsText(h Home) string {
+func bathsText(h Home) Wording {
 	if h.HalfBaths <= 0 {
-		return fmt.Sprintf("%d full", h.FullBaths)
+		return wording(fmt.Sprintf("%d full", h.FullBaths), ph("engine.onfile.baths_full", arg("full", KindInt, h.FullBaths)))
 	}
-	return fmt.Sprintf("%d full, %d half", h.FullBaths, h.HalfBaths)
+	return wording(fmt.Sprintf("%d full, %d half", h.FullBaths, h.HalfBaths),
+		ph("engine.onfile.baths_full_half", arg("full", KindInt, h.FullBaths), arg("half", KindInt, h.HalfBaths)))
 }
 
 // bathsWords is "3 full baths and 1 half bath", or "2 full baths".
-func bathsWords(h Home) string {
+func bathsWords(h Home) Wording {
+	full := ph("engine.baths.full#", arg("n", KindInt, h.FullBaths))
 	out := fmt.Sprintf("%d full %s", h.FullBaths, plural(h.FullBaths, "bath"))
 	if h.HalfBaths > 0 {
 		out += fmt.Sprintf(" and %d half %s", h.HalfBaths, plural(h.HalfBaths, "bath"))
+		return wording(out, ph("engine.baths.full_and_half", sub("full", full), sub("half", ph("engine.baths.half#", arg("n", KindInt, h.HalfBaths)))))
 	}
-	return out
+	return wording(out, full)
 }
 
 // basementRank orders basement types from least to most, for ties.
@@ -176,10 +201,11 @@ var basementRank = map[string]int{"Slab": 0, "Crawl": 1, "Partial": 2, "Full": 3
 
 // medianRow is a row whose typical value is the peers' median. An even count
 // takes the midpoint, which the text then rounds.
-func medianRow(field, group string, s Home, peers []Home, val func(Home) (float64, bool), text func(float64) string) Characteristic {
+func medianRow(field, group string, s Home, peers []Home, val func(Home) (float64, bool), text func(float64) Wording) Characteristic {
 	c := Characteristic{Field: field, Basis: Median, PeerGroup: group}
 	if v, ok := val(s); ok {
-		c.Recorded = text(v)
+		w := text(v)
+		c.Recorded, c.RecordedPhrase = w.Text, w.Phrase
 	}
 	var xs []float64
 	for _, h := range peers {
@@ -189,7 +215,8 @@ func medianRow(field, group string, s Home, peers []Home, val func(Home) (float6
 	}
 	c.Peers = len(xs)
 	if len(xs) >= minComparable {
-		c.Typical = text(median(xs))
+		w := text(median(xs))
+		c.Typical, c.TypicalPhrase = w.Text, w.Phrase
 	}
 	return c
 }
@@ -198,23 +225,29 @@ func medianRow(field, group string, s Home, peers []Home, val func(Home) (float6
 // val returns the text ("" = not on record) and an order: among equally
 // common values, the lowest in that order is shown, then the first
 // alphabetically.
-func commonRow(field, group string, s Home, peers []Home, val func(Home) (string, float64)) Characteristic {
+func commonRow(field, group string, s Home, peers []Home, val func(Home) (Wording, float64)) Characteristic {
 	c := Characteristic{Field: field, Basis: MostCommon, PeerGroup: group}
-	c.Recorded, _ = val(s)
-	c.Typical, c.Matching, c.Peers = mostCommon(peers, val)
+	rec, _ := val(s)
+	c.Recorded, c.RecordedPhrase = rec.Text, rec.Phrase
+	var typ Wording
+	typ, c.Matching, c.Peers = mostCommon(peers, val)
+	c.Typical, c.TypicalPhrase = typ.Text, typ.Phrase
 	if c.Peers < minComparable {
-		c.Typical, c.Matching = "", 0
+		c.Typical, c.TypicalPhrase, c.Matching = "", Phrase{}, 0
 	}
 	return c
 }
 
-func mostCommon(peers []Home, val func(Home) (string, float64)) (best string, matching, total int) {
+func mostCommon(peers []Home, val func(Home) (Wording, float64)) (best Wording, matching, total int) {
 	n := map[string]int{}
 	ord := map[string]float64{}
+	words := map[string]Wording{}
 	for _, h := range peers {
-		if v, o := val(h); v != "" {
+		if w, o := val(h); w.Text != "" {
+			v := w.Text
 			n[v]++
 			ord[v] = o
+			words[v] = w
 			total++
 		}
 	}
@@ -233,20 +266,21 @@ func mostCommon(peers []Home, val func(Home) (string, float64)) (best string, ma
 		return a < b
 	})
 	if len(keys) == 0 {
-		return "", 0, total
+		return Wording{}, 0, total
 	}
-	return keys[0], n[keys[0]], total
+	return words[keys[0]], n[keys[0]], total
 }
 
 const noBasement = "No basement"
 
 // finishRow is the basement finish, for a home with a full or partial
 // basement; its peers are the similar homes that have one.
-func finishRow(s Home, similar []Home) Characteristic {
+func finishRow(s Home, similar []Home, capWord func(Wording) Wording) Characteristic {
 	if s.Basement == "Slab" || s.Basement == "Crawl" {
-		return Characteristic{Field: "bsmt_fin", Recorded: noBasement, Basis: MostCommon, PeerGroup: Similar}
+		return Characteristic{Field: "bsmt_fin", Recorded: noBasement, Basis: MostCommon, PeerGroup: Similar,
+			RecordedPhrase: ph("engine.onfile.no_basement")}
 	}
-	return commonRow("bsmt_fin", Similar, s, similar, func(h Home) (string, float64) { return capitalize(h.BasementFinish()), 0 })
+	return commonRow("bsmt_fin", Similar, s, similar, func(h Home) (Wording, float64) { return capWord(h.basementFinish()), 0 })
 }
 
 // The please-verify checks against peers that the 2026-11-30 backtest kept
@@ -273,10 +307,13 @@ func peerFlags(s Home, pool []Home, comps []Comp) []Flag {
 			b[i] = h.Baths()
 		}
 		if med := median(b); s.Baths()-med >= bathsAbove {
+			bw := bathsWords(s)
 			flags = append(flags, Flag{Field: "baths", Message: fmt.Sprintf(
 				"Please verify the bathroom count. The Assessor has %s. The median for %d homes in your neighborhood "+
 					"with %d rooms and %d bedrooms is %s baths (a half bath counts as half).",
-				bathsWords(s), len(layout), s.Rooms, s.Beds, strconv.FormatFloat(med, 'f', -1, 64))})
+				bw.Text, len(layout), s.Rooms, s.Beds, strconv.FormatFloat(med, 'f', -1, 64)),
+				Phrase: ph("engine.flag.baths", sub("baths", bw.Phrase), arg("n", KindInt, len(layout)),
+					arg("rooms", KindInt, s.Rooms), arg("beds", KindInt, s.Beds), arg("median", KindFloat, med))})
 		}
 	}
 
@@ -299,7 +336,8 @@ func peerFlags(s Home, pool []Home, comps []Comp) []Flag {
 		if n >= minPeers && float64(unfinished) >= mostShare*float64(n) {
 			flags = append(flags, Flag{Field: "bsmt_fin", Message: fmt.Sprintf(
 				"Please verify the basement finish. The Assessor has it as finished (a rec room), "+
-					"but %d of the %d similar homes with a basement have an unfinished one.", unfinished, n)})
+					"but %d of the %d similar homes with a basement have an unfinished one.", unfinished, n),
+				Phrase: ph("engine.flag.bsmt_fin", arg("m", KindInt, unfinished), arg("n", KindInt, n))})
 		}
 	}
 
@@ -317,7 +355,8 @@ func peerFlags(s Home, pool []Home, comps []Comp) []Flag {
 		if n >= minPeers && float64(none) >= mostShare*float64(n) {
 			flags = append(flags, Flag{Field: "air", Message: fmt.Sprintf(
 				"Please verify central air. The Assessor has central air on record, "+
-					"but %d of the %d similar homes don't.", none, n)})
+					"but %d of the %d similar homes don't.", none, n),
+				Phrase: ph("engine.flag.air", arg("m", KindInt, none), arg("n", KindInt, n))})
 		}
 	}
 	return flags

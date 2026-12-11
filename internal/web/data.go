@@ -13,9 +13,8 @@ import (
 
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
-	"github.com/dustin/go-humanize"
 )
 
 // /data publishes the Board of Review appeal results the township and
@@ -49,11 +48,17 @@ type boardKey struct {
 
 // boardData is /data's page and CSVs, built once from the database.
 type boardData struct {
-	page views.DataPage
+	page views.DataPage // in English; pageIn builds it in another language
 	csv  map[string][]byte
-	// outcome is the guides' one dated sentence: the latest year's
-	// self-filed rate, its group and year named (#83).
-	outcome string
+	// self and selfYear are the latest year's self-filed appeals, for the
+	// guides' one dated sentence (outcome).
+	self     boardCount
+	selfYear int
+	// The totals the page is built from.
+	county           map[boardKey]boardCount
+	groups           map[string]map[boardKey]boardCount
+	years            []int
+	townships, nbhds int
 }
 
 // boardRow is one row of the aggregate query.
@@ -147,40 +152,14 @@ func buildBoardData(all []boardRow) (*boardData, error) {
 	first, last := years[0], years[len(years)-1]
 	span := fmt.Sprintf("%d–%d", first, last)
 
-	var total [2]boardCount // attorney, self
-	for k, n := range county {
-		total[b2i(k.proSe)].add(n)
-	}
-	p := views.DataPage{Ready: true, Years: span, First: fmt.Sprint(first), Last: fmt.Sprint(last),
-		Classes: csvClasses, Townships: csvTownships, Nbhds: csvNbhds}
-	// One fact, with its source, group and years; the attorney-filed rate
-	// sits in the tables, beside the caveat that they don't compare.
-	p.Lead = fmt.Sprintf("In Cook County's open data on Board of Review decisions for tax years %s, %s of the %s appeals that owners "+
-		"filed on their own for homes other than condos got a reduction.",
-		span, rate(total[1]), humanize.Comma(int64(total[1].appeals)))
-	for _, y := range years {
-		p.ByYear = append(p.ByYear, dataRow(fmt.Sprint(y), county, y))
-		dy := views.DataYear{Year: fmt.Sprint(y)}
-		for _, g := range classGroupOrder {
-			if groups[g] != nil {
-				dy.Rows = append(dy.Rows, dataRow(g, groups[g], y))
-			}
-		}
-		p.ByClass = append(p.ByClass, dy)
-	}
-	slices.Reverse(p.ByClass) // the latest year first
-	p.TownshipCount, p.NbhdCount = len(towns), len(nbhds)
-
-	d := &boardData{page: p, csv: map[string][]byte{}}
-	var self boardCount
+	d := &boardData{csv: map[string][]byte{}, county: county, groups: groups, years: years,
+		townships: len(towns), nbhds: len(nbhds)}
+	d.page = d.pageIn(i18n.En)
+	d.selfYear = last
 	for k, n := range county {
 		if k.year == last && k.proSe {
-			self.add(n)
+			d.self.add(n)
 		}
-	}
-	if r := rate(self); r != "" {
-		d.outcome = fmt.Sprintf("In tax year %d, %s of the %s Board of Review appeals that Cook County owners filed on their own for homes other than condos got a reduction.",
-			last, r, humanize.Comma(int64(self.appeals)))
 	}
 	var err error
 	if d.csv[csvClasses], err = boardCSV(span, []string{"class"}, sortedKeys(classes, func(c string) []string { return []string{c} }),
@@ -198,6 +177,34 @@ func buildBoardData(all []boardRow) (*boardData, error) {
 	return d, nil
 }
 
+// pageIn is /data's page in language l, from the totals buildBoardData kept.
+func (d *boardData) pageIn(l i18n.Lang) views.DataPage {
+	first, last := d.years[0], d.years[len(d.years)-1]
+	span := fmt.Sprintf("%d–%d", first, last)
+	var total [2]boardCount // attorney, self
+	for k, n := range d.county {
+		total[b2i(k.proSe)].add(n)
+	}
+	p := views.DataPage{Ready: true, Years: span, First: fmt.Sprint(first), Last: fmt.Sprint(last),
+		Classes: csvClasses, Townships: csvTownships, Nbhds: csvNbhds}
+	// One fact, with its source, group and years; the attorney-filed rate
+	// sits in the tables, beside the caveat that they don't compare.
+	p.Lead = i18n.T(l, "data.lead", i18n.A("years", span), i18n.A("rate", rate(l, total[1])), i18n.A("appeals", i18n.Num(l, float64(total[1].appeals))))
+	for _, y := range d.years {
+		p.ByYear = append(p.ByYear, dataRow(l, fmt.Sprint(y), d.county, y))
+		dy := views.DataYear{Year: fmt.Sprint(y)}
+		for _, g := range classGroupOrder {
+			if d.groups[g] != nil {
+				dy.Rows = append(dy.Rows, dataRow(l, i18n.T(l, classGroupKeys[g]), d.groups[g], y))
+			}
+		}
+		p.ByClass = append(p.ByClass, dy)
+	}
+	slices.Reverse(p.ByClass) // the latest year first
+	p.TownshipCount, p.NbhdCount = d.townships, d.nbhds
+	return p
+}
+
 func b2i(b bool) int {
 	if b {
 		return 1
@@ -205,24 +212,35 @@ func b2i(b bool) int {
 	return 0
 }
 
-// rate is a group's reduction rate, "" under the floor.
-func rate(c boardCount) string {
+// rate is a group's reduction rate in language l, "" under the floor.
+// outcome is the guides' one dated sentence in l: the latest year's
+// self-filed rate, its group and year named (#83); "" below the floor.
+func (d *boardData) outcome(l i18n.Lang) string {
+	r := rate(l, d.self)
+	if r == "" {
+		return ""
+	}
+	return i18n.T(l, "data.outcome", i18n.A("year", d.selfYear), i18n.A("rate", r), i18n.A("appeals", i18n.Num(l, float64(d.self.appeals))))
+}
+
+func rate(l i18n.Lang, c boardCount) string {
 	if c.appeals < dataFloor {
 		return ""
 	}
-	return format.Pct(float64(c.reduced) / float64(c.appeals))
+	return i18n.Pct(l, float64(c.reduced)/float64(c.appeals))
 }
 
-func dataCell(c boardCount) views.DataCell {
-	return views.DataCell{Appeals: humanize.Comma(int64(c.appeals)), Reduced: rate(c)}
+func dataCell(l i18n.Lang, c boardCount) views.DataCell {
+	return views.DataCell{Appeals: i18n.Num(l, float64(c.appeals)), Reduced: rate(l, c)}
 }
 
-func dataRow(label string, m map[boardKey]boardCount, year int) views.DataRow {
-	return views.DataRow{Label: label, Self: dataCell(m[boardKey{year, true}]), Attorney: dataCell(m[boardKey{year, false}])}
+func dataRow(l i18n.Lang, label string, m map[boardKey]boardCount, year int) views.DataRow {
+	return views.DataRow{Label: label, Self: dataCell(l, m[boardKey{year, true}]), Attorney: dataCell(l, m[boardKey{year, false}])}
 }
 
 // The page's class groups: the classes the check covers, 2–6 flats, and the
-// rest of the residential classes other than condos.
+// rest of the residential classes other than condos. The names are the
+// groups' keys; the page shows them in its language (classGroupKeys).
 const (
 	groupChecked = "Houses and townhomes (classes 202–210, 234, 278, 295)"
 	groupFlats   = "2–6 flats (classes 211, 212)"
@@ -230,6 +248,13 @@ const (
 )
 
 var classGroupOrder = []string{groupChecked, groupFlats, groupOther}
+
+// classGroupKeys are the class groups' catalog keys.
+var classGroupKeys = map[string]string{
+	groupChecked: "data.group.checked",
+	groupFlats:   "data.group.flats",
+	groupOther:   "data.group.other",
+}
 
 func classGroupName(class string) string {
 	switch {
@@ -312,7 +337,7 @@ func (s *Server) handleData(w http.ResponseWriter, r *http.Request) {
 		s.render(w, r, views.Data(s.site, views.DataPage{}))
 		return
 	}
-	s.render(w, r, views.Data(s.site, d.page))
+	s.render(w, r, views.Data(s.site, d.pageIn(i18n.From(r.Context()))))
 }
 
 func (s *Server) handleDataCSV(w http.ResponseWriter, r *http.Request) {

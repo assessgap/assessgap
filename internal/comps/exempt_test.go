@@ -47,6 +47,7 @@ func figures(ys []ExemptionYear) []ExemptionYear {
 	out := append([]ExemptionYear(nil), ys...)
 	for i := range out {
 		out[i].Note, out[i].TaxNote = "", ""
+		out[i].NotePhrase, out[i].TaxNotePhrase = Phrase{}, Phrase{}
 	}
 	return out
 }

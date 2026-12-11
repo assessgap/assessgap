@@ -1,5 +1,24 @@
 package views
 
+import (
+	"context"
+	"io"
+
+	"github.com/a-h/templ"
+)
+
+// placesSpaced renders c and then one space, where a message ends a run of
+// text that may go on.
+func placesSpaced(c templ.Component) templ.Component {
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		if err := c.Render(ctx, w); err != nil {
+			return err
+		}
+		_, err := io.WriteString(w, " ")
+		return err
+	})
+}
+
 // TownshipWindow is a township's Board of Review filing window, formatted.
 type TownshipWindow struct {
 	State       string // open | upcoming | closed | unscheduled
@@ -15,17 +34,11 @@ type TownshipWindow struct {
 }
 
 // orNotPosted is a posted date, or "Not posted yet".
-func orNotPosted(date string) string {
+func orNotPosted(ctx context.Context, date string) string {
 	if date == "" {
-		return "Not posted yet"
+		return T(ctx, "township.window.not_posted")
 	}
 	return date
-}
-
-// ResultsSource is where a township's decision dates come from, for the line
-// under them.
-func ResultsSource(rev, checked string) string {
-	return "From the Board's posted re-review and decision dates (revised " + rev + "), checked " + checked + "."
 }
 
 // TownshipAssessor is a township's Assessor stage, formatted: its latest

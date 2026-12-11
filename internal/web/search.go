@@ -13,6 +13,7 @@ import (
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/search"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
@@ -75,17 +76,37 @@ func (s *Server) shortPIN(ctx context.Context, pin string, f views.SearchFor) (v
 	if err != nil {
 		return views.ShortPIN{}, err
 	}
+	l := i18n.From(ctx)
 	if t, ok := county.LakeTownship(town.String); ok && f == views.ForTownship {
-		return views.ShortPIN{Lake: &views.ShortPINLake{URL: "/lake/townships/" + county.Slug(t), Label: t + " Township, Lake County"}}, nil
+		return views.ShortPIN{Lake: &views.ShortPINLake{URL: "/lake/townships/" + county.Slug(t),
+			Label: i18n.T(l, "search.short_pin.lake_township", i18n.A("township", t))}}, nil
 	}
-	label := "PIN " + county.Lake.PIN.Format(pin)
+	label := i18n.T(l, "search.short_pin.lake_pin", i18n.A("pin", county.Lake.PIN.Format(pin)))
 	if a := format.TitleCase(addr.String); a != "" {
 		label = a
 		if c := format.TitleCase(city.String); c != "" {
 			label += ", " + c
 		}
 	}
-	return views.ShortPIN{Lake: &views.ShortPINLake{URL: "/lake/check/" + pin, Label: label + ", in Lake County"}}, nil
+	return views.ShortPIN{Lake: &views.ShortPINLake{URL: "/lake/check/" + pin,
+		Label: i18n.T(l, "search.short_pin.lake_home", i18n.A("home", label))}}, nil
+}
+
+// kindKeys word search.ClassKind's property types for a search result.
+var kindKeys = map[string]string{
+	"Condo":        "search.kind.condo",
+	"Multi-family": "search.kind.multi_family",
+	"Townhome":     "search.kind.townhome",
+	"Home":         "search.kind.home",
+	"Other":        "search.kind.other",
+}
+
+// kindLabel is a search result's property type in language l ("" stays "").
+func kindLabel(l i18n.Lang, kind string) string {
+	if k, ok := kindKeys[kind]; ok {
+		return i18n.T(l, k)
+	}
+	return kind
 }
 
 func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
@@ -128,7 +149,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	results := make([]views.Match, len(ms))
 	for i, m := range ms {
 		results[i] = views.Match{PIN: m.PIN, Address: format.TitleCase(m.Address), City: format.TitleCase(m.City),
-			Kind: m.Kind(), PINFmt: format.PIN(m.PIN)}
+			Kind: kindLabel(i18n.From(r.Context()), m.Kind()), PINFmt: format.PIN(m.PIN)}
 		if t, ok := towns[m.PIN]; ok {
 			results[i].Township, results[i].TownshipURL = t, townshipPath(t)
 		}

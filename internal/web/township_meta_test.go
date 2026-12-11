@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // TestTownshipMeta pins what a search result or link preview says about a
@@ -40,7 +42,7 @@ func TestTownshipMeta(t *testing.T) {
 			"South Chicago Township, Cook County, is open for appeals at the Cook County Assessor until December 15, 2026. The Cook County Board of Review hasn't posted South Chicago Township's 2026 appeal dates yet (checked " + longISODate(compiledDates.bor) + "). You can pre-register with the Board now."},
 	}
 	for _, tt := range tests {
-		title, desc, lead := townshipMeta(tt.town, tt.now, compiledDates)
+		title, desc, lead := townshipMeta(i18n.En, tt.town, tt.now, compiledDates)
 		if title != tt.title || lead != tt.lead {
 			t.Errorf("%s on %s:\n title %q\n  want %q\n lead %q\n  want %q", tt.town, tt.now.Format(time.DateOnly), title, tt.title, lead, tt.lead)
 		}
@@ -58,7 +60,7 @@ func TestTownshipMeta(t *testing.T) {
 		{at(time.December, 31), "As of December 31, 2026, no Cook County township is open for Board of Review appeals. The Board hasn't posted dates for 11 of the 38 yet."},
 	}
 	for _, tt := range leads {
-		if got := townshipsLead(tt.now); got != tt.want {
+		if got := townshipsLead(i18n.En, tt.now); got != tt.want {
 			t.Errorf("townshipsLead(%s) = %q; want %q", tt.now.Format(time.DateOnly), got, tt.want)
 		}
 	}

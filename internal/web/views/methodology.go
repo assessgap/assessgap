@@ -1,7 +1,5 @@
 package views
 
-import "strings"
-
 // Methodology is the /methodology page's data: the selection rules from
 // comps and the backtest figures from internal/web/methodology.json, all
 // formatted. The template types no figure of its own.
@@ -43,14 +41,6 @@ type Methodology struct {
 
 	Sources []MethodSource
 	Repo    string
-}
-
-// lower starts s with a lowercase letter, for a label used mid-sentence.
-func lower(s string) string {
-	if s == "" {
-		return s
-	}
-	return strings.ToLower(s[:1]) + s[1:]
 }
 
 // MethodStep is one search step: which homes it admits.

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // TestStandStatus pins step 1's township status (launch gate 1) in every
@@ -33,7 +34,7 @@ func TestStandStatus(t *testing.T) {
 		{"Nowhere", at(time.November, 24), "", ""},
 	}
 	for _, tt := range tests {
-		s := newFlow(condo(tt.town), tt.now, answers{}).stand()
+		s := newFlow(i18n.En, condo(tt.town), tt.now, answers{}).stand()
 		if s.Status.Text != tt.text || s.Status.LinkURL != tt.url {
 			t.Errorf("%s on %s: status = %q → %q; want %q → %q", tt.town, tt.now.Format(time.DateOnly),
 				s.Status.Text, s.Status.LinkURL, tt.text, tt.url)

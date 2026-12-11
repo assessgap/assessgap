@@ -8,9 +8,10 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -83,8 +84,8 @@ type flagResult struct {
 	Lift        float64 `json:"lift"`
 }
 
-// loadMethodology builds the page's data from the embedded figures and
-// today's rules. New calls it once: both are fixed at build time.
+// loadMethodology builds the page's data in English from the embedded
+// figures and today's rules. New calls it once: both are fixed at build time.
 func loadMethodology() (views.Methodology, error) {
 	m, err := buildMethodology(methodologyJSON, comps.DefaultParams(), comps.CurrentThresholds())
 	if err != nil {
@@ -93,12 +94,45 @@ func loadMethodology() (views.Methodology, error) {
 	return m, nil
 }
 
+// methods caches the page's data in each other language, built on first use
+// from the same figures and rules as s.method (which New has checked).
+var methods sync.Map // i18n.Lang → views.Methodology
+
+// methodIn is the page's data in language l: s.method in English.
+func (s *Server) methodIn(l i18n.Lang) views.Methodology {
+	if l == i18n.En {
+		return s.method
+	}
+	if m, ok := methods.Load(l); ok {
+		return m.(views.Methodology)
+	}
+	m, err := buildMethodologyIn(l, methodologyJSON, comps.DefaultParams(), comps.CurrentThresholds())
+	if err != nil {
+		return s.method
+	}
+	methods.Store(l, m)
+	return m
+}
+
 func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Methodology, error) {
+	return buildMethodologyIn(i18n.En, raw, p, t)
+}
+
+// buildMethodologyIn is the page's data with its words and figures in
+// language l. English figures are formatted exactly as before.
+func buildMethodologyIn(l i18n.Lang, raw []byte, p comps.Params, t comps.Thresholds) (views.Methodology, error) {
 	var f methodFigures
 	if err := json.Unmarshal(raw, &f); err != nil {
 		return views.Methodology{}, fmt.Errorf("methodology.json: %w", err)
 	}
 	m := views.Methodology{MinComps: p.MinComps, MaxComps: p.MaxComps, Repo: repoURL}
+	tr := func(key string, args ...i18n.Arg) string { return i18n.T(l, key, args...) }
+	a := i18n.A
+	num := func(n int) string { return i18n.Num(l, float64(n)) }
+	pct := func(x float64) string { return pct0In(l, x) }
+	pct1 := func(x float64) string { return pct1In(l, x) }
+	dec := func(x float64, places int) string { return decIn(l, x, places) }
+	signed := func(x float64) string { return signedIn(l, x) }
 
 	// The page describes the default rule's terms only; an optional term
 	// switched on must be described before it ships.
@@ -106,45 +140,56 @@ func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Met
 		return m, errors.New("the default rule uses a term the page doesn't describe")
 	}
 	for i, s := range p.Steps {
-		st := views.MethodStep{N: i + 1, Class: "Same class", Size: "±" + pct0(s.SFTolerance),
-			Age: fmt.Sprintf("±%d years", s.AgeTol), Widened: i > 0}
+		st := views.MethodStep{N: i + 1, Class: tr("method.step.same_class"), Size: "±" + pct(s.SFTolerance),
+			Age: i18n.TN(l, "method.step.age", s.AgeTol), Widened: i > 0}
 		if !s.SameClass {
-			st.Class = "Same class group"
+			st.Class = tr("method.step.same_group")
 		}
 		m.Steps = append(m.Steps, st)
 	}
 	for _, g := range comps.ClassGroups() {
-		m.ClassGroups = append(m.ClassGroups, views.MethodClassGroup{Name: g.Name, Classes: strings.Join(g.Classes, ", ")})
+		name := g.Name
+		key := "method.class_group." + strings.ReplaceAll(g.Name, "-", "_")
+		if n := tr(key); n != key {
+			name = n
+		}
+		m.ClassGroups = append(m.ClassGroups, views.MethodClassGroup{Name: name, Classes: strings.Join(g.Classes, ", ")})
 	}
-	w := func(x float64) string { return strconv.FormatFloat(x, 'g', -1, 64) }
-	m.MilesWeight, m.MilesCap, m.SizeWeight = w(p.WMiles), w(p.CapMiles)+" mile", w(p.WSF)+" point"
-	if p.CapMiles != 1 {
-		m.MilesCap += "s"
+	w := func(x float64) string { return floatIn(l, x) }
+	// counted is a number of miles or points, in the plural form its
+	// number takes (a fraction takes the "other" form).
+	counted := func(key string, x float64) string {
+		n := 2
+		if x == math.Trunc(x) {
+			n = int(x)
+		}
+		return i18n.Text(i18n.LookupN(l, key, n), a("n", w(x)))
 	}
-	if p.WSF != 1 {
-		m.SizeWeight += "s"
+	m.MilesWeight, m.MilesCap, m.SizeWeight = w(p.WMiles), counted("method.miles", p.CapMiles), counted("method.points", p.WSF)
+	term := func(what, points string, args ...i18n.Arg) views.MethodTerm {
+		return views.MethodTerm{What: tr(what), Points: tr(points, args...)}
 	}
 	m.Score = []views.MethodTerm{
-		{What: "Distance between the two homes", Points: w(p.WMiles) + " per mile, counted up to " + m.MilesCap + " (a home with no location on record counts as " + m.MilesCap + ")"},
-		{What: "Building size", Points: w(p.WSF) + " per 100% difference"},
-		{What: "Age", Points: w(p.WAge) + " per " + w(p.AgeScale) + " years apart"},
-		{What: "Bathrooms", Points: w(p.WBath) + " per bathroom of difference (a half bath counts as half)"},
-		{What: "Lot size", Points: w(p.WLand) + " per 100% difference, at most " + w(p.WLand)},
-		{What: "Number of stories (residence type)", Points: w(p.WTypeResd) + " if different"},
-		{What: "Exterior wall", Points: w(p.WExtWall) + " if different"},
-		{What: "Property class, within the same group", Points: w(p.WClass) + " if different"},
+		term("method.score.distance", "method.score.distance_points", a("w", w(p.WMiles)), a("cap", m.MilesCap)),
+		term("method.score.size", "method.score.size_points", a("w", w(p.WSF))),
+		term("method.score.age", "method.score.age_points", a("w", w(p.WAge)), a("scale", w(p.AgeScale))),
+		term("method.score.baths", "method.score.baths_points", a("w", w(p.WBath))),
+		term("method.score.lot", "method.score.lot_points", a("w", w(p.WLand))),
+		term("method.score.stories", "method.score.stories_points", a("w", w(p.WTypeResd))),
+		term("method.score.wall", "method.score.wall_points", a("w", w(p.WExtWall))),
+		term("method.score.class", "method.score.class_points", a("w", w(p.WClass))),
 	}
 
 	var err error
-	m.InLine, m.LandTolerance = pct0(t.InLine), pct0(t.LandTolerance)
-	if m.StrongShare, err = shareWords(t.StrongShare); err != nil {
+	m.InLine, m.LandTolerance = pct(t.InLine), pct(t.LandTolerance)
+	if m.StrongShare, err = shareWords(l, t.StrongShare); err != nil {
 		return m, err
 	}
-	if m.LowShare, err = shareWords(t.LowShare); err != nil {
+	if m.LowShare, err = shareWords(l, t.LowShare); err != nil {
 		return m, err
 	}
 	m.MinComparable, m.MinEvidence, m.MaxEvidence, m.MinPeers = t.MinComparable, t.MinEvidence, t.MaxEvidence, t.MinPeers
-	m.SFHigh = w(t.SFHigh) + " times"
+	m.SFHigh = tr("method.times", a("n", w(t.SFHigh)))
 	if math.Abs(t.SFLow*t.SFHigh-1) > 1e-9 {
 		return m, errors.New("the building-size check is no longer symmetric; reword its rule")
 	}
@@ -152,26 +197,26 @@ func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Met
 	if len(f.TuningYears) != 2 || len(f.AUC) != 2 || len(f.Groups) != 5 || len(f.Flags) == 0 {
 		return m, errors.New("methodology.json: unexpected shape")
 	}
-	m.TuningYears = fmt.Sprintf("%d and %d", f.TuningYears[0], f.TuningYears[1])
+	m.TuningYears = tr("method.years_and", a("a", f.TuningYears[0]), a("b", f.TuningYears[1]))
 	m.TuningYearsAbbr = fmt.Sprintf("%d–%02d", f.TuningYears[0], f.TuningYears[1]%100)
 	m.TuningYearsCSV = fmt.Sprintf("%d,%d", f.TuningYears[0], f.TuningYears[1])
 	m.HoldoutYear = f.HoldoutYear
-	m.TuningAppeals, m.HoldoutAppeals = format.Num(float64(f.TuningPINs)), format.Num(float64(f.HoldoutPINs))
-	for _, a := range f.AUC {
+	m.TuningAppeals, m.HoldoutAppeals = num(f.TuningPINs), num(f.HoldoutPINs)
+	for _, x := range f.AUC {
 		v := views.MethodAUC{
-			N: format.Num(float64(a.N)), Rank: fmt.Sprintf("%.3f", a.Rank), Per100: fmt.Sprintf("%.0f", 100*a.Rank),
-			RankLow: fmt.Sprintf("%.3f", a.RankLow), RankHigh: fmt.Sprintf("%.3f", a.RankHigh), Latest: fmt.Sprintf("%.3f", a.Latest),
-			Previous: fmt.Sprintf("%.3f", a.Previous), Gain: fmt.Sprintf("%+.3f", a.Latest-a.Previous),
-			GainLow: fmt.Sprintf("%+.3f", a.GainLow), GainHigh: fmt.Sprintf("%+.3f", a.GainHigh),
-			TuningN: format.Num(float64(a.TuningN)), TuningRank: fmt.Sprintf("%.3f", a.TuningRank),
+			N: num(x.N), Rank: dec(x.Rank, 3), Per100: dec(100*x.Rank, 0),
+			RankLow: dec(x.RankLow, 3), RankHigh: dec(x.RankHigh, 3), Latest: dec(x.Latest, 3),
+			Previous: dec(x.Previous, 3), Gain: signed(x.Latest - x.Previous),
+			GainLow: signed(x.GainLow), GainHigh: signed(x.GainHigh),
+			TuningN: num(x.TuningN), TuningRank: dec(x.TuningRank, 3),
 		}
-		switch a.Filer {
+		switch x.Filer {
 		case "pro se":
 			m.ProSe = v
 		case "attorney":
 			m.Attorney = v
 		default:
-			return m, fmt.Errorf("methodology.json: filer %q", a.Filer)
+			return m, fmt.Errorf("methodology.json: filer %q", x.Filer)
 		}
 	}
 
@@ -183,10 +228,12 @@ func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Met
 		"in line (±" + pct0(t.InLine) + ")",
 		"< -" + pct0(t.InLine) + ", >= " + low + " lower", "< -" + pct0(t.InLine) + ", < " + low + " lower",
 	}
-	gap := []string{"At least " + m.InLine + " above the median", "At least " + m.InLine + " above the median",
-		"Within " + m.InLine + " of the median", "More than " + m.InLine + " below the median", "More than " + m.InLine + " below the median"}
-	share := []string{"higher than at least " + m.StrongShare + " of them", "higher than fewer than " + m.StrongShare + " of them", "",
-		"higher than at least " + m.LowShare + " of them", "higher than fewer than " + m.LowShare + " of them"}
+	above := tr("method.group.above", a("pct", m.InLine))
+	within := tr("method.group.within", a("pct", m.InLine))
+	below := tr("method.group.below", a("pct", m.InLine))
+	gap := []string{above, above, within, below, below}
+	share := []string{tr("method.group.share_least", a("share", m.StrongShare)), tr("method.group.share_fewer", a("share", m.StrongShare)), "",
+		tr("method.group.share_least", a("share", m.LowShare)), tr("method.group.share_fewer", a("share", m.LowShare))}
 	total := 0
 	for _, g := range f.Groups {
 		total += g.ProSeN
@@ -197,69 +244,117 @@ func buildMethodology(raw []byte, p comps.Params, t comps.Thresholds) (views.Met
 		}
 		m.Groups = append(m.Groups, views.MethodGroup{
 			Gap: gap[i], Share: share[i],
-			ProSeN: format.Num(float64(g.ProSeN)), ProSeShare: pct1(float64(g.ProSeN) / float64(total) * 100),
-			ProSeWin: pct1(g.ProSeWin), About: fmt.Sprintf("%.0f%%", g.ProSeWin),
-			AttorneyN: format.Num(float64(g.AttorneyN)), AttorneyWin: pct1(g.AttorneyWin), TuningWin: pct1(g.TuningProSeWin),
+			ProSeN: num(g.ProSeN), ProSeShare: pct1(float64(g.ProSeN) / float64(total) * 100),
+			ProSeWin: pct1(g.ProSeWin), About: percentIn(l, dec(g.ProSeWin, 0)),
+			AttorneyN: num(g.AttorneyN), AttorneyWin: pct1(g.AttorneyWin), TuningWin: pct1(g.TuningProSeWin),
 		})
 	}
 	m.OfferedShare = pct1(100 * float64(f.Offered.OfferedN) / float64(f.Offered.ProSeN))
-	m.OfferedN, m.OfferedOf = format.Num(float64(f.Offered.OfferedN)), format.Num(float64(f.Offered.ProSeN))
+	m.OfferedN, m.OfferedOf = num(f.Offered.OfferedN), num(f.Offered.ProSeN)
 
 	m.FlagBase = [2]string{pct1(f.FlagBase[0]), pct1(f.FlagBase[1])}
 	m.FlagMinN = flagMinN
-	most, err := shareWords(t.MostShare)
+	most, err := shareWords(l, t.MostShare)
 	if err != nil {
 		return m, err
 	}
+	peers := a("peers", t.MinPeers)
 	for _, fl := range f.Flags {
-		v := views.MethodFlag{Tuning: flagView(fl.Tuning), Holdout: flagView(fl.Holdout),
+		v := views.MethodFlag{Tuning: flagView(l, fl.Tuning), Holdout: flagView(l, fl.Holdout),
 			Measured: fl.Tuning.Flagged >= flagMinN && fl.Holdout.Flagged >= flagMinN}
+		var args []i18n.Arg
 		switch fl.Key {
 		case "bldg_sf":
-			v.Name = "Building size"
-			v.Rule = fmt.Sprintf("Building square footage more than %s the median of at least %d homes in the neighborhood "+
-				"with the same rooms and bedrooms, or less than that median divided by %s", m.SFHigh, t.MinPeers, w(t.SFHigh))
+			args = []i18n.Arg{a("times", m.SFHigh), peers, a("factor", w(t.SFHigh))}
 		case "land":
-			v.Name = "Land rate"
-			v.Rule = "Land assessed value per square foot of land more than " + m.LandTolerance + " from the similar homes' median"
-		case "beds":
-			v.Name, v.Rule = "Bedrooms and rooms", "More bedrooms than rooms in total"
-		case "fbath":
-			v.Name, v.Rule = "Full bathrooms", "No full bathroom on record"
-		case "yrblt":
-			v.Name, v.Rule = "Year built", "Missing or implausible"
+			args = []i18n.Arg{a("tolerance", m.LandTolerance)}
+		case "beds", "fbath", "yrblt":
 		case "baths":
-			v.Name = "Bathrooms"
-			v.Rule = fmt.Sprintf("At least %s more baths (a half bath counting half) than the median of at least %d homes in the neighborhood "+
-				"with the same rooms and bedrooms", w(t.BathsAbove), t.MinPeers)
-		case "bsmt_fin":
-			v.Name = "Basement finish"
-			v.Rule = fmt.Sprintf("A finished basement on record, where at least %s of at least %d similar homes with a basement have an unfinished one",
-				most, t.MinPeers)
-		case "air":
-			v.Name = "Central air"
-			v.Rule = fmt.Sprintf("Central air on record, where at least %s of at least %d similar homes have none", most, t.MinPeers)
+			args = []i18n.Arg{a("n", w(t.BathsAbove)), peers}
+		case "bsmt_fin", "air":
+			args = []i18n.Arg{a("most", most), peers}
 		default:
 			return m, fmt.Errorf("methodology.json: no description for check %q", fl.Key)
 		}
+		v.Name, v.Rule = tr("method.flag."+fl.Key+".name"), tr("method.flag."+fl.Key+".rule", args...)
 		m.Flags = append(m.Flags, v)
 	}
 
 	s := f.Sources
+	year, years := a("year", f.HoldoutYear), a("years", m.TuningYears)
 	m.Sources = []views.MethodSource{
-		{Path: s.HoldoutBacktest, What: fmt.Sprintf("Tax year %d: reduction rates by group, AUC, how often the guided check goes on to the filing steps", f.HoldoutYear)},
-		{Path: s.TuningBacktest, What: "Tax years " + m.TuningYears + " (the tuning years): the same tables"},
-		{Path: s.HoldoutAUC, What: fmt.Sprintf("Tax year %d: the AUC on that year's building records and on today's, with intervals", f.HoldoutYear)},
-		{Path: s.PreviousAUC, What: fmt.Sprintf("Tax year %d: the current method against the previous one, on today's records", f.HoldoutYear)},
-		{Path: s.FlagsTuning, What: "Please-verify checks, tax years " + m.TuningYears},
-		{Path: s.FlagsHoldout, What: fmt.Sprintf("Please-verify checks, tax year %d", f.HoldoutYear)},
+		{Path: s.HoldoutBacktest, What: tr("method.source.holdout_backtest", year)},
+		{Path: s.TuningBacktest, What: tr("method.source.tuning_backtest", years)},
+		{Path: s.HoldoutAUC, What: tr("method.source.holdout_auc", year)},
+		{Path: s.PreviousAUC, What: tr("method.source.previous_auc", year)},
+		{Path: s.FlagsTuning, What: tr("method.source.flags_tuning", years)},
+		{Path: s.FlagsHoldout, What: tr("method.source.flags_holdout", year)},
 	}
 	return m, nil
 }
 
-func flagView(r flagResult) views.MethodFlagResult {
-	return views.MethodFlagResult{Flagged: format.Num(float64(r.Flagged)), FlaggedRate: pct1(r.FlaggedRate),
-		OtherRate: pct1(r.OtherRate), Lift: fmt.Sprintf("%.2f", r.Lift)}
+func flagView(l i18n.Lang, r flagResult) views.MethodFlagResult {
+	return views.MethodFlagResult{Flagged: i18n.Num(l, float64(r.Flagged)), FlaggedRate: pct1In(l, r.FlaggedRate),
+		OtherRate: pct1In(l, r.OtherRate), Lift: decIn(l, r.Lift, 2)}
+}
+
+// The page's figures in language l. English keeps the formats the page has
+// always used (fmt's rounding), so its bytes don't move; other languages
+// write the decimal separator and percent sign their way.
+
+// decIn is x to places decimals: "0.819", Polish "0,819".
+func decIn(l i18n.Lang, x float64, places int) string {
+	if l == i18n.En {
+		return fmt.Sprintf("%.*f", places, x)
+	}
+	return i18n.Decimal(l, x, places)
+}
+
+// signedIn is x to 3 decimals with its sign: "+0.028".
+func signedIn(l i18n.Lang, x float64) string {
+	if l == i18n.En {
+		return fmt.Sprintf("%+.3f", x)
+	}
+	s := i18n.Decimal(l, math.Abs(x), 3)
+	if x < 0 && strings.Trim(s, "0.,") != "" {
+		return "-" + s
+	}
+	return "+" + s
+}
+
+// floatIn is a rule's number as Go writes it shortest ("0.5", "4"), with
+// the language's decimal separator.
+func floatIn(l i18n.Lang, x float64) string {
+	s := strconv.FormatFloat(x, 'g', -1, 64)
+	if l == i18n.Pl {
+		s = strings.ReplaceAll(s, ".", ",")
+	}
+	return s
+}
+
+// percentIn puts the percent sign after the number s as l writes it
+// (Spanish with a no-break space, as i18n.Pct does).
+func percentIn(l i18n.Lang, s string) string {
+	if l == i18n.Es {
+		return s + " %"
+	}
+	return s + "%"
+}
+
+// pct0In is pct0 in language l.
+func pct0In(l i18n.Lang, x float64) string {
+	if l == i18n.En {
+		return pct0(x)
+	}
+	return percentIn(l, floatIn(l, math.Round(100*x*1e4)/1e4))
+}
+
+// pct1In is pct1 in language l.
+func pct1In(l i18n.Lang, x float64) string {
+	if l == i18n.En {
+		return pct1(x)
+	}
+	return percentIn(l, i18n.Decimal(l, x, 1))
 }
 
 // pct0 is a fraction as a whole percent: 0.25 → "25%".
@@ -276,14 +371,14 @@ func pct1(x float64) string { return fmt.Sprintf("%.1f%%", x) }
 
 // shareWords and fraction name the group cut points as words and as the
 // backtest labels write them.
-func shareWords(x float64) (string, error) {
+func shareWords(l i18n.Lang, x float64) (string, error) {
 	switch x {
 	case 0.75:
-		return "three quarters", nil
+		return i18n.T(l, "method.share.three_quarters"), nil
 	case 0.25:
-		return "a quarter", nil
+		return i18n.T(l, "method.share.a_quarter"), nil
 	case 0.5:
-		return "half", nil
+		return i18n.T(l, "method.share.half"), nil
 	}
 	return "", fmt.Errorf("no words for a share of %v", x)
 }

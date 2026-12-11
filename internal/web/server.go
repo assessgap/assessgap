@@ -29,6 +29,7 @@ import (
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/signup"
@@ -49,7 +50,8 @@ type Server struct {
 	site    views.Site
 	towns   map[string]townshipFacts
 	nbhds   map[string]*nbhdFacts // by neighborhood code
-	method  views.Methodology     // the /methodology page's data, also used by /how-it-works
+	method  views.Methodology     // the /methodology page's data
+	how     views.HowFigures      // the figures /how-it-works quotes
 	ogImage string                // share image path with a cache-busting hash
 
 	mailKeys *mail.Keys // signs and checks email links; nil when not configured
@@ -66,6 +68,10 @@ type Server struct {
 	// until then, and for good if the load fails. boardDone closes when it ends.
 	board     atomic.Pointer[boardData]
 	boardDone chan struct{}
+
+	// langs are the languages enabled besides English (EnableLangs); none
+	// by default, and then no page changes (docs/design/i18n.md).
+	langs []i18n.Lang
 
 	// lake is Lake County's half, nil unless EnableLake turned it on: then
 	// every /lake path is the site's 404 (docs/design/multi-county.md).
@@ -117,6 +123,9 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 	}
 	s.ogImage = "/static/og.png?v=" + fileHash("static/og.png")
 	if s.method, err = loadMethodology(); err != nil {
+		return nil, err
+	}
+	if s.how, err = loadHow(); err != nil {
 		return nil, err
 	}
 	s.towns, err = loadTownshipFacts(context.Background(), cook)
@@ -194,8 +203,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /guides/{slug}", s.handleGuide)
 
 	mux.HandleFunc("GET /{$}", s.page(func(r *http.Request) templ.Component { return views.Home(s.site) }))
-	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.method) }))
-	mux.HandleFunc("GET /methodology", s.page(func(r *http.Request) templ.Component { return views.MethodologyPage(s.site, s.method) }))
+	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.how) }))
+	mux.HandleFunc("GET /methodology", s.page(func(r *http.Request) templ.Component {
+		return views.MethodologyPage(s.site, s.methodIn(i18n.From(r.Context())))
+	}))
 	mux.HandleFunc("GET /about", s.page(func(r *http.Request) templ.Component { return views.About(s.site) }))
 	mux.HandleFunc("GET /terms", s.page(func(r *http.Request) templ.Component { return views.Terms(s.site) }))
 	mux.HandleFunc("GET /privacy", s.page(func(r *http.Request) templ.Component { return views.Privacy(s.site) }))
@@ -226,6 +237,7 @@ func (s *Server) Handler() http.Handler {
 	h := cop.Handler(mux)
 	h = canonical(h) // trailing slashes and dashed PINs, as every /x/ was (#73)
 	h = s.headers(h)
+	h = s.language(h) // "/es/…": the language into the context, the plain path on
 	h = s.logRequests(h)
 	return h
 }
@@ -311,7 +323,8 @@ func (s *Server) renderNotFound(w http.ResponseWriter, r *http.Request, c templ.
 // exemptions, past appeals and every similar home, for the few who want it.
 func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
 	if rep := s.loadReport(w, r); rep != nil {
-		v := toView(rep)
+		l := i18n.From(r.Context())
+		v := toView(l, rep)
 		if t, ok := bor.LookupTownship(rep.Township); ok {
 			v.Window.TownshipName, v.Window.TownshipURL = t, townshipPath(t)
 		}
@@ -319,7 +332,7 @@ func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
 		// The quick check's answer about the main home rides in from's query
 		// (#138); backTo has checked from is this home's own steps.
 		if u, err := url.Parse(v.BackTo); v.FromFlow && err == nil && parseAnswers(u.Query()).home == "no" {
-			v.Exemptions = exemptionsView(rep.Exemptions, true)
+			v.Exemptions = exemptionsView(l, rep.Exemptions, true)
 		}
 		s.render(w, r, views.Report(s.site, v))
 	}
@@ -341,7 +354,7 @@ func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
 	err := packet.RenderFor(&buf, rep, now, o)
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
-		s.render(w, r, views.NoReport(s.site, flowName(rep), noReportWhy(rep), "/check/"+rep.PIN))
+		s.render(w, r, views.NoReport(s.site, flowName(i18n.From(r.Context()), rep), noReportWhy(i18n.From(r.Context()), rep), "/check/"+rep.PIN))
 		return
 	}
 	if err != nil {
@@ -401,12 +414,12 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(chosen) == 0 {
 		chosen = []string{} // not nil: the form shows the boxes as they were, unticked
-		again(views.NotifyChooseOne)
+		again(i18n.T(i18n.From(r.Context()), views.NotifyChooseOne))
 		return
 	}
 	email, err := signup.Address(r.PostForm.Get("email"))
 	if err != nil {
-		again("That email address doesn't look right.")
+		again(i18n.T(i18n.From(r.Context()), "notify.error.address"))
 		return
 	}
 	// A report's form sends its PIN only to find the township here. The PIN
@@ -421,7 +434,7 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	if slices.Contains(chosen, signup.TownshipOpens) && !slices.Contains(chosen, signup.LakeTownshipOpens) {
 		if _, ok := bor.LookupTownship(township); !ok {
 			// Nothing could ever be sent for it.
-			again("We couldn't find this home's township. Sign up on your township's page instead.")
+			again(i18n.T(i18n.From(r.Context()), "notify.error.no_township"))
 			return
 		}
 	}
@@ -537,16 +550,35 @@ var (
 )
 
 // maskPIN keeps PINs out of the server's log: a log line with a PIN, an IP's
-// time and a signup's hour could be lined up.
+// time and a signup's hour could be lined up. Behind a language prefix
+// ("/es/check/…", even a repeated one) the PIN is masked the same way and
+// the prefix is kept as typed.
 func maskPIN(path string) string {
-	path = lakePINInPath.ReplaceAllString(path, "/lake/check/{pin}")
-	return pinInPath.ReplaceAllString(path, "/check/{pin}")
+	pre, p := langPrefix(path)
+	p = lakePINInPath.ReplaceAllString(p, "/lake/check/{pin}")
+	return pre + pinInPath.ReplaceAllString(p, "/check/{pin}")
+}
+
+// langPrefix splits every leading language prefix off path, whether or not
+// the language is enabled: "/es/es/check/1" is "/es/es" and "/check/1".
+// For the log only; requests are routed by i18n.Split.
+func langPrefix(path string) (string, string) {
+	pre := ""
+	for {
+		l, rest := i18n.Split(path, i18n.All[1:])
+		if l == i18n.En || rest == "/" && !strings.HasSuffix(path, "/") {
+			return pre, path
+		}
+		pre += "/" + string(l)
+		path = rest
+	}
 }
 
 // unlogged are the email routes. A signup's time in a request log, next to
 // the page views from the same address, could tie an email to a PIN, so
 // neither this log nor Caddy's (ops/deploy/Caddyfile) records them.
 func unlogged(path string) bool {
+	_, path = langPrefix(path) // "/es/notify" too
 	return path == "/notify" || path == "/confirm" || path == "/unsubscribe"
 }
 

@@ -38,21 +38,27 @@ func ScopeClasses() []string {
 	return out
 }
 
-func unsupportedReason(class string) string {
+// UnsupportedCondo is the key of "We can't check condos yet.", in Cook's and
+// Lake's words alike.
+const UnsupportedCondo = "engine.unsupported.condo"
+
+func unsupportedReason(class string) Wording {
 	// In the reader's words, matching the search box's help ("Condos and 2–6
 	// flats aren't covered yet"), without class codes (#62).
 	switch {
 	case class == "299":
-		return "We can't check condos yet."
+		return wording("We can't check condos yet.", ph(UnsupportedCondo))
 	case class == "211" || class == "212":
-		return "We can't check 2–6 flats yet."
+		return wording("We can't check 2–6 flats yet.", ph("engine.unsupported.two_to_six_flat"))
 	case class == "":
-		return "The county has no property type on record for this PIN, so there's nothing to compare it with."
+		return wording("The county has no property type on record for this PIN, so there's nothing to compare it with.",
+			ph("engine.unsupported.no_type"))
 	case class == "EX":
-		return "This property is tax-exempt, so there's nothing to compare."
+		return wording("This property is tax-exempt, so there's nothing to compare.", ph("engine.unsupported.exempt"))
 	case class[0] != '2':
-		return "This isn't a home, so we can't compare it with homes. We check single-family homes and townhomes."
+		return wording("This isn't a home, so we can't compare it with homes. We check single-family homes and townhomes.",
+			ph("engine.unsupported.not_home"))
 	default:
-		return "We check single-family homes and townhomes, not this kind of property."
+		return wording("We check single-family homes and townhomes, not this kind of property.", ph("engine.unsupported.other_kind"))
 	}
 }

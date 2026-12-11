@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"time"
+
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // Structured data for search and answer engines (growth plan §5 item 8):
@@ -48,19 +50,34 @@ func siteJSON(ctx context.Context) string {
 	return ldScript(struct {
 		Context string `json:"@context"`
 		Graph   []any  `json:"@graph"`
-	}{"https://schema.org", []any{org, site{"WebSite", "AssessGap", o + "/",
-		"A free check of how a Cook County home's assessment compares with similar homes, with the Board of Review's appeal dates and steps.",
-		"en-US", org}}})
+	}{"https://schema.org", []any{org, site{"WebSite", "AssessGap", o + HrefString(ctx, "/"),
+		T(ctx, "guides.ld.site_desc"), ldLanguage(ctx), org}}})
+}
+
+// ldLanguage is the page's language as schema.org's inLanguage writes it.
+func ldLanguage(ctx context.Context) string {
+	switch l := lang(ctx); l {
+	case i18n.En:
+		return "en-US"
+	case i18n.Es:
+		return "es-US"
+	default:
+		return string(l)
+	}
 }
 
 // articleJSON is Article JSON-LD for a guide. dateModified is the guide's
-// visible "checked" date; with no parsable date there's no dateModified.
+// visible "checked" date (CheckedOn, or Checked read as an English date);
+// with no date there's no dateModified.
 func articleJSON(ctx context.Context, g Guide) string {
 	o := shareFrom(ctx).Origin
 	modified := ""
-	if t, err := time.Parse("January 2, 2006", g.Checked); err == nil {
+	if !g.CheckedOn.IsZero() {
+		modified = g.CheckedOn.Format(time.DateOnly)
+	} else if t, err := time.Parse("January 2, 2006", g.Checked); err == nil {
 		modified = t.Format(time.DateOnly)
 	}
+	u := o + HrefString(ctx, "/guides/"+g.Slug)
 	return ldScript(struct {
 		Context     string `json:"@context"`
 		Type        string `json:"@type"`
@@ -72,6 +89,6 @@ func articleJSON(ctx context.Context, g Guide) string {
 		Author      ldOrg  `json:"author"`
 		Publisher   ldOrg  `json:"publisher"`
 		Language    string `json:"inLanguage"`
-	}{"https://schema.org", "Article", g.H1, g.Desc, o + "/guides/" + g.Slug, o + "/guides/" + g.Slug, modified,
-		publisher(o), publisher(o), "en-US"})
+	}{"https://schema.org", "Article", g.H1, g.Desc, u, u, modified,
+		publisher(o), publisher(o), ldLanguage(ctx)})
 }

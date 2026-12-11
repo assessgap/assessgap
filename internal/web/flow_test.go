@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"html"
 	"net/url"
 	"regexp"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // TestFlow pins the guided check where a mistake would send a homeowner the
@@ -76,7 +78,7 @@ func TestFlow(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			f := newFlow(tt.r, tt.now, answers{})
+			f := newFlow(i18n.En, tt.r, tt.now, answers{})
 			if got := f.screens(); !slices.Equal(got, tt.screens) {
 				t.Errorf("screens = %q, want %q", got, tt.screens)
 			}
@@ -108,7 +110,7 @@ func TestFlow(t *testing.T) {
 				t.Errorf("filing is step %d of %d for a home without an evidence report; want off the path", fl.Step, fl.Total)
 			}
 			// Off the path, File and After still say where they are (#56).
-			if off := fl.Step == 0; off && (fl.Progress() == "" || f.after().Progress() == "") {
+			if off := fl.Step == 0; off && (fl.Progress(context.Background()) == "" || f.after().Progress(context.Background()) == "") {
 				t.Errorf("file or after screen off the path has no progress line")
 			}
 		})
@@ -132,7 +134,7 @@ func TestFlowAnswers(t *testing.T) {
 		{Year: 2024, OnRecord: true}, {Year: 2025, OnRecord: true, Homeowner: true}}}
 	r := &comps.Report{PIN: "1", Township: "Hyde Park", Verdict: comps.Strong, Subject: &comps.Home{BldgSF: 1080},
 		Stats: &comps.Stats{NumComps: 30, PctAboveMedian: 0.2}, Exemptions: x}
-	f := newFlow(r, time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC), a)
+	f := newFlow(i18n.En, r, time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC), a)
 	c := f.checks()
 	if c.ExemptLead != "Your 2024 tax bill shows no homeowner exemption." || !c.HomeYes || !c.RecordNo || c.RecordYes {
 		t.Errorf("checks = %+v", c)
@@ -153,7 +155,7 @@ func TestFlowAnswers(t *testing.T) {
 		t.Errorf("packet has %d appeal items and %d separate ones, want 3 and 2", len(p.Todos), len(p.Also))
 	}
 	// Before any answer, nothing is preselected: a skim can't confirm the record.
-	if c := newFlow(r, time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC), answers{}).checks(); c.RecordYes || c.RecordNo || c.HomeYes || c.HomeNo {
+	if c := newFlow(i18n.En, r, time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC), answers{}).checks(); c.RecordYes || c.RecordNo || c.HomeYes || c.HomeNo {
 		t.Errorf("an answer is preselected: %+v", c)
 	}
 	// Back on each screen keeps the answers.

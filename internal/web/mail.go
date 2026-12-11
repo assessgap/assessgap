@@ -4,10 +4,12 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"strconv"
 	"time"
 
 	"github.com/assessgap/assessgap/internal/bor"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/signup"
 	"github.com/assessgap/assessgap/internal/web/views"
@@ -92,11 +94,12 @@ func (s *Server) handleConfirmAsk(w http.ResponseWriter, r *http.Request) {
 		s.render(w, r, views.MailLinkInvalid(s.site))
 		return
 	}
+	l := i18n.From(r.Context())
 	lines := make([]string, len(items))
 	for i, it := range items {
-		lines[i] = mail.ItemLine(it, time.Now())
+		lines[i] = itemLine(l, it, time.Now())
 	}
-	s.render(w, r, views.ConfirmAsk(s.site, lines, selfURL("/confirm", r.URL.Query().Get("t"))))
+	s.render(w, r, views.ConfirmAsk(s.site, lines, i18n.Path(l, selfURL("/confirm", r.URL.Query().Get("t")))))
 }
 
 func (s *Server) handleConfirm(w http.ResponseWriter, r *http.Request) {
@@ -116,9 +119,10 @@ func (s *Server) handleConfirm(w http.ResponseWriter, r *http.Request) {
 		s.render(w, r, views.MailLinkInvalid(s.site))
 		return
 	}
+	l := i18n.From(r.Context())
 	lines := make([]string, len(items))
 	for i, it := range items {
-		lines[i] = next(it, now)
+		lines[i] = next(l, it, now)
 	}
 	s.render(w, r, views.Confirmed(s.site, lines))
 }
@@ -129,7 +133,7 @@ func (s *Server) handleUnsubscribeAsk(w http.ResponseWriter, r *http.Request) {
 		s.render(w, r, views.MailLinkInvalid(s.site))
 		return
 	}
-	s.render(w, r, views.UnsubscribeAsk(s.site, selfURL("/unsubscribe", r.URL.Query().Get("t"))))
+	s.render(w, r, views.UnsubscribeAsk(s.site, i18n.Path(i18n.From(r.Context()), selfURL("/unsubscribe", r.URL.Query().Get("t")))))
 }
 
 // handleUnsubscribe is the button on that page and RFC 8058's one-click
@@ -150,23 +154,55 @@ func (s *Server) handleUnsubscribe(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, views.Unsubscribed(s.site))
 }
 
-// next is what a confirmed signup gets, from the township's dates today.
-func next(it signup.Item, now time.Time) string {
-	if it.Reason != signup.TownshipOpens {
-		return mail.ItemLine(it, now)
+// itemLine is mail.ItemLine (how the confirmation email lists a signup) in
+// language l, for the confirm page; the email itself stays in English.
+func itemLine(l i18n.Lang, it signup.Item, now time.Time) string {
+	tw := i18n.A("township", it.Township)
+	switch it.Reason {
+	case signup.CondoSupport:
+		return i18n.T(l, "mail.item.condo")
+	case signup.Unsupported:
+		return i18n.T(l, "mail.item.unsupported")
+	case signup.LakeTownshipOpens:
+		y := i18n.A("year", strconv.Itoa(county.LakeSession))
+		if w, ok := county.LakePosted(it.Township, county.LakeSession); ok {
+			// Due through the deadline's day in Chicago, as the email job counts it.
+			if bor.InChicago(now).Format(time.DateOnly) <= w.Deadline.Format(time.DateOnly) {
+				return i18n.T(l, "mail.item.lake_due", tw, y, i18n.A("date", i18n.LongDate(l, w.Deadline)))
+			}
+			return i18n.T(l, "mail.item.lake_closed", tw, y, i18n.A("date", i18n.LongDate(l, w.Deadline)))
+		}
+		return i18n.T(l, "mail.item.lake_waiting", tw, y)
 	}
-	t := it.Township + " Township"
+	st := bor.StatusOf(it.Township, now)
+	switch {
+	case st.State == bor.Open && st.Group != nil && st.DaysLeft > mail.Last7Days:
+		return i18n.T(l, "mail.item.open", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
+	case st.State == bor.Open && st.Group != nil:
+		return i18n.T(l, "mail.item.open_last_week", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
+	case st.State == bor.Upcoming && st.Group != nil:
+		return i18n.T(l, "mail.item.upcoming", tw, i18n.A("date", i18n.LongDate(l, st.Group.Open)))
+	}
+	return i18n.T(l, "mail.item.not_posted", tw)
+}
+
+// next is what a confirmed signup gets, from the township's dates today.
+func next(l i18n.Lang, it signup.Item, now time.Time) string {
+	if it.Reason != signup.TownshipOpens {
+		return itemLine(l, it, now)
+	}
+	tw := i18n.A("township", it.Township)
 	st := bor.StatusOf(it.Township, now)
 	evening := bor.InChicago(now).Hour() >= 20
 	switch {
 	case st.State == bor.Open && st.Group != nil && st.DaysLeft == 1 && evening:
-		return t + "'s filing closes today, " + format.LongDate(st.Group.Close) + ". We send only between 8 a.m. and 8 p.m., so there's no email for this window."
+		return i18n.T(l, "mail.next.closes_tonight", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
 	case st.State == bor.Open && st.Group != nil && st.DaysLeft <= mail.Last7Days:
-		return t + " is open for appeals until " + format.LongDate(st.Group.Close) + ". We'll email its dates soon (we send between 8 a.m. and 8 p.m.). That's the only email for this window."
+		return i18n.T(l, "mail.next.open_last_week", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
 	case st.State == bor.Open && st.Group != nil:
-		return t + " is open for appeals until " + format.LongDate(st.Group.Close) + ". We'll email its dates soon (we send between 8 a.m. and 8 p.m.), and once more 7 days before it closes."
+		return i18n.T(l, "mail.next.open", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
 	case st.State == bor.Upcoming && st.Group != nil:
-		return t + " opens for appeals on " + format.LongDate(st.Group.Open) + ". We'll email you that day or soon after, and 7 days before it closes."
+		return i18n.T(l, "mail.next.upcoming", tw, i18n.A("date", i18n.LongDate(l, st.Group.Open)))
 	}
-	return "The Board of Review hasn't posted " + t + "'s next dates. We'll email you when it opens the township, and 7 days before it closes."
+	return i18n.T(l, "mail.next.not_posted", tw)
 }

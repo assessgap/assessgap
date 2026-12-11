@@ -1,0 +1,136 @@
+package views
+
+import (
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/a-h/templ"
+	"github.com/assessgap/assessgap/internal/i18n"
+)
+
+// The page's language comes from the render context (package web puts it
+// there for each request), so no component's signature carries it.
+
+// lang is the language the page is rendered in.
+func lang(ctx context.Context) i18n.Lang { return i18n.From(ctx) }
+
+// Msg renders the catalog message key in the page's language: its text as
+// written (it is template text), each {slot} HTML-escaped (or rendered, when
+// its value is a component), and each <name>…</name> wrapped by the
+// component args give name (a component that renders its children, such
+// as TextLink), or written as that literal tag when none is given.
+func Msg(key string, args ...i18n.Arg) templ.Component {
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		return renderParts(ctx, w, i18n.Parse(i18n.Lookup(lang(ctx), key)), args)
+	})
+}
+
+// MsgN renders the plural form of key for count n, with n as its {n} slot
+// unless args give one.
+func MsgN(key string, n int, args ...i18n.Arg) templ.Component {
+	if _, ok := i18n.Value(args, "n"); !ok {
+		args = append(args[:len(args):len(args)], i18n.A("n", n)) // a copy: never the caller's array
+	}
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		return renderParts(ctx, w, i18n.Parse(i18n.LookupN(lang(ctx), key, n)), args)
+	})
+}
+
+func renderParts(ctx context.Context, w io.Writer, ps []i18n.Part, args []i18n.Arg) error {
+	for _, p := range ps {
+		var err error
+		switch {
+		case p.Slot != "":
+			err = renderValue(ctx, w, args, p.Slot)
+		case p.Wrap != "":
+			kids := p.Children
+			inner := templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+				return renderParts(ctx, w, kids, args)
+			})
+			if c, ok := argComponent(args, p.Wrap); ok {
+				err = c.Render(templ.WithChildren(ctx, inner), w)
+				break
+			}
+			if _, err = io.WriteString(w, "<"+p.Wrap+">"); err == nil {
+				if err = inner.Render(ctx, w); err == nil {
+					_, err = io.WriteString(w, "</"+p.Wrap+">")
+				}
+			}
+		default:
+			_, err = io.WriteString(w, p.Text)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func argComponent(args []i18n.Arg, name string) (templ.Component, bool) {
+	v, ok := i18n.Value(args, name)
+	if !ok {
+		return nil, false
+	}
+	c, ok := v.(templ.Component)
+	return c, ok
+}
+
+func renderValue(ctx context.Context, w io.Writer, args []i18n.Arg, name string) error {
+	v, ok := i18n.Value(args, name)
+	if !ok {
+		return nil
+	}
+	if c, ok := v.(templ.Component); ok {
+		return c.Render(ctx, w)
+	}
+	_, err := io.WriteString(w, templ.EscapeString(fmt.Sprint(v)))
+	return err
+}
+
+// T is the message key in the page's language as plain text, for an
+// attribute or a Go string the template escapes itself.
+func T(ctx context.Context, key string, args ...i18n.Arg) string {
+	return i18n.T(lang(ctx), key, args...)
+}
+
+// TN is T's plural form for count n, with n as its {n} slot unless args
+// give one.
+func TN(ctx context.Context, key string, n int, args ...i18n.Arg) string {
+	return i18n.TN(lang(ctx), key, n, args...)
+}
+
+// Href is the site path p in the page's language ("/townships" on a
+// Spanish page is "/es/townships"). External links, fragments and files
+// that are the same in every language come back unchanged.
+func Href(ctx context.Context, p string) templ.SafeURL {
+	return templ.SafeURL(i18n.Path(lang(ctx), p))
+}
+
+// HrefString is Href as a string, for attributes that aren't URLs to templ
+// (hx-get, action).
+func HrefString(ctx context.Context, p string) string { return i18n.Path(lang(ctx), p) }
+
+// langLink is one of the page's other languages: its name, in itself, and
+// the same page in it.
+type langLink struct {
+	Lang i18n.Lang
+	URL  string
+}
+
+// langLinks are the page's other languages, English first; none when the
+// server enables no other language.
+func langLinks(ctx context.Context) []langLink {
+	sh := shareFrom(ctx)
+	if len(sh.Langs) == 0 {
+		return nil
+	}
+	cur := lang(ctx)
+	var out []langLink
+	for _, l := range append([]i18n.Lang{i18n.En}, sh.Langs...) {
+		if l != cur {
+			out = append(out, langLink{l, i18n.Path(l, sh.PathQuery)})
+		}
+	}
+	return out
+}

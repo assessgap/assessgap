@@ -272,7 +272,7 @@ func TestVerdict(t *testing.T) {
 			r := &Report{Subject: &s, Comps: cs, Search: &Search{}}
 			st := computeStats(s, cs)
 			r.Stats, r.Evidence = &st, evidenceComps(Cook, s, cs)
-			got, why := decide(Cook, r)
+			got, why, _ := decide(Cook, r)
 			if got != tt.want {
 				t.Errorf("verdict %s, want %s (gap %.4f, evidence %d)\n%s",
 					got, tt.want, st.PctAboveMedian, len(r.Evidence), strings.Join(why, "\n"))
@@ -434,7 +434,10 @@ func TestOnFile(t *testing.T) {
 	}
 	flags := []Flag{{Field: "land", Message: "L"}, {Field: "fbath", Message: "F1"}, {Field: "baths", Message: "F2"}}
 	got := map[string]Characteristic{}
+	var comps0 Phrase
 	for _, c := range onFile(s, pool, cs, flags) {
+		// The phrases are checked against the English in internal/web.
+		c.RecordedPhrase, c.TypicalPhrase, c.VerifyPhrases = comps0, comps0, nil
 		got[c.Field] = c
 	}
 	want := []Characteristic{

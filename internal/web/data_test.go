@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -41,8 +42,8 @@ func TestBoardData(t *testing.T) {
 		t.Errorf("counts = %d townships, %d neighborhoods; want 2, 3", p.TownshipCount, p.NbhdCount)
 	}
 	// The guides' sentence: the latest year's self-filed appeals, year named.
-	if want := "In tax year 2025, 62% of the 130 Board of Review appeals that Cook County owners filed on their own for homes other than condos got a reduction."; d.outcome != want {
-		t.Errorf("outcome = %q\nwant %q", d.outcome, want)
+	if want := "In tax year 2025, 62% of the 130 Board of Review appeals that Cook County owners filed on their own for homes other than condos got a reduction."; d.outcome(i18n.En) != want {
+		t.Errorf("outcome = %q\nwant %q", d.outcome(i18n.En), want)
 	}
 
 	nb := string(d.csv[csvNbhds])

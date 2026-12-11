@@ -73,7 +73,8 @@ func (e *Engine) Report(ctx context.Context, pin string, year int) (*Report, err
 			return nil, fmt.Errorf("exemptions %s: %w", pin, err)
 		}
 	}
-	if r.Unsupported = e.sc.unsupported(sub, year); r.Unsupported != "" {
+	if u := e.sc.unsupported(sub, year); u.Text != "" {
+		r.Unsupported, r.UnsupportedPhrase = u.Text, u.Phrase
 		return r, nil
 	}
 	subject := sub.Home
@@ -87,7 +88,7 @@ func (e *Engine) Report(ctx context.Context, pin string, year int) (*Report, err
 	st := computeStats(subject, comps)
 	r.Comps, r.Search, r.Stats = comps, &search, &st
 	r.Evidence = evidenceComps(e.sc, subject, comps)
-	r.Verdict, r.Reasons = decide(e.sc, r)
+	r.Verdict, r.Reasons, r.ReasonPhrases = decide(e.sc, r)
 	r.Flags, r.OnFile = e.sc.Checks(subject, pool, comps, year)
 
 	if e.sc.NbhdOutcomes {
@@ -123,23 +124,40 @@ func recentSale(sales []Sale, year int) *Sale {
 }
 
 // unsupported explains why a subject can't be compared, or returns "".
-func (sc Scheme) unsupported(s subjectRow, year int) string {
+func (sc Scheme) unsupported(s subjectRow, year int) Wording {
+	valuer := sub("valuer", sc.valuerPhrase())
 	switch {
 	case !sc.InScope(s.Class):
 		return sc.Unsupported(s.Class)
 	case !s.HasChars:
-		return "No building characteristics on record for this PIN."
+		return wording("No building characteristics on record for this PIN.", ph("engine.unsupported.no_chars"))
 	case s.NumCards > 1:
-		return "This property has more than one building on record. We can't check those yet."
+		return wording("This property has more than one building on record. We can't check those yet.",
+			ph("engine.unsupported.multi_card"))
 	case s.BldgSF <= 0:
-		return "No building square footage on record for this PIN. Please verify your home's details with the " + sc.Valuer + "."
+		return wording("No building square footage on record for this PIN. Please verify your home's details with the "+sc.Valuer+".",
+			ph("engine.unsupported.no_sqft", valuer))
 	case s.AV <= 0:
-		return fmt.Sprintf("No assessed value on record for tax year %d.", year)
+		return wording(fmt.Sprintf("No assessed value on record for tax year %d.", year),
+			ph("engine.unsupported.no_av", arg("year", KindInt, year)))
 	case !s.HasSplit:
-		return fmt.Sprintf("The %s's tax year %d record for this PIN doesn't split the assessed value into "+
-			"building and land, so the building can't be compared with similar homes.", sc.Valuer, year)
+		return wording(fmt.Sprintf("The %s's tax year %d record for this PIN doesn't split the assessed value into "+
+			"building and land, so the building can't be compared with similar homes.", sc.Valuer, year),
+			ph("engine.unsupported.no_split", valuer, arg("year", KindInt, year)))
 	case s.Nbhd == "":
-		return "No " + capitalize(sc.Valuer) + " neighborhood on record for this PIN."
+		return wording("No "+capitalize(sc.Valuer)+" neighborhood on record for this PIN.",
+			ph("engine.unsupported.no_nbhd", arg("valuer", KindCap, sc.valuerPhrase())))
 	}
-	return ""
+	return Wording{}
+}
+
+// valuerPhrase is the scheme's Valuer, an office's name.
+func (sc Scheme) valuerPhrase() Phrase {
+	switch sc.Valuer {
+	case "Assessor":
+		return ph("engine.valuer.assessor")
+	case "Township Assessor":
+		return ph("engine.valuer.township_assessor")
+	}
+	return alone(KindText, sc.Valuer)
 }

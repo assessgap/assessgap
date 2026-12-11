@@ -14,8 +14,8 @@ import (
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
-	"github.com/dustin/go-humanize"
 )
 
 // placeShare is the smallest share of a neighborhood's homes a municipality
@@ -168,13 +168,13 @@ func topPlaces(counts map[string]int, homes int) []placeCount {
 // ZIP codes too where the municipality doesn't tell it apart: in Chicago (one
 // city, many neighborhoods) and where a tenth or more of the homes have no
 // municipality on record.
-func placeLabel(f nbhdFacts) string { return placeLabels(f)[0] }
+func placeLabel(l i18n.Lang, f nbhdFacts) string { return placeLabels(l, f)[0] }
 
 // placeLabels are placeLabel and shorter names for the same place, for a
 // title with less room: without the ZIP codes, then the first municipality's
 // area ("Chicago 60625 area", "Arlington Heights area"). Each stays true of
 // the neighborhood; the code in the title still tells it apart.
-func placeLabels(f nbhdFacts) []string {
+func placeLabels(l i18n.Lang, f nbhdFacts) []string {
 	var names []string
 	for _, m := range f.munis {
 		names = append(names, m.name)
@@ -183,81 +183,93 @@ func placeLabels(f nbhdFacts) []string {
 	for _, z := range f.zips {
 		zs = append(zs, z.name)
 	}
+	zips := i18n.A("zips", strings.Join(zs, ", "))
 	switch {
 	case len(names) == 0 && len(zs) > 0:
-		return []string{"ZIP " + strings.Join(zs, ", "), "ZIP " + zs[0] + " area"}
+		return []string{i18n.T(l, "nbhd.place.zip", zips), i18n.T(l, "nbhd.place.zip_area", i18n.A("zip", zs[0]))}
 	case len(names) == 0:
-		return []string{"Neighborhood " + f.code}
+		return []string{i18n.T(l, "nbhd.place.code", i18n.A("code", f.code))}
 	}
-	label := format.List(names, "and")
+	label := placeList(l, names)
 	chicago := len(names) == 1 && names[0] == "Chicago"
 	if len(zs) > 0 && chicago {
-		return []string{label + " (ZIP " + strings.Join(zs, ", ") + ")", "Chicago " + zs[0] + " area"}
+		return []string{i18n.T(l, "nbhd.place.with_zip", i18n.A("place", label), zips), i18n.T(l, "nbhd.place.chicago_area", i18n.A("zip", zs[0]))}
 	}
 	var out []string
 	if len(zs) > 0 && float64(f.noMuni)/float64(f.homes) >= placeShare {
-		out = append(out, label+" (ZIP "+strings.Join(zs, ", ")+")")
+		out = append(out, i18n.T(l, "nbhd.place.with_zip", i18n.A("place", label), zips))
 	}
 	out = append(out, label)
 	if len(names) > 1 {
-		out = append(out, names[0]+" area")
+		out = append(out, i18n.T(l, "nbhd.place.area", i18n.A("place", names[0])))
 	}
 	return out
+}
+
+// placeList joins place names as format.List does with "and", in l.
+func placeList(l i18n.Lang, names []string) string {
+	if n := len(names); n > 1 {
+		return i18n.T(l, "nbhd.place.and", i18n.A("list", strings.Join(names[:n-1], ", ")), i18n.A("last", names[n-1]))
+	}
+	return strings.Join(names, "")
 }
 
 // nbhdMeta is a neighborhood page's title and description. The title leads
 // with the place and keeps the code, the one thing no two pages share; the
 // description carries the full place, the township and "Cook County".
-func nbhdMeta(f nbhdFacts, appeals, years string) (title, desc string) {
+func nbhdMeta(l i18n.Lang, f nbhdFacts, appeals, years string) (title, desc string) {
 	// A shorter place name before a shorter topic: "property tax appeal" is
 	// what people search.
 	var titles []string
-	for _, topic := range []string{" property tax appeals, neighborhood ", " tax appeals, neighborhood "} {
-		for _, p := range placeLabels(f) {
-			titles = append(titles, p+topic+f.code)
+	for _, topic := range []string{"nbhd.title.long", "nbhd.title.short"} {
+		for _, p := range placeLabels(l, f) {
+			titles = append(titles, i18n.T(l, topic, i18n.A("place", p), i18n.A("code", f.code)))
 		}
 	}
-	title = views.FitTitle(append(titles, "Neighborhood "+f.code+" property tax appeals")...)
+	title = views.FitTitle(append(titles, i18n.T(l, "nbhd.title.code", i18n.A("code", f.code)))...)
 	var descs []string
-	for _, p := range placeLabels(f) {
-		where := fmt.Sprintf("%s, %s Township, Cook County, neighborhood %s: %s self-filed Board of Review appeals in %s",
-			p, f.township, f.code, appeals, years)
-		descs = append(descs, where+", and the share that were reduced.", where+".")
+	for _, p := range placeLabels(l, f) {
+		args := []i18n.Arg{i18n.A("place", p), i18n.A("township", f.township), i18n.A("code", f.code), i18n.A("appeals", appeals), i18n.A("years", years)}
+		descs = append(descs, i18n.T(l, "nbhd.desc.long", args...), i18n.T(l, "nbhd.desc.short", args...))
 	}
 	return title, views.FirstDesc(descs...)
 }
 
-func nbhdView(f nbhdFacts, now time.Time) views.NbhdData {
+func nbhdView(l i18n.Lang, f nbhdFacts, now time.Time) views.NbhdData {
 	v := views.NbhdData{
-		Code: f.code, Place: placeLabel(f),
+		Code: f.code, Place: placeLabel(l, f),
 		Township: f.township, TownshipSlug: townshipSlug(f.township),
-		Window:   townshipWindow(f.township, now),
-		Homes:    humanize.Comma(int64(f.homes)),
-		ProSe:    appealsView(f.proSe, f.hasProSe),
-		Attorney: appealsView(f.attorney, f.hasAtt),
+		Window:   townshipWindow(l, f.township, now),
+		Homes:    i18n.Num(l, float64(f.homes)),
+		ProSe:    appealsView(l, f.proSe, f.hasProSe),
+		Attorney: appealsView(l, f.attorney, f.hasAtt),
 	}
 	if f.hasProSe {
 		v.ProSeReduced = f.proSe.reduced
-		v.Title, v.Desc = nbhdMeta(f, v.ProSe.Appeals, v.ProSe.Years)
+		v.Title, v.Desc = nbhdMeta(l, f, v.ProSe.Appeals, v.ProSe.Years)
+	}
+	row := func(name string, n int) views.PlaceRow {
+		return views.PlaceRow{Name: name, Homes: i18n.Num(l, float64(n)), Share: i18n.Pct(l, float64(n)/float64(f.homes))}
 	}
 	for _, m := range f.munis {
-		v.Munis = append(v.Munis, views.PlaceRow{Name: m.name, Homes: humanize.Comma(int64(m.n)), Share: format.Pct(float64(m.n) / float64(f.homes))})
+		v.Munis = append(v.Munis, row(m.name, m.n))
 	}
 	if f.noMuni > 0 && float64(f.noMuni)/float64(f.homes) >= placeShare {
-		v.NoMuni = views.PlaceRow{Name: "No municipality on the record", Homes: humanize.Comma(int64(f.noMuni)), Share: format.Pct(float64(f.noMuni) / float64(f.homes))}
+		v.NoMuni = row(i18n.T(l, "nbhd.table.no_muni"), f.noMuni)
 	}
 	for _, z := range f.zips {
-		v.Zips = append(v.Zips, views.PlaceRow{Name: z.name, Homes: humanize.Comma(int64(z.n)), Share: format.Pct(float64(z.n) / float64(f.homes))})
+		v.Zips = append(v.Zips, row(z.name, z.n))
 	}
 	return v
 }
 
 // nbhdLinks are a township's neighborhood pages, by code, for its page.
-func (s *Server) nbhdLinks(township string) []views.NbhdLink {
+func (s *Server) nbhdLinks(l i18n.Lang, township string) []views.NbhdLink {
 	var ls []views.NbhdLink
 	for _, f := range s.nbhds {
 		if f.township == township && f.paged() {
-			ls = append(ls, views.NbhdLink{Code: f.code, Place: placeLabel(*f), Path: nbhdPath(*f), Appeals: humanize.Comma(int64(f.proSe.appeals))})
+			ls = append(ls, views.NbhdLink{Code: f.code, Place: placeLabel(l, *f), Path: nbhdPath(*f),
+				Appeals: i18n.Num(l, float64(f.proSe.appeals)), N: f.proSe.appeals})
 		}
 	}
 	slices.SortFunc(ls, func(a, b views.NbhdLink) int { return cmp.Compare(a.Code, b.Code) })
@@ -288,6 +300,7 @@ func (s *Server) nbhdPaths() []string {
 }
 
 func (s *Server) handleNbhd(w http.ResponseWriter, r *http.Request) {
+	l := i18n.From(r.Context())
 	name, canonical, ok := resolveTownship(r.PathValue("slug"))
 	f := s.nbhds[r.PathValue("nbhd")]
 	if !ok || f == nil || !f.paged() {
@@ -295,8 +308,8 @@ func (s *Server) handleNbhd(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !canonical || f.township != name {
-		http.Redirect(w, r, (&url.URL{Path: nbhdPath(*f)}).String(), http.StatusMovedPermanently)
+		http.Redirect(w, r, i18n.Path(l, (&url.URL{Path: nbhdPath(*f)}).String()), http.StatusMovedPermanently)
 		return
 	}
-	s.render(w, r, views.Neighborhood(s.site, nbhdView(*f, time.Now())))
+	s.render(w, r, views.Neighborhood(s.site, nbhdView(l, *f, time.Now())))
 }

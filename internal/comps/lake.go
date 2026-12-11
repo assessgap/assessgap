@@ -1,9 +1,6 @@
 package comps
 
-import (
-	"fmt"
-	"strings"
-)
+import "strings"
 
 // Lake County, Illinois's scheme (docs/design/multi-county.md). Its database
 // comes from internal/lakeingest: the class is the county GIS house type code,
@@ -51,14 +48,14 @@ var Lake = Scheme{
 	Group:       lakeGroup,
 	ScopeSQL:    `a.class <> '' AND a.class NOT GLOB '*[^0-9]*'`,
 	Unsupported: lakeUnsupported,
-	ClassWords:  func(Home) string { return "the same house type" },
-	GroupWords: func(h Home) string {
+	ClassWords:  func(Home) Wording { return wording("the same house type", ph("engine.search.same_house_type")) },
+	GroupWords: func(h Home) Wording {
 		if lakeGroup(h) == "one-story" {
-			return "one-story homes"
+			return wording("one-story homes", ph("engine.search.one_story_homes"))
 		}
-		return "homes of more than one story"
+		return wording("homes of more than one story", ph("engine.search.lake_multi_story_homes"))
 	},
-	ClassDiff: func(string, string) string { return "a different house type" },
+	ClassDiff: func(string, string) Wording { return wording("a different house type", ph("engine.diff.house_type")) },
 	// The Board's final values when the year has them, else the township
 	// assessor's roll as published (the year now under appeal), as Cook
 	// uses the later stage.
@@ -105,21 +102,23 @@ func lakeGroup(h Home) string {
 	return "multi-story"
 }
 
-func lakeUnsupported(class string) string {
+func lakeUnsupported(class string) Wording {
 	switch {
 	case class == "CONDO":
-		return "We can't check condos yet."
+		return wording("We can't check condos yet.", ph(UnsupportedCondo))
 	case class == "TOWNHOUSE":
-		return "We can't check townhouses yet."
+		return wording("We can't check townhouses yet.", ph("engine.unsupported.townhouse"))
 	case class == "DUPLEX" || strings.Contains(class, "UNIT") || class == "MULTI DWELLINGS":
-		return "We can't check two-flats and other buildings with more than one home yet."
+		return wording("We can't check two-flats and other buildings with more than one home yet.", ph("engine.unsupported.lake_multi"))
 	case strings.HasPrefix(class, "X"):
-		return "We check single-family homes. In the county's records, most homes of this house type are condos, " +
-			"townhouses or buildings with more than one home, so we can't compare it yet."
+		return wording("We check single-family homes. In the county's records, most homes of this house type are condos, "+
+			"townhouses or buildings with more than one home, so we can't compare it yet.", ph("engine.unsupported.lake_x"))
 	case class == "NONRES":
-		return "This isn't a home, so we can't compare it with homes. We check single-family homes."
+		return wording("This isn't a home, so we can't compare it with homes. We check single-family homes.",
+			ph("engine.unsupported.lake_not_home"))
 	}
-	return "The county has no house type on record for this PIN, so there's nothing to compare it with."
+	return wording("The county has no house type on record for this PIN, so there's nothing to compare it with.",
+		ph("engine.unsupported.lake_no_type"))
 }
 
 // lakeChecks are Lake's record checks: only a year built the record can't
@@ -128,7 +127,7 @@ func lakeUnsupported(class string) string {
 // in some townships, so a missing count isn't a zero.
 func lakeChecks(s Home, _ []Home, _ []Comp, year int) ([]Flag, []Characteristic) {
 	if s.YearBuilt > 0 && (s.YearBuilt < 1800 || s.YearBuilt > year) {
-		return []Flag{{Field: "yrblt", Message: fmt.Sprintf("Please verify the year built. The record has %d.", s.YearBuilt)}}, nil
+		return []Flag{yearBuiltFlag(s.YearBuilt)}, nil
 	}
 	return nil, nil
 }

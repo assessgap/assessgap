@@ -9,7 +9,7 @@ assessgap.com {
 	# signup's time next to the page views from the same address could tie
 	# an email to a PIN. (log_skip is Caddy 2.8+; earlier versions call it
 	# skip_log. deploy.sh validates this file before anything restarts.)
-	@email path /notify /confirm /unsubscribe
+	@email path /notify /confirm /unsubscribe /es/notify /es/confirm /es/unsubscribe /pl/notify /pl/confirm /pl/unsubscribe
 	log_skip @email
 	log {
 		# Kept about 30 days, as Privacy says (decision 19): a new file at least daily
@@ -25,9 +25,10 @@ assessgap.com {
 		# PINs out of the log, in the path and in the Referer of the next
 		# page: "/check/0" still counts as a report view in ops/stats.py.
 		# Lake County's hidden pages are /lake/check/<PIN> (written as typed,
-		# so the whole path segment goes).
+		# so the whole path segment goes); a language prefix (/es, /pl;
+		# docs/design/i18n.md) may come first.
 		format filter {
-			request>uri regexp ^(/lake)?/check/[^/?]+ ${1}/check/0
+			request>uri regexp ^((?:/es|/pl)*)(/lake)?/check/[^/?]+ ${1}${2}/check/0
 			request>headers>Referer regexp /check/[^/?#]+ /check/0
 		}
 	}

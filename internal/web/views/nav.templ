@@ -11,7 +11,7 @@ templ siteHeader(path string) {
 templ header(home, place string, links []navLink, path string) {
 	<header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
 		<div class={ pageX, "relative flex h-14 items-center justify-between gap-3" }>
-			<a href={ templ.SafeURL(home) } class={ brandLinkClass }>
+			<a href={ Href(ctx, home) } class={ brandLinkClass }>
 				@brandMark(false, "size-7")
 				@wordmark(false, "text-xl")
 				if place != "" {
@@ -19,25 +19,26 @@ templ header(home, place string, links []navLink, path string) {
 					<span class="text-sm font-medium text-slate-600">{ place }</span>
 				}
 			</a>
-			<nav aria-label="Main" class="hidden items-center gap-1 text-sm sm:flex">
+			@langNav("ml-auto hidden text-sm sm:block", false)
+			<nav aria-label={ T(ctx, "frame.nav.main") } class="hidden items-center gap-1 text-sm sm:flex">
 				for _, l := range links {
 					{{ cur := navCurrent(l.Section, path) }}
 					if l.Section == "check" {
 						@LinkButton(l.Href, Primary, Regular, "order-last ml-2", nil) {
-							{ l.Label }
+							{ T(ctx, l.Label) }
 						}
 					} else {
 						<a
-							href={ templ.SafeURL(l.Href) }
+							href={ Href(ctx, l.Href) }
 							if cur != "" {
 								aria-current={ cur }
 							}
 							class={ navItemClass(cur != "") }
 						>
 							if l.Short != "" {
-								<span class="lg:hidden">{ l.Short }</span><span class="hidden lg:inline">{ l.Label }</span>
+								<span class="lg:hidden">{ T(ctx, l.Short) }</span><span class="hidden lg:inline">{ T(ctx, l.Label) }</span>
 							} else {
-								{ l.Label }
+								{ T(ctx, l.Label) }
 							}
 						</a>
 					}
@@ -45,23 +46,30 @@ templ header(home, place string, links []navLink, path string) {
 			</nav>
 			<details class="group sm:hidden">
 				<summary class={ menuSummaryClass }>
-					Menu
+					{ T(ctx, "frame.menu") }
 					<svg viewBox="0 0 20 20" class="size-4 transition-transform group-open:rotate-180" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
 				</summary>
-				<nav aria-label="Main" class={ menuPanelClass }>
+				<nav aria-label={ T(ctx, "frame.nav.main") } class={ menuPanelClass }>
 					<ul class="divide-y divide-stone-100 px-5 py-1">
 						for _, l := range links {
 							{{ cur := navCurrent(l.Section, path) }}
 							<li>
 								<a
-									href={ templ.SafeURL(l.Href) }
+									href={ Href(ctx, l.Href) }
 									if cur != "" {
 										aria-current={ cur }
 									}
 									class={ menuItemClass(cur != "") }
 								>
-									{ l.Label }
+									{ T(ctx, l.Label) }
 									<span aria-hidden="true" class="text-slate-600">→</span>
+								</a>
+							</li>
+						}
+						for _, l := range langLinks(ctx) {
+							<li>
+								<a href={ templ.SafeURL(l.URL) } hreflang={ string(l.Lang) } lang={ string(l.Lang) } class={ menuItemClass(false) }>
+									{ l.Lang.Name() }
 								</a>
 							</li>
 						}
@@ -75,40 +83,70 @@ templ header(home, place string, links []navLink, path string) {
 templ siteFooter() {
 	<footer class="surface-dark bg-ink text-stone-300">
 		<div class={ pageX, "pt-10 pb-8" }>
-			<a href="/" class={ brandLinkClass }>
+			<a href={ Href(ctx, "/") } class={ brandLinkClass }>
 				@brandMark(true, "size-7")
 				@wordmark(true, "text-xl")
 			</a>
 			<div class="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 text-sm sm:grid-cols-4">
 				<nav aria-labelledby="footer-site">
-					<h2 id="footer-site" class="font-semibold text-white">Site</h2>
+					<h2 id="footer-site" class="font-semibold text-white">
+						@Msg("frame.footer.site")
+					</h2>
 					<ul class="mt-1">
-						@footerLink("/#check", "Check my home")
-						@footerLink("/townships", "Appeal dates by township")
-						@footerLink("/deadlines", "All appeal deadlines")
-						@footerLink("/how-it-works", "How it works")
-						@footerLink("/guides", "Guides to appealing")
-						@footerLink("/methodology", "Methodology")
-						@footerLink("/data", "Appeal results data")
+						@footerLink("/#check", T(ctx, "frame.nav.check"))
+						@footerLink("/townships", T(ctx, "frame.nav.townships"))
+						@footerLink("/deadlines", T(ctx, "frame.footer.deadlines"))
+						@footerLink("/how-it-works", T(ctx, "frame.nav.how"))
+						@footerLink("/guides", T(ctx, "frame.footer.guides"))
+						@footerLink("/methodology", T(ctx, "frame.footer.methodology"))
+						@footerLink("/data", T(ctx, "frame.footer.data"))
 					</ul>
 				</nav>
 				<nav aria-labelledby="footer-about">
-					<h2 id="footer-about" class="font-semibold text-white">About</h2>
+					<h2 id="footer-about" class="font-semibold text-white">
+						@Msg("frame.footer.about_head")
+					</h2>
 					<ul class="mt-1">
-						@footerLink("/about", "About")
-						@footerLink("/terms", "Terms")
-						@footerLink("/privacy", "Privacy")
-						@footerLink("https://github.com/assessgap/assessgap", "Free and open source")
+						@footerLink("/about", T(ctx, "frame.footer.about"))
+						@footerLink("/terms", T(ctx, "frame.footer.terms"))
+						@footerLink("/privacy", T(ctx, "frame.footer.privacy"))
+						@footerLink("https://github.com/assessgap/assessgap", T(ctx, "frame.footer.source"))
 						@footerLink("mailto:support@assessgap.com", "support@assessgap.com")
 					</ul>
 				</nav>
 				<p class="col-span-2 text-stone-400 sm:order-first">
-					AssessGap is a free, independent tool from AssessGap LLC. We're not affiliated with the Cook County Assessor, the Board of Review
-					or any government office. We're not a law firm, we don't give legal advice, and nothing here is an appraisal.
+					@Msg("frame.footer.disclaimer")
 				</p>
 			</div>
+			@langNav("mt-6 text-sm", true)
 		</div>
 	</footer>
+}
+
+// langNav links to this page in the site's other languages, each name in
+// its own language. It renders nothing when the server enables no other
+// language, so English pages are unchanged (docs/design/i18n.md).
+templ langNav(class string, onDark bool) {
+	if ls := langLinks(ctx); len(ls) > 0 {
+		<nav aria-label={ T(ctx, "frame.languages") } class={ class }>
+			<ul class="flex flex-wrap gap-x-4">
+				for _, l := range ls {
+					<li>
+						<a
+							href={ templ.SafeURL(l.URL) }
+							hreflang={ string(l.Lang) }
+							lang={ string(l.Lang) }
+							if onDark {
+								class={ footerLinkClass }
+							} else {
+								class={ navItemClass(false) }
+							}
+						>{ l.Lang.Name() }</a>
+					</li>
+				}
+			</ul>
+		</nav>
+	}
 }
 
 // brandMark is the measuring A: graphite legs, and a crossbar drawn as a
@@ -129,7 +167,7 @@ templ wordmark(onDark bool, size string) {
 templ footerLink(href, label string) {
 	<li>
 		<a
-			href={ templ.SafeURL(href) }
+			href={ Href(ctx, href) }
 			if external(href) {
 				target="_blank"
 				rel="noopener"

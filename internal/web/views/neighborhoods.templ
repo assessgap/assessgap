@@ -1,8 +1,10 @@
 package views
 
 import (
+	"context"
 	"fmt"
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // Neighborhood is one Assessor neighborhood's page: how Board of Review
@@ -12,60 +14,53 @@ templ Neighborhood(s Site, n NbhdData) {
 	@Layout(s, n.Title, n.Desc) {
 		@Page() {
 			<div class="space-y-8">
-				@PageHeader(NbhdCrumbs(n), true) {
+				@PageHeader(NbhdCrumbs(ctx, n), true) {
 					@Heading(1, Title, "", "") {
-						{ n.Place } property tax appeals
+						@Msg("nbhd.h1", i18n.A("place", n.Place))
 					}
-					<p class="mt-3 text-slate-600">
-						Board of Review appeals in Cook County Assessor neighborhood { n.Code }, { n.Township } Township.
-						The Assessor groups nearby homes into neighborhoods like this one, and our check compares your home with homes in the same one.
-						Not sure this is yours?{ " " }
-						@TextLink("#check", "", nil) {
-							Check my home
-						}
-						{ " " }and the check uses your home's own neighborhood.
-					</p>
+					<p class="mt-3 text-slate-600">@Msg("nbhd.intro", i18n.A("code", n.Code), i18n.A("township", n.Township), i18n.A("link", TextLink("#check", "", nil)))</p>
 				}
 				@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "appeals"}) {
 					@Heading(2, CardHead, "appeals", "") {
-						Homeowners who appealed on their own, { n.ProSe.Years }
+						@Msg("nbhd.appeals.heading", i18n.A("years", n.ProSe.Years))
 					}
 					<dl class="mt-4 grid grid-cols-2 gap-4">
 						<div>
-							<dt class="text-sm text-slate-600">Appeals</dt>
+							<dt class="text-sm text-slate-600">@Msg("nbhd.appeals.appeals")</dt>
 							<dd class="font-display text-3xl font-bold tracking-tight text-slate-900">{ n.ProSe.Appeals }</dd>
 						</div>
 						<div>
-							<dt class="text-sm text-slate-600">Got a reduction</dt>
+							<dt class="text-sm text-slate-600">@Msg("nbhd.appeals.reduced")</dt>
 							<dd class="font-display text-3xl font-bold tracking-tight text-slate-900">{ n.ProSe.Reduced }</dd>
 						</div>
 					</dl>
 					<p class="mt-4 text-slate-700">
-						{ fmt.Sprint(n.ProSeReduced) } of { n.ProSe.Appeals } appeals filed by homeowners here without an attorney got a reduction.
+						@Msg("nbhd.appeals.sentence", i18n.A("reduced", fmt.Sprint(n.ProSeReduced)), i18n.A("appeals", n.ProSe.Appeals))
 						if n.Attorney != nil {
-							{ " " }Appeals filed by attorneys: { n.Attorney.Appeals }, and { n.Attorney.Reduced } got a reduction.
+							{ " " }
+							@Msg("nbhd.appeals.attorney", i18n.A("appeals", n.Attorney.Appeals), i18n.A("reduced", n.Attorney.Reduced))
 						}
 					</p>
-					<p class="mt-2 text-sm text-slate-600">{ PastResults }</p>
+					<p class="mt-2 text-sm text-slate-600">@Msg("frame.past_results")</p>
 				}
 				@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "when"}) {
 					@Columns(Sidehead, "") {
 						@Heading(2, CardHead, "when", "") {
-							When you can file
+							@Msg("nbhd.when.heading")
 						}
 						<div class="mt-2 lg:mt-0">
 							@Measure("p", "text-slate-700") {
-								{ nbhdWindowSentence(n) }
+								{ nbhdWindowSentence(ctx, n) }
 							}
 							<p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 								@ActionLink("/townships/"+n.TownshipSlug, "→", "", nil) {
-									{ n.Township } Township's dates and how to file
+									@Msg("nbhd.when.township", i18n.A("township", n.Township))
 								}
 								@ActionLink("/guides/appeal-on-your-own", "→", "", nil) {
-									How to appeal on your own
+									@Msg("nbhd.when.guide_own")
 								}
 								@ActionLink("/guides/written-statement", "→", "", nil) {
-									The written statement
+									@Msg("nbhd.when.guide_statement")
 								}
 							</p>
 						</div>
@@ -73,7 +68,7 @@ templ Neighborhood(s Site, n NbhdData) {
 				}
 				@Card("section", Plain, "", templ.Attributes{"id": "check", "aria-labelledby": "check-h"}) {
 					@Heading(2, CardHead, "check-h", "mb-3") {
-						Check my home
+						@Msg("nbhd.check")
 					}
 					@SearchBox("", false)
 				}
@@ -81,29 +76,29 @@ templ Neighborhood(s Site, n NbhdData) {
 					<div class="space-y-6 px-5 pb-6 sm:px-6">
 						<div class="overflow-x-auto">
 							<table class="w-full text-sm">
-								<caption class="sr-only">Board of Review appeals by who filed</caption>
+								<caption class="sr-only">@Msg("nbhd.table.filers_caption")</caption>
 								<thead class="bg-stone-50 text-left text-slate-600">
 									<tr>
-										<th scope="col" class="px-2 sm:px-3 py-2 font-medium">Filed by</th>
-										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Appeals</th>
-										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Reduced</th>
-										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Average reduction</th>
+										<th scope="col" class="px-2 sm:px-3 py-2 font-medium">@Msg("nbhd.table.filed_by")</th>
+										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">@Msg("nbhd.table.appeals")</th>
+										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">@Msg("nbhd.table.reduced")</th>
+										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">@Msg("nbhd.table.avg_cut")</th>
 									</tr>
 								</thead>
 								<tbody class="divide-y divide-stone-100">
-									@appealsRow("Homeowners on their own", n.ProSe)
-									@appealsRow("Attorneys", n.Attorney)
+									@appealsRow(T(ctx, "nbhd.table.row_owners"), n.ProSe)
+									@appealsRow(T(ctx, "nbhd.table.row_attorneys"), n.Attorney)
 								</tbody>
 							</table>
 						</div>
 						<div class="overflow-x-auto">
 							<table class="w-full text-sm">
-								<caption class="sr-only">Where the houses and townhomes in this neighborhood are</caption>
+								<caption class="sr-only">@Msg("nbhd.table.places_caption")</caption>
 								<thead class="bg-stone-50 text-left text-slate-600">
 									<tr>
-										<th scope="col" class="px-2 sm:px-3 py-2 font-medium">Place on the parcel record</th>
-										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Homes</th>
-										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Share</th>
+										<th scope="col" class="px-2 sm:px-3 py-2 font-medium">@Msg("nbhd.table.place")</th>
+										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">@Msg("nbhd.table.homes")</th>
+										<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">@Msg("nbhd.table.share")</th>
 									</tr>
 								</thead>
 								<tbody class="divide-y divide-stone-100">
@@ -114,29 +109,23 @@ templ Neighborhood(s Site, n NbhdData) {
 										@placeRow(n.NoMuni)
 									}
 									for _, z := range n.Zips {
-										@placeRow(PlaceRow{Name: "ZIP " + z.Name, Homes: z.Homes, Share: z.Share})
+										@placeRow(PlaceRow{Name: T(ctx, "nbhd.table.zip", i18n.A("zip", z.Name)), Homes: z.Homes, Share: z.Share})
 									}
 								</tbody>
 							</table>
 						</div>
 						@Measure("div", "space-y-2 text-sm text-slate-600") {
-							<p>
-								Board of Review decisions from the county's open data, tax years { n.ProSe.Years }, for residential properties other than condos in this neighborhood.
-								An appeal is one property in one tax year, so a home that appealed twice counts twice.
-								The average reduction counts only appeals that got one, as a share of assessed value.
-							</p>
-							<p>
-								Places are from the Assessor's parcel records for the { n.Homes } houses and townhomes here. A place with under a tenth of them isn't listed.
-							</p>
+							<p>@Msg("nbhd.notes.appeals", i18n.A("years", n.ProSe.Years))</p>
+							<p>@Msg("nbhd.notes.places", i18n.A("homes", n.Homes))</p>
 						}
 					</div>
 				}
-				<nav aria-label="More in this township" class="flex flex-wrap gap-x-6 border-t border-stone-200 pt-4 text-sm">
+				<nav aria-label={ T(ctx, "nbhd.more_nav") } class="flex flex-wrap gap-x-6 border-t border-stone-200 pt-4 text-sm">
 					@BackLink("/townships/"+n.TownshipSlug+"#neighborhoods", "", nil) {
-						Neighborhoods in { n.Township }
+						@Msg("nbhd.back", i18n.A("township", n.Township))
 					}
 					@ActionLink("/guides", "", "", nil) {
-						Guides
+						@Msg("nbhd.guides")
 					}
 				</nav>
 			</div>
@@ -147,7 +136,7 @@ templ Neighborhood(s Site, n NbhdData) {
 // nbhdFoldSummary is a fold's summary styled as a heading, not one: a
 // heading inside <summary> loses its role (#79).
 templ nbhdFoldSummary() {
-	<span class={ headingClass(CardHead) }>The numbers, and where the homes are</span>
+	<span class={ headingClass(CardHead) }>@Msg("nbhd.fold_summary")</span>
 }
 
 templ placeRow(p PlaceRow) {
@@ -159,17 +148,17 @@ templ placeRow(p PlaceRow) {
 }
 
 // nbhdWindowSentence is the township's filing window in one sentence.
-func nbhdWindowSentence(n NbhdData) string {
-	w, t := n.Window, n.Township+" Township"
+func nbhdWindowSentence(ctx context.Context, n NbhdData) string {
+	w, t := n.Window, i18n.A("township", n.Township)
 	switch w.State {
 	case "open":
-		return fmt.Sprintf("%s is open for Board of Review appeals until %s (%s).", t, w.Close, w.DaysLeft)
+		return T(ctx, "nbhd.window.open", t, i18n.A("date", w.Close), i18n.A("days_left", w.DaysLeft))
 	case "upcoming":
-		return fmt.Sprintf("%s opens for Board of Review appeals on %s and closes on %s.", t, w.Open, w.Close)
+		return T(ctx, "nbhd.window.upcoming", t, i18n.A("open", w.Open), i18n.A("close", w.Close))
 	case "closed":
-		return fmt.Sprintf("%s's %d Board of Review window closed on %s. The Board opens it again next session.", t, bor.SessionYear, w.Close)
+		return T(ctx, "nbhd.window.closed", t, i18n.A("year", bor.SessionYear), i18n.A("date", w.Close))
 	}
-	return fmt.Sprintf("The Board of Review hasn't posted %s's dates yet. You can pre-register on its portal before it opens.", t)
+	return T(ctx, "nbhd.window.unscheduled", t)
 }
 
 // townshipNbhds lists a township's neighborhood pages, folded.
@@ -178,14 +167,14 @@ templ townshipNbhds(t TownshipData) {
 		@Fold(FoldCard, townshipNbhdsSummary(t), "", templ.Attributes{"id": "neighborhoods"}) {
 			<div class="px-5 pb-6 sm:px-6">
 				@Measure("p", "text-sm text-slate-600") {
-					How appeals went in each Assessor neighborhood with at least { fmt.Sprint(MinNbhdProSe) } appeals by homeowners on their own, by the places on its parcel records.
+					@Msg("nbhd.list.intro", i18n.A("n", MinNbhdProSe))
 				}
 				<ul class="mt-3 divide-y divide-stone-100">
 					for _, l := range t.Nbhds {
 						<li>
-							<a href={ templ.SafeURL(l.Path) } class={ listRowClass, "-mx-5 flex-col gap-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-x-5" }>
+							<a href={ Href(ctx, l.Path) } class={ listRowClass, "-mx-5 flex-col gap-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-x-5" }>
 								<span class="font-medium text-slate-900">{ l.Place }</span>
-								<span class="text-sm text-slate-600">Neighborhood { l.Code } · { l.Appeals } appeals</span>
+								<span class="text-sm text-slate-600">@MsgN("nbhd.list.row", l.N, i18n.A("code", l.Code), i18n.A("appeals", l.Appeals))</span>
 							</a>
 						</li>
 					}
@@ -197,5 +186,5 @@ templ townshipNbhds(t TownshipData) {
 
 // townshipNbhdsSummary, as nbhdFoldSummary, isn't a heading (#79).
 templ townshipNbhdsSummary(t TownshipData) {
-	<span class={ headingClass(CardHead) }>Neighborhoods in { t.Name } ({ fmt.Sprint(len(t.Nbhds)) })</span>
+	<span class={ headingClass(CardHead) }>@Msg("nbhd.list.summary", i18n.A("name", t.Name), i18n.A("n", len(t.Nbhds)))</span>
 }

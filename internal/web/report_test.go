@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -19,7 +20,7 @@ func TestSubjectRateOneRounding(t *testing.T) {
 	for i := range 3 {
 		r.Comps = append(r.Comps, comps.Comp{Home: comps.Home{PIN: string(rune('a' + i)), BldgSF: 1000, BldgAVPerSF: 18}})
 	}
-	v := toView(r)
+	v := toView(i18n.En, r)
 	if v.SubjectBldgAVPerSF != "$19.30/sq ft" || v.Subject.PerSF != "$19.30" || v.Chart.SubjectLbl != "Your home $19.30/sq ft" {
 		t.Errorf("subject rate: headline %q, row %q, chart %q; want $19.30 in all three",
 			v.SubjectBldgAVPerSF, v.Subject.PerSF, v.Chart.SubjectLbl)
@@ -45,7 +46,7 @@ func TestChartIdenticalValues(t *testing.T) {
 		{"narrow", narrowChart, 180, 3},
 	}
 	for _, tt := range tests {
-		ch := newChart(s, cs, nil, 25, 0, false, tt.l)
+		ch := newChart(i18n.En, s, cs, nil, 25, 0, false, tt.l)
 		if ch.SubjectX != tt.x || ch.MedianX != tt.x || len(ch.Dots) != 20 || len(ch.Ticks) != tt.ticks {
 			t.Errorf("%s: subject x %v, median x %v, %d dots, %d ticks; want x %v, 20 dots, %d ticks",
 				tt.name, ch.SubjectX, ch.MedianX, len(ch.Dots), len(ch.Ticks), tt.x, tt.ticks)
@@ -78,7 +79,7 @@ func TestChartGapOnlyAboveInLine(t *testing.T) {
 		for i := range 3 {
 			r.Comps = append(r.Comps, comps.Comp{Home: comps.Home{PIN: string(rune('a' + i)), BldgSF: 1000, BldgAVPerSF: 18}})
 		}
-		if v := toView(r); v.Chart.Gap != tt.gap || v.ChartNarrow.Gap != tt.gap {
+		if v := toView(i18n.En, r); v.Chart.Gap != tt.gap || v.ChartNarrow.Gap != tt.gap {
 			t.Errorf("%+.2f%% above the median: chart gap %v (narrow %v), want %v", 100*tt.pct, v.Chart.Gap, v.ChartNarrow.Gap, tt.gap)
 		}
 	}

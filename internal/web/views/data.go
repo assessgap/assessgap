@@ -3,6 +3,8 @@ package views
 import (
 	"context"
 	"encoding/json"
+
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // DataPage is /data: Board of Review appeal results by year and class, with
@@ -71,7 +73,7 @@ func datasetJSON(ctx context.Context, p DataPage) string {
 		Keywords    []string   `json:"keywords"`
 		Files       []download `json:"distribution"`
 	}{
-		"https://schema.org", "Dataset", DataTitle(p), p.Lead + " " + PastResults + " " + DataCaveat, o + "/data",
+		"https://schema.org", "Dataset", DataTitle(ctx, p), p.Lead + " " + T(ctx, "frame.past_results") + " " + T(ctx, "data.caveat"), o + HrefString(ctx, "/data"),
 		org{"Organization", "AssessGap LLC", o + "/"}, p.First + "/" + p.Last, place{"Place", "Cook County, Illinois"},
 		BoardDatasetURL, true,
 		[]string{"Cook County", "Board of Review", "property tax appeals", "assessment appeals"},
@@ -88,11 +90,11 @@ func datasetJSON(ctx context.Context, p DataPage) string {
 }
 
 // DataTitle is /data's heading and dataset name.
-func DataTitle(p DataPage) string {
+func DataTitle(ctx context.Context, p DataPage) string {
 	if p.Years == "" {
-		return "Cook County Board of Review appeal results"
+		return T(ctx, "data.title")
 	}
-	return "Cook County Board of Review appeal results, tax years " + p.Years
+	return T(ctx, "data.title_years", i18n.A("years", p.Years))
 }
 
 // BoardDatasetURL is the county's Board of Review appeals dataset, the
@@ -100,6 +102,7 @@ func DataTitle(p DataPage) string {
 const BoardDatasetURL = "https://datacatalog.cookcountyil.gov/d/7pny-nedm"
 
 // DataCaveat is the selection-effects caveat, after PastResults on /data and
-// in every CSV's header.
+// in every CSV's header (which stays English); the page says it as the
+// catalog's data.caveat.
 const DataCaveat = "Owners choose whether to appeal, and attorneys choose which cases to take, so these rates describe the appeals that were filed. " +
 	"They don't compare owners with attorneys, or say what an appeal from any one home would get."

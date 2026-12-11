@@ -73,6 +73,8 @@ type ExemptionYear struct {
 	// ("" when it is 0). Every surface shows these words.
 	Note    string `json:"note"`
 	TaxNote string `json:"tax_note,omitempty"`
+	// Note and TaxNote for the website's languages.
+	NotePhrase, TaxNotePhrase Phrase `json:"-"`
 }
 
 // ExemptionsURL is the Assessor's page listing every exemption and its requirements.
@@ -98,21 +100,28 @@ var OtherExemptions = []OtherExemption{
 
 // describe words one year's record.
 func (y *ExemptionYear) describe(source string, latest int) {
+	year := arg("year", KindInt, y.Year)
 	switch {
 	case y.OnRecord && y.Homeowner:
 		y.Note = fmt.Sprintf("Homeowner exemption of %s in equalized assessed value (EAV) on the %d bill.",
 			money(y.HomeownerEAV), y.Year)
+		y.NotePhrase = ph("engine.exemption.on", arg("eav", KindMoney, y.HomeownerEAV), year)
 	case y.OnRecord:
 		y.Note = fmt.Sprintf("No homeowner exemption on the %d bill. If this was your main home on January 1, %d, "+
 			"you can apply for it through the Assessor's Certificate of Error process.", y.Year, y.Year)
+		y.NotePhrase = ph("engine.exemption.off", year)
 		if y.TaxOnTypical > 0 {
 			y.TaxNote = fmt.Sprintf("At this property's %d tax rate of %s%%, the usual %s exemption comes to %s of tax.",
 				y.Year, ratePct(y.TaxRate), money(y.TypicalEAV), cents(y.TaxOnTypical))
+			y.TaxNotePhrase = ph("engine.exemption.tax", year, arg("rate", KindFloat, math.Round(y.TaxRate*1000)/1000),
+				arg("eav", KindMoney, y.TypicalEAV), arg("tax", KindCents, y.TaxOnTypical))
 		}
 	case y.Year > latest:
 		y.Note = fmt.Sprintf("%d bills aren't in %s yet.", y.Year, source)
+		y.NotePhrase = ph("engine.exemption.not_yet", year, arg("source", KindText, source))
 	default:
 		y.Note = fmt.Sprintf("No residential tax bill on record for this PIN for %d.", y.Year)
+		y.NotePhrase = ph("engine.exemption.no_bill", year)
 	}
 }
 

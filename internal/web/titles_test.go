@@ -11,6 +11,7 @@ import (
 
 	"github.com/assessgap/assessgap/internal/assessor"
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -86,7 +87,7 @@ func TestTownshipTitlesAllStates(t *testing.T) {
 	for now := time.Date(2026, 1, 1, 12, 0, 0, 0, chicago); now.Year() < 2028; now = now.AddDate(0, 0, 1) {
 		titles := map[string]string{}
 		for _, name := range bor.Townships {
-			title, desc, _ := townshipMeta(name, now, compiledDates)
+			title, desc, _ := townshipMeta(i18n.En, name, now, compiledDates)
 			where := fmt.Sprintf("%s on %s", name, now.Format(time.DateOnly))
 			checkMeta(t, where, views.TabTitle(title), desc)
 			if other, dup := titles[title]; dup {
@@ -102,7 +103,7 @@ func TestTownshipTitlesAllStates(t *testing.T) {
 				t.Errorf("%s: title or description lacks the county: %q, %q", where, title, desc)
 			}
 		}
-		checkMeta(t, "/townships on "+now.Format(time.DateOnly), "Cook County property tax appeal dates by township", townshipsDesc(now))
+		checkMeta(t, "/townships on "+now.Format(time.DateOnly), "Cook County property tax appeal dates by township", townshipsDesc(i18n.En, now))
 	}
 	for _, s := range []string{"open", "upcoming", "closed", "unscheduled", "assessor-only"} {
 		if seen[s] == 0 {
@@ -146,14 +147,14 @@ func TestNbhdTitles(t *testing.T) {
 			"Oak Park property tax appeals, neighborhood 27080"},
 	}
 	for _, tt := range tests {
-		title, desc := nbhdMeta(tt.f, "1,234", "2023–2025")
+		title, desc := nbhdMeta(i18n.En, tt.f, "1,234", "2023–2025")
 		where := "neighborhood " + tt.f.code
 		checkMeta(t, where, views.TabTitle(title), desc)
 		if title != tt.title {
 			t.Errorf("%s: title %q, want %q", where, title, tt.title)
 		}
 		named := false
-		for _, p := range placeLabels(tt.f)[:min(2, len(placeLabels(tt.f)))] {
+		for _, p := range placeLabels(i18n.En, tt.f)[:min(2, len(placeLabels(i18n.En, tt.f)))] {
 			named = named || strings.HasPrefix(desc, p+", "+tt.f.township+" Township, Cook County, neighborhood "+tt.f.code+": 1,234 ")
 		}
 		if !named {

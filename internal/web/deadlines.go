@@ -9,7 +9,7 @@ import (
 
 	"github.com/assessgap/assessgap/internal/assessor"
 	"github.com/assessgap/assessgap/internal/bor"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -75,20 +75,34 @@ func (d deadline) what() string {
 	return "Board of Review filing window, group " + d.group
 }
 
+// whatIn is what() for the page, in language l.
+func (d deadline) whatIn(l i18n.Lang) string {
+	switch {
+	case d.office == "assessor":
+		return i18n.T(l, "deadlines.what.assessor")
+	case d.kind == "evidence":
+		return i18n.T(l, "deadlines.what.evidence", i18n.A("group", d.group))
+	}
+	return i18n.T(l, "deadlines.what.bor", i18n.A("group", d.group))
+}
+
 // dateRange is "November 3 – December 17, 2026", or one date.
-func dateRange(a, b time.Time) string {
+func dateRange(a, b time.Time) string { return dateRangeIn(i18n.En, a, b) }
+
+// dateRangeIn is dateRange in language l.
+func dateRangeIn(l i18n.Lang, a, b time.Time) string {
 	if a.Equal(b) {
-		return format.LongDate(a)
+		return i18n.LongDate(l, a)
 	}
 	if a.Year() == b.Year() {
-		return a.Format("January 2") + " – " + format.LongDate(b)
+		return i18n.MonthDay(l, a) + " – " + i18n.LongDate(l, b)
 	}
-	return format.LongDate(a) + " – " + format.LongDate(b)
+	return i18n.LongDate(l, a) + " – " + i18n.LongDate(l, b)
 }
 
 // deadlinesPage sorts the deadlines for /deadlines: what's open or coming,
 // soonest first, then the past (most recent first).
-func deadlinesPage(now time.Time, checked scheduleDates) views.DeadlinesData {
+func deadlinesPage(l i18n.Lang, now time.Time, checked scheduleDates) views.DeadlinesData {
 	today := assessor.Today(now)
 	var v views.DeadlinesData
 	var current, past []deadline
@@ -109,9 +123,10 @@ func deadlinesPage(now time.Time, checked scheduleDates) views.DeadlinesData {
 	}
 	slices.SortStableFunc(current, func(a, b deadline) int { return next(a).Compare(next(b)) })
 	slices.SortStableFunc(past, func(a, b deadline) int { return b.end.Compare(a.end) })
+	days := func(key string, n int) string { return i18n.TN(l, key, n) }
 	row := func(d deadline, state string) views.DeadlineRow {
-		r := views.DeadlineRow{State: state, What: d.what(), Dates: dateRange(d.start, d.end),
-			Office: d.office, Reopened: d.reopened, Source: d.source, Checked: longISODate(checked.of(d.office))}
+		r := views.DeadlineRow{State: state, What: d.whatIn(l), Dates: dateRangeIn(l, d.start, d.end),
+			Office: d.office, Reopened: d.reopened, Source: d.source, Checked: longISODateIn(l, checked.of(d.office))}
 		for _, t := range d.townships {
 			r.Townships = append(r.Townships, views.TownshipLink{Name: t, Slug: townshipSlug(t)})
 		}
@@ -120,21 +135,21 @@ func deadlinesPage(now time.Time, checked scheduleDates) views.DeadlinesData {
 		left := calendarDays(today, d.end)
 		switch {
 		case state == "upcoming" && d.kind == "window":
-			r.Status = "Opens in " + plural(calendarDays(today, d.start), "day", "days")
+			r.Status = days("deadlines.status.opens_in", calendarDays(today, d.start))
 		case state == "past":
-			r.Status = "Past"
+			r.Status = i18n.T(l, "deadlines.status.past")
 		case d.kind == "evidence" && left == 0:
-			r.Status = "Due today"
+			r.Status = i18n.T(l, "deadlines.status.due_today")
 		case d.kind == "evidence" && left == 1:
-			r.Status = "Due tomorrow"
+			r.Status = i18n.T(l, "deadlines.status.due_tomorrow")
 		case d.kind == "evidence":
-			r.Status = "Due in " + plural(left, "day", "days")
+			r.Status = days("deadlines.status.due_in", left)
 		case left == 0:
-			r.Status = "Open · last day today"
+			r.Status = i18n.T(l, "deadlines.status.last_day_today")
 		case left == 1:
-			r.Status = "Open · last day tomorrow"
+			r.Status = i18n.T(l, "deadlines.status.last_day_tomorrow")
 		default:
-			r.Status = "Open · last day in " + plural(left, "day", "days")
+			r.Status = days("deadlines.status.last_day_in", left)
 		}
 		return r
 	}
@@ -150,7 +165,7 @@ func deadlinesPage(now time.Time, checked scheduleDates) views.DeadlinesData {
 		}
 	}
 	v.Calendars = townshipLinks()
-	v.AssessorAsOf, v.BORAsOf = longISODate(checked.assessor), longISODate(checked.bor)
+	v.AssessorAsOf, v.BORAsOf = longISODateIn(l, checked.assessor), longISODateIn(l, checked.bor)
 	v.NextAssessorYear = fmt.Sprint(latestAssessorYear() + 1)
 	v.CityYear = fmt.Sprint(assessor.City.Next)
 	return v
@@ -174,7 +189,7 @@ func calendarDays(a, b time.Time) int {
 
 func (s *Server) handleDeadlines(w http.ResponseWriter, r *http.Request) {
 	now := time.Now()
-	s.render(w, r, views.Deadlines(s.site, deadlinesPage(now, s.checked.dates(now))))
+	s.render(w, r, views.Deadlines(s.site, deadlinesPage(i18n.From(r.Context()), now, s.checked.dates(now))))
 }
 
 // icsPath is a township's calendar file: "/townships/bloom.ics".

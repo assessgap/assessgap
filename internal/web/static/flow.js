@@ -52,11 +52,11 @@
   if (!window.fetch || !window.FormData || !window.URLSearchParams) return;
   document.addEventListener("submit", async (e) => {
     const f = e.target;
-    if (!(f instanceof HTMLFormElement) || f.getAttribute("action") !== "/notify") return;
+    if (!(f instanceof HTMLFormElement) || !/^(\/[a-z]{2})?\/notify$/.test(f.getAttribute("action") || "")) return;
     e.preventDefault();
     let res;
     try {
-      res = await fetch("/notify", { method: "POST", body: new URLSearchParams(new FormData(f)), headers: { "HX-Request": "true" } });
+      res = await fetch(f.getAttribute("action"), { method: "POST", body: new URLSearchParams(new FormData(f)), headers: { "HX-Request": "true" } });
     } catch { res = null; }
     if (!res || !res.ok) { f.submit(); return; }
     const t = document.createElement("template");

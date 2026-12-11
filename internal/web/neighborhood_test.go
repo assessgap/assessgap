@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // nbhdTestDB is a hand-built database: neighborhood 39010 has 50 self-filed
@@ -91,7 +93,7 @@ func TestNbhdPlaces(t *testing.T) {
 		t.Fatal(err)
 	}
 	f := nbhds["39010"]
-	v := nbhdView(*f, time.Date(2026, 12, 5, 18, 0, 0, 0, time.UTC))
+	v := nbhdView(i18n.En, *f, time.Date(2026, 12, 5, 18, 0, 0, 0, time.UTC))
 	var munis, zips []string
 	for _, m := range v.Munis {
 		munis = append(munis, m.Name+" "+m.Homes+" "+m.Share)
@@ -110,7 +112,7 @@ func TestNbhdPlaces(t *testing.T) {
 	}
 	// 39010's homes are 30% without a municipality, so its ZIP codes are named
 	// too. Chicago is one municipality, so its neighborhoods are told apart by ZIP.
-	if got := placeLabel(*nbhds["39020"]); got != "Chicago (ZIP 60655)" {
+	if got := placeLabel(i18n.En, *nbhds["39020"]); got != "Chicago (ZIP 60655)" {
 		t.Errorf("a Chicago neighborhood's label %q, want %q", got, "Chicago (ZIP 60655)")
 	}
 }

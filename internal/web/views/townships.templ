@@ -1,37 +1,30 @@
 package views
 
 import (
+	"context"
 	"fmt"
 	"github.com/assessgap/assessgap/internal/assessor"
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 templ Townships(s Site, x TownshipIndex) {
-	@Layout(s, "Cook County property tax appeal dates by township", x.Desc) {
+	@Layout(s, T(ctx, "township.index.title"), x.Desc) {
 		@Page() {
 			<div class="space-y-8">
 				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}}, true) {
 					@Heading(1, Title, "", "") {
-						Board of Review appeal dates by township
+						@Msg("township.index.h1")
 					}
 					@Measure("p", "mt-3 font-semibold text-slate-900") {
 						{ x.Lead }
 					}
-					<p class="mt-3 text-slate-600">
-						The Cook County Board of Review opens each of the county's 38 townships for appeals each session, for at least 30 days.
-						Pick your township for its dates, recent appeal outcomes and how to file on your own.
-					</p>
-					<p class="mt-2 text-sm text-slate-600">
-						From the Board's { fmt.Sprint(bor.SessionYear) } schedule, checked { x.ScheduleAsOf }.{ " " }
-						@TextLink(bor.DatesURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-							The Board's dates and deadlines
-							@newTab()
-						}
-					</p>
+					<p class="mt-3 text-slate-600">@Msg("township.index.intro")</p>
+					<p class="mt-2 text-sm text-slate-600">@Msg("township.index.source", i18n.A("year", fmt.Sprint(bor.SessionYear)), i18n.A("date", x.ScheduleAsOf), i18n.A("link", placesNewTab(bor.DatesURL)))</p>
 				}
 				@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "az"}) {
 					@Heading(2, CardHead, "az", "") {
-						All 38 townships, A–Z
+						@Msg("township.index.az")
 					}
 					<div class="mt-3">
 						@townshipAZ(x.All)
@@ -39,12 +32,12 @@ templ Townships(s Site, x TownshipIndex) {
 				}
 				@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "find"}) {
 					@Heading(2, CardHead, "find", "") {
-						Find your township
+						@Msg("township.index.find")
 					}
-					<p class="mt-1 mb-4 text-sm text-slate-600">Not sure which township you're in? Search your address to open its township's page.</p>
+					<p class="mt-1 mb-4 text-sm text-slate-600">@Msg("township.index.find_help")</p>
 					@TownshipSearch("")
 				}
-				<nav aria-label="Townships by appeal status" class="flex flex-wrap gap-x-5 text-sm">
+				<nav aria-label={ T(ctx, "township.index.status_nav") } class="flex flex-wrap gap-x-5 text-sm">
 					for _, g := range x.Groups {
 						if len(g.Townships) > 0 {
 							@ActionLink("#g-"+g.State, "", "", nil) {
@@ -62,13 +55,13 @@ templ Townships(s Site, x TownshipIndex) {
 										{ g.Heading } <span class="font-normal text-slate-600">({ fmt.Sprint(len(g.Townships)) })</span>
 									}
 									if g.State == "unscheduled" {
-										<p class="mt-1 text-sm text-slate-600">You can pre-register with the Board before your township opens.</p>
+										<p class="mt-1 text-sm text-slate-600">@Msg("township.index.preregister")</p>
 									}
 								</div>
 								@Card("ul", Flush, "mt-3 divide-y divide-stone-100 lg:grid lg:grid-cols-2 lg:divide-y-0", nil) {
 									for _, t := range g.Townships {
 										<li class="lg:border-b lg:border-stone-100 lg:odd:border-r">
-											<a href={ templ.SafeURL("/townships/" + t.Slug) } class={ listRowClass, "flex-col gap-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-x-5" }>
+											<a href={ Href(ctx, "/townships/"+t.Slug) } class={ listRowClass, "flex-col gap-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-x-5" }>
 												<span class="font-medium text-slate-900">{ t.Name }</span>
 												<span class="text-sm text-slate-600">{ t.Dates }</span>
 											</a>
@@ -82,6 +75,19 @@ templ Townships(s Site, x TownshipIndex) {
 			</div>
 		}
 	}
+}
+
+// placesNewTab is an outside link that opens in a new tab, for a message's
+// <link>…</link>: the message's words, then the new-tab mark.
+templ placesNewTab(href string) {
+	@TextLink(href, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+		{ children... }@newTab()
+	}
+}
+
+// placesStrong is a message's <strong>…</strong> in the page's weight.
+templ placesStrong() {
+	<strong class="font-semibold">{ children... }</strong>
 }
 
 // townshipAZ links every township's page, A–Z, in a compact grid.
@@ -103,39 +109,37 @@ templ Township(s Site, t TownshipData) {
 			<div class="space-y-8">
 				@PageHeader(TownshipCrumbs(t.Name, t.Slug), true) {
 					@Heading(1, Title, "", "") {
-						{ t.Name } Township property tax appeals
+						@Msg("township.page.h1", i18n.A("name", t.Name))
 					}
 					@Measure("p", "mt-3 font-semibold text-slate-900") {
 						{ t.Lead }
 					}
 					<p class="mt-3 text-slate-600">
-						Assessor and Board of Review dates for { t.Name } Township, recent appeal outcomes, and how to file at the Board on your own.{ " " }
-						Not { t.Name }?{ " " }
-						@TextLink("/townships", "whitespace-nowrap", nil) {
-							Appeal dates by township →
-						}
+						@Msg("township.page.intro", i18n.A("name", t.Name))
+						{ " " }
+						@Msg("township.page.not_this", i18n.A("name", t.Name), i18n.A("link", TextLink("/townships", "whitespace-nowrap", nil)))
 					</p>
 				}
 				@townshipWindow(t)
 				@townshipAssessor(t)
 				@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "check-town-h"}) {
 					@Heading(2, CardHead, "check-town-h", "mb-3") {
-						Check a home in { t.Name }
+						@Msg("township.page.check_home", i18n.A("name", t.Name))
 					}
 					@SearchBox("", false)
 				}
 				@fileSteps(t)
 				@townshipFacts(t)
 				@townshipNbhds(t)
-				@NotifyCard("", t.Slug, []string{reasonTownship}, notifyTitle(t), notifyIntro(t), "", true)
+				@NotifyCard("", t.Slug, []string{reasonTownship}, notifyTitle(ctx, t), notifyIntro(ctx, t), "", true)
 				// Three equal columns, so "All townships" sits at the frame's centre
 				// whatever the neighbours' names.
-				<nav aria-label="Other townships" class="grid grid-cols-3 items-center gap-x-4 border-t border-stone-200 pt-4 text-sm">
+				<nav aria-label={ T(ctx, "township.page.other_nav") } class="grid grid-cols-3 items-center gap-x-4 border-t border-stone-200 pt-4 text-sm">
 					@BackLink("/townships/"+t.Prev.Slug, "justify-self-start", templ.Attributes{"rel": "prev"}) {
 						{ t.Prev.Name }
 					}
 					@ActionLink("/townships", "", "justify-self-center text-center", nil) {
-						Appeal dates by township
+						@Msg("township.page.all_dates")
 					}
 					@ActionLink("/townships/"+t.Next.Slug, "→", "justify-self-end text-right", templ.Attributes{"rel": "next"}) {
 						{ t.Next.Name }
@@ -147,22 +151,22 @@ templ Township(s Site, t TownshipData) {
 }
 
 // notifyTitle is the township signup's heading.
-func notifyTitle(t TownshipData) string {
+func notifyTitle(ctx context.Context, t TownshipData) string {
 	switch t.Window.State {
 	case "closed":
-		return "Get an email when " + t.Name + " opens again"
+		return T(ctx, "township.notify.title_closed", i18n.A("name", t.Name))
 	case "open":
-		return "Get " + t.Name + "'s dates by email"
+		return T(ctx, "township.notify.title_open", i18n.A("name", t.Name))
 	}
-	return "Get an email when " + t.Name + " opens"
+	return T(ctx, "township.notify.title", i18n.A("name", t.Name))
 }
 
 // notifyIntro says what the signup sends, by the window's state.
-func notifyIntro(t TownshipData) string {
+func notifyIntro(ctx context.Context, t TownshipData) string {
 	if t.Window.State == "open" && t.Window.Close != "" {
-		return t.Name + " Township is open for appeals until " + t.Window.Close + "."
+		return T(ctx, "township.notify.intro_open", i18n.A("name", t.Name), i18n.A("date", t.Window.Close))
 	}
-	return "We'll write when the Board of Review opens " + t.Name + " Township for appeals."
+	return T(ctx, "township.notify.intro", i18n.A("name", t.Name))
 }
 
 // windowCard is the filing window's surface: ink while it's open or coming,
@@ -177,7 +181,7 @@ func windowCard(state string) CardKind {
 templ townshipWindow(t TownshipData) {
 	{{ w := t.Window }}
 	@Card("section", windowCard(w.State), "", templ.Attributes{"aria-labelledby": "window"}) {
-		<h2 id="window" class="text-sm font-medium">Board of Review filing window, { fmt.Sprint(bor.SessionYear) } session</h2>
+		<h2 id="window" class="text-sm font-medium">@Msg("township.window.heading", i18n.A("year", fmt.Sprint(bor.SessionYear)))</h2>
 		<p class="mt-1 font-display text-2xl font-bold tracking-tight">
 			{ w.Label }
 			if w.DaysLeft != "" {
@@ -186,31 +190,30 @@ templ townshipWindow(t TownshipData) {
 		</p>
 		if w.Open != "" {
 			<dl class="mt-4 grid gap-4 sm:grid-cols-3">
-				<div><dt class="text-sm opacity-80">Opens</dt><dd class="font-semibold">{ w.Open }</dd></div>
-				<div><dt class="text-sm opacity-80">Closes</dt><dd class="font-semibold">{ w.Close }</dd></div>
-				<div><dt class="text-sm opacity-80">Evidence deadline</dt><dd class="font-semibold">{ w.EvidenceDue }</dd></div>
+				<div><dt class="text-sm opacity-80">@Msg("township.window.opens")</dt><dd class="font-semibold">{ w.Open }</dd></div>
+				<div><dt class="text-sm opacity-80">@Msg("township.window.closes")</dt><dd class="font-semibold">{ w.Close }</dd></div>
+				<div><dt class="text-sm opacity-80">@Msg("township.window.evidence")</dt><dd class="font-semibold">{ w.EvidenceDue }</dd></div>
 			</dl>
-			<p class="mt-4 text-sm opacity-80">From the Board's posted schedule (group { w.Group }), checked { t.ScheduleAsOf }.</p>
+			<p class="mt-4 text-sm opacity-80">@Msg("township.window.schedule_source", i18n.A("group", w.Group), i18n.A("date", t.ScheduleAsOf))</p>
 		} else {
 			@Measure("p", "mt-3") {
-				The Board opens a township once the Assessor finishes it, and doesn't set dates in advance.
+				@Msg("township.window.no_dates")
 			}
 		}
 		if w.State == "closed" && w.Open != "" {
 			// The Board's posted results dates (growth plan §5 item 5).
 			<dl class="mt-4 grid gap-4 sm:grid-cols-3">
-				<div><dt class="text-sm opacity-80">Decision date</dt><dd class="font-semibold">{ orNotPosted(w.Decision) }</dd></div>
-				<div><dt class="text-sm opacity-80">Re-review closing</dt><dd class="font-semibold">{ orNotPosted(w.ReReviewClose) }</dd></div>
+				<div><dt class="text-sm opacity-80">@Msg("township.window.decision")</dt><dd class="font-semibold">{ orNotPosted(ctx, w.Decision) }</dd></div>
+				<div><dt class="text-sm opacity-80">@Msg("township.window.rereview")</dt><dd class="font-semibold">{ orNotPosted(ctx, w.ReReviewClose) }</dd></div>
 			</dl>
 			<p class="mt-4 text-sm opacity-80">
-				{ ResultsSource(t.ResultsRev, t.ResultsAsOf) }{ " " }
-				@TextLink(bor.ReReviewDatesURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-					The Board's dates (PDF)
-					@newTab()
+				{ T(ctx, "township.window.results_source", i18n.A("rev", t.ResultsRev), i18n.A("date", t.ResultsAsOf)) }{ " " }
+				@placesNewTab(bor.ReReviewDatesURL) {
+					@Msg("township.window.results_link")
 				}
 			</p>
 		}
-		if s := nextAfterBoard(t); s != "" {
+		if s := nextAfterBoard(ctx, t); s != "" {
 			@Measure("p", "mt-3") {
 				{ s }
 			}
@@ -219,76 +222,86 @@ templ townshipWindow(t TownshipData) {
 			switch w.State {
 				case "open":
 					@ActionLinkInherit(bor.PortalURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-						File on the Board's portal
+						@Msg("township.window.file_portal")
 					}
 				case "upcoming", "unscheduled":
 					@ActionLinkInherit(bor.PortalURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-						Pre-register with the Board
+						@Msg("township.window.preregister")
 					}
 			}
 			@ActionLinkInherit(bor.DatesURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-				The Board's dates and deadlines
+				@Msg("township.window.board_dates")
 			}
 		</p>
 	}
 }
 
 // assessorHeading names the window and its assessment year.
-func assessorHeading(a TownshipAssessor) string {
+func assessorHeading(ctx context.Context, a TownshipAssessor) string {
 	if a.Year == "" {
-		return "Cook County Assessor appeal window"
+		return T(ctx, "township.assessor.heading")
 	}
-	return "Cook County Assessor appeal window, " + a.Year
+	return T(ctx, "township.assessor.heading_year", i18n.A("year", a.Year))
 }
 
 // openedLabel is the opening date's label: "Opens" until the day it opens.
-func openedLabel(a TownshipAssessor) string {
+func openedLabel(ctx context.Context, a TownshipAssessor) string {
 	if a.State == "upcoming" {
-		return "Opens"
+		return T(ctx, "township.assessor.opens")
 	}
-	return "Opened"
+	return T(ctx, "township.assessor.opened")
 }
 
 // assessorLabel is the Assessor window's state in a few words.
-func assessorLabel(a TownshipAssessor) string {
+func assessorLabel(ctx context.Context, a TownshipAssessor) string {
 	switch a.State {
 	case "open":
-		return "Open until " + a.LastFile
+		return T(ctx, "township.assessor.label_open", i18n.A("date", a.LastFile))
 	case "upcoming":
-		return "Opens " + a.Open
+		return T(ctx, "township.assessor.label_upcoming", i18n.A("date", a.Open))
 	case "closed":
-		return "Closed " + a.LastFile
+		return T(ctx, "township.assessor.label_closed", i18n.A("date", a.LastFile))
 	}
-	return "Dates not posted yet"
+	return T(ctx, "township.assessor.label_not_posted")
+}
+
+// triadKeys are the catalog's names for assessor's triads (Triad.Name).
+var triadKeys = map[string]string{
+	assessor.City.Name:      "township.triad.city",
+	assessor.North.Name:     "township.triad.north",
+	assessor.SouthWest.Name: "township.triad.south_west",
 }
 
 // triadSentence names the township's triad and its reassessment years. A
 // next year the Assessor doesn't state is said to come from the three-year
 // cycle; a stated one gets what happens then (docs/assessor-filing-facts.md
 // §1, §2).
-func triadSentence(name string, a TownshipAssessor) string {
+func triadSentence(ctx context.Context, name string, a TownshipAssessor) string {
 	if a.Triad == "" {
 		return ""
 	}
-	s := name + " is in " + a.Triad + ". Its reassessment years are " + a.Reassessed + "."
+	triad := a.Triad
+	if k, ok := triadKeys[triad]; ok {
+		triad = T(ctx, k)
+	}
+	s := T(ctx, "township.assessor.triad", i18n.A("name", name), i18n.A("triad", triad), i18n.A("years", a.Reassessed))
 	if a.NextDerived {
-		return s + " The Assessor reassesses each area every three years, which puts the next one in " + a.Next + "."
+		return s + " " + T(ctx, "township.assessor.triad_cycle", i18n.A("year", a.Next))
 	}
 	if !a.NextPosted {
-		s += " When " + name + " opens in " + a.Next + ", owners get a reassessment notice in the mail, and the last day to file is printed on it."
+		s += " " + T(ctx, "township.assessor.triad_notice", i18n.A("name", name), i18n.A("year", a.Next))
 	}
 	return s
 }
 
 // nextAfterBoard is what comes after a closed Board window, while neither
 // office has posted the next year's dates.
-func nextAfterBoard(t TownshipData) string {
+func nextAfterBoard(ctx context.Context, t TownshipData) string {
 	next := fmt.Sprint(bor.SessionYear + 1)
 	if t.Window.State != "closed" || t.Assessor.Year == next {
 		return ""
 	}
-	return "Next for " + t.Name + ": the Cook County Assessor's " + next + " window, then the Board's " + next +
-		" session. Neither office has posted " + next + " dates yet."
+	return T(ctx, "township.window.next", i18n.A("name", t.Name), i18n.A("year", next))
 }
 
 // townshipAssessor is the Assessor stage: its window, the triad and where it
@@ -296,63 +309,63 @@ func nextAfterBoard(t TownshipData) string {
 templ townshipAssessor(t TownshipData) {
 	{{ a := t.Assessor }}
 	@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "assessor"}) {
-		<h2 id="assessor" class="text-sm font-medium text-slate-600">{ assessorHeading(a) }</h2>
+		<h2 id="assessor" class="text-sm font-medium text-slate-600">{ assessorHeading(ctx, a) }</h2>
 		<p class="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900">
-			{ assessorLabel(a) }
+			{ assessorLabel(ctx, a) }
 			if a.DaysLeft != "" {
 				<span class="font-normal">· { a.DaysLeft }</span>
 			}
 		</p>
 		if a.Open != "" {
 			<dl class="mt-4 grid gap-4 sm:grid-cols-3">
-				<div><dt class="text-sm text-slate-600">{ openedLabel(a) }</dt><dd class="font-semibold">{ a.Open }</dd></div>
-				<div><dt class="text-sm text-slate-600">Last day to file</dt><dd class="font-semibold">{ a.LastFile }</dd></div>
+				<div><dt class="text-sm text-slate-600">{ openedLabel(ctx, a) }</dt><dd class="font-semibold">{ a.Open }</dd></div>
+				<div><dt class="text-sm text-slate-600">@Msg("township.assessor.last_day")</dt><dd class="font-semibold">{ a.LastFile }</dd></div>
 			</dl>
 		}
-		if s := triadSentence(t.Name, a); s != "" {
+		if s := triadSentence(ctx, t.Name, a); s != "" {
 			@Measure("p", "mt-3 text-slate-700") {
 				{ s }
 			}
 		}
 		if a.State == "closed" && !a.NextPosted {
 			@Measure("p", "mt-3 text-slate-700") {
-				The Assessor hasn't posted { t.Name }'s next dates yet. It opens every township for appeals once a year.
+				@placesSpaced(Msg("township.assessor.next_not_posted", i18n.A("name", t.Name)))
 				if a.ReassessmentYear {
-					The Assessor says that if you miss your window in a reassessment year, you can appeal the following year when your township opens.
+					@Msg("township.assessor.missed")
 				}
 			}
 		}
 		@Measure("p", "mt-3 text-slate-700") {
-			Each year the Assessor's window comes first, then the Board of Review's. You don't have to appeal at the Assessor before the Board: the Board says you're at no disadvantage whether the Assessor granted or denied a reduction. After a Board decision, you can go on to the state Property Tax Appeal Board or the circuit court.
+			@Msg("township.assessor.order")
 		}
-		<p class="mt-2 text-sm text-slate-600">From the Assessor's calendar, checked { a.AsOf }.</p>
+		<p class="mt-2 text-sm text-slate-600">@Msg("township.assessor.source", i18n.A("date", a.AsOf))</p>
 		<p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 			if a.State == "open" {
 				@ActionLink(assessor.FileURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-					The Assessor's online appeals
+					@Msg("township.assessor.file_online")
 				}
 			}
 			@ActionLink(assessor.CalendarURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-				The Assessor's calendar
+				@Msg("township.assessor.calendar")
 			}
 			@ActionLink("/guides/board-of-review-vs-assessor", "→", "", nil) {
-				How the two offices differ
+				@Msg("township.assessor.differ")
 			}
 		</p>
 		<p class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 			@ActionLink("/townships/"+t.Slug+".ics", "↓", "", templ.Attributes{"download": true}) {
 				if t.CalendarAhead {
-					{ t.Name }'s dates for your calendar (.ics)
+					@Msg("township.assessor.ics_ahead", i18n.A("name", t.Name))
 				} else {
-					{ t.Name }'s past dates (.ics)
+					@Msg("township.assessor.ics_past", i18n.A("name", t.Name))
 				}
 			}
 			@ActionLink("/deadlines", "→", "", nil) {
-				Every township's deadlines
+				@Msg("township.assessor.all_deadlines")
 			}
 		</p>
 		if !t.CalendarAhead {
-			<p class="mt-1 text-sm text-slate-600">Every date in { t.Name }'s file has passed. Download it again once new dates are posted.</p>
+			<p class="mt-1 text-sm text-slate-600">@Msg("township.assessor.ics_all_past", i18n.A("name", t.Name))</p>
 		}
 	}
 }
@@ -361,41 +374,35 @@ templ townshipFacts(t TownshipData) {
 	@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "facts-h"}) {
 		@Columns(Sidehead, "") {
 			@Heading(2, CardHead, "facts-h", "") {
-				{ t.Name } Township in the county data
+				@Msg("township.facts.heading", i18n.A("name", t.Name))
 			}
 			<div class="lg:[&>:first-child]:mt-0">
 				if t.Homes != "" {
-					<p class="mt-3 text-slate-700">
-						<strong class="font-semibold">{ t.Homes }</strong> single-family homes and townhomes (classes 202–210, 234, 278 and 295).
-						We can check most of them. A few, like parcels with more than one building, not yet.
-					</p>
+					<p class="mt-3 text-slate-700">@Msg("township.facts.homes", i18n.A("homes", t.Homes), i18n.A("strong", placesStrong()))</p>
 				}
 				if t.ProSe != nil || t.Attorney != nil {
 					@Heading(3, Minor, "", "mt-6") {
-						Recent Board of Review outcomes
+						@Msg("township.facts.outcomes")
 					}
 					<div class="mt-2 overflow-x-auto">
 						<table class="w-full text-sm">
 							<thead class="bg-stone-50 text-left text-slate-600">
 								<tr>
-									<th scope="col" class="px-2 sm:px-3 py-2 font-medium">Filed by</th>
-									<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Appeals</th>
-									<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Got a reduction</th>
-									<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Average reduction</th>
+									<th scope="col" class="px-2 sm:px-3 py-2 font-medium">@Msg("township.facts.col_filed_by")</th>
+									<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">@Msg("township.facts.col_appeals")</th>
+									<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">@Msg("township.facts.col_reduced")</th>
+									<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">@Msg("township.facts.col_avg_cut")</th>
 								</tr>
 							</thead>
 							<tbody class="divide-y divide-stone-100">
-								@appealsRow("Filed on their own (pro se)", t.ProSe)
-								@appealsRow("Filed by an attorney", t.Attorney)
+								@appealsRow(T(ctx, "township.facts.row_pro_se"), t.ProSe)
+								@appealsRow(T(ctx, "township.facts.row_attorney"), t.Attorney)
 							</tbody>
 						</table>
 					</div>
-					<p class="mt-3 text-sm text-slate-600">
-						Board of Review decisions from the county's open data, tax years { townshipYears(t) }, for homes other than condos.
-						The average reduction counts only appeals that got one, as a share of assessed value. { PastResults }
-					</p>
+					<p class="mt-3 text-sm text-slate-600">@Msg("township.facts.source", i18n.A("years", townshipYears(t)), i18n.A("past_results", T(ctx, "frame.past_results")))</p>
 				} else {
-					<p class="mt-3 text-slate-700">We don't have recent Board of Review appeal records for { t.Name } Township.</p>
+					<p class="mt-3 text-slate-700">@Msg("township.facts.no_records", i18n.A("name", t.Name))</p>
 				}
 				if t.AssessorOutcomes != nil {
 					@assessorOutcomes(t.AssessorOutcomes)
@@ -408,15 +415,15 @@ templ townshipFacts(t TownshipData) {
 // assessorOutcomes is past Assessor appeal outcomes by year, folded: group
 // rates with small counts suppressed, never who filed.
 templ assessorOutcomes(o *AssessorOutcomes) {
-	@Fold(FoldTile, Text("Assessor appeal outcomes by year"), "mt-6", nil) {
+	@Fold(FoldTile, Text(T(ctx, "township.outcomes.summary")), "mt-6", nil) {
 		<div class="mt-2 overflow-x-auto">
 			<table class="w-full text-sm">
 				<thead class="bg-stone-50 text-left text-slate-600">
 					<tr>
-						<th scope="col" class="px-2 sm:px-3 py-2 font-medium">Year</th>
-						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Appeals</th>
-						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Got a reduction</th>
-						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">Average reduction</th>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium">@Msg("township.outcomes.col_year")</th>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">@Msg("township.facts.col_appeals")</th>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">@Msg("township.facts.col_reduced")</th>
+						<th scope="col" class="px-2 sm:px-3 py-2 font-medium text-right">@Msg("township.facts.col_avg_cut")</th>
 					</tr>
 				</thead>
 				<tbody class="divide-y divide-stone-100">
@@ -425,7 +432,7 @@ templ assessorOutcomes(o *AssessorOutcomes) {
 							<th scope="row" class="px-2 sm:px-3 py-2.5 text-left font-medium text-slate-900">
 								{ y.Year }
 								if y.Reassessment {
-									<span class="block text-xs font-normal text-slate-600">reassessment</span>
+									<span class="block text-xs font-normal text-slate-600">@Msg("township.outcomes.reassessment")</span>
 								}
 							</th>
 							if y.Note != "" {
@@ -437,7 +444,7 @@ templ assessorOutcomes(o *AssessorOutcomes) {
 									if y.AvgCut != "" {
 										{ y.AvgCut }
 									} else {
-										<span aria-hidden="true">–</span><span class="sr-only">Fewer than 10 reductions</span>
+										<span aria-hidden="true">–</span><span class="sr-only">@Msg("township.outcomes.few_cuts")</span>
 									}
 								</td>
 							}
@@ -446,11 +453,7 @@ templ assessorOutcomes(o *AssessorOutcomes) {
 				</tbody>
 			</table>
 		</div>
-		<p class="mt-3 text-sm text-slate-600">
-			Assessor decisions from the county's open data, for the home classes above, owners and attorneys together. { PastResults }
-			A reduction means the Assessor's value after the appeal was lower than before it. The average counts only those, as a share of the value before the appeal, and needs at least 10 of them (a dash means fewer). A year with fewer than 10 decided appeals shows no figures.
-			Each office starts from a different value, so this table and the Board's don't compare the two offices.
-		</p>
+		<p class="mt-3 text-sm text-slate-600">@Msg("township.outcomes.source", i18n.A("past_results", T(ctx, "frame.past_results")))</p>
 	}
 }
 
@@ -480,31 +483,31 @@ templ fileSteps(t TownshipData) {
 	@Card("section", Plain, "", templ.Attributes{"id": "file", "aria-labelledby": "file-h"}) {
 		@Columns(Sidehead, "") {
 			@Heading(2, CardHead, "file-h", "") {
-				How to file at the Board of Review on your own
+				@Msg("township.file.heading")
 			}
 			<div class="lg:[&>:first-child]:mt-0">
 				@Measure("p", "mt-2 text-slate-600") {
-					{ "You can file for a home in your own name. Filing for anyone else takes an attorney (Board Rule 1)." }
+					{ T(ctx, "township.file.own_name") }
 				}
 				<ol class="mt-4 space-y-4 text-slate-700 lg:columns-2 lg:gap-x-12 lg:space-y-0 lg:[&>li]:mb-4 lg:[&>li]:break-inside-avoid">
-					@fileStep("1", "Find your 14-digit PIN. It's on your tax bill, and the search above shows it too.")
-					@fileStep("2", portalStep(t)+" go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “"+bor.AppealType+"”. You can file with an account or as a guest; guests get the decision by mail only.")
-					@fileStep("3", evidenceStep(t))
-					@fileStep("4", "You can ask for a hearing when you file. Hearings for people filing on their own are by phone, and you aren't penalized for skipping one. The Board says decisions come "+bor.DecisionWeeks+" weeks after the township closes.")
-					@fileStep("5", fmt.Sprintf("%s Or you can appeal to the state Property Tax Appeal Board within %d days of the Board's written decision.", bor.ReReview, bor.PTABDays))
+					@fileStep("1", T(ctx, "township.file.step1"))
+					@fileStep("2", portalStep(ctx, t))
+					@fileStep("3", evidenceStep(ctx, t))
+					@fileStep("4", T(ctx, "township.file.step4", i18n.A("weeks", bor.DecisionWeeks)))
+					@fileStep("5", T(ctx, "township.file.step5", i18n.A("days", bor.ReReviewDays), i18n.A("ptab_days", bor.PTABDays)))
 				</ol>
 				<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 					@ActionLink("/guides/appeal-forms", "", "", nil) {
-						The form, and what to send with it
+						@Msg("township.file.link_forms")
 					}
 					@ActionLink("/guides/written-statement", "", "", nil) {
-						The brief, with a template
+						@Msg("township.file.link_brief")
 					}
 					@ActionLink("/how-it-works", "", "", nil) {
-						How it works
+						@Msg("township.file.link_how")
 					}
 					@ActionLink("https://github.com/assessgap/assessgap/blob/main/docs/bor-filing-facts.md", "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-						Our filing notes, with sources
+						@Msg("township.file.link_notes")
 					}
 				</p>
 			</div>
@@ -512,28 +515,28 @@ templ fileSteps(t TownshipData) {
 	}
 }
 
-// portalStep is when step 2 applies, by the township's state, so a closed or
-// unposted township's page doesn't read as open (#111).
-func portalStep(t TownshipData) string {
+// portalStep is step 2, by the township's state, so a closed or unposted
+// township's page doesn't read as open (#111).
+func portalStep(ctx context.Context, t TownshipData) string {
+	name := i18n.A("name", t.Name)
 	switch t.Window.State {
 	case "open":
-		return "While the Board has " + t.Name + " open,"
+		return T(ctx, "township.file.step2_open", name)
 	case "closed":
-		return "When the Board opens " + t.Name + " again,"
+		return T(ctx, "township.file.step2_closed", name)
 	case "upcoming":
 		if t.Window.Open != "" {
-			return "Once the Board opens " + t.Name + " on " + t.Window.Open + ","
+			return T(ctx, "township.file.step2_upcoming", name, i18n.A("date", t.Window.Open))
 		}
 	}
-	return "Once the Board opens " + t.Name + ","
+	return T(ctx, "township.file.step2", name)
 }
 
-func evidenceStep(t TownshipData) string {
-	due := "by the evidence deadline the Board posts with the township's dates"
+func evidenceStep(ctx context.Context, t TownshipData) string {
 	if t.Window.EvidenceDue != "" && t.Window.State != "closed" {
-		due = "by the evidence deadline, " + t.Window.EvidenceDue
+		return T(ctx, "township.file.step3_dated", i18n.A("date", t.Window.EvidenceDue))
 	}
-	return "After you submit, upload your evidence " + due + ". The Board doesn't accept late evidence. Its Rule 14 asks for a brief (your written case) that includes a color photo of the front of the home taken within the last 12 months. Listing comparable homes is optional: the Board's analysts pull their own."
+	return T(ctx, "township.file.step3")
 }
 
 templ fileStep(n, text string) {

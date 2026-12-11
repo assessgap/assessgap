@@ -3,6 +3,7 @@ package views
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	"github.com/a-h/templ"
 )
@@ -26,8 +27,10 @@ type Guide struct {
 	FAQ     []QA
 	Sources []Source
 	// Checked is when the facts were checked against the sources (from
-	// docs/bor-filing-facts.md), as the page writes dates.
-	Checked string
+	// docs/bor-filing-facts.md), as the page writes dates; CheckedOn is the
+	// same date.
+	Checked   string
+	CheckedOn time.Time
 	// Outcome: the page shows the latest year's self-filed Board result,
 	// with its caveat and a link to /data (growth plan §5 item 4).
 	Outcome bool
@@ -64,8 +67,13 @@ type QA struct{ Q, A string }
 type Source struct{ Name, URL string }
 
 // GuideCrumbs are a guide's breadcrumbs.
-func GuideCrumbs(g Guide) []Crumb {
-	return []Crumb{{"Home", "/"}, {"Guides", "/guides"}, {g.Crumb, "/guides/" + g.Slug}}
+func GuideCrumbs(ctx context.Context, g Guide) []Crumb {
+	return append(guidesCrumbs(ctx), Crumb{g.Crumb, "/guides/" + g.Slug})
+}
+
+// guidesCrumbs are the guide index's breadcrumbs.
+func guidesCrumbs(ctx context.Context) []Crumb {
+	return []Crumb{{"Home", "/"}, {T(ctx, "guides.crumb.guides"), "/guides"}}
 }
 
 // faqJSON is schema.org FAQPage JSON-LD with the same questions and answers

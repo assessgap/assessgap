@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // Share is the link-preview (Open Graph, Twitter card) and canonical-URL
@@ -21,6 +23,22 @@ type Share struct {
 	// NotFound marks a 404, whose header marks no page current: the path
 	// names a page that isn't there (#69).
 	NotFound bool
+	// Langs are the languages the server enables besides English (none by
+	// default): the page links to itself in each, and an indexed page lists
+	// them as alternates. PathQuery is the request's English path and query,
+	// which each language's link prefixes (docs/design/i18n.md).
+	Langs     []i18n.Lang
+	PathQuery string
+	// Alternates are an indexed page's URLs in every language, for its
+	// hreflang links; none when no other language is on.
+	Alternates []Alternate
+}
+
+// Alternate is one language's URL of a page, for <link rel="alternate">;
+// Lang "x-default" is the one for readers of any other language.
+type Alternate struct {
+	Lang string
+	URL  string
 }
 
 type shareKey struct{}
@@ -101,22 +119,23 @@ func FitDesc(base string, alts ...string) string {
 	return base
 }
 
+// The generic link preview's words, as catalog keys.
 const (
-	shareTitle = "AssessGap: free Cook County property tax appeal check"
-	shareDesc  = "Free, open-source check that compares a Cook County home's assessed value with similar homes nearby, using public county data."
-	shareAlt   = "AssessGap: Free, open-source Cook County property tax appeal check"
+	shareTitle = "frame.share.title"
+	shareDesc  = "frame.share.desc"
+	shareAlt   = "frame.share.image_alt"
 
-	lakeShareTitle = "AssessGap: free Lake County property tax appeal check"
-	lakeShareDesc  = "Free, open-source check that compares a Lake County, Illinois home's assessed value with similar homes nearby, using public county data."
+	lakeShareTitle = "frame.share.lake_title"
+	lakeShareDesc  = "frame.share.lake_desc"
 )
 
 // previewText is the title and description a link preview shows.
-func (sh Share) previewText(title, desc string) (string, string) {
+func (sh Share) previewText(ctx context.Context, title, desc string) (string, string) {
 	if sh.Private {
-		return shareTitle, shareDesc
+		return T(ctx, shareTitle), T(ctx, shareDesc)
 	}
 	if desc == "" {
-		desc = shareDesc
+		desc = T(ctx, shareDesc)
 	}
 	return title, desc
 }

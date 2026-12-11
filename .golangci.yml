@@ -111,6 +111,10 @@ linters:
       - path-except: _test\.go$
         linters: [forbidigo]
         text: time\.Sleep
+      # misspell knows only English: the Spanish and Polish catalogs (and any
+      # later language's) are reviewed by their translation review instead.
+      - path: ^internal/i18n/(es|pl)_
+        linters: [misspell]
       # Test code may ignore errors from setup helpers whose failure fails the test anyway.
       - path: _test\.go$
         linters: [errcheck]

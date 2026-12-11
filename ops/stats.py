@@ -17,6 +17,7 @@ PAGES = {"/", "/how-it-works", "/methodology", "/terms", "/privacy", "/townships
 TOWNSHIP = re.compile(r"^/townships/[a-z-]+$")
 REPORT = re.compile(r"^/check/[0-9-]+$")
 PDF = re.compile(r"^/check/[0-9-]+/report\.pdf$")
+LANG = re.compile(r"^/(es|pl)(?=/|$)")
 
 day = collections.defaultdict(lambda: collections.Counter())
 visitors = collections.defaultdict(set)
@@ -49,6 +50,8 @@ for line in lines():
     ua = (h.get("User-Agent") or [""])[0]
     u = urlsplit(req.get("uri", ""))
     path, status, method = u.path, e.get("status", 0), req.get("method")
+    # A page in Spanish or Polish (/es/..., /pl/...) counts as that page.
+    path = LANG.sub("", path) or "/"
     c = day[d]
     if status >= 500:
         c["5xx"] += 1
