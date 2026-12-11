@@ -43,7 +43,7 @@ func window(l i18n.Lang, township string, now time.Time) views.Window {
 
 // windowDaysLeft is format.DaysLeft in l: "last day", "12 days left".
 func windowDaysLeft(l i18n.Lang, n int) string {
-	return i18n.T(l, i18n.N(l, "window.days_left", n), i18n.A("n", n))
+	return i18n.TN(l, "window.days_left", n)
 }
 
 // assessorView formats a township's Assessor stage for its page.
@@ -211,7 +211,7 @@ func townshipsDesc(l i18n.Lang, now time.Time) string {
 		}
 		return views.FitDesc(s, all)
 	}
-	return views.FitDesc(i18n.T(l, i18n.N(l, "window.townships.open_count", open), asOf, i18n.A("n", open),
+	return views.FitDesc(i18n.TN(l, "window.townships.open_count", open, asOf,
 		i18n.A("next", i18n.LongDate(l, next))), all)
 }
 

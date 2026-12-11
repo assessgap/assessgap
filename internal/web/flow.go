@@ -139,7 +139,7 @@ func (f flow) t(key string, args ...i18n.Arg) string { return i18n.T(f.l, key, a
 
 // tn is t's plural form for count n, with n as its {n} slot.
 func (f flow) tn(key string, n int, args ...i18n.Arg) string {
-	return i18n.T(f.l, i18n.N(f.l, key, n), append(args, i18n.A("n", n))...)
+	return i18n.TN(f.l, key, n, args...)
 }
 
 // screens are the numbered screens of this home's path. File and After are
@@ -598,7 +598,7 @@ func closestLower(l i18n.Lang, r *comps.Report) string {
 // higher alike, not all of the similar homes (round 1: "27 of 30 lower" next
 // to "6 homes" read as a mismatch).
 func closest(l i18n.Lang, n int) string {
-	return i18n.T(l, i18n.N(l, "flow.closest", n), i18n.A("n", n))
+	return i18n.TN(l, "flow.closest", n)
 }
 
 func (f flow) file() views.File {

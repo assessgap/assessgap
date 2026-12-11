@@ -242,8 +242,8 @@ func badge(l i18n.Lang, r *comps.Report) string {
 	if r.Stats == nil || r.Stats.TooFewToCompare() {
 		return i18n.T(l, "report.badge.too_few")
 	}
-	return i18n.T(l, i18n.N(l, "flow.badge.lower", r.Stats.NumComps),
-		i18n.A("below", comps.CountBelow(*r.Subject, r.Comps)), i18n.A("n", r.Stats.NumComps))
+	return i18n.TN(l, "flow.badge.lower", r.Stats.NumComps,
+		i18n.A("below", comps.CountBelow(*r.Subject, r.Comps)))
 }
 
 func location(l i18n.Lang, r *comps.Report) string {

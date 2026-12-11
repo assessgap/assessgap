@@ -31,7 +31,9 @@ func phraseText(l i18n.Lang, p comps.Phrase) string {
 				n, _ = a.Value.(int)
 			}
 		}
-		key = i18n.N(l, base, n)
+		var b strings.Builder
+		fillPhrase(&b, i18n.Parse(i18n.LookupN(l, base, n)), l, p.Args)
+		return b.String()
 	}
 	var b strings.Builder
 	fillPhrase(&b, i18n.Parse(i18n.Lookup(l, key)), l, p.Args)
