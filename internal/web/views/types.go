@@ -154,6 +154,11 @@ func searchMiss(ctx context.Context, q string, inPage bool) string {
 		}
 		return ""
 	}
+	// Every address starts with its house number, so a query that doesn't
+	// is told to (#179).
+	if t := strings.TrimLeft(q, " -"); t == "" || t[0] < '0' || t[0] > '9' {
+		return withQuery(T(ctx, "search.miss.no_number", typed), q)
+	}
 	digits := 0
 	for _, r := range q {
 		switch {
@@ -165,8 +170,6 @@ func searchMiss(ctx context.Context, q string, inPage bool) string {
 		}
 	}
 	switch digits {
-	case 0:
-		return withQuery(T(ctx, "search.miss.address", typed), q)
 	case 14: // 10 digits never get here: /search answers them first (ShortPIN)
 		return withQuery(T(ctx, "search.miss.pin", typed), q)
 	}

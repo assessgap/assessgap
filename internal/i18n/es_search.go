@@ -32,8 +32,12 @@ func init() {
 
 		// What a search with no match says. {q} is what the reader typed; {n}
 		// how many digits it has (fewer than 14).
-		"search.miss.short":        "Escriba al menos 3 caracteres: el comienzo de su dirección, o el PIN de 14 dígitos de su factura de impuestos.",
-		"search.miss.address":      "Ninguna dirección del Condado de Cook comienza con “{q}”. Pruebe con el número y el nombre de la calle, como “1234 W Main”.",
+		"search.miss.short":   "Escriba al menos 3 caracteres: el comienzo de su dirección, o el PIN de 14 dígitos de su factura de impuestos.",
+		"search.miss.address": "Ninguna dirección del Condado de Cook comienza con “{q}”. Revise cómo se escribe la calle, o escriba solo el número de la casa y el comienzo del nombre de la calle, como “1234 W Ma”.",
+		// What was typed doesn't start with a digit.
+		"search.miss.no_number": "Ninguna dirección del Condado de Cook comienza con “{q}”. Comience con el número de la casa, como “1234 W Main”.",
+		// Above the closest spellings of an address that matches nothing.
+		"search.near":              "Ninguna dirección del Condado de Cook comienza con “{q}”. ¿Es alguna de estas?",
 		"search.miss.pin":          "Ninguna vivienda en nuestros datos tiene el PIN “{q}”. Compárelo con su factura de impuestos.",
 		"search.miss.digits#one":   "Ninguna dirección del Condado de Cook comienza con “{q}”, y no es un PIN: un PIN tiene 14 dígitos, y esto tiene {n}.",
 		"search.miss.digits#other": "Ninguna dirección del Condado de Cook comienza con “{q}”, y no es un PIN: un PIN tiene 14 dígitos, y esto tiene {n}.",

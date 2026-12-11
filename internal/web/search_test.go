@@ -54,6 +54,17 @@ func TestSearchHandler(t *testing.T) {
 		// ...and so does a plain submit, without JavaScript.
 		{"13-33-103-013-0000", "township", false, http.StatusSeeOther, "/townships/jefferson", "", ""},
 		{"2106 n laramie", "township", false, http.StatusOK, "", `href="/townships/jefferson"`, "/check/"},
+		// The city or ZIP typed without a comma is dropped, so the one home
+		// typed opens as with the comma (#179).
+		{"2329 N Lockwood Ave Chicago", "", false, http.StatusSeeOther, "/check/13331030130000", "", ""},
+		{"2329 N Lockwood Ave 60639", "", false, http.StatusSeeOther, "/check/13331030130000", "", ""},
+		// A typo or another street type is only offered, never opened, even
+		// as the one match: it may be someone else's home (#179).
+		{"2329 N Lokwood", "", false, http.StatusOK, "", `href="/check/13331030130000"`, ""},
+		{"2329 N Lockwood St", "", false, http.StatusOK, "", `href="/check/13331030130000"`, ""},
+		{"2329 N Lokwood", "", true, http.StatusOK, "", `href="/check/13331030130000"`, ""},
+		// Without a house number nothing is guessed.
+		{"Lockwood", "", false, http.StatusOK, "", "", "/check/13331030130000"},
 	}
 	for _, tt := range tests {
 		v := url.Values{"q": {tt.q}}

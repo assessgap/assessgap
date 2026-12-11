@@ -35,8 +35,14 @@ func init() {
 
 		// What a search with no match says. {q} is what the reader typed; {n}
 		// how many digits it has (fewer than 14).
-		"search.miss.short":        "Type at least 3 characters: the start of your address, or the 14-digit PIN from your tax bill.",
-		"search.miss.address":      "No Cook County address starts with “{q}”. Try the street number and name, like “1234 W Main”.",
+		"search.miss.short":   "Type at least 3 characters: the start of your address, or the 14-digit PIN from your tax bill.",
+		"search.miss.address": "No Cook County address starts with “{q}”. Check the street's spelling, or type just the house number and the start of the street name, like “1234 W Ma”.",
+		// What was typed doesn't start with a digit.
+		"search.miss.no_number": "No Cook County address starts with “{q}”. Start with the house number, like “1234 W Main”.",
+		// Above the closest spellings of an address that matches nothing
+		// (a typo, or "St" for "Ave"). The reader picks one; none opens on
+		// its own.
+		"search.near":              "No Cook County address starts with “{q}”. Is it one of these?",
 		"search.miss.pin":          "No home in our data has the PIN “{q}”. Check it against your tax bill.",
 		"search.miss.digits#one":   "No Cook County address starts with “{q}”, and it isn't a PIN: a PIN has 14 digits, and this has {n}.",
 		"search.miss.digits#other": "No Cook County address starts with “{q}”, and it isn't a PIN: a PIN has 14 digits, and this has {n}.",

@@ -20,6 +20,13 @@ func TestNormalizeQuery(t *testing.T) {
 		{"221 s evergreen ave apt b", "221 S EVERGREEN AVE UNIT B"},
 		{"221 s evergreen #b", "221 S EVERGREEN UNIT B"},
 		{"5555 w belmont av", "5555 W BELMONT AVE"},
+		// A state and ZIP without a comma go, as after one (#179)...
+		{"2329 N Lockwood Ave 60639", "2329 N LOCKWOOD AVE"},
+		{"2329 N Lockwood Ave IL 60639-1234", "2329 N LOCKWOOD AVE"},
+		{"2329 N Lockwood Ave Chicago Illinois", "2329 N LOCKWOOD AVE CHICAGO"},
+		// ...but not a unit number, or a house number with nothing after it.
+		{"221 s evergreen apt 12345", "221 S EVERGREEN UNIT 12345"},
+		{"12345 60639", "12345 60639"},
 	}
 	for _, tt := range tests {
 		if got := NormalizeQuery(tt.in); got != tt.want {
@@ -111,6 +118,90 @@ func TestFindStreetNamedForADirection(t *testing.T) {
 		}
 		if _, ok := Exact(tt.q, ms); ok != tt.exact {
 			t.Errorf("Exact(%q) ok = %v, want %v", tt.q, ok, tt.exact)
+		}
+	}
+}
+
+// TestFindWithCity: an address typed with its city and no comma is found,
+// but only in that city: dropping the last words must never widen the search
+// to another home (#179).
+func TestFindWithCity(t *testing.T) {
+	db := parcels(t, `INSERT INTO parcel VALUES
+		('13331030130000', '2329 N LOCKWOOD AVE', 'CHICAGO', '203'),
+		('13331030140000', '2329 N LAWNDALE AVE', 'CHICAGO', '203'),
+		('29171000010000', '16000 LOUIS AVE', 'SOUTH HOLLAND', '203'),
+		('08101000010000', '100 E MAIN ST', 'ELK GROVE VILLAGE', '203'),
+		('08101000020000', '100 E MAIN ST UNIT 2', 'ELK GROVE VILLAGE', '299')`)
+	tests := []struct {
+		q    string
+		want []string
+	}{
+		{"2329 N Lockwood Ave Chicago", []string{"13331030130000"}},
+		{"2329 N Lockwood Ave Chicago IL 60639", []string{"13331030130000"}},
+		{"2329 Lockwood Chicago", []string{"13331030130000"}}, // and the direction retry
+		{"16000 Louis Ave South Holland", []string{"29171000010000"}},
+		{"100 E Main St Elk Grove Village", []string{"08101000010000", "08101000020000"}},
+		// The home is in Chicago, not Evanston.
+		{"2329 N Lockwood Ave Evanston", nil},
+		// "Chicago" here is no street, so nothing at 2329 N is guessed.
+		{"2329 N Chicago", nil},
+		// A unit that doesn't exist isn't dropped as if it were a city.
+		{"100 E Main St Unit 3", nil},
+	}
+	for _, tt := range tests {
+		ms, err := Find(context.Background(), db, tt.q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, m := range ms {
+			got = append(got, m.PIN)
+		}
+		if !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("Find(%q) = %v, want %v", tt.q, got, tt.want)
+		}
+	}
+}
+
+// TestNear: a typo or another street type finds the same house number on the
+// closest street spellings, and nothing else; a query without a house number
+// guesses nothing (#179).
+func TestNear(t *testing.T) {
+	db := parcels(t, `INSERT INTO parcel VALUES
+		('13331030130000', '2329 N LOCKWOOD AVE', 'CHICAGO', '203'),
+		('13331030150000', '2329 N LAKEWOOD AVE', 'CHICAGO', '203'),
+		('13331030160000', '2329 N LAWNDALE AVE', 'CHICAGO', '203'),
+		('13331030170000', '2331 N LOCKWOOD AVE', 'CHICAGO', '203'),
+		('13331030180000', '2329 S LOCKWOOD AVE', 'CHICAGO', '203'),
+		('13331030190000', '2329 ELM ST', 'EVANSTON', '203')`)
+	tests := []struct {
+		q    string
+		want []string
+	}{
+		// One letter off from Lockwood, two from Lakewood: closest first.
+		{"2329 N Lokwood", []string{"13331030130000", "13331030150000"}},
+		{"2329 N Lockwood St", []string{"13331030130000"}},
+		{"2329 N Lockwod Ave Chicago", []string{"13331030130000"}},
+		// No direction typed: both Lockwoods.
+		{"2329 Lockwood St", []string{"13331030130000", "13331030180000"}},
+		{"2329 Elk", []string{"13331030190000"}},
+		// Too far from any street at 2329.
+		{"2329 N Lunt", nil},
+		{"Lockwood", nil},
+		{"2329 N", nil},
+		{"13-33-103-013-0000", nil},
+	}
+	for _, tt := range tests {
+		ms, err := Near(context.Background(), db, tt.q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, m := range ms {
+			got = append(got, m.PIN)
+		}
+		if !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("Near(%q) = %v, want %v", tt.q, got, tt.want)
 		}
 	}
 }
