@@ -3,11 +3,12 @@
 
 // The phone menu (a <details> in the header) lies over the page, so it closes
 // when focus or a click leaves it, and on Escape, which puts focus back on
-// its Menu button (#181).
+// its Menu button (#181). Escape is heard anywhere while it is open: Safari
+// doesn't focus a clicked Menu button, so focus may not be inside.
 (() => {
-  document.querySelectorAll("header details").forEach((menu) => {
+  document.querySelectorAll("details[data-menu]").forEach((menu) => {
     const button = menu.querySelector("summary");
-    menu.addEventListener("keydown", (e) => {
+    document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || !menu.open) return;
       menu.open = false;
       button.focus();

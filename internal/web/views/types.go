@@ -85,9 +85,11 @@ func notifySends(ctx context.Context, reasons []string) string {
 // ticked; it is about the boxes, not the address.
 const NotifyChooseOne = "notify.error.choose_one"
 
-// emailError is errMsg when it is about the address.
+// emailError is errMsg when it is about the address. The others (no list
+// ticked, no township for the home) aren't, so the address isn't marked
+// wrong and focus goes to the message (#182).
 func emailError(ctx context.Context, errMsg string) string {
-	if errMsg == T(ctx, NotifyChooseOne) {
+	if errMsg != T(ctx, "notify.error.address") {
 		return ""
 	}
 	return errMsg

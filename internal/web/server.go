@@ -414,7 +414,9 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	// The form again, with the address as typed: it goes back only to the
-	// browser that sent it, and is never logged or stored.
+	// browser that sent it, and is never logged or stored, nor kept by the
+	// browser for Back on a shared computer.
+	w.Header().Set("Cache-Control", "no-store")
 	again := func(msg string) {
 		typed := truncate(strings.TrimSpace(r.PostForm.Get("email")), maxEmailBytes)
 		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, offered, chosen, msg, typed)))

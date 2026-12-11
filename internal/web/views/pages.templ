@@ -46,12 +46,15 @@ templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg, emai
 			}
 		</div>
 		if errMsg != "" {
+			// Focus goes to the address, which this describes, or here; taking
+			// focus, it is read without also being an alert.
 			<p
 				id="email-error"
-				role="alert"
 				if emailError(ctx, errMsg) == "" {
 					tabindex="-1"
 					autofocus
+				} else {
+					role="alert"
 				}
 				class="text-sm font-semibold"
 			><span aria-hidden="true">⚠ </span>{ errMsg }</p>

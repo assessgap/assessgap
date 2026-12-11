@@ -292,6 +292,8 @@ func TestNotifyFocus(t *testing.T) {
 		{"none ticked: focus the message, keep the address", url.Values{"email": {"hu@example.com"}, "pin": {"13331120411001"},
 			"offer": {"township-opens", "condo-support"}},
 			[]string{`value="hu@example.com"`}, []string{"autofocus"}, []string{`tabindex="-1"`, "autofocus"}, ""},
+		{"no township: focus the message, the address isn't wrong", url.Values{"email": {"kim@example.com"}, "township": {"springfield"}},
+			[]string{`value="kim@example.com"`}, []string{"autofocus", "aria-invalid"}, []string{`tabindex="-1"`, "autofocus"}, ""},
 		{"thanks: focus it", url.Values{"email": {"jo@example.com"}, "township": {"worth"}},
 			nil, nil, nil, `<div tabindex="-1" autofocus>`},
 	}
