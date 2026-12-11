@@ -30,7 +30,8 @@ var allowedImports = map[string][]string{
 	"internal/comps":    nil,
 	"internal/format":   nil,
 	"internal/i18n":     nil, // the website's languages: catalog, plurals, number and date formats, URL prefix
-	"internal/search":   {"internal/format"},
+	"internal/address":  nil, // the unit in a street address: the property's, or a condo's from its mailing address
+	"internal/search":   {"internal/address", "internal/format"},
 	"internal/socrata":  nil,
 	"internal/arcgis":   nil, // a public ArcGIS REST layer, page by page
 	"internal/pdftext":  nil, // where each character sits on a PDF's pages (Lake's docket books)
@@ -41,8 +42,8 @@ var allowedImports = map[string][]string{
 	"internal/county": {"internal/comps", "internal/illinois"},
 
 	// Building the database (the write side).
-	"internal/store":   {"internal/signup", "internal/socrata"}, // signup: the migration checks old addresses
-	"internal/ingest":  {"internal/socrata", "internal/store"},
+	"internal/store":   {"internal/signup", "internal/socrata"},                    // signup: the migration checks old addresses
+	"internal/ingest":  {"internal/address", "internal/socrata", "internal/store"}, // address: a condo's unit (Units)
 	"internal/refresh": {"internal/ingest"},
 	// Lake County's adapter (docs/design/multi-county.md); ingest for SplitSQL.
 	"internal/lakeingest": {"internal/arcgis", "internal/ingest", "internal/pdftext", "internal/store"},
@@ -52,7 +53,7 @@ var allowedImports = map[string][]string{
 	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
 	"internal/mail":      {"internal/bor", "internal/county", "internal/format", "internal/signup"}, // the emails and their sender; Lake's dates from its profile
 	"internal/web/views": {"internal/assessor", "internal/bor", "internal/i18n"},
-	"internal/web": {"internal/assessor", "internal/bor", "internal/comps", "internal/county", "internal/format", "internal/i18n", "internal/illinois",
+	"internal/web": {"internal/address", "internal/assessor", "internal/bor", "internal/comps", "internal/county", "internal/format", "internal/i18n", "internal/illinois",
 		"internal/packet", "internal/search", "internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
@@ -66,7 +67,7 @@ var allowedImports = map[string][]string{
 	"internal/e2e":     nil,
 
 	// Developer tools.
-	"tools/fixture":     {"internal/ingest", "internal/store"},
+	"tools/fixture":     {"internal/address", "internal/ingest", "internal/store"}, // address: a mailing address is kept only as its unit
 	"tools/lakefixture": {"internal/store"},
 	"tools/methodfigs":  nil,
 	"tools/ogimage":     nil,

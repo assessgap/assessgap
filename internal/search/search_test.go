@@ -94,6 +94,54 @@ func TestExact(t *testing.T) {
 	}
 }
 
+// TestFindHomesFirst: among matches as close to what was typed, homes come
+// before other property; a street typed in full still comes before longer
+// ones, home or not, and a unit doesn't make a street less exact. Made-up PINs.
+func TestFindHomesFirst(t *testing.T) {
+	db := parcels(t, `INSERT INTO parcel VALUES
+		('99000000010000', '100 MAIN ST', 'TESTON', '593'),
+		('99000000020000', '100 MAIN ST', 'TESTON', '203'),
+		('99000000030000', '100 MAIN ST 2', 'TESTON', '299'),
+		('99000000040000', '100 MAPLE AVE', 'TESTON', '100'),
+		('99000000050000', '100 MAPLE AVE', 'TESTON', '211')`)
+	for _, tt := range []struct {
+		q    string
+		want []string
+	}{
+		{"100 Ma", []string{"02", "03", "05", "01", "04"}},
+		{"100 Main St", []string{"02", "03", "01"}},
+		{"100 Maple Ave", []string{"05", "04"}},
+	} {
+		ms, err := Find(context.Background(), db, tt.q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, m := range ms {
+			got = append(got, m.PIN[8:10])
+		}
+		if !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("Find(%q) order = %v, want %v", tt.q, got, tt.want)
+		}
+	}
+}
+
+// TestClassKind: the words follow the Assessor's class definitions (class
+// 3 is rental apartments, not commercial; 5-93 is industrial).
+func TestClassKind(t *testing.T) {
+	for c, want := range map[string]string{
+		"299": KindCondo, "211": KindFlat, "212": KindMixedUse, "203": KindHouse, "295": KindTownhome,
+		"200": KindLand, "241": KindLand, "100": KindLand, "201": KindGarage, "290": KindOther,
+		"314": KindApartments, "390": KindApartments, "918": KindApartments,
+		"517": KindCommercial, "593": KindIndustrial, "663B": KindIndustrial, "638A": KindCommercial,
+		"797A": KindCommercial, "893A": KindIndustrial, "EX": KindExempt, "": "",
+	} {
+		if got := ClassKind(c); got != want {
+			t.Errorf("ClassKind(%q) = %q, want %q", c, got, want)
+		}
+	}
+}
+
 // TestFindStreetNamedForADirection: the Assessor spells out North, West and
 // so on when they are part of the street name, which the fixture has none of.
 // Before the fix, "1921 W North Ave" became "1921 W N AVE" and found nothing.

@@ -21,14 +21,42 @@ func init() {
 		"search.matches.address#one":  "{n} pasujący adres",
 		"search.matches.address#few":  "{n} pasujące adresy",
 		"search.matches.address#many": "{n} pasujących adresów",
-		// A suggestion's property type, beside its PIN.
-		"search.kind.condo":        "Mieszkanie (condo)",
-		"search.kind.multi_family": "Dom wielorodzinny",
-		"search.kind.townhome":     "Dom szeregowy",
-		"search.kind.home":         "Dom",
-		"search.kind.other":        "Inne",
+		// A suggestion's property type, first on its second line, from the
+		// Assessor's class (search.ClassKind). flat: "2-11 Apartment building
+		// with 2 to 6 units"; mixed_use: "2-12 Mixed-use commercial/residential
+		// building", 6 units or fewer; apartments: rental buildings of 7 or more
+		// units (major classes 3 and 9); parking and common: a condo PIN the
+		// Assessor marks as a parking space or common area.
+		"search.kind.condo":      "Mieszkanie (condo)",
+		"search.kind.flat":       "Budynek z 2–6 mieszkaniami",
+		"search.kind.mixed_use":  "Lokal usługowy z mieszkaniami",
+		"search.kind.townhome":   "Dom szeregowy",
+		"search.kind.house":      "Dom",
+		"search.kind.coop":       "Spółdzielnia",
+		"search.kind.land":       "Działka niezabudowana",
+		"search.kind.garage":     "Garaż",
+		"search.kind.apartments": "Budynek z mieszkaniami na wynajem",
+		"search.kind.nonprofit":  "Organizacja non-profit",
+		"search.kind.commercial": "Nieruchomość komercyjna",
+		"search.kind.industrial": "Nieruchomość przemysłowa",
+		"search.kind.exempt":     "Zwolniona z podatku",
+		"search.kind.railroad":   "Kolej",
+		"search.kind.parking":    "Miejsce parkingowe",
+		"search.kind.common":     "Część wspólna",
+		"search.kind.other":      "Inna nieruchomość",
+		// A suggestion's unit, after its street: {unit} is as the county
+		// writes it ("203", "2B", "G-2").
+		"search.unit": "Lokal {unit}",
+		// Facts on a suggestion's second line, after its type. {sqft} is a
+		// number ("1,250"); {year} a year.
+		"search.fact.sqft":      "{sqft} stóp²",
+		"search.fact.beds#one":  "{n} sypialnia",
+		"search.fact.beds#few":  "{n} sypialnie",
+		"search.fact.beds#many": "{n} sypialni",
+		"search.fact.built":     "Rok budowy {year}",
+		// Under the suggestions when they are all in one township.
 		// {township} is a township's name ("Hyde Park").
-		"search.township_dates": "Terminy gminy {township}",
+		"search.township_dates": "Terminy odwołań w gminie {township}",
 		"search.township":       "Gmina {township}",
 		"search.no_township":    "Nie mamy danych o gminie tego domu.",
 

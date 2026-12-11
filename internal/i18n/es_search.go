@@ -19,14 +19,41 @@ func init() {
 		"search.matches.home#other":    "{n} viviendas que coinciden",
 		"search.matches.address#one":   "{n} dirección que coincide",
 		"search.matches.address#other": "{n} direcciones que coinciden",
-		// A suggestion's property type, beside its PIN.
-		"search.kind.condo":        "Condominio",
-		"search.kind.multi_family": "Multifamiliar",
-		"search.kind.townhome":     "Casa adosada",
-		"search.kind.home":         "Vivienda",
-		"search.kind.other":        "Otro",
+		// A suggestion's property type, first on its second line, from the
+		// Assessor's class (search.ClassKind). flat: "2-11 Apartment building
+		// with 2 to 6 units"; mixed_use: "2-12 Mixed-use commercial/residential
+		// building", 6 units or fewer; apartments: rental buildings of 7 or more
+		// units (major classes 3 and 9); parking and common: a condo PIN the
+		// Assessor marks as a parking space or common area.
+		"search.kind.condo":      "Condominio",
+		"search.kind.flat":       "Edificio de 2 a 6 unidades",
+		"search.kind.mixed_use":  "Local comercial con apartamentos",
+		"search.kind.townhome":   "Casa adosada",
+		"search.kind.house":      "Casa",
+		"search.kind.coop":       "Cooperativa",
+		"search.kind.land":       "Terreno baldío",
+		"search.kind.garage":     "Garaje",
+		"search.kind.apartments": "Edificio de apartamentos",
+		"search.kind.nonprofit":  "Sin fines de lucro",
+		"search.kind.commercial": "Comercial",
+		"search.kind.industrial": "Industrial",
+		"search.kind.exempt":     "Exento de impuestos",
+		"search.kind.railroad":   "Ferrocarril",
+		"search.kind.parking":    "Estacionamiento",
+		"search.kind.common":     "Área común",
+		"search.kind.other":      "Otra propiedad",
+		// A suggestion's unit, after its street: {unit} is as the county
+		// writes it ("203", "2B", "G-2").
+		"search.unit": "Unidad {unit}",
+		// Facts on a suggestion's second line, after its type. {sqft} is a
+		// number ("1,250"); {year} a year.
+		"search.fact.sqft":       "{sqft} pies²",
+		"search.fact.beds#one":   "{n} dormitorio",
+		"search.fact.beds#other": "{n} dormitorios",
+		"search.fact.built":      "Año de construcción {year}",
+		// Under the suggestions when they are all in one township.
 		// {township} is a township's name ("Hyde Park").
-		"search.township_dates": "Fechas del municipio de {township}",
+		"search.township_dates": "Fechas de apelación del municipio de {township}",
 		"search.township":       "Municipio de {township}",
 		"search.no_township":    "No tenemos el municipio de esta vivienda.",
 

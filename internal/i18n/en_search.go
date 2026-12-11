@@ -22,14 +22,41 @@ func init() {
 		"search.matches.home#other":    "{n} matching homes",
 		"search.matches.address#one":   "{n} matching address",
 		"search.matches.address#other": "{n} matching addresses",
-		// A suggestion's property type, beside its PIN.
-		"search.kind.condo":        "Condo",
-		"search.kind.multi_family": "Multi-family",
-		"search.kind.townhome":     "Townhome",
-		"search.kind.home":         "Home",
-		"search.kind.other":        "Other",
+		// A suggestion's property type, first on its second line, from the
+		// Assessor's class (search.ClassKind). flat: "2-11 Apartment building
+		// with 2 to 6 units"; mixed_use: "2-12 Mixed-use commercial/residential
+		// building", 6 units or fewer; apartments: rental buildings of 7 or more
+		// units (major classes 3 and 9); parking and common: a condo PIN the
+		// Assessor marks as a parking space or common area.
+		"search.kind.condo":      "Condo",
+		"search.kind.flat":       "2–6 flat",
+		"search.kind.mixed_use":  "Shop and apartments",
+		"search.kind.townhome":   "Townhome",
+		"search.kind.house":      "House",
+		"search.kind.coop":       "Co-op",
+		"search.kind.land":       "Vacant land",
+		"search.kind.garage":     "Garage",
+		"search.kind.apartments": "Apartment building",
+		"search.kind.nonprofit":  "Not-for-profit",
+		"search.kind.commercial": "Commercial",
+		"search.kind.industrial": "Industrial",
+		"search.kind.exempt":     "Tax-exempt",
+		"search.kind.railroad":   "Railroad",
+		"search.kind.parking":    "Parking space",
+		"search.kind.common":     "Common area",
+		"search.kind.other":      "Other property",
+		// A suggestion's unit, after its street: {unit} is as the county
+		// writes it ("203", "2B", "G-2").
+		"search.unit": "Unit {unit}",
+		// Facts on a suggestion's second line, after its type. {sqft} is a
+		// number ("1,250"); {year} a year.
+		"search.fact.sqft":       "{sqft} sq ft",
+		"search.fact.beds#one":   "{n} bedroom",
+		"search.fact.beds#other": "{n} bedrooms",
+		"search.fact.built":      "Built {year}",
+		// Under the suggestions when they are all in one township.
 		// {township} is a township's name ("Hyde Park").
-		"search.township_dates": "{township} Township dates",
+		"search.township_dates": "{township} Township appeal dates",
 		"search.township":       "{township} Township",
 		"search.no_township":    "We don't have this home's township.",
 

@@ -18,10 +18,14 @@ CREATE TABLE parcel (
   lon            REAL,
   address        TEXT,
   city           TEXT,
-  zip            TEXT
+  zip            TEXT,
+  -- A condo's unit from its owner's mailing address, when that address is
+  -- the property's own plus a unit (filled by ingest.Units after this
+  -- script); NULL otherwise. A unit in the property address stays there.
+  unit           TEXT
 ) WITHOUT ROWID;
 
-INSERT INTO parcel
+INSERT INTO parcel (pin, class, township_code, township_name, nbhd, tax_code, municipality, lat, lon, address, city, zip)
 SELECT u.pin, u.class, u.township_code, u.township_name, u.nbhd_code, u.tax_code,
        u.tax_municipality_name, CAST(u.lat AS REAL), CAST(u.lon AS REAL),
        a.prop_address_full, a.prop_address_city_name, a.prop_address_zipcode_1

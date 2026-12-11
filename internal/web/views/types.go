@@ -218,8 +218,19 @@ func searchFieldAttrs(ctx context.Context, q string, autofocus bool, f SearchFor
 
 // Match is a search result.
 type Match struct {
-	PIN, PINFmt, Address, City, Kind string
-	Township, TownshipURL            string // "" when the parcel's township isn't known
+	URL                        string // the home's check: /check/{pin}, or Lake's /lake/check/{pin}
+	PIN, PINFmt, Address, City string
+	Unit                       string   // "Unit 203" in the reader's language; "" when not known
+	Facts                      []string // its type, then size and bedrooms or year built ("Condo", "850 sq ft", "2 bedrooms")
+	Township, TownshipURL      string   // "" when the parcel's township isn't known
+}
+
+// Street is the result's street with its unit: "424 S Austin Blvd, Unit 1N".
+func (m Match) Street() string {
+	if m.Unit == "" {
+		return m.Address
+	}
+	return m.Address + ", " + m.Unit
 }
 
 // ReportData is everything the report page shows.

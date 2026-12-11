@@ -42,7 +42,8 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 | | `internal/illinois` | The state layer: what the Property Tax Code sets for every county (PTAB's 30 days, the Board deadline, the level of assessment), cited once |
 | | `internal/bor` | Cook's Board of Review calendar and filing facts, township names, Chicago time |
 | | `internal/assessor` | Assessor appeal windows and reassessment triads (sources in `docs/assessor-filing-facts.md`) |
-| | `internal/search` | PIN parsing, address lookup |
+| | `internal/search` | PIN parsing, address lookup, homes first, the property type by Assessor class |
+| | `internal/address` | The unit in a street address: the property address's own ("... AVE 203"), or for the build a condo's from its owner's mailing address when that is the property's own street (`MailUnit`); the mailing address is never stored |
 | | `internal/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
 | | `internal/i18n` | The website's languages ([design/i18n.md](design/i18n.md)): the message catalog, plural rules, numbers and dates by language, and `Path`, the one function that puts a language in a URL. English is `format`'s output; the PDF, CLI and emails stay English |
 | Data | `internal/socrata` | Socrata API client |
@@ -52,7 +53,7 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 | | `internal/store` | Opening SQLite (pragmas), loading raw CSV pages, the app database's schema and its migration (`app.go`) |
 | | `internal/signup` | The email signups' reads and writes in `app.db`: an address, a township and a reason, never a PIN; the outbox, the per-address guard, the counts |
 | Email | `internal/mail` | The emails (`message.go`, plain text and HTML), signed link tokens (`token.go`), the Resend client (`resend.go`) and the job that sends what is due (`job.go`), run by `assessgap mail send` and by the website for a prompt confirmation |
-| | `internal/ingest` | Dataset list, the columns we keep, `build.sql` |
+| | `internal/ingest` | Dataset list, the columns we keep, `build.sql`, and condos' units from mailing addresses (`units.go`, after `build.sql`) |
 | | `internal/refresh` | Validation and finalizing of a rebuilt database |
 | | `internal/live` | One home's data from the API, for live mode: the fetch plan in `live.go` (`Fetch` and its three rounds), the dataset plumbing in `queries.go` |
 | Tests | `internal/fixture`, `internal/golden`, `internal/e2e` | The frozen fixture database, the golden files, and end-to-end tests of the command run as a subprocess (test-only) |
@@ -69,7 +70,7 @@ cmd/assessgap ─► cli ─► web ─► web/views
                   └─► refresh ─► ingest
 ```
 
-1. **Leaves import nothing from this module:** `comps`, `bor`, `assessor`, `search`, `format`, `i18n`, `socrata`, `signup`, `illinois`. The exceptions are `search`, which uses `format` for `FormatPIN`, and `bor`, which reads the state layer (`illinois`). `county` sits above the leaves: it imports `comps` and `illinois`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
+1. **Leaves import nothing from this module:** `comps`, `bor`, `assessor`, `search`, `address`, `format`, `i18n`, `socrata`, `signup`, `illinois`. The exceptions are `search`, which uses `format` for `FormatPIN` and `address` for a match's unit, and `bor`, which reads the state layer (`illinois`). `ingest`, `web` and `tools/fixture` use `address` too. `county` sits above the leaves: it imports `comps` and `illinois`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
 2. **Presentation (`web`, `web/views`, `packet`) never imports the data side** (`store`, `ingest`, `refresh`, `live`, `socrata`). It reads a `comps.Report`, or the served tables through the `*sql.DB` it's given.
 3. **The data side never imports presentation or `cli`.**
 4. **Only `cli` imports `web`; only `web` imports `web/views`; only `cmd/assessgap` imports `cli`.** `mail` imports only the leaves (`bor`, `format`, `signup`); `web` and `cli` use it. `fixture` and `golden` are imported only by tests; `e2e` holds only tests.

@@ -30,6 +30,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/assessgap/assessgap/internal/address"
 	"github.com/assessgap/assessgap/internal/ingest"
 	"github.com/assessgap/assessgap/internal/store"
 )
@@ -38,6 +39,31 @@ import (
 // or the engine reads their content, so a placeholder keeps the row shape.
 var scrub = map[string]map[string]string{
 	"ccao_appeals": {"agent_name": "AGENT"}, // attorney or agent names
+}
+
+// mailOnlyUnit rewrites an address row's mailing columns (cols) so the
+// fixture holds no owner's mailing address: when it is the property's own
+// street and city plus a unit (address.MailUnit), the property street and
+// "UNIT" and that unit, which builds the same parcel.unit; otherwise empty.
+func mailOnlyUnit(cols, rec []string) {
+	at := map[string]int{}
+	for i, c := range cols {
+		at[c] = i
+	}
+	mail, mailCity := at["mail_address_full"], at["mail_address_city_name"]
+	if mail == 0 || mailCity == 0 {
+		return
+	}
+	street, own := address.Split(rec[at["prop_address_full"]])
+	city := rec[at["prop_address_city_name"]]
+	u := ""
+	if own == "" {
+		u = address.MailUnit(street, city, rec[mail], rec[mailCity])
+	}
+	rec[mail], rec[mailCity] = "", ""
+	if u != "" {
+		rec[mail], rec[mailCity] = street+" UNIT "+u, city
+	}
 }
 
 var nbhdRe = regexp.MustCompile(`^[0-9]{5}$`)
@@ -175,6 +201,9 @@ func extract(db *sql.DB, name, q, dir string) (int, error) {
 			if r, ok := scrub[name][cols[i]]; ok && v.String != "" {
 				rec[i] = r
 			}
+		}
+		if name == "addresses" {
+			mailOnlyUnit(cols, rec)
 		}
 		if err := w.Write(rec); err != nil {
 			f.Close()
