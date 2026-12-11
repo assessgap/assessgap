@@ -73,7 +73,7 @@ func init() {
 		"method.accuracy.filer_caption": "Tasas de reducción según quién presentó la apelación, con los años de ajuste para comparar.",
 		// Column headings of the second table; {years} is a tax year or "2023–24".
 		"method.accuracy.col_group":      "Grupo",
-		"method.accuracy.col_self_filed": "Presentadas por el propietario, {years}",
+		"method.accuracy.col_self_filed": "Propietario, {years}",
 		"method.accuracy.col_attorney":   "Abogado, {year}",
 		// Under an attorney rate: how many appeals it's out of.
 		"method.accuracy.of_n": "de {n}",

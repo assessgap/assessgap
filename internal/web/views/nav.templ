@@ -19,7 +19,7 @@ templ header(home, place string, links []navLink, path string) {
 					<span class="text-sm font-medium text-slate-600">{ place }</span>
 				}
 			</a>
-			@langNav("ml-auto text-sm", false)
+			@langNav("ml-auto hidden text-sm sm:block", false)
 			<nav aria-label={ T(ctx, "frame.nav.main") } class="hidden items-center gap-1 text-sm sm:flex">
 				for _, l := range links {
 					{{ cur := navCurrent(l.Section, path) }}
@@ -63,6 +63,13 @@ templ header(home, place string, links []navLink, path string) {
 								>
 									{ T(ctx, l.Label) }
 									<span aria-hidden="true" class="text-slate-600">→</span>
+								</a>
+							</li>
+						}
+						for _, l := range langLinks(ctx) {
+							<li>
+								<a href={ templ.SafeURL(l.URL) } hreflang={ string(l.Lang) } lang={ string(l.Lang) } class={ menuItemClass(false) }>
+									{ l.Lang.Name() }
 								</a>
 							</li>
 						}
