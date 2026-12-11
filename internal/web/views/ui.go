@@ -234,6 +234,15 @@ const (
 	menuPanelClass   = "absolute inset-x-0 top-full border-b border-stone-200 bg-white shadow-popover"
 )
 
+// The header's language links. On a phone each is a code in the gap between
+// the logo and Menu: two stack (24 px each) below 360 px, where only one
+// fits across, and sit side by side above it. From sm up they are named in
+// full, like the other header links.
+const (
+	langListClass = "flex flex-col min-[360px]:flex-row min-[360px]:gap-x-1 sm:gap-x-4"
+	langLinkClass = "inline-flex h-6 min-w-6 items-center justify-center rounded-control px-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-100 hover:text-ink min-[360px]:h-10 min-[360px]:px-2 min-[360px]:text-sm sm:px-3 sm:font-normal sm:text-slate-600"
+)
+
 // footerLinkClass is a link in the footer, on ink.
 const footerLinkClass = "inline-flex min-h-11 items-center [overflow-wrap:anywhere] hover:text-white hover:underline sm:min-h-8"
 

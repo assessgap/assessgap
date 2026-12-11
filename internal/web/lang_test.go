@@ -111,6 +111,16 @@ func TestLangsOn(t *testing.T) {
 			t.Errorf("/townships lacks %s", want)
 		}
 	}
+	// A phone sees the other language in the header bar itself, not only
+	// behind the English "Menu": its code, named in full.
+	head, _, _ := strings.Cut(en, "<main")
+	bar, menu, _ := strings.Cut(head, "<details")
+	if !strings.Contains(bar, `hreflang="es" lang="es" aria-label="Español"`) || !strings.Contains(bar, `<span class="sm:hidden">ES</span>`) {
+		t.Error("/townships: no Spanish link in the header bar for phones")
+	}
+	if strings.Contains(menu, "hreflang") {
+		t.Error("/townships: the phone menu repeats the language links")
+	}
 	// A report keeps its answers in the other language's link, and isn't
 	// indexed, so it has no alternates.
 	_, _, rep := noFollow(t, o+"/check/13331030130000/file?rec=yes")

@@ -8,6 +8,9 @@ templ siteHeader(path string) {
 // header is a county's bar: the brand leads to home, place (if any) names the
 // county beside it, and links are its pages. Wide screens show the links;
 // phones get a <details> menu, which opens and closes without JavaScript.
+// A phone's bar has no room for both the place and the language links
+// (#185), so with languages on the place shows from sm up; the page's own
+// heading names the county.
 templ header(home, place string, links []navLink, path string) {
 	<header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
 		<div class={ pageX, "relative flex h-14 items-center justify-between gap-3" }>
@@ -16,10 +19,10 @@ templ header(home, place string, links []navLink, path string) {
 				@wordmark(false, "text-xl")
 				if place != "" {
 					{ " " }
-					<span class="text-sm font-medium text-slate-600">{ place }</span>
+					<span class={ "text-sm font-medium text-slate-600", templ.KV("hidden sm:inline", len(langLinks(ctx)) > 0) }>{ place }</span>
 				}
 			</a>
-			@langNav("ml-auto hidden text-sm sm:block", false)
+			@langNav("ml-auto text-sm", false)
 			<nav aria-label={ T(ctx, "frame.nav.main") } class="hidden items-center gap-1 text-sm sm:flex">
 				for _, l := range links {
 					{{ cur := navCurrent(l.Section, path) }}
@@ -63,13 +66,6 @@ templ header(home, place string, links []navLink, path string) {
 								>
 									{ T(ctx, l.Label) }
 									<span aria-hidden="true" class="text-slate-600">→</span>
-								</a>
-							</li>
-						}
-						for _, l := range langLinks(ctx) {
-							<li>
-								<a href={ templ.SafeURL(l.URL) } hreflang={ string(l.Lang) } lang={ string(l.Lang) } class={ menuItemClass(false) }>
-									{ l.Lang.Name() }
 								</a>
 							</li>
 						}
@@ -125,26 +121,31 @@ templ siteFooter() {
 
 // langNav links to this page in the site's other languages, each name in
 // its own language. It renders nothing when the server enables no other
-// language, so English pages are unchanged (docs/design/i18n.md).
+// language, so English pages are unchanged (docs/design/i18n.md). In the
+// header a phone shows each language's code ("ES"), named in full for
+// screen readers, so a reader finds it without opening the English "Menu".
 templ langNav(class string, onDark bool) {
 	if ls := langLinks(ctx); len(ls) > 0 {
 		<nav aria-label={ T(ctx, "frame.languages") } class={ class }>
-			<ul class="flex flex-wrap gap-x-4">
-				for _, l := range ls {
-					<li>
-						<a
-							href={ templ.SafeURL(l.URL) }
-							hreflang={ string(l.Lang) }
-							lang={ string(l.Lang) }
-							if onDark {
-								class={ footerLinkClass }
-							} else {
-								class={ navItemClass(false) }
-							}
-						>{ l.Lang.Name() }</a>
-					</li>
-				}
-			</ul>
+			if onDark {
+				<ul class="flex flex-wrap gap-x-4">
+					for _, l := range ls {
+						<li>
+							<a href={ templ.SafeURL(l.URL) } hreflang={ string(l.Lang) } lang={ string(l.Lang) } class={ footerLinkClass }>{ l.Lang.Name() }</a>
+						</li>
+					}
+				</ul>
+			} else {
+				<ul class={ langListClass }>
+					for _, l := range ls {
+						<li>
+							<a href={ templ.SafeURL(l.URL) } hreflang={ string(l.Lang) } lang={ string(l.Lang) } aria-label={ l.Lang.Name() } class={ langLinkClass }>
+								<span class="sm:hidden">{ l.Lang.Code() }</span><span class="hidden sm:inline">{ l.Lang.Name() }</span>
+							</a>
+						</li>
+					}
+				</ul>
+			}
 		</nav>
 	}
 }

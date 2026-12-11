@@ -191,6 +191,23 @@ func TestPortalValuesEnglish(t *testing.T) {
 	}
 }
 
+// TestGlossary keeps the maintainer's term choices (docs/design/i18n.md,
+// "Glossary"): a rejected word appears in no message of its language.
+func TestGlossary(t *testing.T) {
+	rejected := map[Lang][]string{
+		Es: {"recámara"}, // "dormitorio" (2026-12-11)
+	}
+	for l, words := range rejected {
+		for k, m := range Keys(l) {
+			for _, w := range words {
+				if strings.Contains(strings.ToLower(m), w) {
+					t.Errorf("%s %s uses %q: %q", l, k, w, m)
+				}
+			}
+		}
+	}
+}
+
 func TestPluralForm(t *testing.T) {
 	for _, c := range []struct {
 		l    Lang
