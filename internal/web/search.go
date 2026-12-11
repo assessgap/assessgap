@@ -10,6 +10,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/assessgap/assessgap/internal/address"
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/format"
@@ -32,11 +33,20 @@ func truncate(s string, n int) string {
 	return s[:n]
 }
 
-// townshipsOf maps each PIN to its township in bor.Townships' spelling, so a
-// search result can say which township a home is in and link to its page.
-// PINs whose township isn't one of the 38 are left out.
-func (s *Server) townshipsOf(ctx context.Context, pins []string) (map[string]string, error) {
-	out := map[string]string{}
+// matchFact is what a search result shows besides its address and PIN.
+type matchFact struct {
+	township        string // in bor.Townships' spelling; "" when not one of the 38
+	unit            string // a condo's unit from its owner's mailing address (parcel.unit)
+	parking, common bool   // a condo PIN the Assessor marks as a parking space or common area
+	unitSF, bldgSF  float64
+	beds, yrblt     int
+}
+
+// matchFacts reads each result's facts, by PIN: at most search.MaxMatches
+// rows, each found by primary key. A database synced before parcel.unit or
+// condo_char shipped gives no units or condo facts (searchData).
+func (s *Server) matchFacts(ctx context.Context, pins []string) (map[string]matchFact, error) {
+	out := map[string]matchFact{}
 	if len(pins) == 0 {
 		return out, nil
 	}
@@ -44,22 +54,106 @@ func (s *Server) townshipsOf(ctx context.Context, pins []string) (map[string]str
 	for i, p := range pins {
 		args[i] = p
 	}
-	rows, err := s.Cook.QueryContext(ctx, `SELECT pin, COALESCE(township_name, '') FROM parcel WHERE pin IN (?`+
-		strings.Repeat(",?", len(pins)-1)+`)`, args...)
+	unit := "''"
+	if s.search.parcelUnit {
+		unit = "COALESCE(p.unit, '')"
+	}
+	condo, condoJoin := "0, 0, 0, 0", ""
+	if s.search.condoChar {
+		condo = "COALESCE(c.is_parking, 0), COALESCE(c.is_common, 0), COALESCE(c.unit_sf, 0), COALESCE(c.beds, 0)"
+		condoJoin = "LEFT JOIN condo_char c ON c.pin = p.pin"
+	}
+	rows, err := s.Cook.QueryContext(ctx, `
+		SELECT p.pin, COALESCE(p.township_name, ''), `+unit+`, `+condo+`,
+		       COALESCE(r.bldg_sf, 0), COALESCE(r.yrblt, 0)
+		FROM parcel p
+		`+condoJoin+`
+		LEFT JOIN res_char r ON r.pin = p.pin
+		WHERE p.pin IN (?`+strings.Repeat(",?", len(pins)-1)+`)`, args...)
 	if err != nil {
-		return nil, fmt.Errorf("search townships: %w", err)
+		return nil, fmt.Errorf("search facts: %w", err)
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var pin, name string
-		if err := rows.Scan(&pin, &name); err != nil {
+		var pin, town string
+		var f matchFact
+		if err := rows.Scan(&pin, &town, &f.unit, &f.parking, &f.common, &f.unitSF, &f.beds, &f.bldgSF, &f.yrblt); err != nil {
 			return nil, err
 		}
-		if t, ok := bor.LookupTownship(name); ok {
-			out[pin] = t
+		if t, ok := bor.LookupTownship(town); ok {
+			f.township = t
 		}
+		out[pin] = f
 	}
 	return out, rows.Err()
+}
+
+// searchData is which of search results' optional data the county database
+// has: parcel.unit, which every build since the column was added has
+// (ingest.Units fills it), and condo_char (OptionalServingTables).
+type searchData struct{ parcelUnit, condoChar bool }
+
+func loadSearchData(ctx context.Context, db *sql.DB) (searchData, error) {
+	var d searchData
+	err := db.QueryRowContext(ctx, `SELECT
+		(SELECT COUNT(*) > 0 FROM pragma_table_info('parcel') WHERE name = 'unit'),
+		(SELECT COUNT(*) > 0 FROM sqlite_master WHERE type = 'table' AND name = 'condo_char')`).Scan(&d.parcelUnit, &d.condoChar)
+	if err != nil {
+		return d, fmt.Errorf("search data: %w", err)
+	}
+	return d, nil
+}
+
+// matchView is a search result as the list shows it: the street and its
+// unit, from the property address ("... AVE 203") or else the unit the build
+// found in the owner's mailing address, and the facts that tell it from its
+// neighbors.
+func matchView(l i18n.Lang, m search.Match, f matchFact) views.Match {
+	street, unit := address.Split(m.Address)
+	if unit == "" {
+		unit = f.unit
+	}
+	v := views.Match{URL: "/check/" + m.PIN, PIN: m.PIN, PINFmt: format.PIN(m.PIN), Address: format.TitleCase(street),
+		City: format.TitleCase(m.City), Facts: matchFactsText(l, m.Kind(), f)}
+	if unit != "" {
+		v.Unit = i18n.T(l, "search.unit", i18n.A("unit", unit))
+	}
+	if f.township != "" {
+		v.Township, v.TownshipURL = f.township, townshipPath(f.township)
+	}
+	return v
+}
+
+// matchFactsText is a result's second line before its PIN: its type, then
+// for a condo its unit's size and bedrooms, for a building its size and year
+// built, as the Assessor records them; nothing that is missing or zero.
+func matchFactsText(l i18n.Lang, kind string, f matchFact) []string {
+	var out []string
+	switch {
+	case f.parking:
+		out = append(out, i18n.T(l, "search.kind.parking"))
+	case f.common:
+		out = append(out, i18n.T(l, "search.kind.common"))
+	case kind != "":
+		out = append(out, kindLabel(l, kind))
+	}
+	sqft := func(v float64) {
+		if v > 0 {
+			out = append(out, i18n.T(l, "search.fact.sqft", i18n.A("sqft", i18n.Num(l, v))))
+		}
+	}
+	if f.unitSF > 0 || f.beds > 0 {
+		sqft(f.unitSF)
+		if f.beds > 0 {
+			out = append(out, i18n.TN(l, "search.fact.beds", f.beds))
+		}
+		return out
+	}
+	sqft(f.bldgSF)
+	if f.yrblt > 0 {
+		out = append(out, i18n.T(l, "search.fact.built", i18n.A("year", f.yrblt)))
+	}
+	return out
 }
 
 // shortPIN answers a 10-digit PIN: with Lake on and the PIN a Lake home, a
@@ -94,11 +188,21 @@ func (s *Server) shortPIN(ctx context.Context, pin string, f views.SearchFor) (v
 
 // kindKeys word search.ClassKind's property types for a search result.
 var kindKeys = map[string]string{
-	"Condo":        "search.kind.condo",
-	"Multi-family": "search.kind.multi_family",
-	"Townhome":     "search.kind.townhome",
-	"Home":         "search.kind.home",
-	"Other":        "search.kind.other",
+	search.KindCondo:      "search.kind.condo",
+	search.KindFlat:       "search.kind.flat",
+	search.KindMixedUse:   "search.kind.mixed_use",
+	search.KindTownhome:   "search.kind.townhome",
+	search.KindHouse:      "search.kind.house",
+	search.KindCoop:       "search.kind.coop",
+	search.KindLand:       "search.kind.land",
+	search.KindGarage:     "search.kind.garage",
+	search.KindApartments: "search.kind.apartments",
+	search.KindNonprofit:  "search.kind.nonprofit",
+	search.KindCommercial: "search.kind.commercial",
+	search.KindIndustrial: "search.kind.industrial",
+	search.KindExempt:     "search.kind.exempt",
+	search.KindRailroad:   "search.kind.railroad",
+	search.KindOther:      "search.kind.other",
 }
 
 // kindLabel is a search result's property type in language l ("" stays "").
@@ -151,18 +255,15 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	for i, m := range ms {
 		pins[i] = m.PIN
 	}
-	towns, err := s.townshipsOf(ctx, pins)
+	facts, err := s.matchFacts(ctx, pins)
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
+	l := i18n.From(r.Context())
 	results := make([]views.Match, len(ms))
 	for i, m := range ms {
-		results[i] = views.Match{PIN: m.PIN, Address: format.TitleCase(m.Address), City: format.TitleCase(m.City),
-			Kind: kindLabel(i18n.From(r.Context()), m.Kind()), PINFmt: format.PIN(m.PIN)}
-		if t, ok := towns[m.PIN]; ok {
-			results[i].Township, results[i].TownshipURL = t, townshipPath(t)
-		}
+		results[i] = matchView(l, m, facts[m.PIN])
 	}
 	if r.Header.Get("HX-Request") == "true" {
 		// htmx names the element it fills: /search's own list, or a dropdown.

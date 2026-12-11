@@ -53,6 +53,7 @@ type Server struct {
 	method  views.Methodology     // the /methodology page's data
 	how     views.HowFigures      // the figures /how-it-works quotes
 	ogImage string                // share image path with a cache-busting hash
+	search  searchData            // search results' optional data in the database
 
 	mailKeys *mail.Keys // signs and checks email links; nil when not configured
 	mailJob  *mail.Job  // sends confirmations; nil when not configured
@@ -119,6 +120,11 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 		FROM nbhd_bor_stats WHERE pro_se = 1`).
 		Scan(&s.site.ProSeWinRate, &s.site.ProSeAppeals, &s.site.FirstYear, &s.site.LastYear)
 	if err := startup("site-wide appeal figures", err); err != nil {
+		return nil, err
+	}
+	// A database synced before parcel.unit or condo_char shipped gives
+	// search results less, and no error.
+	if s.search, err = loadSearchData(context.Background(), cook); err != nil {
 		return nil, err
 	}
 	s.ogImage = "/static/og.png?v=" + fileHash("static/og.png")

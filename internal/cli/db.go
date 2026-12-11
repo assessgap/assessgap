@@ -9,6 +9,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -292,6 +293,8 @@ func dbServingTables(ctx context.Context, env *Env, args []string) error {
 	tables, missing := web.ServingTables, web.MissingTables
 	switch *cnty {
 	case "cook":
+		// Shipped too; -check doesn't require them.
+		tables = append(slices.Clip(tables), web.OptionalServingTables...)
 	case "lake":
 		tables, missing = web.LakeServingTables, web.MissingLakeTables
 	default:

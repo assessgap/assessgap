@@ -78,12 +78,12 @@
       list.hidden = dismissed || !form.contains(document.activeElement);
       expanded();
     };
-    // Each row becomes one option: its first link (the home's check, or on
-    // the townships page its township). A home row's second link, its
-    // township's dates, stays for the mouse only, so the count a screen
-    // reader gives ("1 of 3") is homes; the check page links the township
-    // too. A row with no link is a disabled option the arrows skip. In the
-    // dropdown the options leave the Tab order, as focus stays in the box.
+    // Each row becomes one option: its link (the home's check, or on the
+    // townships page its township), named by the row's text: address, unit,
+    // type, size, PIN. Any further link in a row stays for the mouse only,
+    // so the count a screen reader gives ("1 of 3") is homes. A row with no
+    // link is a disabled option the arrows skip. In the dropdown the options
+    // leave the Tab order, as focus stays in the box.
     const adopt = () => {
       at = -1;
       box.removeAttribute("aria-activedescendant");
