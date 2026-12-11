@@ -98,9 +98,9 @@ func init() {
 		"lake.steps.grid":      "Choose your comparable homes",
 		"lake.steps.grid_text": "In Smartfile you build the Lake County Comparable Property Grid: the Board asks for at least 3 comparable homes, and the grid takes 5. You type each home's PIN, and the grid fills in its details from the county's records.",
 		// The same step in the six townships the Rules (p. 3) set apart. The
-		// words in “ ” quote the Rules; {township} is "Ela Township"; {phone}
-		// is the Chief County Assessment Office's number.
-		"lake.steps.grid_text_nonreporting": "The Board asks for at least 3 comparable homes. Most townships use Smartfile's Lake County Comparable Property Grid, which fills in each home's details from the county's records. For {township}, the Board's rules say appeals filed in Smartfile “rely on preparing a comparable property grid found at the respective township assessor website.” The rules give no address for that site and don't say whether Smartfile's grid can be used too. The Chief County Assessment Office ({phone}) and your Township Assessor's Office help with e-filing.",
+		// words in “ ” quote the Rules; {township} is "Ela Township". The
+		// evidence report uses the English text too.
+		"lake.steps.grid_text_nonreporting": "The Board asks for at least 3 comparable homes. Most townships use Smartfile's Lake County Comparable Property Grid, which fills in each home's details from the county's records. For {township}, the Board's rules say appeals filed in Smartfile “rely on preparing a comparable property grid found at the respective township assessor website.” The rules give no address for that site. The Chief County Assessment Office and your Township Assessor's Office help with e-filing.",
 		"lake.steps.grid_ours":              "What we add is the choice of homes: below are the homes in your neighborhood most similar to yours, the same ones as in your evidence report, assessed lower and higher alike. You choose which to enter.",
 		"lake.steps.talk":                   "Talk with your township assessor",
 		"lake.steps.talk_text":              "The Board's rules advise talking with your Township Assessor's Office before you file. The deadline doesn't move for it.",

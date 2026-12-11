@@ -486,11 +486,10 @@ hearing, and rebuttal 48 hours before.
 4.
 The Board asks for at least 3 comparable homes. Most townships use Smartfile's Lake County
 Comparable Property Grid, which fills in each home's details from the county's records. For Ela
-Township, the Board's rules say appeals filed in Smartfile "rely on preparing a comparable property
-grid found at the respective township assessor website." The rules give no address for that site and
-don't say whether Smartfile's grid can be used too. The Chief County Assessment Office
-(847-377-2050) and your Township Assessor's Office help with e-filing. Page 2 lists your home's
-most similar homes, lower and higher alike.
+Township, the Board's rules say appeals filed in Smartfile “rely on preparing a comparable property
+grid found at the respective township assessor website.” The rules give no address for that site. The
+Chief County Assessment Office and your Township Assessor's Office help with e-filing. Page 2 lists
+your home's most similar homes, lower and higher alike.
 5.
 Case documents are published on the county's Public Access website, so remove personal details
 (email addresses, phone numbers) before you upload.
