@@ -3,6 +3,7 @@ package i18n
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -21,7 +22,15 @@ func group(l Lang, n int64) string {
 	if neg {
 		n = -n
 	}
-	s := fmt.Sprint(n)
+	s := groupDigits(l, fmt.Sprint(n))
+	if neg {
+		return "-" + s
+	}
+	return s
+}
+
+// groupDigits puts l's thousands separator into a string of digits.
+func groupDigits(l Lang, s string) string {
 	sep := ","
 	if l == Pl {
 		sep = nbsp
@@ -39,28 +48,28 @@ func group(l Lang, n int64) string {
 		}
 		s = b.String()
 	}
-	if neg {
-		return "-" + s
-	}
 	return s
 }
 
-// decimal writes v with places decimals in l's style.
+// decimal writes v with places decimals in l's style. It rounds exactly as
+// fmt's "%.2f" does (English's format.PerSF and the PDF), so a figure on a
+// translated page never differs by a cent: 12.125 is "12.12" and "12,12".
 func decimal(l Lang, v float64, places int) string {
-	scale := math.Pow(10, float64(places))
-	r := int64(math.Round(math.Abs(v) * scale))
-	out := group(l, r/int64(scale))
-	if v < 0 && r != 0 {
+	s := strconv.FormatFloat(v, 'f', places, 64)
+	neg := strings.HasPrefix(s, "-")
+	whole, frac, _ := strings.Cut(strings.TrimPrefix(s, "-"), ".")
+	out := groupDigits(l, whole)
+	if neg && strings.Trim(whole+frac, "0") != "" {
 		out = "-" + out
 	}
-	if places == 0 {
+	if frac == "" {
 		return out
 	}
 	sep := "."
 	if l == Pl {
 		sep = ","
 	}
-	return out + sep + fmt.Sprintf("%0*d", places, r%int64(scale))
+	return out + sep + frac
 }
 
 // Num is a count or area rounded to a whole number: "1,234", Polish "1234".

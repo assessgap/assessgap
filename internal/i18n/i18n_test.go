@@ -196,6 +196,12 @@ func TestFormats(t *testing.T) {
 		{Pct(Es, 0.123), "12 %"},
 		{Pct(Pl, 0.123), "12%"},
 		{Decimal(Pl, 1.5, 1), "1,5"},
+		// Ties round as fmt does, as the English pages and the PDF do.
+		{PerSF(Pl, 12.125), "12,12\u00a0$"},
+		{PerSF(Es, 12.125), "$12.12"},
+		{Decimal(Pl, 12.345, 2), "12,35"},
+		{Decimal(Es, 0.125, 2), "0.12"},
+		{Decimal(Pl, -0.001, 2), "0,00"},
 		{LongDate(En, d), "December 10, 2026"},
 		{LongDate(Es, d), "10 de diciembre de 2026"},
 		{LongDate(Pl, d), "10 grudnia 2026"},
