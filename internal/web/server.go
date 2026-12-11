@@ -204,7 +204,9 @@ func (s *Server) Handler() http.Handler {
 
 	mux.HandleFunc("GET /{$}", s.page(func(r *http.Request) templ.Component { return views.Home(s.site) }))
 	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.how) }))
-	mux.HandleFunc("GET /methodology", s.page(func(r *http.Request) templ.Component { return views.MethodologyPage(s.site, s.method) }))
+	mux.HandleFunc("GET /methodology", s.page(func(r *http.Request) templ.Component {
+		return views.MethodologyPage(s.site, s.methodIn(i18n.From(r.Context())))
+	}))
 	mux.HandleFunc("GET /about", s.page(func(r *http.Request) templ.Component { return views.About(s.site) }))
 	mux.HandleFunc("GET /terms", s.page(func(r *http.Request) templ.Component { return views.Terms(s.site) }))
 	mux.HandleFunc("GET /privacy", s.page(func(r *http.Request) templ.Component { return views.Privacy(s.site) }))

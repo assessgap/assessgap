@@ -1,197 +1,185 @@
 package views
 
-import "github.com/assessgap/assessgap/internal/bor"
+import (
+	"strconv"
+	"strings"
+	"time"
 
-// Guides are the guide pages, in the index's order. Their facts come from
+	"github.com/a-h/templ"
+	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
+)
+
+// guideDef is a guide apart from its words, which are in the catalog under
+// "guides.<slug>.…" (the slug's "-" written "_"): title, h1, desc, crumb,
+// short and answer; faq.<n>.q and faq.<n>.a for each question; source.<n>
+// for each source's name, in the order of sources.
+type guideDef struct {
+	slug    string
+	outcome bool
+	body    func() templ.Component
+	faqs    int      // how many questions the guide answers
+	sources []string // the official pages' URLs
+	checked time.Time
+}
+
+// guideDefs are the guide pages, in the index's order. Their facts come from
 // docs/bor-filing-facts.md (sections 1 to 10), checked on the dates there.
-var Guides = []Guide{
+var guideDefs = []guideDef{
 	{
-		Slug:    "appeal-on-your-own",
-		Outcome: true,
-		Title:   "How to appeal your Cook County property tax without a lawyer",
-		H1:      "How to appeal your Cook County assessment on your own",
-		Desc:    "How to appeal a Cook County assessment at the Board of Review yourself: free, online or on paper while your township is open. PIN, brief, photo, deadlines.",
-		Crumb:   "Appeal on your own",
-		Short:   "The Board of Review filing step by step, without a lawyer: dates, PIN, portal, evidence, decision.",
-		Answer:  "You can appeal a home titled in your own name at the Cook County Board of Review yourself, and filing is free. You file online or on paper while your township is open. The steps are your PIN, the online form, then a brief with a photo of your home uploaded by the evidence deadline. A reduction lowers your assessment, not the tax rates, and shows on the following year's bill.",
-		Body:    guideOnYourOwnBody(),
-		Sources: []Source{
-			{"Board of Review: How to File an Appeal Online (PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf"},
-			{"Board of Review: Official Rules (Rules 1, 5, 8, 9, 10, 13, 14, 16, 26)", "https://www.cookcountyboardofreview.com/board-review-official-rules"},
-			{"Board of Review: Frequently Asked Questions", "https://www.cookcountyboardofreview.com/about/frequently-asked-questions"},
-			{"Board of Review: How to Present a Case", "https://www.cookcountyboardofreview.com/how-present-case"},
-			{"Board of Review: How to Present a Case Based on Lack of Uniformity", "https://www.cookcountyboardofreview.com/how-present-case-based-lack-uniformity"},
-			{"Board of Review: Dates and Deadlines", "https://www.cookcountyboardofreview.com/dates-and-deadlines"},
-			{"Board of Review: Residential Hearings", "https://www.cookcountyboardofreview.com/residential-hearings"},
-			{"Board of Review: Decision Search", "https://apps.cookcountyil.gov/BORDecisionSearch/"},
-			{"Assessor: File an Appeal Online (Correct Property Characteristics)", "https://www.cookcountyassessoril.gov/online-appeals"},
-			{"Property Tax Appeal Board: Getting Started", "https://ptab.illinois.gov/getStarted.html"},
+		slug:    "appeal-on-your-own",
+		outcome: true,
+		body:    guideOnYourOwnBody,
+		sources: []string{
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf",
+			"https://www.cookcountyboardofreview.com/board-review-official-rules",
+			"https://www.cookcountyboardofreview.com/about/frequently-asked-questions",
+			"https://www.cookcountyboardofreview.com/how-present-case",
+			"https://www.cookcountyboardofreview.com/how-present-case-based-lack-uniformity",
+			"https://www.cookcountyboardofreview.com/dates-and-deadlines",
+			"https://www.cookcountyboardofreview.com/residential-hearings",
+			"https://apps.cookcountyil.gov/BORDecisionSearch/",
+			"https://www.cookcountyassessoril.gov/online-appeals",
+			"https://ptab.illinois.gov/getStarted.html",
 		},
-		Checked: "December 5, 2026",
+		checked: time.Date(2026, time.December, 5, 0, 0, 0, 0, time.UTC),
 	},
 	{
-		Slug:   "appeal-forms",
-		Title:  "Cook County property tax appeal form: the Complaint Form",
-		H1:     "The Cook County Board of Review appeal form",
-		Desc:   "The Board of Review's appeal form is the Complaint Form. File it online as a guest or with an account, or mail or deliver it. No fax. One per property.",
-		Crumb:  "Appeal forms",
-		Short:  "The Board of Review's Complaint Form, online or on paper, and what to send with it.",
-		Answer: "The Board of Review's appeal form is the Complaint Form. You can mail or deliver an original paper form (no fax), or file online on the Board's portal with an account or as a guest. File one complaint per property, and filing is free.",
-		Body:   guideFormsBody(),
-		Sources: []Source{
-			{"Cook County Board of Review: Forms", "https://www.cookcountyboardofreview.com/forms"},
-			{"Board of Review: 2026 Complaint Form (PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-07/2026%20Complaint%20form.pdf"},
-			{"Board of Review: How to File an Appeal Online (PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf"},
-			{"Board of Review: Official Rules", "https://www.cookcountyboardofreview.com/board-review-official-rules"},
-			{"Board of Review: Residential Appeals", "https://www.cookcountyboardofreview.com/residential-appeals"},
-			{"Board of Review: How to Present a Case", "https://www.cookcountyboardofreview.com/how-present-case"},
-			{"Board of Review: Frequently Asked Questions", "https://www.cookcountyboardofreview.com/about/frequently-asked-questions"},
-			{"Board of Review: Residential Hearings", "https://www.cookcountyboardofreview.com/residential-hearings"},
-			{"Board of Review: 2026 township open/close dates (PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-08/2026TOWNSHIPOPEN-CLOSE.pdf"},
-			{"Illinois Property Tax Appeal Board: Getting started", "https://ptab.illinois.gov/getStarted.html"},
-			{"Illinois Property Tax Appeal Board: Filing", "https://ptab.illinois.gov/filing.html"},
+		slug: "appeal-forms",
+		body: guideFormsBody,
+		sources: []string{
+			"https://www.cookcountyboardofreview.com/forms",
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-07/2026%20Complaint%20form.pdf",
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf",
+			"https://www.cookcountyboardofreview.com/board-review-official-rules",
+			"https://www.cookcountyboardofreview.com/residential-appeals",
+			"https://www.cookcountyboardofreview.com/how-present-case",
+			"https://www.cookcountyboardofreview.com/about/frequently-asked-questions",
+			"https://www.cookcountyboardofreview.com/residential-hearings",
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-08/2026TOWNSHIPOPEN-CLOSE.pdf",
+			"https://ptab.illinois.gov/getStarted.html",
+			"https://ptab.illinois.gov/filing.html",
 		},
-		Checked: "December 5, 2026",
+		checked: time.Date(2026, time.December, 5, 0, 0, 0, 0, time.UTC),
 	},
 	{
-		Slug:   "written-statement",
-		Title:  "Cook County property tax appeal letter and template",
-		H1:     "Your appeal letter: the statement the Board of Review calls a brief",
-		Desc:   "The Board of Review calls the written statement a brief. Rule 14(A) requires one, with a color photo of the front. What it asks for, and a fill-in template.",
-		Crumb:  "Written statement",
-		Short:  "What Rule 14(A) asks a brief to include, a fill-in template of the facts, and how to upload it.",
-		Answer: "What people call an appeal letter, the Board of Review calls a brief. Its Rule 14(A) requires one from every party, with a color photo of the front of the home taken within the last 12 months. The Board's forms page has no sample for it; below is a fill-in template of the facts. You upload it with your evidence by the evidence deadline.",
-		Body:   guideStatementBody(),
-		Sources: []Source{
-			{"Board of Review official rules (Rule 14)", "https://www.cookcountyboardofreview.com/board-review-official-rules"},
-			{"Board of Review forms", "https://www.cookcountyboardofreview.com/forms"},
-			{"Board of Review frequently asked questions", "https://www.cookcountyboardofreview.com/about/frequently-asked-questions"},
-			{"How to Present a Case Based on Lack of Uniformity", "https://www.cookcountyboardofreview.com/how-present-case-based-lack-uniformity"},
-			{"How to Present a Case", "https://www.cookcountyboardofreview.com/how-present-case"},
-			{"How to File an Appeal Online (Board of Review PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf"},
-			{"2026 township open and close dates (Board of Review PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-08/2026TOWNSHIPOPEN-CLOSE.pdf"},
-			{"2026 Attorney Presentation (Board of Review PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-07/2026%20Attorney%20Presentation%20%20Audio%20Slide%20Show%20%28c%29%20%282%29.pdf"},
+		slug: "written-statement",
+		body: guideStatementBody,
+		sources: []string{
+			"https://www.cookcountyboardofreview.com/board-review-official-rules",
+			"https://www.cookcountyboardofreview.com/forms",
+			"https://www.cookcountyboardofreview.com/about/frequently-asked-questions",
+			"https://www.cookcountyboardofreview.com/how-present-case-based-lack-uniformity",
+			"https://www.cookcountyboardofreview.com/how-present-case",
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf",
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-08/2026TOWNSHIPOPEN-CLOSE.pdf",
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-07/2026%20Attorney%20Presentation%20%20Audio%20Slide%20Show%20%28c%29%20%282%29.pdf",
 		},
-		Checked: "December 5, 2026",
+		checked: time.Date(2026, time.December, 5, 0, 0, 0, 0, time.UTC),
 	},
 	{
-		Slug:   "evidence",
-		Title:  "Evidence for a Cook County property tax appeal",
-		H1:     "What evidence to send the Board of Review",
-		Desc:   "The Board of Review requires a brief and a color photo of your home's front from the last 12 months. Similar homes are optional. Due by the evidence deadline.",
-		Crumb:  "Evidence and photos",
-		Short:  "The required photo, similar homes, evidence for each ground and when it's due.",
-		Answer: "Board Rule 14(A) requires a brief as part of your evidence, with a color photo of the front of your home taken within the last 12 months. Comparable homes are optional when you file online. The Board's analysts pull their own, and its uniformity page suggests 3 to 5 from your neighborhood and class if you bring them. Everything is due by your township's evidence deadline.",
-		Body:   guideEvidenceBody(),
-		Sources: []Source{
-			{"Board of Review Official Rules (Rules 14, 18)", "https://www.cookcountyboardofreview.com/board-review-official-rules"},
-			{"How to Present a Case", "https://www.cookcountyboardofreview.com/how-present-case"},
-			{"How to Present a Case Based on Lack of Uniformity", "https://www.cookcountyboardofreview.com/how-present-case-based-lack-uniformity"},
-			{"Board of Review FAQ", "https://www.cookcountyboardofreview.com/about/frequently-asked-questions"},
-			{"How to File an Appeal Online (PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf"},
-			{"2026 township open/close dates (PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-08/2026TOWNSHIPOPEN-CLOSE.pdf"},
-			{"2026 Attorney Presentation (PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-07/2026%20Attorney%20Presentation%20%20Audio%20Slide%20Show%20%28c%29%20%282%29.pdf"},
+		slug: "evidence",
+		body: guideEvidenceBody,
+		sources: []string{
+			"https://www.cookcountyboardofreview.com/board-review-official-rules",
+			"https://www.cookcountyboardofreview.com/how-present-case",
+			"https://www.cookcountyboardofreview.com/how-present-case-based-lack-uniformity",
+			"https://www.cookcountyboardofreview.com/about/frequently-asked-questions",
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf",
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-08/2026TOWNSHIPOPEN-CLOSE.pdf",
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-07/2026%20Attorney%20Presentation%20%20Audio%20Slide%20Show%20%28c%29%20%282%29.pdf",
 		},
-		Checked: "December 5, 2026",
+		checked: time.Date(2026, time.December, 5, 0, 0, 0, 0, time.UTC),
 	},
 	{
-		Slug:    "board-of-review-vs-assessor",
-		Outcome: true,
-		Title:   "Board of Review vs Assessor appeals in Cook County",
-		H1:      "Board of Review or Assessor appeal: how they differ, and filing at both",
-		Desc:    "The Cook County Assessor and Board of Review take separate appeals each tax year. The Board isn't bound by the Assessor; it sets the final county value.",
-		Crumb:   "Board of Review vs Assessor",
-		Short:   "Two offices, two appeals: the order, filing at both, and what comes after the Board.",
-		Answer:  "The Assessor and the Board of Review are separate offices, and each takes its own appeal in the same tax year. The Assessor assesses your township first, then the Board opens it for appeals. The Board's FAQ lists no Assessor appeal as a step first and says you're at no disadvantage whether the Assessor granted or denied a reduction. The Board's decision sets the final county value for that year.",
-		Body:    guideBORvsAssessorBody(),
-		FAQ: []QA{
-			{"Do I have to appeal to the Assessor before the Board of Review?", "The Board's FAQ lists no such step. It says property owners may appeal the assessment set by the Assessor at the Board, that the Board is not bound by the Assessor's final determination, and that you're at no disadvantage if the Assessor granted or denied a request to reduce the assessment."},
-			{"Can I appeal at the Board after the Assessor gave me a reduction?", "Yes. The Board's FAQ answers this question with \"Yes.\""},
-			{"Can I appeal a prior year at the Board of Review?", "No. The Board's FAQ says its jurisdiction is limited by law to the current year. A missed exemption on a past bill is a Certificate of Error filed with the Assessor."},
-			{"What comes after the Board of Review's decision?", bor.ReReview + " Past the Board, you may choose the Cook County Circuit Court or the Property Tax Appeal Board (PTAB). A PTAB appeal is due within 30 days of the Board's written decision."},
+		slug:    "board-of-review-vs-assessor",
+		outcome: true,
+		body:    guideBORvsAssessorBody,
+		faqs:    4,
+		sources: []string{
+			"https://www.cookcountyboardofreview.com/about/frequently-asked-questions",
+			"https://www.cookcountyboardofreview.com/dates-and-deadlines",
+			"https://www.cookcountyboardofreview.com/how-present-case",
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf",
+			"https://www.cookcountyboardofreview.com/board-review-official-rules",
+			"https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines",
+			"https://www.cookcountyassessoril.gov/online-appeals",
+			"https://www.cookcountyassessoril.gov/certificates-error",
+			"https://ptab.illinois.gov/getStarted.html",
 		},
-		Sources: []Source{
-			{"Board of Review: Frequently asked questions", "https://www.cookcountyboardofreview.com/about/frequently-asked-questions"},
-			{"Board of Review: Dates and deadlines", "https://www.cookcountyboardofreview.com/dates-and-deadlines"},
-			{"Board of Review: How to present a case", "https://www.cookcountyboardofreview.com/how-present-case"},
-			{"Board of Review: How to File an Appeal Online (PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf"},
-			{"Board of Review: Official rules", "https://www.cookcountyboardofreview.com/board-review-official-rules"},
-			{"Assessor: Assessment calendar and deadlines", "https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines"},
-			{"Assessor: File an appeal online", "https://www.cookcountyassessoril.gov/online-appeals"},
-			{"Assessor: Certificates of Error", "https://www.cookcountyassessoril.gov/certificates-error"},
-			{"Property Tax Appeal Board: Getting started", "https://ptab.illinois.gov/getStarted.html"},
-		},
-		Checked: "December 5, 2026",
+		checked: time.Date(2026, time.December, 5, 0, 0, 0, 0, time.UTC),
 	},
 	{
-		Slug:   ChicagoSlug,
-		Title:  "Chicago 2027 reassessment: Cook County property tax appeals",
-		H1:     "Chicago is reassessed in 2027: what that means for an appeal",
-		Desc:   "The Cook County Assessor reassesses Chicago's 8 townships in 2027. Owners get a notice with the Assessor appeal deadline, then the Board of Review opens.",
-		Crumb:  "Chicago in 2027",
-		Short:  "The City's 8 townships, the Assessor's notice, then the Board, and what our check covers.",
-		Answer: "The Cook County Assessor reassesses the City of Chicago's 8 townships in 2027, as it does every three years (the last was 2024). When a City township opens, owners get a reassessment notice in the mail with the last day to file an Assessor appeal. After the Assessor, the Board of Review opens the township for its own appeals. Neither office has posted a 2027 appeal window yet (checked December 8, 2026).",
-		Body:   guideChicagoBody(),
-		FAQ: []QA{
-			{"Is Chicago reassessed in 2027?", "Yes. The Cook County Assessor lists the City of Chicago's reassessment years as 2024 and 2027, and reassesses each part of the county once every three years."},
-			{"When do 2027 appeals open in Chicago?", "Neither the Assessor nor the Board of Review has posted a 2027 appeal window for any township yet (checked December 8, 2026). In a reassessment year the Assessor mails each owner a notice when the township opens, with the last day to file printed on it."},
-			{"Can I appeal at the Board of Review if I appealed to the Assessor?", "Yes. The Board's FAQ says it is not bound by the Assessor's final determination, and that you're at no disadvantage if the Assessor granted or denied a request to reduce the assessment."},
+		slug: ChicagoSlug,
+		body: guideChicagoBody,
+		faqs: 3,
+		sources: []string{
+			"https://www.cookcountyassessoril.gov/cook-county-property-tax-system",
+			"https://www.cookcountyassessoril.gov/cook-county-township-assessors",
+			"https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines",
+			"https://www.cookcountyassessoril.gov/appeals",
+			"https://www.cookcountyassessoril.gov/residential-appeals",
+			"https://www.cookcountyboardofreview.com/about/frequently-asked-questions",
 		},
-		Sources: []Source{
-			{"Assessor: Cook County property tax system (triads and reassessment years)", "https://www.cookcountyassessoril.gov/cook-county-property-tax-system"},
-			{"Assessor: Cook County township assessors", "https://www.cookcountyassessoril.gov/cook-county-township-assessors"},
-			{"Assessor: Assessment calendar and deadlines", "https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines"},
-			{"Assessor: Appeals", "https://www.cookcountyassessoril.gov/appeals"},
-			{"Assessor: Residential appeals", "https://www.cookcountyassessoril.gov/residential-appeals"},
-			{"Board of Review: Frequently asked questions", "https://www.cookcountyboardofreview.com/about/frequently-asked-questions"},
-		},
-		Checked: "December 8, 2026",
+		checked: time.Date(2026, time.December, 8, 0, 0, 0, 0, time.UTC),
 	},
 	{
-		Slug:   "after-you-file",
-		Title:  "After you file a Cook County Board of Review appeal",
-		H1:     "After you file: hearing, decision and your tax bill",
-		Desc:   "Cook County Board of Review decisions come 8 to 16 weeks after your township closes. Checking status, the optional phone hearing, re-review and PTAB deadlines.",
-		Crumb:  "After you file",
-		Short:  "How long a decision takes, checking status, the hearing, paying your bill and what comes next.",
-		Answer: "The Board of Review says decisions come 8 to 16 weeks after your township's filing deadline. They're emailed and mailed if you filed with an account, and mailed only if you filed as a guest. You can check status in the Board's decision search, and a reduction shows on the following year's tax bill.",
-		Body:   guideAfterBody(),
-		FAQ: []QA{
-			{"Will a reduction lower my tax bill?", "A reduction lowers your assessment. The Board's FAQ says many other factors, including exemptions, local tax levies and tax rates, also decide the amount of your bill. The Board says decisions show on the following year's tax bill."},
-			{"I missed my township's window. Can I appeal a past year?", "No. The Board's FAQ says its jurisdiction is limited by law to the current year."},
-			{"Can I appeal at the Board if the Assessor already gave me a reduction?", "Yes. The Board's FAQ says it isn't bound by the Assessor's final determination, and you're at no disadvantage whether the Assessor granted or denied a reduction."},
-			{"Does the Board of Review charge to file?", "No. The Board's FAQ says filing is free and its staff will help with any part of your appeal."},
+		slug: "after-you-file",
+		body: guideAfterBody,
+		faqs: 4,
+		sources: []string{
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf",
+			"https://www.cookcountyboardofreview.com/residential-hearings",
+			"https://www.cookcountyboardofreview.com/about/frequently-asked-questions",
+			"https://www.cookcountyboardofreview.com/board-review-official-rules",
+			"https://www.cookcountyboardofreview.com/how-present-case",
+			"https://apps.cookcountyil.gov/BORDecisionSearch/",
+			bor.ReReviewDatesURL,
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2025-06/ResultsDates_25.pdf",
+			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-08/2026TOWNSHIPOPEN-CLOSE.pdf",
+			"https://ptab.illinois.gov/getStarted.html",
+			"https://ptab.illinois.gov/filing.html",
+			"https://www.cookcountyboardofreview.com/what-we-do/property-tax-appeal-board",
 		},
-		Sources: []Source{
-			{"How to File an Appeal Online (Board of Review PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf"},
-			{"Residential hearings (Board of Review)", "https://www.cookcountyboardofreview.com/residential-hearings"},
-			{"Frequently asked questions (Board of Review)", "https://www.cookcountyboardofreview.com/about/frequently-asked-questions"},
-			{"Board of Review official rules", "https://www.cookcountyboardofreview.com/board-review-official-rules"},
-			{"How to present a case (Board of Review)", "https://www.cookcountyboardofreview.com/how-present-case"},
-			{"Board of Review decision search", "https://apps.cookcountyil.gov/BORDecisionSearch/"},
-			{"2026 re-review and decision dates (Board of Review PDF)", bor.ReReviewDatesURL},
-			{"2025 re-review and decision dates (Board of Review PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2025-06/ResultsDates_25.pdf"},
-			{"2026 township open and close dates (Board of Review PDF)", "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-08/2026TOWNSHIPOPEN-CLOSE.pdf"},
-			{"Getting started (Property Tax Appeal Board)", "https://ptab.illinois.gov/getStarted.html"},
-			{"Filing an appeal (Property Tax Appeal Board)", "https://ptab.illinois.gov/filing.html"},
-			{"Property Tax Appeal Board (Board of Review page)", "https://www.cookcountyboardofreview.com/what-we-do/property-tax-appeal-board"},
-		},
-		Checked: "December 5, 2026",
+		checked: time.Date(2026, time.December, 5, 0, 0, 0, 0, time.UTC),
 	},
 	{
-		Slug:   "missing-exemption",
-		Title:  "Missed Cook County homeowner exemption: Certificate of Error",
-		H1:     "A missing exemption on your tax bill",
-		Desc:   "A missed exemption on a past Cook County tax bill goes to the Assessor's Certificate of Error, not a Board of Review appeal. Tax years listed: 2025 to 2022.",
-		Crumb:  "Missing exemption",
-		Short:  "A missed exemption on a past bill goes to the Assessor's Certificate of Error, not the Board.",
-		Answer: "If an exemption is missing from a tax bill that's already been issued, the Cook County Assessor can change the bill through a Certificate of Error. A Board of Review appeal can't. For missing exemptions, the Assessor's page lists tax years 2025, 2024, 2023 and 2022 (checked November 30, 2026).",
-		Body:   guideExemptionBody(),
-		Sources: []Source{
-			{"Cook County Assessor: Certificates of Error", "https://www.cookcountyassessoril.gov/certificates-error"},
-			{"Cook County Board of Review: Frequently asked questions", "https://www.cookcountyboardofreview.com/about/frequently-asked-questions"},
-			{"Cook County Board of Review: Decision search", "https://apps.cookcountyil.gov/BORDecisionSearch/"},
+		slug: "missing-exemption",
+		body: guideExemptionBody,
+		sources: []string{
+			"https://www.cookcountyassessoril.gov/certificates-error",
+			"https://www.cookcountyboardofreview.com/about/frequently-asked-questions",
+			"https://apps.cookcountyil.gov/BORDecisionSearch/",
 		},
-		Checked: "December 5, 2026",
+		checked: time.Date(2026, time.December, 5, 0, 0, 0, 0, time.UTC),
 	},
+}
+
+// Guides are the guide pages in English, in the index's order.
+var Guides = GuidesIn(i18n.En)
+
+// GuidesIn are the guide pages in language l, in the index's order.
+func GuidesIn(l i18n.Lang) []Guide {
+	out := make([]Guide, len(guideDefs))
+	for i, d := range guideDefs {
+		out[i] = d.in(l)
+	}
+	return out
+}
+
+// in is the guide with its words in language l.
+func (d guideDef) in(l i18n.Lang) Guide {
+	k := "guides." + strings.ReplaceAll(d.slug, "-", "_") + "."
+	t := func(key string, args ...i18n.Arg) string { return i18n.T(l, k+key, args...) }
+	g := Guide{Slug: d.slug, Outcome: d.outcome, Body: d.body(),
+		Title: t("title"), H1: t("h1"), Desc: t("desc"), Crumb: t("crumb"), Short: t("short"), Answer: t("answer"),
+		Checked: i18n.LongDate(l, d.checked), CheckedOn: d.checked}
+	for i := 1; i <= d.faqs; i++ {
+		n := "faq." + strconv.Itoa(i)
+		g.FAQ = append(g.FAQ, QA{t(n + ".q"), t(n+".a", i18n.A("days", bor.ReReviewDays))})
+	}
+	for i, u := range d.sources {
+		g.Sources = append(g.Sources, Source{t("source." + strconv.Itoa(i+1)), u})
+	}
+	return g
 }

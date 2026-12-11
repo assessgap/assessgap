@@ -3,6 +3,7 @@ package web
 import (
 	"testing"
 
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -16,7 +17,7 @@ func TestCityFacts(t *testing.T) {
 		"Lake View": {found: true, homes: 300},
 		"Worth":     {found: true, homes: 999}, // a suburb
 	}}
-	got := s.cityFacts()
+	got := s.cityFacts(i18n.En)
 	if got == nil || got.HasAppeals || got.Homes != "1,500" || got.TotalLabel != "These 2" || len(got.Rows) != 2 || got.Rows[0] != (views.CityRow{Name: "Jefferson", Slug: "jefferson", Homes: "1,200"}) {
 		t.Fatalf("before the outcomes load: %+v", got)
 	}
@@ -25,11 +26,11 @@ func TestCityFacts(t *testing.T) {
 		"Lake View": {{year: 2023, appeals: 2}}, // none in 2024: blank, not 0
 		"Worth":     {{year: 2024, appeals: 500}},
 	})
-	got = s.cityFacts()
+	got = s.cityFacts(i18n.En)
 	if !got.HasAppeals || got.Year != "2024" || got.Appeals != "40" || got.Rows[0].Appeals != "40" || got.Rows[1].Appeals != "" {
 		t.Errorf("with outcomes: %+v", got)
 	}
-	if (&Server{towns: map[string]townshipFacts{"Worth": {found: true}}}).cityFacts() != nil {
+	if (&Server{towns: map[string]townshipFacts{"Worth": {found: true}}}).cityFacts(i18n.En) != nil {
 		t.Error("no City township: want no figures")
 	}
 }
