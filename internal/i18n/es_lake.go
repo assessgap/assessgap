@@ -95,20 +95,21 @@ func init() {
 
 		// The Board's published steps (from its 2026 rules). {township} is
 		// "Ela Township".
-		"lake.steps.grid":      "Elija sus viviendas comparables",
-		"lake.steps.grid_text": "En Smartfile (portal de presentación en línea de la Board del Condado de Lake) usted arma el Lake County Comparable Property Grid (cuadro de propiedades comparables del Condado de Lake): la Board pide al menos 3 viviendas comparables, y el cuadro admite 5. Usted escribe el PIN de cada vivienda, y el cuadro llena sus datos con los registros del condado.",
-		"lake.steps.grid_ours": "Lo que aportamos es la elección de viviendas: abajo están las viviendas de su vecindario más similares a la suya, las mismas de su informe de evidencia, tanto con un valor tasado más bajo como más alto. Usted elige cuáles ingresar.",
-		"lake.steps.talk":      "Hable con el tasador de su municipio",
-		"lake.steps.talk_text": "Las reglas de la Board aconsejan hablar con su Township Assessor's Office (oficina del tasador del municipio) antes de presentar. La fecha límite no cambia por eso.",
-		"lake.steps.file":      "Presente en Smartfile antes de la fecha límite de su municipio",
-		"lake.steps.file_text": "Las apelaciones se presentan en línea en el portal Smartfile de la Board, un caso por propiedad: una propiedad con varios PIN es un solo caso. La fecha límite es 30 días después de que se publican los valores tasados de {township}. La Board exige su evidencia cuando presenta.",
+		"lake.steps.grid":                   "Elija sus viviendas comparables",
+		"lake.steps.grid_text":              "En Smartfile (portal de presentación en línea de la Board del Condado de Lake) usted arma el Lake County Comparable Property Grid (cuadro de propiedades comparables del Condado de Lake): la Board pide al menos 3 viviendas comparables, y el cuadro admite 5. Usted escribe el PIN de cada vivienda, y el cuadro llena sus datos con los registros del condado.",
+		"lake.steps.grid_text_nonreporting": "La Board pide al menos 3 viviendas comparables. La mayoría de los municipios usa el Lake County Comparable Property Grid (cuadro de propiedades comparables del Condado de Lake) de Smartfile, que llena los datos de cada vivienda con los registros del condado. Para el {township}, las reglas de la Board dicen que las apelaciones presentadas en Smartfile se basan en preparar un cuadro de propiedades comparables que se encuentra en el sitio web del tasador del municipio. Las reglas no dan la dirección de ese sitio ni dicen si también se puede usar el cuadro de Smartfile. La Chief County Assessment Office (oficina principal de evaluación del condado, {phone}) y la oficina del tasador de su municipio ayudan con la presentación en línea.",
+		"lake.steps.grid_ours":              "Lo que aportamos es la elección de viviendas: abajo están las viviendas de su vecindario más similares a la suya, las mismas de su informe de evidencia, tanto con un valor tasado más bajo como más alto. Usted elige cuáles ingresar.",
+		"lake.steps.talk":                   "Hable con el tasador de su municipio",
+		"lake.steps.talk_text":              "Las reglas de la Board aconsejan hablar con su Township Assessor's Office (oficina del tasador del municipio) antes de presentar. La fecha límite no cambia por eso.",
+		"lake.steps.file":                   "Presente en Smartfile antes de la fecha límite de su municipio",
+		"lake.steps.file_text":              "Las apelaciones se presentan en línea en el portal Smartfile de la Board, un caso por propiedad: una propiedad con varios PIN es un solo caso. La fecha límite es 30 días después de que se publican los valores tasados de {township}. La Board exige su evidencia cuando presenta.",
 		// The link to the Board's online filing portal (its name).
 		"lake.steps.smartfile": "Smartfile",
 		"lake.steps.after":     "Después de presentar",
 		// {days} is the number of days to appeal to the state board (30).
 		"lake.steps.after_text": "Puede pedir una decisión basada solo en la evidencia, o una audiencia por teléfono, por video o en persona. La Board puede confirmar, bajar o subir un valor tasado. Decide en la audiencia y envía su decisión escrita cuando terminan las audiencias del municipio. Si no está de acuerdo, puede apelar ante la Property Tax Appeal Board (Junta de Apelaciones de Impuestos a la Propiedad, del estado de Illinois) dentro de los {days} días siguientes a esa decisión escrita.",
 		"lake.steps.rules":      "Las reglas de 2026 de la Board (PDF)",
-		// On a check's steps {township} is "Ela Township"; on a township's page, "Ela".
+		// On a township's page; {township} is "Ela".
 		"lake.nonreporting": "Según las reglas de la Board, {township} es uno de seis municipios cuyas apelaciones usan un cuadro de propiedades comparables del sitio web del tasador del municipio.",
 
 		// /lake/townships and each township's page. {name} is the township's name.

@@ -95,20 +95,21 @@ func init() {
 
 		// The Board's published steps (from its 2026 rules). {township} is
 		// "Ela Township".
-		"lake.steps.grid":      "Wybór porównywalnych domów",
-		"lake.steps.grid_text": "W Smartfile (portal do składania odwołań hrabstwa Lake) wypełnia się Lake County Comparable Property Grid (tabela porównywalnych nieruchomości): Board of Review wymaga co najmniej 3 porównywalnych domów, a tabela mieści 5. Wpisuje się PIN każdego domu, a tabela uzupełnia jego dane z rejestrów hrabstwa.",
-		"lake.steps.grid_ours": "Od nas pochodzi wybór domów: poniżej są domy z tego samego rejonu najbardziej podobne do tego domu, te same co w raporcie z dowodami, oszacowane zarówno niżej, jak i wyżej. Decyzja, które z nich wpisać, należy do Państwa.",
-		"lake.steps.talk":      "Rozmowa z gminnym urzędem szacunkowym",
-		"lake.steps.talk_text": "Regulamin Board of Review zaleca rozmowę z Township Assessor's Office (gminny urząd szacunkowy) przed złożeniem odwołania. Nie przesuwa to terminu.",
-		"lake.steps.file":      "Złożenie odwołania w Smartfile w terminie gminy",
-		"lake.steps.file_text": "Odwołania składa się online na portalu Smartfile Board of Review, jedna sprawa na nieruchomość: nieruchomość z kilkoma numerami PIN to jedna sprawa. {township}: termin upływa 30 dni po opublikowaniu wartości szacunkowych w tej gminie. Board of Review wymaga przedstawienia dowodów przy składaniu odwołania.",
+		"lake.steps.grid":                   "Wybór porównywalnych domów",
+		"lake.steps.grid_text":              "W Smartfile (portal do składania odwołań hrabstwa Lake) wypełnia się Lake County Comparable Property Grid (tabela porównywalnych nieruchomości): Board of Review wymaga co najmniej 3 porównywalnych domów, a tabela mieści 5. Wpisuje się PIN każdego domu, a tabela uzupełnia jego dane z rejestrów hrabstwa.",
+		"lake.steps.grid_text_nonreporting": "Board of Review wymaga co najmniej 3 porównywalnych domów. Większość gmin korzysta z Lake County Comparable Property Grid (tabela porównywalnych nieruchomości) w Smartfile, która uzupełnia dane każdego domu z rejestrów hrabstwa. {township}: według regulaminu Board of Review odwołania składane w Smartfile opierają się na przygotowaniu tabeli porównywalnych nieruchomości dostępnej na stronie internetowej gminnego urzędu szacunkowego. Regulamin nie podaje adresu tej strony ani nie mówi, czy można też użyć tabeli ze Smartfile. W składaniu odwołań online pomagają Chief County Assessment Office (główny urząd szacunkowy hrabstwa, {phone}) i Township Assessor's Office (gminny urząd szacunkowy).",
+		"lake.steps.grid_ours":              "Od nas pochodzi wybór domów: poniżej są domy z tego samego rejonu najbardziej podobne do tego domu, te same co w raporcie z dowodami, oszacowane zarówno niżej, jak i wyżej. Decyzja, które z nich wpisać, należy do Państwa.",
+		"lake.steps.talk":                   "Rozmowa z gminnym urzędem szacunkowym",
+		"lake.steps.talk_text":              "Regulamin Board of Review zaleca rozmowę z Township Assessor's Office (gminny urząd szacunkowy) przed złożeniem odwołania. Nie przesuwa to terminu.",
+		"lake.steps.file":                   "Złożenie odwołania w Smartfile w terminie gminy",
+		"lake.steps.file_text":              "Odwołania składa się online na portalu Smartfile Board of Review, jedna sprawa na nieruchomość: nieruchomość z kilkoma numerami PIN to jedna sprawa. {township}: termin upływa 30 dni po opublikowaniu wartości szacunkowych w tej gminie. Board of Review wymaga przedstawienia dowodów przy składaniu odwołania.",
 		// The link to the Board's online filing portal (its name).
 		"lake.steps.smartfile": "Smartfile",
 		"lake.steps.after":     "Po złożeniu odwołania",
 		// {days} is the number of days to appeal to the state board (30).
 		"lake.steps.after_text": "Można poprosić o decyzję wyłącznie na podstawie dowodów albo o rozprawę (hearing) telefoniczną, wideo lub osobistą. Board of Review może utrzymać, obniżyć lub podwyższyć wartość szacunkową. Rozstrzyga na rozprawie, a pisemną decyzję wysyła po zakończeniu rozpraw w gminie. W razie niezgody z decyzją można odwołać się do Property Tax Appeal Board (stanowa Komisja Odwoławcza ds. Podatku od Nieruchomości, PTAB) w ciągu {days} dni od tej pisemnej decyzji.",
 		"lake.steps.rules":      "Regulamin Board of Review na 2026 (PDF)",
-		// On a check's steps {township} is "Ela Township"; on a township's page, "Ela".
+		// On a township's page; {township} is "Ela".
 		"lake.nonreporting": "Według regulaminu Board of Review {township} należy do sześciu gmin, w których odwołania opierają się na tabeli porównywalnych nieruchomości ze strony internetowej gminnego urzędu szacunkowego.",
 
 		// /lake/townships and each township's page. {name} is the township's name.

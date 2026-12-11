@@ -484,19 +484,20 @@ after its assessments are published. The county posts each township's dates
 The Board requires your evidence when you file. More evidence is due 5 business days before a
 hearing, and rebuttal 48 hours before.
 4.
-Build the Lake County Comparable Property Grid in Smartfile with at least 3 comparable homes (the
-grid takes 5). Type each home's PIN and the grid fills in its details from the county's records. Page 2
-lists your home's most similar homes, lower and higher alike.
+The Board asks for at least 3 comparable homes. Most townships use Smartfile's Lake County
+Comparable Property Grid, which fills in each home's details from the county's records. For Ela
+Township, the Board's rules say appeals filed in Smartfile "rely on preparing a comparable property
+grid found at the respective township assessor website." The rules give no address for that site and
+don't say whether Smartfile's grid can be used too. The Chief County Assessment Office
+(847-377-2050) and your Township Assessor's Office help with e-filing. Page 2 lists your home's
+most similar homes, lower and higher alike.
 5.
-Ela Township is one of six townships whose appeals rely on a comparable property grid from the
-township assessor's website, the Board's rules say.
-6.
 Case documents are published on the county's Public Access website, so remove personal details
 (email addresses, phone numbers) before you upload.
-7.
+6.
 Choose a decision on the evidence alone, or a hearing by phone, video or in person. Hearings can't
 be rescheduled.
-8.
+7.
 The Board decides at the hearing and sends its written decision after the township's hearings end.
 You can appeal to the state Property Tax Appeal Board within 30 days of that written decision.
 This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any

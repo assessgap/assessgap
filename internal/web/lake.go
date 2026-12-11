@@ -333,16 +333,22 @@ func lakeFileView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeFile 
 func lakeSteps(l i18n.Lang, rep *comps.Report) []views.Todo {
 	t := i18n.A("township", i18n.T(l, "lake.check.township", i18n.A("township", rep.Township)))
 	grid := views.Todo{Title: i18n.T(l, "lake.steps.grid"),
-		// Rules pp. 3, 9: the Lake County Comparable Property Grid in
-		// Smartfile, at least 3 comparables, the grid allows 5, filled from
-		// the county's validated database.
+		// Rules p. 3 (II.B), pp. 7, 9 (IV.C.4, IV.D.3): the Lake County
+		// Comparable Property Grid in Smartfile, at least 3 comparables, the
+		// grid allows 5, filled from the county's validated database.
 		Text: i18n.T(l, "lake.steps.grid_text")}
+	if county.NonReporting(rep.Township) {
+		// Rules p. 3 (the Important Note in II): these townships' appeals
+		// "rely on preparing a comparable property grid found at the
+		// respective township assessor website". The Rules give no address
+		// and don't say whether Smartfile's grid applies too, so the step
+		// says only that, once, in place of the county grid's text (#186).
+		// Help with e-filing: the Chief County Assessment Office and the
+		// local Assessor's Office (II.B, p. 3).
+		grid.Text = i18n.T(l, "lake.steps.grid_text_nonreporting", t, i18n.A("phone", county.LakeBoardPhone))
+	}
 	if packet.Available(rep) {
 		grid.Notes = append(grid.Notes, i18n.T(l, "lake.steps.grid_ours"))
-	}
-	if county.NonReporting(rep.Township) {
-		// Rules p. 3.
-		grid.Notes = append(grid.Notes, i18n.T(l, "lake.nonreporting", t))
 	}
 	return []views.Todo{
 		{Title: i18n.T(l, "lake.steps.talk"),
@@ -420,12 +426,17 @@ func LakePacket(rep *comps.Report) packet.County {
 			"'s deadline: 30 days after its assessments are published. The county posts each township's dates (" + county.LakeDatesURL + ").",
 		// Rules p. 4.
 		"The Board requires your evidence when you file. More evidence is due 5 business days before a hearing, and rebuttal 48 hours before.",
-		// Rules pp. 3, 9.
+		// Rules p. 3 (II.B), pp. 7, 9 (IV.C.4, IV.D.3).
 		"Build the Lake County Comparable Property Grid in Smartfile with at least 3 comparable homes (the grid takes 5). Type each home's PIN and the grid fills in its details from the county's records. Page 2 lists your home's most similar homes, lower and higher alike.",
 	}
 	if county.NonReporting(rep.Township) {
-		// Rules p. 3.
-		steps = append(steps, t+" is one of six townships whose appeals rely on a comparable property grid from the township assessor's website, the Board's rules say.")
+		// Rules p. 3 (the Important Note in II; help with e-filing, II.B).
+		// The same step, said once, as lakeSteps says it (#186).
+		steps[len(steps)-1] = "The Board asks for at least 3 comparable homes. Most townships use Smartfile's Lake County Comparable Property Grid, which fills in each home's details from the county's records. " +
+			"For " + t + ", the Board's rules say appeals filed in Smartfile \"rely on preparing a comparable property grid found at the respective township assessor website.\" " +
+			"The rules give no address for that site and don't say whether Smartfile's grid can be used too. " +
+			"The Chief County Assessment Office (" + county.LakeBoardPhone + ") and your Township Assessor's Office help with e-filing. " +
+			"Page 2 lists your home's most similar homes, lower and higher alike."
 	}
 	steps = append(steps,
 		// Rules p. 4.

@@ -97,18 +97,22 @@ func init() {
 		// "Ela Township".
 		"lake.steps.grid":      "Choose your comparable homes",
 		"lake.steps.grid_text": "In Smartfile you build the Lake County Comparable Property Grid: the Board asks for at least 3 comparable homes, and the grid takes 5. You type each home's PIN, and the grid fills in its details from the county's records.",
-		"lake.steps.grid_ours": "What we add is the choice of homes: below are the homes in your neighborhood most similar to yours, the same ones as in your evidence report, assessed lower and higher alike. You choose which to enter.",
-		"lake.steps.talk":      "Talk with your township assessor",
-		"lake.steps.talk_text": "The Board's rules advise talking with your Township Assessor's Office before you file. The deadline doesn't move for it.",
-		"lake.steps.file":      "File on Smartfile by your township's deadline",
-		"lake.steps.file_text": "Appeals are filed online on the Board's Smartfile portal, one case per property: a property with several PINs is one case. The deadline is 30 days after {township}'s assessments are published. The Board requires your evidence when you file.",
+		// The same step in the six townships the Rules (p. 3) set apart. The
+		// words in “ ” quote the Rules; {township} is "Ela Township"; {phone}
+		// is the Chief County Assessment Office's number.
+		"lake.steps.grid_text_nonreporting": "The Board asks for at least 3 comparable homes. Most townships use Smartfile's Lake County Comparable Property Grid, which fills in each home's details from the county's records. For {township}, the Board's rules say appeals filed in Smartfile “rely on preparing a comparable property grid found at the respective township assessor website.” The rules give no address for that site and don't say whether Smartfile's grid can be used too. The Chief County Assessment Office ({phone}) and your Township Assessor's Office help with e-filing.",
+		"lake.steps.grid_ours":              "What we add is the choice of homes: below are the homes in your neighborhood most similar to yours, the same ones as in your evidence report, assessed lower and higher alike. You choose which to enter.",
+		"lake.steps.talk":                   "Talk with your township assessor",
+		"lake.steps.talk_text":              "The Board's rules advise talking with your Township Assessor's Office before you file. The deadline doesn't move for it.",
+		"lake.steps.file":                   "File on Smartfile by your township's deadline",
+		"lake.steps.file_text":              "Appeals are filed online on the Board's Smartfile portal, one case per property: a property with several PINs is one case. The deadline is 30 days after {township}'s assessments are published. The Board requires your evidence when you file.",
 		// The link to the Board's online filing portal (its name).
 		"lake.steps.smartfile": "Smartfile",
 		"lake.steps.after":     "After you file",
 		// {days} is the number of days to appeal to the state board (30).
 		"lake.steps.after_text": "You can ask for a decision on the evidence alone, or a hearing by phone, video or in person. The Board can confirm, lower or raise an assessment. It decides at the hearing and sends its written decision after the township's hearings end. If you disagree, you can appeal to the state Property Tax Appeal Board within {days} days of that written decision.",
 		"lake.steps.rules":      "The Board's 2026 rules (PDF)",
-		// On a check's steps {township} is "Ela Township"; on a township's page, "Ela".
+		// On a township's page; {township} is "Ela".
 		"lake.nonreporting": "{township} is one of six townships whose appeals rely on a comparable property grid from the township assessor's website, the Board's rules say.",
 
 		// /lake/townships and each township's page. {name} is the township's name.
