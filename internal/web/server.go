@@ -543,18 +543,35 @@ var (
 )
 
 // maskPIN keeps PINs out of the server's log: a log line with a PIN, an IP's
-// time and a signup's hour could be lined up. A language prefix ("/es/check/…")
-// is masked the same way.
+// time and a signup's hour could be lined up. Behind a language prefix
+// ("/es/check/…", even a repeated one) the PIN is masked the same way and
+// the prefix is kept as typed.
 func maskPIN(path string) string {
-	l, p := i18n.Split(path, i18n.All)
+	pre, p := langPrefix(path)
 	p = lakePINInPath.ReplaceAllString(p, "/lake/check/{pin}")
-	return i18n.Path(l, pinInPath.ReplaceAllString(p, "/check/{pin}"))
+	return pre + pinInPath.ReplaceAllString(p, "/check/{pin}")
+}
+
+// langPrefix splits every leading language prefix off path, whether or not
+// the language is enabled: "/es/es/check/1" is "/es/es" and "/check/1".
+// For the log only; requests are routed by i18n.Split.
+func langPrefix(path string) (string, string) {
+	pre := ""
+	for {
+		l, rest := i18n.Split(path, i18n.All[1:])
+		if l == i18n.En || rest == "/" && !strings.HasSuffix(path, "/") {
+			return pre, path
+		}
+		pre += "/" + string(l)
+		path = rest
+	}
 }
 
 // unlogged are the email routes. A signup's time in a request log, next to
 // the page views from the same address, could tie an email to a PIN, so
 // neither this log nor Caddy's (ops/deploy/Caddyfile) records them.
 func unlogged(path string) bool {
+	_, path = langPrefix(path) // "/es/notify" too
 	return path == "/notify" || path == "/confirm" || path == "/unsubscribe"
 }
 

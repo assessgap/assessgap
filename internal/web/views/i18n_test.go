@@ -26,4 +26,13 @@ func TestMsgRender(t *testing.T) {
 	if got := b.String(); !strings.HasPrefix(got, want) || !strings.Contains(got, `>dates for O&#39;Hare &amp; Co</a>, or <strong>call</strong>.`) {
 		t.Errorf("got %s", got)
 	}
+	// On a Spanish page the link inside the message keeps the language.
+	b.Reset()
+	err = renderParts(i18n.With(context.Background(), i18n.Es), &b, i18n.Parse("see <link>dates</link>"), []i18n.Arg{i18n.A("link", TextLink("/townships", "", nil))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.String(), `href="/es/townships"`) {
+		t.Errorf("a link in a Spanish message: %s", b.String())
+	}
 }

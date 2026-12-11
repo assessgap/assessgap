@@ -155,9 +155,20 @@ func TestMaskPINLang(t *testing.T) {
 		"/es/check/13331030130000/packet": "/es/check/{pin}/packet",
 		"/pl/lake/check/0207401105":       "/pl/lake/check/{pin}",
 		"/es/townships/lake":              "/es/townships/lake",
+		"/es/es/check/13331030130000":     "/es/es/check/{pin}",
+		"/en/check/13331030130000":        "/en/check/13331030130000", // not a prefix: a 404 anyway, nothing masked wrongly
+		"/es/static/app.css":              "/es/static/app.css",
 	} {
 		if got := maskPIN(in); got != want {
 			t.Errorf("maskPIN(%s) = %s, want %s", in, got, want)
 		}
+	}
+	for _, p := range []string{"/es/notify", "/pl/confirm", "/es/unsubscribe", "/notify"} {
+		if !unlogged(p) {
+			t.Errorf("%s is logged", p)
+		}
+	}
+	if unlogged("/es/townships") {
+		t.Error("/es/townships isn't logged")
 	}
 }

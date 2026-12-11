@@ -25,6 +25,10 @@ func TestPathAndSplit(t *testing.T) {
 		{Es, "/data/board-appeals.csv", "/data/board-appeals.csv"},
 		{Es, "/townships/bloom.ics", "/townships/bloom.ics"},
 		{Es, "/sitemap.xml", "/sitemap.xml"},
+		{Es, "/guides/notes.txt", "/es/guides/notes.txt"},
+		// Already in a language: unchanged, never "/es/es/…".
+		{Es, "/es/townships", "/es/townships"},
+		{Pl, "/es", "/es"},
 		// Not a site path.
 		{Es, "https://www.cookcountyboardofreview.com/", "https://www.cookcountyboardofreview.com/"},
 		{Es, "//evil.example/x", "//evil.example/x"},
@@ -74,8 +78,20 @@ func TestMessages(t *testing.T) {
 	if got := Text(m, A("n", 3), A("town", "Worth")); got != `We couldn't find 3 homes. See dates for Worth or call & ask. {Not a slot} <b class="x">x</b>` {
 		t.Errorf("Text = %q", got)
 	}
-	if got := strings.Join(Names(m), " "); got != "<link> <strong> {n} {town}" {
+	if got := strings.Join(Names(m), " "); got != "<link> <link>{town} <strong> {n}" {
 		t.Errorf("Names = %q", got)
+	}
+	// Crossed tags leave a closing tag as text: a structure English lacks.
+	if got := strings.Join(Names("<a>x<b>y</a>z</b>"), " "); got != "<a> <a><b> stray </a>" {
+		t.Errorf("Names(crossed) = %q", got)
+	}
+	// A slot moved out of its link is a different structure.
+	if a, b := strings.Join(Names("<link>to {town}</link>"), " "), strings.Join(Names("<link>to</link> {town}"), " "); a == b {
+		t.Errorf("Names doesn't see a slot leave its link: %q", a)
+	}
+	// A value's text is never decoded; the message's own entities are.
+	if got := Text("{q} &amp; more", A("q", "&lt;b&gt;")); got != "&lt;b&gt; & more" {
+		t.Errorf("Text decoded a value: %q", got)
 	}
 	// An unclosed tag is text.
 	if got := Text("a <link>b"); got != "a <link>b" {
@@ -131,6 +147,19 @@ func TestCatalogs(t *testing.T) {
 func hasPlural(c Catalog, base string) bool {
 	_, ok := c[base+"#other"]
 	return ok
+}
+
+// TestLookupN: a language missing a plural form falls back to English's
+// form for the count, never to the bare key.
+func TestLookupN(t *testing.T) {
+	add(En, Catalog{"test.homes#one": "1 home", "test.homes#other": "{n} homes"})
+	defer func() { delete(catalogs[En], "test.homes#one"); delete(catalogs[En], "test.homes#other") }()
+	if got := TN(Pl, "test.homes", 3); got != "3 homes" {
+		t.Errorf("TN(Pl, 3) = %q, want English's form", got)
+	}
+	if got := TN(Pl, "test.homes", 1); got != "1 home" {
+		t.Errorf("TN(Pl, 1) = %q", got)
+	}
 }
 
 func TestPluralForm(t *testing.T) {

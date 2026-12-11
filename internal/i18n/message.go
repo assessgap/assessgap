@@ -77,24 +77,37 @@ func cutName(s string, end byte) (string, string, bool) {
 	return s[:i], s[i+1:], true
 }
 
-// Names lists a message's {slots} and <wraps>, sorted, each once, as
-// "{name}" and "<name>": two languages' versions of a message must have
-// the same.
+// Names lists a message's {slots} and <wraps>, sorted, each once, each
+// with the wrappers it sits in: "{n}", "<link>", "<link>{town}". Two
+// languages' versions of a message must have the same, so a translation
+// can't drop a slot or move one out of its link. A stray closing tag of a
+// wrapper the message uses ("</link>" left as text by crossed tags) is
+// listed as "stray </link>", which English never has.
 func Names(m string) []string {
-	var out []string
-	var walk func([]Part)
-	walk = func(ps []Part) {
+	var out, wraps, texts []string
+	var walk func([]Part, string)
+	walk = func(ps []Part, in string) {
 		for _, p := range ps {
 			switch {
 			case p.Slot != "":
-				out = append(out, "{"+p.Slot+"}")
+				out = append(out, in+"{"+p.Slot+"}")
 			case p.Wrap != "":
-				out = append(out, "<"+p.Wrap+">")
-				walk(p.Children)
+				out = append(out, in+"<"+p.Wrap+">")
+				wraps = append(wraps, p.Wrap)
+				walk(p.Children, in+"<"+p.Wrap+">")
+			default:
+				texts = append(texts, p.Text)
 			}
 		}
 	}
-	walk(Parse(m))
+	walk(Parse(m), "")
+	for _, t := range texts {
+		for _, w := range wraps {
+			if strings.Contains(t, "</"+w+">") {
+				out = append(out, "stray </"+w+">")
+			}
+		}
+	}
 	slices.Sort(out)
 	return slices.Compact(out)
 }

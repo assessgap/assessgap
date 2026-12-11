@@ -83,11 +83,31 @@ type Arg struct {
 // A is an Arg.
 func A(name string, v any) Arg { return Arg{Name: name, Value: v} }
 
+// LookupN is the plural form of key for count n in l. When l lacks that
+// form, it falls back to English's form for n, as Lookup falls back to
+// English (English has only #one and #other).
+func LookupN(l Lang, key string, n int) string {
+	if m, ok := catalogs[l][N(l, key, n)]; ok {
+		return m
+	}
+	return Lookup(l, N(En, key, n))
+}
+
 // T is key's message in l as plain text, for an attribute or Go code that
 // the template escapes itself: {slots} filled with fmt.Sprint of their
-// values, wrapper tags dropped (their words kept), entities decoded.
+// values, wrapper tags dropped (their words kept), the message's own
+// entities decoded (never a value's).
 func T(l Lang, key string, args ...Arg) string {
 	return Text(Lookup(l, key), args...)
+}
+
+// TN is T for the plural form of key for count n, with n as its {n} slot
+// unless args give one.
+func TN(l Lang, key string, n int, args ...Arg) string {
+	if _, ok := lookupArg(args, "n"); !ok {
+		args = append(args[:len(args):len(args)], A("n", n))
+	}
+	return Text(LookupN(l, key, n), args...)
 }
 
 // Text fills message m as T does.
@@ -96,7 +116,7 @@ func Text(m string, args ...Arg) string {
 	for _, p := range Parse(m) {
 		p.text(&b, args)
 	}
-	return html.UnescapeString(b.String())
+	return b.String()
 }
 
 func (p Part) text(b *strings.Builder, args []Arg) {
@@ -110,7 +130,7 @@ func (p Part) text(b *strings.Builder, args []Arg) {
 			c.text(b, args)
 		}
 	default:
-		b.WriteString(p.Text)
+		b.WriteString(html.UnescapeString(p.Text))
 	}
 }
 

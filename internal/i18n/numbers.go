@@ -85,6 +85,9 @@ func dollars(l Lang, amount string) string {
 	if l == Pl {
 		return amount + nbsp + "$"
 	}
+	if neg, ok := strings.CutPrefix(amount, "-"); ok && l == Es {
+		return "-$" + neg
+	}
 	return "$" + amount
 }
 

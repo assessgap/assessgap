@@ -29,12 +29,11 @@ func Msg(key string, args ...i18n.Arg) templ.Component {
 // MsgN renders the plural form of key for count n, with n as its {n} slot
 // unless args give one.
 func MsgN(key string, n int, args ...i18n.Arg) templ.Component {
+	if _, ok := i18n.Value(args, "n"); !ok {
+		args = append(args[:len(args):len(args)], i18n.A("n", n)) // a copy: never the caller's array
+	}
 	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
-		l := lang(ctx)
-		if _, ok := i18n.Value(args, "n"); !ok {
-			args = append(args, i18n.A("n", n))
-		}
-		return renderParts(ctx, w, i18n.Parse(i18n.Lookup(l, i18n.N(l, key, n))), args)
+		return renderParts(ctx, w, i18n.Parse(i18n.LookupN(lang(ctx), key, n)), args)
 	})
 }
 
@@ -98,11 +97,7 @@ func T(ctx context.Context, key string, args ...i18n.Arg) string {
 // TN is T's plural form for count n, with n as its {n} slot unless args
 // give one.
 func TN(ctx context.Context, key string, n int, args ...i18n.Arg) string {
-	l := lang(ctx)
-	if _, ok := i18n.Value(args, "n"); !ok {
-		args = append(args, i18n.A("n", n))
-	}
-	return i18n.T(l, i18n.N(l, key, n), args...)
+	return i18n.TN(lang(ctx), key, n, args...)
 }
 
 // Href is the site path p in the page's language ("/townships" on a

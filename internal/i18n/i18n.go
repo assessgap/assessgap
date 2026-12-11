@@ -87,10 +87,10 @@ func unprefixed(p string) bool {
 	case strings.HasPrefix(p, "/static/"),
 		strings.HasPrefix(p, "/data/"),
 		strings.HasSuffix(p, "/report.pdf"),
-		strings.HasSuffix(p, ".ics"),
-		strings.HasSuffix(p, ".txt"),
-		strings.HasSuffix(p, ".xml"):
+		strings.HasSuffix(p, ".ics"):
 		return true
+	case strings.Count(p, "/") == 1 && (strings.HasSuffix(p, ".txt") || strings.HasSuffix(p, ".xml")):
+		return true // robots.txt, sitemap.xml, the IndexNow key
 	}
 	return false
 }
@@ -100,20 +100,32 @@ func unprefixed(p string) bool {
 // the only place that knows how a language sits in a URL, so a later
 // county prefix (/il/<county>/…) goes here too, inside the language. English,
 // external URLs, fragments, mailto: and files that are the same in every
-// language come back unchanged.
+// language come back unchanged, and so does a path that already has a
+// language prefix, so a URL built in a handler and re-prefixed on its way
+// out (the language middleware does that to redirects) gets one prefix.
 func Path(l Lang, p string) string {
 	if l == En || l == "" || !strings.HasPrefix(p, "/") || strings.HasPrefix(p, "//") {
 		return p
 	}
 	path, _, _ := strings.Cut(p, "?")
 	path, _, _ = strings.Cut(path, "#")
-	if unprefixed(path) {
+	if unprefixed(path) || hasPrefix(path) {
 		return p
 	}
 	if path == "/" {
 		return "/" + string(l) + p[1:]
 	}
 	return "/" + string(l) + p
+}
+
+// hasPrefix reports whether path already starts with a language's prefix.
+func hasPrefix(path string) bool {
+	for _, l := range All[1:] {
+		if path == "/"+string(l) || strings.HasPrefix(path, "/"+string(l)+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 // Split takes a language prefix off path p when it names one of the enabled
