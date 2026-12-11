@@ -218,12 +218,18 @@ var bannedIn = map[i18n.Lang][]*regexp.Regexp{
 		regexp.MustCompile(`(?i)\bwartoś\pL* rynkow\pL*`),
 		regexp.MustCompile(`(?i)\bcen\pL* sprzedaży`),
 		regexp.MustCompile(`(?i)\b(mocn|siln|słab)\pL* (sprawa|sprawy|sprawę|argument\pL*)`),
-		regexp.MustCompile(`(?i)\b(powinni|powinien|powinna|należy) (Państwo )?(się odwołać|złożyć odwołanie)`),
+		// "should appeal", or a sentence that opens with "one must appeal"
+		// ("Nie mówimy, czy należy złożyć odwołanie", "we don't say whether
+		// to appeal", is a denial).
+		regexp.MustCompile(`(?i)\b(powinni|powinien|powinna) (Państwo )?(się odwołać|złożyć odwołanie)`),
+		regexp.MustCompile(`(?i)(^|[.!?]\s+)należy (się odwołać|złożyć odwołanie)`),
 		regexp.MustCompile(`(?i)\b(zalecamy|radzimy|polecamy)`),
 		regexp.MustCompile(`(?i)\bszans\pL* (na|że)`),
 		regexp.MustCompile(`(?i)\bskutecznoś\pL*`),
 		regexp.MustCompile(`(?i)\b(otrzymają|dostaną|należy się) (Państwo )?zwrot\pL*`),
-		regexp.MustCompile(`(?i)\b(obniż\pL*|zmniejsz\pL*) (Państwa )?(podat\pL*|rachun\pL*)`),
+		// "lower your taxes / your bill", as English bans; a question about
+		// what a reduction does to "the bill" is the published fact.
+		regexp.MustCompile(`(?i)\b(obniż\pL*|zmniejsz\pL*) Państwa (podat\pL*|rachun\pL*)`),
 		regexp.MustCompile(`(?i)\b(asesor|Assessor) (popełnił|się pomylił)`),
 		regexp.MustCompile(`(?i)\b(ostatnia szansa|nie przegap\pL*|działaj\pL* (teraz|dziś))`),
 	},
@@ -324,6 +330,11 @@ func TestViolationsIn(t *testing.T) {
 		{i18n.Pl, "Jego wartość rynkowa jest wyższa.", true},
 		{i18n.Pl, "Nie jest to wycena.", false},
 		{i18n.Pl, "Oszczędności są pewne.", true},
+		{i18n.Pl, "Nie mówimy, czy należy złożyć odwołanie.", false},
+		{i18n.Pl, "Należy złożyć odwołanie.", true},
+		{i18n.Pl, "Powinni Państwo się odwołać.", true},
+		{i18n.Pl, "To obniży Państwa podatki.", true},
+		{i18n.Pl, "Czy obniżenie zmniejszy rachunek podatkowy?", false},
 	} {
 		if got := len(violationsIn(tt.l, tt.text)) > 0; got != tt.bad {
 			t.Errorf("violationsIn(%s, %q) = %v, want banned=%v", tt.l, tt.text, violationsIn(tt.l, tt.text), tt.bad)

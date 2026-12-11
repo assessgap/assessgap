@@ -31,7 +31,7 @@ var All = []Lang{En, Es, Pl}
 
 // Ready are the languages whose catalog is complete and reviewed: the ones
 // a server may enable. A test fails if any of them lacks a key English has.
-var Ready = []Lang{Es}
+var Ready = []Lang{Es, Pl}
 
 // Name is the language's name in itself, for the language links.
 func (l Lang) Name() string {
