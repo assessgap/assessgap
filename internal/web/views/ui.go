@@ -235,12 +235,13 @@ const (
 )
 
 // The header's language links. On a phone each is a code in the gap between
-// the logo and Menu: two stack (24 px each) below 360 px, where only one
-// fits across, and sit side by side above it. From sm up they are named in
-// full, like the other header links.
+// the logo and Menu: two stack (24 px each) below 375 px, where side by
+// side they'd fit with only a few pixels to spare, if at all (one fits
+// across at 320), and sit side by side above it. From sm up they are named
+// in full, like the other header links.
 const (
-	langListClass = "flex flex-col min-[360px]:flex-row min-[360px]:gap-x-1 sm:gap-x-4"
-	langLinkClass = "inline-flex h-6 min-w-6 items-center justify-center rounded-control px-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-100 hover:text-ink min-[360px]:h-10 min-[360px]:px-2 min-[360px]:text-sm sm:px-3 sm:font-normal sm:text-slate-600"
+	langListClass = "flex flex-col min-[375px]:flex-row min-[375px]:gap-x-1 sm:gap-x-4"
+	langLinkClass = "inline-flex h-6 min-w-6 items-center justify-center rounded-control px-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-100 hover:text-ink min-[375px]:h-10 min-[375px]:px-2 min-[375px]:text-sm sm:px-3 sm:font-normal sm:text-slate-600"
 )
 
 // footerLinkClass is a link in the footer, on ink.

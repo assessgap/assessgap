@@ -30,6 +30,9 @@ func newLangSite(t *testing.T, langs ...i18n.Lang) *httptest.Server {
 		t.Fatal(err)
 	}
 	site.EnableLangs(langs)
+	if err := site.EnableLake(fixture.OpenLake(t)); err != nil {
+		t.Fatal(err)
+	}
 	<-site.Ready()
 	ts := httptest.NewServer(site.Handler())
 	t.Cleanup(ts.Close)
@@ -112,14 +115,24 @@ func TestLangsOn(t *testing.T) {
 		}
 	}
 	// A phone sees the other language in the header bar itself, not only
-	// behind the English "Menu": its code, named in full.
-	head, _, _ := strings.Cut(en, "<main")
-	bar, menu, _ := strings.Cut(head, "<details")
-	if !strings.Contains(bar, `hreflang="es" lang="es" aria-label="Español"`) || !strings.Contains(bar, `<span class="sm:hidden">ES</span>`) {
-		t.Error("/townships: no Spanish link in the header bar for phones")
-	}
-	if strings.Contains(menu, "hreflang") {
-		t.Error("/townships: the phone menu repeats the language links")
+	// behind the English "Menu", on Cook's and Lake's pages: its code, and
+	// its full name for screen readers. Lake's county label gives up its
+	// room on a phone but stays in the logo link's name.
+	for _, p := range []string{"/townships", "/lake"} {
+		_, _, page := noFollow(t, o+p)
+		head, _, _ := strings.Cut(page, "<main")
+		bar, menu, _ := strings.Cut(head, "<details")
+		langNav := `<nav aria-label="Languages" class="ml-auto text-sm">`
+		code := `<span class="sm:hidden">ES</span> <span class="sr-only sm:not-sr-only">Español</span>`
+		if !strings.Contains(bar, langNav) || !strings.Contains(bar, `hreflang="es" lang="es"`) || !strings.Contains(bar, code) {
+			t.Errorf("%s: no Spanish link a phone sees in the header bar", p)
+		}
+		if strings.Contains(menu, "hreflang") {
+			t.Errorf("%s: the phone menu repeats the language links", p)
+		}
+		if p == "/lake" && !strings.Contains(bar, `<span class="text-sm font-medium text-slate-600 sr-only sm:not-sr-only">Lake County</span>`) {
+			t.Error("/lake: the county label isn't kept for screen readers on a phone")
+		}
 	}
 	// A report keeps its answers in the other language's link, and isn't
 	// indexed, so it has no alternates.
