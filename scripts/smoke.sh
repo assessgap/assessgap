@@ -412,7 +412,9 @@ hostile="$p/details?from=%2F%2Fevil.example"
 get "$hostile"
 if [ "$status" != 200 ]; then
   bad "$hostile: status $status, want 200"
-elif grep -q 'evil\.example' "$tmp/body"; then
+# Anything but the query itself, which a language link keeps (it leads to
+# the same page in that language, which checks from= again).
+elif sed 's/from=%2F%2Fevil\.example//g' "$tmp/body" | grep -q 'evil\.example'; then
   bad "$hostile: the page links to evil.example"
 elif grep -q 'Back to your steps' "$tmp/body"; then
   bad "$hostile: shows Back to your steps"

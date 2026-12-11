@@ -78,8 +78,8 @@ func init() {
 		// the bedrooms and bathrooms, as a list.
 		"flow.checks.record":           "Tenemos registrada su vivienda con {sqft} pies cuadrados, construida en {year}, con {rooms}.",
 		"flow.checks.year_unknown":     "un año desconocido",
-		"flow.checks.bedrooms#one":     "{n} recámara",
-		"flow.checks.bedrooms#other":   "{n} recámaras",
+		"flow.checks.bedrooms#one":     "{n} dormitorio",
+		"flow.checks.bedrooms#other":   "{n} dormitorios",
 		"flow.checks.no_full_bath":     "ningún baño completo",
 		"flow.checks.full_baths#one":   "{n} baño completo",
 		"flow.checks.full_baths#other": "{n} baños completos",
@@ -93,7 +93,7 @@ func init() {
 		// The checkboxes for which details look wrong.
 		"flow.checks.detail.sqft":  "Tamaño",
 		"flow.checks.detail.year":  "Año de construcción",
-		"flow.checks.detail.beds":  "Recámaras",
+		"flow.checks.detail.beds":  "Dormitorios",
 		"flow.checks.detail.baths": "Baños",
 		// Each detail's value on record, in parentheses after its checkbox.
 		"flow.checks.value.sqft":         "{sqft} pies²",
@@ -104,7 +104,7 @@ func init() {
 		// (with its article: "el tamaño").
 		"flow.checks.flagged":              "En el registro, {detail} se aparta de lo usual entre viviendas similares, así que revíselo otra vez.",
 		"flow.checks.flagged.size":         "el tamaño",
-		"flow.checks.flagged.beds":         "el número de recámaras",
+		"flow.checks.flagged.beds":         "el número de dormitorios",
 		"flow.checks.flagged.baths":        "el número de baños",
 		"flow.checks.flagged_no_full_bath": "El registro no muestra ningún baño completo, lo cual se aparta de lo usual entre viviendas similares, así que revíselo otra vez.",
 		// {years}: tax years, as a list ("2023 and 2024").
@@ -125,7 +125,7 @@ func init() {
 		"flow.fix.record.text_one":  "Usted nos dijo que, en el registro, {what} no coincide con su vivienda.",
 		"flow.fix.detail.sqft":      "el tamaño",
 		"flow.fix.detail.year":      "el año de construcción",
-		"flow.fix.detail.beds":      "las recámaras",
+		"flow.fix.detail.beds":      "los dormitorios",
 		"flow.fix.detail.baths":     "los baños",
 		// The correction routes, as the Assessor's and the Board's pages word
 		// them.

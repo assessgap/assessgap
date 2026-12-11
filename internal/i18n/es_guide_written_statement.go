@@ -24,7 +24,7 @@ func init() {
 		"guide.written_statement.template.property":        "Propiedad: [dirección], municipio de [municipio]",
 		"guide.written_statement.template.complaint":       "Número de reclamo (complaint number): [su número de reclamo, cuando lo tenga]",
 		"guide.written_statement.template.h_property":      "La propiedad",
-		"guide.written_statement.template.characteristics": "[Clase], [pies cuadrados de la construcción] pies cuadrados, construida en [año], [recámaras] recámaras, [baños] baños, según el registro del Assessor.",
+		"guide.written_statement.template.characteristics": "[Clase], [pies cuadrados de la construcción] pies cuadrados, construida en [año], [dormitorios] dormitorios, [baños] baños, según el registro del Assessor.",
 		"guide.written_statement.template.h_history":       "Historial de valores tasados",
 		"guide.written_statement.template.history":         "[año fiscal]: [terreno], [construcción], [total] de valor tasado",
 		"guide.written_statement.template.history_earlier": "[año fiscal anterior]: [terreno], [construcción], [total] de valor tasado",
