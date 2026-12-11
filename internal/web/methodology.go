@@ -141,7 +141,7 @@ func buildMethodologyIn(l i18n.Lang, raw []byte, p comps.Params, t comps.Thresho
 	}
 	for i, s := range p.Steps {
 		st := views.MethodStep{N: i + 1, Class: tr("method.step.same_class"), Size: "±" + pct(s.SFTolerance),
-			Age: tr(i18n.N(l, "method.step.age", s.AgeTol), a("n", s.AgeTol)), Widened: i > 0}
+			Age: i18n.TN(l, "method.step.age", s.AgeTol), Widened: i > 0}
 		if !s.SameClass {
 			st.Class = tr("method.step.same_group")
 		}
@@ -159,11 +159,11 @@ func buildMethodologyIn(l i18n.Lang, raw []byte, p comps.Params, t comps.Thresho
 	// counted is a number of miles or points, in the plural form its
 	// number takes (a fraction takes the "other" form).
 	counted := func(key string, x float64) string {
-		form := i18n.N(l, key, 2)
+		n := 2
 		if x == math.Trunc(x) {
-			form = i18n.N(l, key, int(x))
+			n = int(x)
 		}
-		return tr(form, a("n", w(x)))
+		return i18n.Text(i18n.LookupN(l, key, n), a("n", w(x)))
 	}
 	m.MilesWeight, m.MilesCap, m.SizeWeight = w(p.WMiles), counted("method.miles", p.CapMiles), counted("method.points", p.WSF)
 	term := func(what, points string, args ...i18n.Arg) views.MethodTerm {

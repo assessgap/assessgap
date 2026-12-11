@@ -123,7 +123,7 @@ func deadlinesPage(l i18n.Lang, now time.Time, checked scheduleDates) views.Dead
 	}
 	slices.SortStableFunc(current, func(a, b deadline) int { return next(a).Compare(next(b)) })
 	slices.SortStableFunc(past, func(a, b deadline) int { return b.end.Compare(a.end) })
-	days := func(key string, n int) string { return i18n.T(l, i18n.N(l, key, n), i18n.A("n", n)) }
+	days := func(key string, n int) string { return i18n.TN(l, key, n) }
 	row := func(d deadline, state string) views.DeadlineRow {
 		r := views.DeadlineRow{State: state, What: d.whatIn(l), Dates: dateRangeIn(l, d.start, d.end),
 			Office: d.office, Reopened: d.reopened, Source: d.source, Checked: longISODateIn(l, checked.of(d.office))}
