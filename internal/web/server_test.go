@@ -285,17 +285,17 @@ func TestNotifyFocus(t *testing.T) {
 		field     []string // in the email input
 		fieldNot  []string
 		errLine   []string // in the error message's <p>
-		elsewhere string   // anywhere in the reply
+		elsewhere string   // a pattern anywhere in the reply
 	}{
 		{"bad address: focus it, as typed", url.Values{"email": {"a@b"}, "township": {"worth"}},
-			[]string{`value="a@b"`, "autofocus", `aria-invalid="true"`}, nil, []string{`role="alert"`}, ""},
+			[]string{`value="a@b"`, "autofocus", `aria-invalid="true"`, `aria-describedby="email-error"`}, nil, nil, ""},
 		{"none ticked: focus the message, keep the address", url.Values{"email": {"hu@example.com"}, "pin": {"13331120411001"},
 			"offer": {"township-opens", "condo-support"}},
 			[]string{`value="hu@example.com"`}, []string{"autofocus"}, []string{`tabindex="-1"`, "autofocus"}, ""},
 		{"no township: focus the message, the address isn't wrong", url.Values{"email": {"kim@example.com"}, "township": {"springfield"}},
 			[]string{`value="kim@example.com"`}, []string{"autofocus", "aria-invalid"}, []string{`tabindex="-1"`, "autofocus"}, ""},
 		{"thanks: focus it", url.Values{"email": {"jo@example.com"}, "township": {"worth"}},
-			nil, nil, nil, `<div tabindex="-1" autofocus>`},
+			nil, nil, nil, `<div [^>]*aria-labelledby="notify-thanks"[^>]* autofocus [^>]*role="group" [^>]*tabindex="-1"`},
 	}
 	client := 0
 	for _, tt := range tests {
@@ -322,7 +322,7 @@ func TestNotifyFocus(t *testing.T) {
 					t.Errorf("%s (htmx %v): error line %q lacks %s", tt.name, htmx, e, want)
 				}
 			}
-			if !strings.Contains(body, tt.elsewhere) {
+			if !regexp.MustCompile(tt.elsewhere).MatchString(body) {
 				t.Errorf("%s (htmx %v): reply lacks %s", tt.name, htmx, tt.elsewhere)
 			}
 		}

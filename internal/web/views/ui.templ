@@ -230,9 +230,11 @@ templ Badge(kind BadgeKind) {
 }
 
 // Notice is a short status message, such as a signup's result. It takes the
-// surrounding text color, so it reads on ink and on white.
-templ Notice() {
-	<div role="status" class="rounded-control bg-stone-500/10 p-4 ring-1 ring-stone-400/40">
+// surrounding text color, so it reads on ink and on white. a says how it is
+// announced: a role="status" that is read when it changes, or a name for a
+// notice that takes focus.
+templ Notice(a templ.Attributes) {
+	<div class="rounded-control bg-stone-500/10 p-4 ring-1 ring-stone-400/40" { a... }>
 		{ children... }
 	</div>
 }

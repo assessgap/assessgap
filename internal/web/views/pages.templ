@@ -26,7 +26,11 @@ templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg, emai
 			<input type="hidden" name="reason" value={ reasons[0] }/>
 			<label for="email" class="block text-sm font-medium">{ notifyAsk(ctx, reasons[0]) }</label>
 		} else {
-			<fieldset>
+			<fieldset
+				if errMsg != "" && emailError(ctx, errMsg) == "" {
+					aria-describedby="email-error"
+				}
+			>
 				<legend class="text-sm font-medium">@Msg("notify.choose")</legend>
 				<div class="mt-2 grid gap-2">
 					for _, r := range reasons {
@@ -46,15 +50,13 @@ templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg, emai
 			}
 		</div>
 		if errMsg != "" {
-			// Focus goes to the address, which this describes, or here; taking
-			// focus, it is read without also being an alert.
+			// Focus goes to the address, which this describes, or here. Either
+			// way it is read with the focus, so it isn't also an alert.
 			<p
 				id="email-error"
 				if emailError(ctx, errMsg) == "" {
 					tabindex="-1"
 					autofocus
-				} else {
-					role="alert"
 				}
 				class="text-sm font-semibold"
 			><span aria-hidden="true">⚠ </span>{ errMsg }</p>
@@ -104,12 +106,13 @@ templ notifyHead(title, intro string) {
 // swap, so a screen reader reads it and the next Tab continues from here
 // (#182).
 templ NotifyThanks() {
-	<div tabindex="-1" autofocus>
-		@Notice() {
-			<p class="font-medium">@Msg("notify.thanks.title")</p>
-			<p class="text-sm opacity-80">@Msg("notify.thanks.body")</p>
-		}
-	</div>
+	// Read once, as the focused group's name and description; a live role
+	// as well would say it twice.
+	@Notice(templ.Attributes{"role": "group", "tabindex": "-1", "autofocus": true,
+		"aria-labelledby": "notify-thanks", "aria-describedby": "notify-thanks-more"}) {
+		<p id="notify-thanks" class="font-medium">@Msg("notify.thanks.title")</p>
+		<p id="notify-thanks-more" class="text-sm opacity-80">@Msg("notify.thanks.body")</p>
+	}
 }
 
 // prose is a page of long text: title is the tab's, h1 the page's heading.
