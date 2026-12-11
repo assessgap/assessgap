@@ -116,11 +116,13 @@ func TestCatalogs(t *testing.T) {
 		for k, m := range en {
 			b, plural := base(k)
 			if plural {
+				// A form may leave out {n} ("1 home" is "one home", "last
+				// day"); every other slot and tag must be English's.
 				for _, f := range Forms(l) {
 					tr, ok := c[b+"#"+f]
 					if !ok {
 						t.Errorf("%s lacks %s#%s", l, b, f)
-					} else if got, want := strings.Join(Names(tr), " "), strings.Join(Names(m), " "); got != want {
+					} else if got, want := withoutN(tr), withoutN(m); got != want {
 						t.Errorf("%s %s#%s has %q, English %s has %q", l, b, f, got, k, want)
 					}
 				}
@@ -144,6 +146,11 @@ func TestCatalogs(t *testing.T) {
 	}
 }
 
+// withoutN is a message's Names without {n}, joined.
+func withoutN(m string) string {
+	return strings.Join(slices.DeleteFunc(Names(m), func(n string) bool { return n == "{n}" }), " ")
+}
+
 func hasPlural(c Catalog, base string) bool {
 	_, ok := c[base+"#other"]
 	return ok
@@ -159,6 +166,28 @@ func TestLookupN(t *testing.T) {
 	}
 	if got := TN(Pl, "test.homes", 1); got != "1 home" {
 		t.Errorf("TN(Pl, 1) = %q", got)
+	}
+}
+
+// TestPortalValuesEnglish: the Board portal's own choices, quoted so a
+// homeowner can find them on its English page ("Submit an Appeal",
+// "Owner"), are the same words in every language.
+func TestPortalValuesEnglish(t *testing.T) {
+	en := Keys(En)
+	n := 0
+	for k, m := range en {
+		if !strings.HasPrefix(k, "flow.file.step.") || !strings.HasSuffix(k, "_value") {
+			continue
+		}
+		n++
+		for _, l := range Ready {
+			if tr := Keys(l)[k]; tr != m {
+				t.Errorf("%s %s = %q, want the portal's English %q", l, k, tr, m)
+			}
+		}
+	}
+	if n == 0 {
+		t.Error("no flow.file.step.*_value keys: the test checks nothing")
 	}
 }
 

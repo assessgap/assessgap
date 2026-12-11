@@ -27,6 +27,7 @@ import (
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/fixture"
 	"github.com/assessgap/assessgap/internal/golden"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/store"
 	"github.com/assessgap/assessgap/internal/web"
@@ -158,6 +159,157 @@ func violations(text string) []string {
 		}
 	}
 	return out
+}
+
+// bannedIn are each translation's own banned phrases, on top of the English
+// ones (a translated page still quotes English names, so those apply too).
+// Stems, since both languages inflect: Spanish "ahorrar", "ahorrará",
+// "ahorro"; Polish "zaoszczędzić", "zaoszczędzą", "oszczędności".
+var bannedIn = map[i18n.Lang][]*regexp.Regexp{
+	i18n.Es: {
+		regexp.MustCompile(`(?i)\bahorr(ar|ará|arán|aría|arían|e|en|o|os)`),
+		regexp.MustCompile(`(?i)\bgan(ar|ará|arán|aría|e|en|ó|aron)(\s|[.,;:!?]|$)`),
+		regexp.MustCompile(`(?i)\b(pag\pL*|cobr\pL*) de más`),
+		regexp.MustCompile(`(?i)\b(sobrepag\pL*|pago en exceso)`),
+		regexp.MustCompile(`(?i)\bvalor (de|en el) mercado`),
+		regexp.MustCompile(`(?i)\bprecio de venta`),
+		regexp.MustCompile(`(?i)\bcaso (sólido|fuerte|débil|ganador|bueno)`),
+		regexp.MustCompile(`(?i)\b(usted|los propietarios?) (debe|debería|deberían|deben) (apelar|presentar)`),
+		regexp.MustCompile(`(?i)\ble (recomendamos|aconsejamos|conviene)`),
+		regexp.MustCompile(`(?i)\b(probablemente|seguramente) (gane|ganará|obtendrá|consiga)`),
+		regexp.MustCompile(`(?i)\b(sus|las) (probabilidades|posibilidades) de`),
+		regexp.MustCompile(`(?i)\btasa de éxito`),
+		regexp.MustCompile(`(?i)\b(recibirá|obtendrá|le devolverán) (un )?reembolso`),
+		regexp.MustCompile(`(?i)\ble (deben|adeudan) dinero`),
+		regexp.MustCompile(`(?i)\b(bajar|reducir|rebajar) (sus|su) (impuestos?|factura)`),
+		regexp.MustCompile(`(?i)\bel asesor (cometió|se equivocó|tiene un error)`),
+		regexp.MustCompile(`(?i)\b(no se (lo )?pierda|última oportunidad|actúe (ya|hoy|ahora))`),
+	},
+	i18n.Pl: {
+		regexp.MustCompile(`(?i)\b(za)?oszczędz\pL*`),
+		regexp.MustCompile(`(?i)\boszczędnoś\pL*`),
+		regexp.MustCompile(`(?i)\bwygr(a|y)\pL*`),
+		regexp.MustCompile(`(?i)\bprzepłac\pL*`),
+		regexp.MustCompile(`(?i)\bnadpłat\pL*`),
+		regexp.MustCompile(`(?i)\bwartoś\pL* rynkow\pL*`),
+		regexp.MustCompile(`(?i)\bcen\pL* sprzedaży`),
+		regexp.MustCompile(`(?i)\b(mocn|siln|słab)\pL* (sprawa|sprawy|sprawę|argument\pL*)`),
+		regexp.MustCompile(`(?i)\b(powinni|powinien|powinna|należy) (Państwo )?(się odwołać|złożyć odwołanie)`),
+		regexp.MustCompile(`(?i)\b(zalecamy|radzimy|polecamy)`),
+		regexp.MustCompile(`(?i)\bszans\pL* (na|że)`),
+		regexp.MustCompile(`(?i)\bskutecznoś\pL*`),
+		regexp.MustCompile(`(?i)\b(otrzymają|dostaną|należy się) (Państwo )?zwrot\pL*`),
+		regexp.MustCompile(`(?i)\b(obniż\pL*|zmniejsz\pL*) (Państwa )?(podat\pL*|rachun\pL*)`),
+		regexp.MustCompile(`(?i)\b(asesor|Assessor) (popełnił|się pomylił)`),
+		regexp.MustCompile(`(?i)\b(ostatnia szansa|nie przegap\pL*|działaj\pL* (teraz|dziś))`),
+	},
+}
+
+// negatableIn are words a translation may use only right after a denial
+// ("no es una tasación", "nie jest to wycena", "no garantiza").
+var negatableIn = map[i18n.Lang][2]*regexp.Regexp{
+	i18n.Es: {regexp.MustCompile(`(?i)\b(tasaci\pL*|avalú\pL*|garantiz\pL*|garantía\pL*)`), regexp.MustCompile(`(?i)\b(no|nunca|ni|nada aquí|sin|renunciamos a toda)\s+(es\s+|son\s+|se\s+|lo\s+|está\s+|están\s+)?(una?\s+)?$`)},
+	i18n.Pl: {regexp.MustCompile(`(?i)\b(wycen\pL*|operat\pL* szacunkow\pL*|gwarant\pL*)`), regexp.MustCompile(`(?i)\b(nie|nigdy|ani)\s+(jest\s+(to\s+)?|są\s+|stanowi\s+)?$`)},
+}
+
+// violationsIn lists banned phrases in text in language l: the English ones
+// (a translated page still quotes English names) and l's own.
+func violationsIn(l i18n.Lang, text string) []string {
+	out := violations(text)
+	if l == i18n.En {
+		return out
+	}
+	text = strings.Join(strings.Fields(text), " ")
+	lower := strings.ToLower(text)
+	ctx := func(i, j int) string { return "…" + text[max(0, i-40):min(len(text), j+40)] + "…" }
+	for _, re := range bannedIn[l] {
+		for _, m := range re.FindAllStringIndex(text, -1) {
+			out = append(out, ctx(m[0], m[1]))
+		}
+	}
+	if n := negatableIn[l]; n[0] != nil {
+		for _, m := range n[0].FindAllStringIndex(lower, -1) {
+			if !n[1].MatchString(lower[max(0, m[0]-40):m[0]]) {
+				out = append(out, ctx(m[0], m[1]))
+			}
+		}
+	}
+	return out
+}
+
+// rateIn and caveatIn are a translation's quoted reduction rate and its
+// caveat, as uncaveated checks English's.
+var (
+	rateIn = map[i18n.Lang]*regexp.Regexp{
+		i18n.Es: regexp.MustCompile(`(?i)\b(obtuv\pL*|consigui\pL*) una reducción`),
+		i18n.Pl: regexp.MustCompile(`(?i)\buzyska\pL* obniżeni\pL*`),
+	}
+	caveatIn = map[i18n.Lang]*regexp.Regexp{
+		i18n.Es: regexp.MustCompile(`(?i)\bno (es )?una predicción para ninguna vivienda`),
+		i18n.Pl: regexp.MustCompile(`(?i)\bnie jest to prognoza dla żadnego`),
+	}
+)
+
+// uncaveatedIn is uncaveated for language l.
+func uncaveatedIn(l i18n.Lang, text string) []string {
+	if l == i18n.En {
+		return uncaveated(text)
+	}
+	text = strings.Join(strings.Fields(text), " ")
+	var out []string
+	for _, m := range rateIn[l].FindAllStringIndex(text, -1) {
+		if !caveatIn[l].MatchString(text[m[0]:min(len(text), m[1]+caveatReach)]) {
+			out = append(out, "rate without the caveat: …"+text[max(0, m[0]-60):min(len(text), m[1]+60)]+"…")
+		}
+	}
+	return out
+}
+
+// TestViolationsIn: each translation's own banned phrases, and its denials.
+func TestViolationsIn(t *testing.T) {
+	for _, tt := range []struct {
+		l    i18n.Lang
+		text string
+		bad  bool
+	}{
+		{i18n.Es, "Podría ahorrar $500 al año.", true},
+		{i18n.Es, "Usted ahorrará dinero.", true},
+		{i18n.Es, "Si gana, verá el cambio.", false},
+		{i18n.Es, "Usted ganará.", true},
+		{i18n.Es, "Usted debería apelar ahora.", true},
+		{i18n.Es, "Es probable que gane su apelación.", true},
+		{i18n.Es, "Esto no es una tasación.", false},
+		{i18n.Es, "Una tasación de su vivienda.", true},
+		{i18n.Es, "Los resultados nunca están garantizados.", false},
+		{i18n.Es, "Resultado garantizado.", true},
+		{i18n.Es, "Su valor de mercado es mayor.", true},
+		{i18n.Es, "Ha pagado de más por años.", true},
+		{i18n.Pl, "Można zaoszczędzić 500 $.", true},
+		{i18n.Pl, "To nie jest wycena.", false},
+		{i18n.Pl, "Wycena domu.", true},
+		{i18n.Pl, "Wygrana jest pewna.", true},
+		{i18n.Pl, "Właściciele przepłacają.", true},
+		{i18n.Pl, "Sprawdzenie wartości szacunkowej.", false},
+		{i18n.Pl, "Jego wartość rynkowa jest wyższa.", true},
+		{i18n.Pl, "Nie jest to wycena.", false},
+		{i18n.Pl, "Oszczędności są pewne.", true},
+	} {
+		if got := len(violationsIn(tt.l, tt.text)) > 0; got != tt.bad {
+			t.Errorf("violationsIn(%s, %q) = %v, want banned=%v", tt.l, tt.text, violationsIn(tt.l, tt.text), tt.bad)
+		}
+	}
+}
+
+// TestComplianceCatalogs scans every message of every language a server may
+// enable, as written (slots unfilled), for its banned phrases.
+func TestComplianceCatalogs(t *testing.T) {
+	for _, l := range i18n.Ready {
+		for k, m := range i18n.Keys(l) {
+			for _, bad := range violationsIn(l, i18n.Text(m)) {
+				t.Errorf("%s %s: %s", l, k, bad)
+			}
+		}
+	}
 }
 
 // A quoted reduction rate ("61% got a reduction", "got a reduction about 92%
@@ -361,6 +513,7 @@ func TestComplianceWebsite(t *testing.T) {
 		t.Fatal(err)
 	}
 	<-site.Ready() // township pages with their Assessor outcomes
+	site.EnableLangs(i18n.Ready)
 	ts := httptest.NewServer(site.Handler())
 	t.Cleanup(ts.Close)
 
@@ -389,8 +542,11 @@ func TestComplianceWebsite(t *testing.T) {
 		// and the full report.
 		base := "/check/" + c.Args[0]
 		const no = "?rec=no&wrong=sqft&wrong=year&home=yes"
-		paths = append(paths, base, base+"/checks"+no, base+"/packet", base+"/packet"+no,
-			base+"/file"+no, base+"/after"+no, base+"/details")
+		for _, l := range append([]i18n.Lang{i18n.En}, i18n.Ready...) {
+			b := i18n.Path(l, base)
+			paths = append(paths, b, b+"/checks"+no, b+"/packet", b+"/packet"+no,
+				b+"/file"+no, b+"/after"+no, b+"/details")
+		}
 	}
 	tags := regexp.MustCompile(`(?s)<script.*?</script>|<style.*?</style>|<[^>]*>`)
 	// Attribute text a person can see or hear: meta descriptions, tooltips, alt text, labels.
@@ -407,7 +563,8 @@ func TestComplianceWebsite(t *testing.T) {
 		}
 		// Every case's page exists (unknown PINs get the 404 page, which is scanned too).
 		wantStatus := 200
-		if strings.HasPrefix(p, "/check/99999") || notFound[p] {
+		l, plain := i18n.Split(p, i18n.Ready)
+		if strings.HasPrefix(plain, "/check/99999") || notFound[plain] {
 			wantStatus = 404
 		}
 		if resp.StatusCode != wantStatus {
@@ -421,7 +578,7 @@ func TestComplianceWebsite(t *testing.T) {
 			text += " " + m[1]
 		}
 		text = html.UnescapeString(text)
-		for _, bad := range append(violations(text), uncaveated(text)...) {
+		for _, bad := range append(violationsIn(l, text), uncaveatedIn(l, text)...) {
 			t.Errorf("%s: page: %s", p, bad)
 		}
 	}
@@ -474,14 +631,16 @@ func TestComplianceTownshipStates(t *testing.T) {
 		views.MailLinkInvalid(views.Site{}),
 	)
 	tags := regexp.MustCompile(`(?s)<script.*?</script>|<style.*?</style>|<[^>]*>`)
-	for i, p := range pages {
-		var b strings.Builder
-		if err := p.Render(ctx, &b); err != nil {
-			t.Fatal(err)
-		}
-		text := html.UnescapeString(tags.ReplaceAllString(b.String(), " "))
-		for _, bad := range append(violations(text), uncaveated(text)...) {
-			t.Errorf("township page %d: %s", i, bad)
+	for _, l := range append([]i18n.Lang{i18n.En}, i18n.Ready...) {
+		for i, p := range pages {
+			var b strings.Builder
+			if err := p.Render(i18n.With(ctx, l), &b); err != nil {
+				t.Fatal(err)
+			}
+			text := html.UnescapeString(tags.ReplaceAllString(b.String(), " "))
+			for _, bad := range append(violationsIn(l, text), uncaveatedIn(l, text)...) {
+				t.Errorf("%s township page %d: %s", l, i, bad)
+			}
 		}
 	}
 }
