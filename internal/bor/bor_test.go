@@ -71,6 +71,31 @@ func TestScheduleValid(t *testing.T) {
 	}
 }
 
+// TestRule18 pins the ends of Rule 18's window for tax year 2026, whose lien
+// date is January 1, 2026: three years each way is January 1, 2023 through
+// January 1, 2029, both days included (#183).
+func TestRule18(t *testing.T) {
+	tests := []struct {
+		day  string
+		want bool
+	}{
+		{"2022-12-31", false}, // a day more than three years before
+		{"2023-01-01", true},  // exactly three years before
+		{"2024-05-01", true},  // the issue's sale
+		{"2026-01-01", true},  // the lien date
+		{"2026-11-15", true},  // after the lien date
+		{"2029-01-01", true},  // exactly three years after
+		{"2029-01-02", false},
+	}
+	for _, tt := range tests {
+		// A late-evening clock must not move the day.
+		day := d(tt.day).Add(23 * time.Hour)
+		if got := Rule18(day, 2026); got != tt.want {
+			t.Errorf("Rule18(%s, 2026) = %v, want %v", tt.day, got, tt.want)
+		}
+	}
+}
+
 func TestLookupTownship(t *testing.T) {
 	tests := []struct {
 		in, want string

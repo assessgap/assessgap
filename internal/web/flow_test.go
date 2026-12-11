@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"fmt"
 	"html"
 	"net/url"
 	"regexp"
@@ -112,6 +113,59 @@ func TestFlow(t *testing.T) {
 			// Off the path, File and After still say where they are (#56).
 			if off := fl.Step == 0; off && (fl.Progress(context.Background()) == "" || f.after().Progress(context.Background()) == "") {
 				t.Errorf("file or after screen off the path has no progress line")
+			}
+		})
+	}
+}
+
+// TestPurchaseRule: Board Rule 18 is stated, once, for a home whose recorded
+// sale falls within 3 years of the session's lien date (January 1 of
+// bor.SessionYear), on Your evidence on the full path and on File it off it,
+// and not for a sale outside the window or a date that doesn't parse (#183).
+// The sale's date is the marker: no other line on either screen has it.
+func TestPurchaseRule(t *testing.T) {
+	now := time.Date(bor.SessionYear, time.November, 24, 15, 0, 0, 0, time.UTC)
+	home := &comps.Home{PIN: "1", BldgSF: 1080, YearBuilt: 1908, Beds: 3, FullBaths: 1}
+	report := func(verdict string, sales ...string) *comps.Report {
+		r := &comps.Report{PIN: "1", Township: "Hyde Park", Verdict: verdict, Subject: home,
+			Stats: &comps.Stats{NumComps: 30, PctAboveMedian: 0.2, CompsLower: 28}, Evidence: make([]comps.Comp, 6)}
+		for _, s := range sales {
+			r.Sales = append(r.Sales, comps.Sale{Date: s, Price: 300000})
+		}
+		return r
+	}
+	y := bor.SessionYear
+	edge := fmt.Sprintf("%d-01-01", y-3)   // exactly 3 years before the lien date: inside
+	before := fmt.Sprintf("%d-12-31", y-4) // a day earlier: outside
+	tests := []struct {
+		name         string
+		r            *comps.Report
+		packet, file int    // times the sale date shows on each screen
+		date         string // the sale date as shown
+	}{
+		{"above, sale on the window's first day: on Your evidence", report(comps.Strong, edge), 1, 0, fmt.Sprintf("January 1, %d", y-3)},
+		{"above, sale a day before the window: nowhere", report(comps.Strong, before), 0, 0, fmt.Sprintf("December 31, %d", y-4)},
+		{"above, newest sale in the window wins", report(comps.Strong, fmt.Sprintf("%d-05-01", y-2), before), 1, 0, fmt.Sprintf("May 1, %d", y-2)},
+		// With no sale date to show, the lien date is the marker.
+		{"above, undated or unparsable sale: nowhere", report(comps.Strong, "", fmt.Sprintf("%d-5-1", y-2)), 0, 0, fmt.Sprintf("January 1, %d", y)},
+		{"below, sale in the window: on File it", report(comps.Weak, edge), 0, 1, fmt.Sprintf("January 1, %d", y-3)},
+		{"below, sale a day before the window: nowhere", report(comps.Weak, before), 0, 0, fmt.Sprintf("December 31, %d", y-4)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFlow(i18n.En, tt.r, now, answers{})
+			var p, fl strings.Builder
+			for _, td := range f.packet().Todos {
+				p.WriteString(td.Title + "\n" + td.Text + "\n")
+			}
+			for _, s := range f.file().Steps {
+				fl.WriteString(s.Text + " " + s.Value + "\n" + s.After + "\n")
+			}
+			if got := strings.Count(p.String(), tt.date); got != tt.packet {
+				t.Errorf("Your evidence shows %q %d times, want %d:\n%s", tt.date, got, tt.packet, p.String())
+			}
+			if got := strings.Count(fl.String(), tt.date); got != tt.file {
+				t.Errorf("File it shows %q %d times, want %d:\n%s", tt.date, got, tt.file, fl.String())
 			}
 		})
 	}

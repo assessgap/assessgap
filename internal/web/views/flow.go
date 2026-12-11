@@ -177,6 +177,8 @@ func currentStep(on bool) templ.Attributes {
 // todoCols lays a short list of cards side by side on a desktop.
 func todoCols(n int) string {
 	switch {
+	case n == 4: // two rows of two, not three and one (#183)
+		return "lg:grid-cols-2"
 	case n >= 3:
 		return "lg:grid-cols-3"
 	case n == 2:
