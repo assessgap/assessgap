@@ -1,9 +1,6 @@
 # Evidence report text for PIN 13332250110000, prepared 2026-11-24
 # Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
 Evidence report: tax year 2026
-PIN 13-33-225-011-0000 · Tax year 2026
-Page 1 of 3
-AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Prepared November 24, 2026 from public Cook County Assessor data. Figures are assessed values (AV) as published by the
 Assessor.
 Property
@@ -40,10 +37,10 @@ feet, and adding the property's land AV of $5,781, gives an assessed value of $5
 than the current assessed value of $57,000.
 This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
 home would sell for.
-Similar homes, side by side
 PIN 13-33-225-011-0000 · Tax year 2026
-Page 2 of 3
+Page 1 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+Similar homes, side by side
 Tax year 2026 assessed values from the Cook County Assessor, mailed stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
 building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the property's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
 property, whether assessed lower or higher. "vs property" says whether a home's building is assessed lower, higher or the same per square foot as the property's. Away = straight-line distance from the
@@ -187,10 +184,10 @@ Differences of each of the most similar homes from the property (theirs vs the p
 1. 2043 N La Crosse Ave (13-33-230-007-0000): 0.3 mi away · frame vs frame and masonry · 15% larger
 2. 2045 N La Crosse Ave 1 (13-33-230-006-0000): 0.3 mi away · frame vs frame and masonry · 15% larger
 3. 4938 W Medill Ave (13-33-203-027-0000): 0.4 mi away · class 207 vs 278 · frame vs frame and masonry · 18% smaller · built 12 years later
-Filing steps: Cook County Board of Review
 PIN 13-33-225-011-0000 · Tax year 2026
-Page 3 of 3
+Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+Filing steps: Cook County Board of Review
 How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked
 December 2, 2026). Rules and dates change; the Board's website is the final word. This is general information, not legal
 advice. You file, sign and present your own appeal.
@@ -234,3 +231,6 @@ within 3 days of the letter's date (the rule doesn't say which kind of days), on
 no new arguments, or appeal to the Property Tax Appeal Board within 30 days of its decision.
 This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
 home would sell for.
+PIN 13-33-225-011-0000 · Tax year 2026
+Page 3 of 3
+AssessGap is not affiliated with Cook County. You file and sign your own appeal.

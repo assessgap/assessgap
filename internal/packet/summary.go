@@ -43,9 +43,11 @@ func (p *pager) summary(generated time.Time) {
 
 	if len(r.Flags) > 0 {
 		p.heading("Please verify")
-		for _, f := range r.Flags {
-			p.bullet(f.Message)
-		}
+		p.list(func() {
+			for _, f := range r.Flags {
+				p.bullet(f.Message)
+			}
+		})
 	}
 	if note := p.owner.recordNote(*s); note != "" {
 		p.heading("Reported by the homeowner")

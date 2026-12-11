@@ -59,6 +59,7 @@ func buildCounty(r *comps.Report, generated time.Time, c County) (*doc, error) {
 	p := &pager{doc: newDoc(fmt.Sprintf("Evidence report, PIN %s, %s, %d", c.PIN(r.PIN), c.Name, r.Year)), r: r, county: &c}
 	for _, page := range []func(){func() { p.countySummary(generated) }, p.grid, p.countySteps} {
 		page()
+		p.footer()
 		if p.y > p.bottom() {
 			return nil, fmt.Errorf("packet: page %d content runs into the footer (y=%.0f > %.0f)", p.page, p.y, p.bottom())
 		}
@@ -112,9 +113,11 @@ func (p *pager) countySummary(generated time.Time) {
 	p.body(uniformityText(*s, *st))
 	if len(r.Flags) > 0 {
 		p.heading("Please verify")
-		for _, f := range r.Flags {
-			p.bullet(f.Message)
-		}
+		p.list(func() {
+			for _, f := range r.Flags {
+				p.bullet(f.Message)
+			}
+		})
 	}
 	p.y += 6
 	p.boxed(r.Disclaimer)
@@ -126,9 +129,11 @@ func (p *pager) countySteps() {
 	p.newPage(c.StepsTitle)
 	p.para(margin, contentW, regular, 9.5, c.StepsIntro)
 	p.y += 4
-	for i, s := range c.Steps {
-		p.checkItem(i+1, s)
-	}
+	p.list(func() {
+		for i, s := range c.Steps {
+			p.checkItem(i+1, s)
+		}
+	})
 	p.y += 8
 	p.boxed(p.r.Disclaimer)
 }

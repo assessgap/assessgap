@@ -1,9 +1,6 @@
 # Evidence report text for PIN 16171190350000, prepared 2026-11-24
 # Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
 Evidence report: tax year 2026
-PIN 16-17-119-035-0000 · Tax year 2026
-Page 1 of 3
-AssessGap is not affiliated with Cook County. You file and sign your own appeal.
 Prepared November 24, 2026 from public Cook County Assessor data. Figures are assessed values (AV) as published by the
 Assessor.
 Property
@@ -40,10 +37,10 @@ feet, and adding the property's land AV of $6,750, gives an assessed value of $3
 than the current assessed value of $45,000.
 This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
 home would sell for.
-Similar homes, side by side
 PIN 16-17-119-035-0000 · Tax year 2026
-Page 2 of 3
+Page 1 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+Similar homes, side by side
 Tax year 2026 assessed values from the Cook County Assessor, certified stage; building characteristics are the Assessor's records. Homes are compared on building AV per square foot (building AV ÷
 building square feet), because the Assessor values land separately at a neighborhood rate. Every home is in the property's Assessor neighborhood (Nbhd). The first rows are the homes most similar to the
 property, whether assessed lower or higher. "vs property" says whether a home's building is assessed lower, higher or the same per square foot as the property's. Away = straight-line distance from the
@@ -166,10 +163,10 @@ Differences of each of the most similar homes from the property (theirs vs the p
 1. 745 S Lombard Ave (16-17-119-032-0000): under 0.1 mi away · class 205 vs 207 · masonry vs frame and masonry · 18% larger · built 30 years earlier · full basement vs partial basement
 2. 518 S Lyman Ave (16-17-106-007-0000): 0.3 mi away · frame vs frame and masonry · 11% larger · built 17 years later · slab vs partial basement
 3. 914 S Lombard Ave (16-17-304-008-0000): 0.2 mi away · frame vs frame and masonry · 41% larger · built 30 years later · 1 more full bath · full basement vs partial basement
-Filing steps: Cook County Board of Review
 PIN 16-17-119-035-0000 · Tax year 2026
-Page 3 of 3
+Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
+Filing steps: Cook County Board of Review
 How a homeowner files their own appeal, from the Board of Review's published instructions and rules (checked
 December 2, 2026). Rules and dates change; the Board's website is the final word. This is general information, not legal
 advice. You file, sign and present your own appeal.
@@ -212,3 +209,6 @@ within 3 days of the letter's date (the rule doesn't say which kind of days), on
 no new arguments, or appeal to the Property Tax Appeal Board within 30 days of its decision.
 This compares assessed values (AV) from public Assessor data. It isn't an appraisal, and it doesn't estimate what any
 home would sell for.
+PIN 16-17-119-035-0000 · Tax year 2026
+Page 3 of 3
+AssessGap is not affiliated with Cook County. You file and sign your own appeal.
