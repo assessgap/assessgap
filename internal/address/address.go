@@ -85,10 +85,39 @@ func isUnit(t string) bool {
 		return digits <= maxUnitDigits && strings.Trim(t, "0") != ""
 	}
 	if digits > 0 {
-		return true
+		return !isOrdinal(t)
 	}
 	_, dir := directions[t]
 	return letters == 1 && len(t) == 1 && !dir
+}
+
+// isOrdinal reports whether t is a floor or a numbered street ("1ST",
+// "2ND", "119TH"), not a unit.
+func isOrdinal(t string) bool {
+	n := strings.TrimLeft(t, "0123456789")
+	return len(n) < len(t) && (n == "ST" || n == "ND" || n == "RD" || n == "TH")
+}
+
+// Shape is a unit's pattern, digits as 9 and letters as A ("2B" is "9A",
+// "1205" is "9999"), to compare it with a building's other units.
+func Shape(unit string) string {
+	return strings.Map(func(r rune) rune {
+		switch {
+		case r >= '0' && r <= '9':
+			return '9'
+		case r >= 'A' && r <= 'Z':
+			return 'A'
+		}
+		return r
+	}, unit)
+}
+
+// HouseNumber is an address's first word, the house number ("1550").
+func HouseNumber(addr string) string {
+	if w := strings.Fields(addr); len(w) > 0 {
+		return w[0]
+	}
+	return ""
 }
 
 // maxUnitDigits is the longest unit that is only a number ("4713").

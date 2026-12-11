@@ -56,9 +56,9 @@ func TestSearchRowsTellHomesApart(t *testing.T) {
 	body := searchFragment(t, ts.URL, "1967 N Lockwood Ave")
 	names := optionNames(body)
 	want := map[string]string{
-		"13331160100000": "1967 N Lockwood Ave Chicago , Industrial , 13-33-116-010-0000",
-		"13331160110000": "1967 N Lockwood Ave Chicago , Industrial , 13-33-116-011-0000",
-		"13331160120000": "1967 N Lockwood Ave Chicago , Industrial , 13-33-116-012-0000",
+		"13331160100000": "1967 N Lockwood Ave , Chicago , Industrial , 13-33-116-010-0000",
+		"13331160110000": "1967 N Lockwood Ave , Chicago , Industrial , 13-33-116-011-0000",
+		"13331160120000": "1967 N Lockwood Ave , Chicago , Industrial , 13-33-116-012-0000",
 	}
 	if !reflect.DeepEqual(names, want) {
 		t.Errorf("1967 N Lockwood Ave rows:\n got %q\nwant %q", names, want)
@@ -71,9 +71,9 @@ func TestSearchRowsTellHomesApart(t *testing.T) {
 	// size and bedrooms, and the Assessor's parking spaces named as such.
 	names = optionNames(searchFragment(t, ts.URL, "424 S Austin Blvd"))
 	for pin, want := range map[string]string{
-		"16171310251002": "424 S Austin Blvd, Unit 1N Oak Park , Condo , 1,600 sq ft , 3 bedrooms , 16-17-131-025-1002",
-		"16171310251001": "424 S Austin Blvd Oak Park , Condo , 16-17-131-025-1001",
-		"16171310251005": "424 S Austin Blvd Oak Park , Parking space , 16-17-131-025-1005",
+		"16171310251002": "424 S Austin Blvd, Unit 1N , Oak Park , Condo , 1,600 sq ft , 3 bedrooms , 16-17-131-025-1002",
+		"16171310251001": "424 S Austin Blvd , Oak Park , Condo , 16-17-131-025-1001",
+		"16171310251005": "424 S Austin Blvd , Oak Park , Parking space , 16-17-131-025-1005",
 	} {
 		if names[pin] != want {
 			t.Errorf("%s: %q, want %q", pin, names[pin], want)
@@ -87,7 +87,7 @@ func TestSearchRowsTellHomesApart(t *testing.T) {
 	if house < 0 || lot < 0 || house > lot {
 		t.Errorf("244 Flournoy St: house at %d, lot at %d; want the house first", house, lot)
 	}
-	if got := optionNames(body)["16173020170000"]; got != "244 Flournoy St Oak Park , House , 1,246 sq ft , Built 1915 , 16-17-302-017-0000" {
+	if got := optionNames(body)["16173020170000"]; got != "244 Flournoy St , Oak Park , House , 1,246 sq ft , Built 1915 , 16-17-302-017-0000" {
 		t.Errorf("244 Flournoy St house row: %q", got)
 	}
 }

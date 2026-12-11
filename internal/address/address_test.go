@@ -24,6 +24,8 @@ func TestSplit(t *testing.T) {
 		{"12 ELM CT 0", "12 ELM CT 0", ""},
 		{"12 E PINE DR 4713", "12 E PINE DR", "4713"},
 		{"ST 5", "ST 5", ""},
+		{"100 MAIN ST 1ST", "100 MAIN ST 1ST", ""}, // a floor
+		{"100 MAIN ST 2ND", "100 MAIN ST 2ND", ""},
 		{"", "", ""},
 	} {
 		if s, u := Split(tt.in); s != tt.street || u != tt.unit {

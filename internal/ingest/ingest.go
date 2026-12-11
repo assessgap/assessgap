@@ -43,9 +43,11 @@ var Datasets = []socrata.Dataset{
 var Columns = map[string][]string{
 	"parcel_universe": {"pin", "year", "class", "township_code", "township_name", "nbhd_code", "tax_code",
 		"tax_municipality_name", "lat", "lon"},
-	// The mailing address is read only for Units (a condo's unit), never kept.
-	"addresses": {"pin", "year", "prop_address_full", "prop_address_city_name", "prop_address_zipcode_1",
-		"mail_address_full", "mail_address_city_name"},
+	// Units also reads mail_address_full and mail_address_city_name, which a
+	// full download has (it takes every column). They aren't listed, so live
+	// mode never asks for an owner's mailing address; without them a build
+	// has no units from mailing addresses.
+	"addresses": {"pin", "year", "prop_address_full", "prop_address_city_name", "prop_address_zipcode_1"},
 	"assessed_values": {"pin", "year", "class", "nbhd", "mailed_tot", "certified_tot", "board_tot",
 		"mailed_bldg", "mailed_land", "certified_bldg", "certified_land", "board_bldg", "board_land"},
 	"sales": {"pin", "year", "sale_date", "sale_price", "doc_no", "deed_type", "class", "nbhd", "is_multisale",

@@ -217,8 +217,10 @@ templ matchFacts(facts []string, pin string) {
 	</span>
 }
 
+// factDot separates facts. Its first space doesn't break, so a flex item
+// that starts with it (the PIN's) keeps it.
 templ factDot() {
-	<span aria-hidden="true">{ " · " }</span><span class="sr-only">{ ", " }</span>
+	<span aria-hidden="true">{ " · " }</span><span class="sr-only">{ ", " }</span>
 }
 
 // oneTownship is the township every result is in, with its page; "" when
@@ -263,6 +265,7 @@ templ townshipMatch(m Match) {
 templ matchAddress(m Match) {
 	<span class="block">
 		<span class="font-medium text-slate-900">{ m.Street() }</span>
+		<span class="sr-only">{ "," }</span>
 		{ " " }
 		<span class="text-slate-600">{ m.City }</span>
 	</span>

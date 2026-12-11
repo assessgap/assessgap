@@ -41,10 +41,30 @@ var scrub = map[string]map[string]string{
 	"ccao_appeals": {"agent_name": "AGENT"}, // attorney or agent names
 }
 
+// mailColumns are the addresses dataset's mailing columns, which ingest.Units
+// reads from a full download (ingest.Columns leaves them out, for live mode).
+var mailColumns = []string{"mail_address_full", "mail_address_city_name"}
+
+// fixtureColumns are the columns the fixture keeps of a dataset:
+// ingest.Columns, and for addresses the mailing columns, rewritten by
+// mailOnlyUnit.
+func fixtureColumns(name string) []string {
+	cols := ingest.Columns[name]
+	if name == "addresses" {
+		cols = append(cols[:len(cols):len(cols)], mailColumns...)
+	}
+	return cols
+}
+
+// condoPINs are the source's condo PINs (class 299, ingest.Units' class),
+// read by main: only their mailing units are kept.
+var condoPINs = map[string]bool{}
+
 // mailOnlyUnit rewrites an address row's mailing columns (cols) so the
-// fixture holds no owner's mailing address: when it is the property's own
-// street and city plus a unit (address.MailUnit), the property street and
-// "UNIT" and that unit, which builds the same parcel.unit; otherwise empty.
+// fixture holds no owner's mailing address: for a condo whose mailing address
+// is the property's own street and city plus a unit (address.MailUnit), the
+// property street and "UNIT" and that unit, which builds the same
+// parcel.unit; otherwise empty.
 func mailOnlyUnit(cols, rec []string) {
 	at := map[string]int{}
 	for i, c := range cols {
@@ -57,13 +77,30 @@ func mailOnlyUnit(cols, rec []string) {
 	street, own := address.Split(rec[at["prop_address_full"]])
 	city := rec[at["prop_address_city_name"]]
 	u := ""
-	if own == "" {
+	if own == "" && condoPINs[rec[at["pin"]]] {
 		u = address.MailUnit(street, city, rec[mail], rec[mailCity])
 	}
 	rec[mail], rec[mailCity] = "", ""
 	if u != "" {
 		rec[mail], rec[mailCity] = street+" UNIT "+u, city
 	}
+}
+
+// loadCondoPINs fills condoPINs with the fixture PINs (pinsSQL) of class 299.
+func loadCondoPINs(db *sql.DB, pinsSQL string) error {
+	rows, err := db.Query(`SELECT DISTINCT pin FROM raw_parcel_universe WHERE class = '299' AND pin IN (` + pinsSQL + `)`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var p string
+		if err := rows.Scan(&p); err != nil {
+			return err
+		}
+		condoPINs[p] = true
+	}
+	return rows.Err()
 }
 
 var nbhdRe = regexp.MustCompile(`^[0-9]{5}$`)
@@ -92,6 +129,10 @@ func main() {
 	in := "('" + strings.Join(codes, "','") + "')"
 	pins := "SELECT pin FROM raw_parcel_universe WHERE nbhd_code IN " + in +
 		" UNION SELECT pin FROM raw_assessed_values WHERE nbhd IN " + in
+
+	if err := loadCondoPINs(db, pins); err != nil {
+		log.Fatalf("fixture: %v", err)
+	}
 
 	sets := ingest.Datasets
 	if *ptaxsim != "" {
@@ -136,7 +177,7 @@ func main() {
 // Its source row keeps PTAXSIM's version and dates, with the row count of the
 // fixture's slice, so refresh's drift check holds on the fixture too.
 func query(name, pinsSQL string) (string, error) {
-	cols := ingest.Columns[name]
+	cols := fixtureColumns(name)
 	order := make([]string, len(cols))
 	for i := range cols {
 		order[i] = fmt.Sprint(i + 1)
@@ -165,7 +206,7 @@ func query(name, pinsSQL string) (string, error) {
 // extract writes dir/page-00000.csv with the rows query q returns, under
 // the dataset's column names.
 func extract(db *sql.DB, name, q, dir string) (int, error) {
-	cols := ingest.Columns[name]
+	cols := fixtureColumns(name)
 	rows, err := db.Query(q)
 	if err != nil {
 		return 0, err

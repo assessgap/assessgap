@@ -30,8 +30,9 @@ LEFT JOIN (
 WHERE p.class = ?
 ORDER BY p.pin`
 
-// unitRow is one condo's addresses. The mailing address is only read here,
-// never stored or logged.
+// unitRow is one condo's addresses. The mailing address is read here from
+// the raw download and never copied into a typed table, logged or shipped;
+// only the unit is kept.
 type unitRow struct {
 	pin, addr, city, mail, mailCity string
 	// notHome: the Assessor marks the PIN a parking space or common area,
@@ -68,40 +69,62 @@ func Units(ctx context.Context, db *sql.DB) (map[string]string, error) {
 		if err := rows.Scan(&r.pin, &r.addr, &r.city, &r.mail, &r.mailCity, &r.notHome); err != nil {
 			return nil, fmt.Errorf("units: %w", err)
 		}
+		if len(r.pin) != 14 {
+			continue
+		}
 		if len(building) > 0 && building[0].pin[:10] != r.pin[:10] {
 			buildingUnits(building, out)
 			building = building[:0]
 		}
-		if len(r.pin) == 14 {
-			building = append(building, r)
-		}
+		building = append(building, r)
 	}
 	buildingUnits(building, out)
 	return out, rows.Err()
 }
 
-// buildingUnits adds one building's units from mailing addresses to out.
+// minUnitsToCompare is how many units in its property addresses a building
+// must have before a mailing unit must look like one of them.
+const minUnitsToCompare = 3
+
+// buildingUnits adds one building's units from mailing addresses to out. A
+// unit is dropped when another condo in the building has it too (from either
+// address), when it is the house number, or when the building's property
+// addresses hold at least minUnitsToCompare units and none has its shape ("80" among "1001",
+// "1002", …; "20" among "10A", "10B", …): a floor, or another address of the
+// owner's, rather than this unit.
 func buildingUnits(rows []unitRow, out map[string]string) {
-	count := map[string]int{} // every unit seen in the building, either source
+	count := map[string]int{}   // every unit seen in the building, either source
+	shapes := map[string]bool{} // the shapes of the Assessor's own units only
+	recorded := 0
 	found := map[string]string{}
 	for _, r := range rows {
 		street, own := address.Split(r.addr)
-		if own != "" {
-			count[own]++
-			continue
+		u := own
+		if u != "" {
+			shapes[address.Shape(u)] = true
+			recorded++
+		} else if !r.notHome {
+			if u = address.MailUnit(street, r.city, r.mail, r.mailCity); u == address.HouseNumber(street) {
+				u = ""
+			}
+			if u != "" {
+				found[r.pin] = u
+			}
 		}
-		if r.notHome {
-			continue
-		}
-		if u := address.MailUnit(street, r.city, r.mail, r.mailCity); u != "" {
+		if u != "" {
 			count[u]++
-			found[r.pin] = u
 		}
 	}
 	for pin, u := range found {
-		if count[u] == 1 {
-			out[pin] = u
+		if count[u] != 1 {
+			continue
 		}
+		// Two odd mailing units mustn't vouch for each other: only the
+		// Assessor's units set the building's pattern.
+		if recorded >= minUnitsToCompare && !shapes[address.Shape(u)] {
+			continue
+		}
+		out[pin] = u
 	}
 }
 
