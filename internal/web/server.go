@@ -351,7 +351,7 @@ func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
 	err := packet.RenderFor(&buf, rep, now, o)
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
-		s.render(w, r, views.NoReport(s.site, flowName(rep), noReportWhy(rep), "/check/"+rep.PIN))
+		s.render(w, r, views.NoReport(s.site, flowName(i18n.From(r.Context()), rep), noReportWhy(i18n.From(r.Context()), rep), "/check/"+rep.PIN))
 		return
 	}
 	if err != nil {

@@ -1,7 +1,9 @@
 package views
 
 import (
+	"context"
 	"fmt"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"net/url"
 	"strings"
 )
@@ -198,7 +200,7 @@ templ chart(wide, narrow Chart, closest int) {
 }
 
 templ chartSVG(c Chart) {
-	<svg viewBox={ c.L.ViewBox() } class="w-full h-auto" role="img" aria-label={ chartLabel(c) } font-size={ px(c.L.Font) }>
+	<svg viewBox={ c.L.ViewBox() } class="w-full h-auto" role="img" aria-label={ chartLabel(ctx, c) } font-size={ px(c.L.Font) }>
 		<line x1={ px(c.L.Left) } x2={ px(c.L.Right) } y1={ px(c.L.Base) } y2={ px(c.L.Base) } class="stroke-stone-300" stroke-width="1"></line>
 		for _, t := range c.Ticks {
 			<line x1={ px(t.X) } x2={ px(t.X) } y1={ px(c.L.Base) } y2={ px(c.L.Base + 5) } class="stroke-stone-300"></line>
@@ -637,12 +639,12 @@ func splitGap(headline, gap string) (pre, word, post string, ok bool) {
 }
 
 // chartLabel describes the chart for screen readers.
-func chartLabel(c Chart) string {
-	l := c.SubjectLbl + "; " + c.MedLbl
+func chartLabel(ctx context.Context, c Chart) string {
+	home, med := i18n.A("home", c.SubjectLbl), i18n.A("median", c.MedLbl)
 	if c.Gap {
-		l += "; the gap: " + c.GapLbl
+		return T(ctx, "flow.chart.aria_gap", home, med, i18n.A("gap", c.GapLbl))
 	}
-	return l
+	return T(ctx, "flow.chart.aria", home, med)
 }
 
 // allHomes is the folded table's heading.

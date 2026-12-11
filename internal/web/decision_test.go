@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // TestDecisionDates pins the Board's posted decision and re-review closing
@@ -32,11 +33,11 @@ func TestDecisionDates(t *testing.T) {
 		{"Lake", "", "", ""},
 	}
 	for _, tt := range tests {
-		w := townshipWindow(tt.town, now)
+		w := townshipWindow(i18n.En, tt.town, now)
 		if w.Decision != tt.decision || w.ReReviewClose != tt.rereview {
 			t.Errorf("%s: window decision %q, re-review %q; want %q, %q", tt.town, w.Decision, w.ReReviewClose, tt.decision, tt.rereview)
 		}
-		if got := decisionSentence(bor.StatusOf(tt.town, now)); got != tt.sentence {
+		if got := decisionSentence(i18n.En, bor.StatusOf(tt.town, now)); got != tt.sentence {
 			t.Errorf("%s: decisionSentence = %q; want %q", tt.town, got, tt.sentence)
 		}
 	}

@@ -15,6 +15,7 @@ import (
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/illinois"
 	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/search"
@@ -201,17 +202,17 @@ func lakeStandView(rep *comps.Report, now time.Time) views.LakeStand {
 		v.NextText = "See how appeals work in Lake County"
 		return v
 	case rep.Stats.TooFewToCompare():
-		v.Pre = tooFewSentence
+		v.Pre = tooFewSentence(i18n.En)
 		if len(rep.Reasons) > 0 {
 			v.Detail = rep.Reasons[0]
 		}
 	default:
 		st := rep.Stats
-		v.Pre, v.Gap, v.Post = headlineParts(st)
-		v.Fact = badge(rep) + "."
+		v.Pre, v.Gap, v.Post = headlineParts(i18n.En, st)
+		v.Fact = badge(i18n.En, rep) + "."
 		gap := !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
 		v.HasChart = true
-		v.Chart = newChart(*rep.Subject, rep.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
+		v.Chart = newChart(i18n.En, *rep.Subject, rep.Comps, nil, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
 		for i := range v.Chart.Dots {
 			v.Chart.Dots[i].Title = lakePINText.ReplaceAllString(v.Chart.Dots[i].Title, "PIN $1-$2-$3-$4")
 		}
@@ -307,7 +308,7 @@ func lakeFileView(rep *comps.Report, now time.Time) views.LakeFile {
 	}
 	if packet.Available(rep) {
 		v.Report = views.Todo{Title: "Your evidence report",
-			Text:     fmt.Sprintf("A PDF setting your home beside its %s (%s), with these steps.", closest(len(packet.Closest(rep))), closestLower(rep)),
+			Text:     fmt.Sprintf("A PDF setting your home beside its %s (%s), with these steps.", closest(i18n.En, len(packet.Closest(rep))), closestLower(i18n.En, rep)),
 			LinkText: "Download the PDF", LinkURL: "/lake/check/" + rep.PIN + "/report.pdf", Download: true}
 	}
 	return v
@@ -359,7 +360,7 @@ func (s *Server) handleLakePDF(w http.ResponseWriter, r *http.Request) {
 	err := packet.RenderCounty(&buf, rep, time.Now(), LakePacket(rep))
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
-		s.render(w, r, views.LakeNoReport(s.site, lakeName(rep), noReportWhy(rep), "/lake/check/"+rep.PIN+"/file"))
+		s.render(w, r, views.LakeNoReport(s.site, lakeName(rep), noReportWhy(i18n.En, rep), "/lake/check/"+rep.PIN+"/file"))
 		return
 	}
 	if err != nil {

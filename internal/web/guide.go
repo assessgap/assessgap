@@ -2,35 +2,30 @@ package web
 
 import (
 	"fmt"
-	"time"
 
 	"github.com/assessgap/assessgap/internal/bor"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // The report's numbered next steps (2026-12-03) became the guided check
 // (flow.go), which says each step on its own screen. What both use is here.
 
-// windowSentence states the township's window with its dates.
-func windowSentence(st bor.Status) string {
+// windowSentence states the township's window with its dates, in l.
+func windowSentence(l i18n.Lang, st bor.Status) string {
 	if st.Township == "" {
 		return ""
 	}
-	t := st.Township + " Township"
+	tw := i18n.A("township", st.Township)
 	switch st.State {
 	case bor.Open:
-		return fmt.Sprintf("%s is open for Board of Review appeals until %s (%s).", t, day(st.Group.Close), format.DaysLeft(st.DaysLeft))
+		return i18n.T(l, "flow.window.open", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)), i18n.A("days_left", windowDaysLeft(l, st.DaysLeft)))
 	case bor.Upcoming:
-		return fmt.Sprintf("%s opens for Board of Review appeals on %s and closes on %s.", t, day(st.Group.Open), day(st.Group.Close))
+		return i18n.T(l, "flow.window.upcoming", tw, i18n.A("open", i18n.LongDate(l, st.Group.Open)), i18n.A("close", i18n.LongDate(l, st.Group.Close)))
 	case bor.Closed:
-		return fmt.Sprintf("%s's %d Board of Review window closed on %s.", t, bor.SessionYear, day(st.Group.Close))
+		return i18n.T(l, "flow.window.closed", tw, i18n.A("year", bor.SessionYear), i18n.A("date", i18n.LongDate(l, st.Group.Close)))
 	}
-	return fmt.Sprintf("The Board of Review hasn't posted %s's dates yet.", t)
+	return i18n.T(l, "flow.window.not_posted", tw)
 }
-
-// day is a date with its year, as the site writes dates: "December 30, 2026"
-// (#74; the evidence date beside it always had the year).
-func day(t time.Time) string { return format.LongDate(t) }
 
 func plural(n int, one, many string) string {
 	if n == 1 {

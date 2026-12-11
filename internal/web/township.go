@@ -12,6 +12,7 @@ import (
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 	"github.com/dustin/go-humanize"
 )
@@ -150,14 +151,14 @@ func appealsView(t appealTotals, has bool) *views.TownshipAppeals {
 func townshipView(name string, f townshipFacts, now time.Time, checked scheduleDates) views.TownshipData {
 	v := views.TownshipData{
 		Name: name, Slug: townshipSlug(name),
-		Window:        townshipWindow(name, now),
+		Window:        townshipWindow(i18n.En, name, now),
 		ScheduleAsOf:  longISODate(checked.bor),
-		Assessor:      assessorView(name, now, checked),
+		Assessor:      assessorView(i18n.En, name, now, checked),
 		CalendarAhead: hasUpcoming(name, now),
 		ProSe:         appealsView(f.proSe, f.hasProSe),
 		Attorney:      appealsView(f.attorney, f.hasAtt),
 	}
-	v.Title, v.Desc, v.Lead = townshipMeta(name, now, checked)
+	v.Title, v.Desc, v.Lead = townshipMeta(i18n.En, name, now, checked)
 	v.ResultsRev, v.ResultsAsOf = longISODate(bor.ResultsRev), longISODate(bor.ResultsAsOf)
 	if f.found { // otherwise show no count rather than a confident 0
 		v.Homes = humanize.Comma(int64(f.homes))
@@ -189,7 +190,7 @@ func townshipIndex(now time.Time, checked scheduleDates) views.TownshipIndex {
 		{State: bor.Closed.Slug(), Heading: fmt.Sprintf("Closed for the %d session", bor.SessionYear)},
 	}
 	for _, t := range bor.Townships {
-		w := townshipWindow(t, now)
+		w := townshipWindow(i18n.En, t, now)
 		l := views.TownshipLink{Name: t, Slug: townshipSlug(t)}
 		switch w.State {
 		case bor.Open.Slug():
@@ -207,7 +208,7 @@ func townshipIndex(now time.Time, checked scheduleDates) views.TownshipIndex {
 			}
 		}
 	}
-	return views.TownshipIndex{All: townshipLinks(), Groups: groups, ScheduleAsOf: longISODate(checked.bor), Lead: townshipsLead(now), Desc: townshipsDesc(now)}
+	return views.TownshipIndex{All: townshipLinks(), Groups: groups, ScheduleAsOf: longISODate(checked.bor), Lead: townshipsLead(i18n.En, now), Desc: townshipsDesc(i18n.En, now)}
 }
 
 func (s *Server) handleTownships(w http.ResponseWriter, r *http.Request) {

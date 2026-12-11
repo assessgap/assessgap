@@ -9,6 +9,7 @@ import (
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
@@ -21,7 +22,7 @@ func toView(r *comps.Report) views.ReportData {
 		Mailed: r.AVStage != "certified", Disclaimer: r.Disclaimer, HasReport: packet.Available(r),
 	}
 	v.Location = location(r)
-	v.Window = window(r.Township, time.Now())
+	v.Window = window(i18n.En, r.Township, time.Now())
 	v.StageLabel = stageLabel(r)
 	v.Exemptions = exemptionsView(r.Exemptions, false)
 	if r.Subject == nil {
@@ -29,8 +30,8 @@ func toView(r *comps.Report) views.ReportData {
 	}
 	s, st := *r.Subject, r.Stats
 	v.Verdict, v.Reasons = r.Verdict, r.Reasons
-	v.Headline, v.HeadlineGap = headline(r)
-	v.Badge, v.GroupRate = badge(r), groupRate(st)
+	v.Headline, v.HeadlineGap = headline(i18n.En, r)
+	v.Badge, v.GroupRate = badge(i18n.En, r), groupRate(i18n.En, st)
 	// The subject's rate unrounded, as its comparison row and the chart label print
 	// it: st.SubjectBldgAVPerSF is already cut to the cent, so at a half cent
 	// the headline printed one cent more than those two (the PDF had the same split).
@@ -66,7 +67,7 @@ func toView(r *comps.Report) views.ReportData {
 		v.Closest = append(v.Closest, homeRow(c, true))
 	}
 	if len(closest) > 0 {
-		v.ClosestLower = closestLower(r)
+		v.ClosestLower = closestLower(i18n.En, r)
 	}
 	for _, c := range r.Comps {
 		v.Comps = append(v.Comps, homeRow(c, in[c.PIN]))
@@ -96,8 +97,8 @@ func toView(r *comps.Report) views.ReportData {
 	// The chart measures the gap only when the home is assessed above similar
 	// homes by more than "in line": the gap color marks that and nothing else.
 	gap := !st.TooFewToCompare() && !comps.InLine(st.PctAboveMedian) && st.PctAboveMedian > 0
-	v.Chart = newChart(s, r.Comps, closest, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, wideChart)
-	v.ChartNarrow = newChart(s, r.Comps, closest, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
+	v.Chart = newChart(i18n.En, s, r.Comps, closest, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, wideChart)
+	v.ChartNarrow = newChart(i18n.En, s, r.Comps, closest, st.MedianBldgAVPerSF, st.PctAboveMedian, gap, narrowChart)
 	return v
 }
 
@@ -176,18 +177,19 @@ func homeRow(c comps.Comp, inReport bool) views.HomeRow {
 
 // headline states the comparison as a fact, with no verdict: step 1's
 // sentence (headlineParts), and its gap for the gap color.
-func headline(r *comps.Report) (string, string) {
-	pre, gap, post := headlineParts(r.Stats)
+func headline(l i18n.Lang, r *comps.Report) (string, string) {
+	pre, gap, post := headlineParts(l, r.Stats)
 	return pre + gap + post, gap
 }
 
-// badge is the short fact shown above the headline.
-func badge(r *comps.Report) string {
+// badge is the short fact shown above the headline, in l. The too-few
+// badge stays views.TooFewBadge, which the report page tests for.
+func badge(l i18n.Lang, r *comps.Report) string {
 	if r.Stats == nil || r.Stats.TooFewToCompare() {
 		return views.TooFewBadge
 	}
-	return fmt.Sprintf("%d of %d similar homes are assessed lower per sq ft",
-		comps.CountBelow(*r.Subject, r.Comps), r.Stats.NumComps)
+	return i18n.T(l, i18n.N(l, "flow.badge.lower", r.Stats.NumComps),
+		i18n.A("below", comps.CountBelow(*r.Subject, r.Comps)), i18n.A("n", r.Stats.NumComps))
 }
 
 func location(r *comps.Report) string {
@@ -220,10 +222,11 @@ var (
 // chartRows dots can stack at one x; beyond that they overlap in the top row.
 const chartRows = 5
 
-// newChart draws the strip chart. With gap set, a measuring bracket spans the
-// median to the home, labeled with pct (the share above or below the median,
-// as the headline states it) and the difference per square foot.
-func newChart(s comps.Home, cs []comps.Comp, in []comps.Comp, median, pct float64, gap bool, l views.ChartLayout) views.Chart {
+// newChart draws the strip chart, labeled in lg. With gap set, a measuring
+// bracket spans the median to the home, labeled with pct (the share above or
+// below the median, as the headline states it) and the difference per square
+// foot.
+func newChart(lg i18n.Lang, s comps.Home, cs []comps.Comp, in []comps.Comp, median, pct float64, gap bool, l views.ChartLayout) views.Chart {
 	lo, hi := s.BldgAVPerSF, s.BldgAVPerSF
 	for _, c := range cs {
 		lo, hi = math.Min(lo, c.BldgAVPerSF), math.Max(hi, c.BldgAVPerSF)
@@ -244,8 +247,8 @@ func newChart(s comps.Home, cs []comps.Comp, in []comps.Comp, median, pct float6
 		L:          l,
 		SubjectX:   x(s.BldgAVPerSF),
 		MedianX:    x(median),
-		SubjectLbl: "Your home " + perSF(s.BldgAVPerSF),
-		MedLbl:     "Median " + perSF(median),
+		SubjectLbl: i18n.T(lg, "flow.chart.your_home", i18n.A("rate", chartPerSF(lg, s.BldgAVPerSF))),
+		MedLbl:     i18n.T(lg, "flow.chart.median", i18n.A("rate", chartPerSF(lg, median))),
 		MedAnchor:  "middle",
 	}
 	switch mx := ch.MedianX; {
@@ -256,12 +259,12 @@ func newChart(s comps.Home, cs []comps.Comp, in []comps.Comp, median, pct float6
 	}
 	ch.MedLblX, ch.MedLblY = ch.MedianX, l.Top-l.Font*0.6
 	if gap {
-		placeGap(&ch, s.BldgAVPerSF-median, pct)
+		placeGap(lg, &ch, s.BldgAVPerSF-median, pct)
 	}
 	// Stack dots that would overlap into rows so each stays visible.
 	minDX := l.DotR * 2.3
 	for _, c := range cs {
-		d := views.Dot{X: x(c.BldgAVPerSF), InReport: isIn[c.PIN], Title: dotTitle(c)}
+		d := views.Dot{X: x(c.BldgAVPerSF), InReport: isIn[c.PIN], Title: dotTitle(lg, c)}
 		row := 0
 		for ; row < chartRows-1; row++ {
 			if !occupied(ch.Dots, d.X, rowY(row), minDX) {
@@ -273,7 +276,7 @@ func newChart(s comps.Home, cs []comps.Comp, in []comps.Comp, median, pct float6
 	}
 	step := niceStep((hi - lo) / float64(l.Ticks))
 	for t := math.Ceil(lo/step) * step; t <= hi; t += step {
-		ch.Ticks = append(ch.Ticks, views.Tick{X: x(t), Label: perSFShort(t)})
+		ch.Ticks = append(ch.Ticks, views.Tick{X: x(t), Label: chartTick(lg, t)})
 	}
 	return ch
 }
@@ -282,14 +285,15 @@ func newChart(s comps.Home, cs []comps.Comp, in []comps.Comp, median, pct float6
 // median label beside the median line on the side away from the home, or under
 // the bracket when there's no room there. Label widths are estimated from the
 // font size, which is close enough for these short labels.
-func placeGap(ch *views.Chart, diff, pct float64) {
+func placeGap(lg i18n.Lang, ch *views.Chart, diff, pct float64) {
 	l := ch.L
 	sign := "+"
 	if pct < 0 {
 		sign = "−"
 	}
 	ch.Gap = true
-	ch.GapLbl = sign + format.Pct(math.Abs(pct)) + " · " + format.PerSF(math.Abs(diff)) + " per sq ft"
+	ch.GapLbl = i18n.T(lg, "flow.chart.gap", i18n.A("sign", sign), i18n.A("pct", i18n.Pct(lg, math.Abs(pct))),
+		i18n.A("rate", i18n.PerSF(lg, math.Abs(diff))))
 	width := func(s string) float64 { return float64(len([]rune(s))) * l.Font * 0.55 }
 	lo, hi := math.Min(ch.MedianX, ch.SubjectX), math.Max(ch.MedianX, ch.SubjectX)
 	gw := width(ch.GapLbl)
@@ -311,12 +315,12 @@ func placeGap(ch *views.Chart, diff, pct float64) {
 
 // dotTitle is a chart dot's tooltip: the address and the PIN, since two
 // homes can share an address (#90), and the rate.
-func dotTitle(c comps.Comp) string {
-	name := "PIN " + format.PIN(c.PIN)
+func dotTitle(lg i18n.Lang, c comps.Comp) string {
+	pin, rate := i18n.A("pin", format.PIN(c.PIN)), i18n.A("rate", chartPerSF(lg, c.BldgAVPerSF))
 	if a := format.TitleCase(c.Address); a != "" {
-		name = a + ", " + name
+		return i18n.T(lg, "flow.chart.dot_address", i18n.A("address", a), pin, rate)
 	}
-	return name + ": " + perSF(c.BldgAVPerSF)
+	return i18n.T(lg, "flow.chart.dot_pin", pin, rate)
 }
 
 func occupied(ds []views.Dot, x, y, minDX float64) bool {
@@ -345,6 +349,22 @@ func niceStep(raw float64) float64 {
 
 // perSF is a rate with its unit, for the headline and the chart labels.
 func perSF(v float64) string { return format.PerSF(v) + "/sq ft" }
+
+// chartPerSF is perSF in lg: "$12.34/sq ft".
+func chartPerSF(lg i18n.Lang, v float64) string {
+	return i18n.T(lg, "flow.chart.per_sf", i18n.A("amount", i18n.PerSF(lg, v)))
+}
+
+// chartTick is perSFShort in lg; another language writes the cents.
+func chartTick(lg i18n.Lang, v float64) string {
+	if lg == i18n.En {
+		return perSFShort(v)
+	}
+	if v == math.Trunc(v) {
+		return i18n.Money(lg, v)
+	}
+	return i18n.PerSF(lg, v)
+}
 
 // perSFShort is a chart tick: whole dollars, or one decimal.
 func perSFShort(v float64) string {

@@ -1,9 +1,11 @@
 package views
 
 import (
-	"fmt"
+	"context"
+	"io"
 
 	"github.com/a-h/templ"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // The guided check: one short screen per step, for a homeowner on a phone.
@@ -29,19 +31,19 @@ type FlowHead struct {
 }
 
 // backLabel is a Back link's words: text, or "Back".
-func backLabel(text string) string {
+func backLabel(ctx context.Context, text string) string {
 	if text == "" {
-		return "Back"
+		return T(ctx, "flow.back")
 	}
 	return text
 }
 
 // Progress is "Step 2 of 5", the Optional line off the numbered path, or "".
-func (h FlowHead) Progress() string {
+func (h FlowHead) Progress(ctx context.Context) string {
 	if h.Step == 0 {
 		return h.Optional
 	}
-	return fmt.Sprintf("Step %d of %d", h.Step, h.Total)
+	return T(ctx, "flow.progress", i18n.A("step", h.Step), i18n.A("total", h.Total))
 }
 
 // Stand is the first screen: where the home stands, in one sentence and the
@@ -181,4 +183,20 @@ func todoCols(n int) string {
 		return "lg:grid-cols-2"
 	}
 	return ""
+}
+
+// othersLink is the Assessor's page for the exemptions the check doesn't
+// cover: a wrapper for the words of the message that links it, with the
+// new-tab mark right after the words.
+func othersLink(href string) templ.Component {
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		words := templ.GetChildren(ctx)
+		inner := templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+			if err := words.Render(ctx, w); err != nil {
+				return err
+			}
+			return newTab().Render(ctx, w)
+		})
+		return TextLink(href, "", templ.Attributes{"target": "_blank", "rel": "noopener"}).Render(templ.WithChildren(ctx, inner), w)
+	})
 }

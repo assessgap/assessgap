@@ -14,6 +14,7 @@ import (
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 	"github.com/dustin/go-humanize"
 )
@@ -231,7 +232,7 @@ func nbhdView(f nbhdFacts, now time.Time) views.NbhdData {
 	v := views.NbhdData{
 		Code: f.code, Place: placeLabel(f),
 		Township: f.township, TownshipSlug: townshipSlug(f.township),
-		Window:   townshipWindow(f.township, now),
+		Window:   townshipWindow(i18n.En, f.township, now),
 		Homes:    humanize.Comma(int64(f.homes)),
 		ProSe:    appealsView(f.proSe, f.hasProSe),
 		Attorney: appealsView(f.attorney, f.hasAtt),

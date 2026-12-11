@@ -2,7 +2,6 @@ package views
 
 import (
 	"fmt"
-
 	"github.com/assessgap/assessgap/internal/i18n"
 )
 
@@ -427,12 +426,12 @@ templ StepNav(h FlowHead) {
 		<div class="flex items-center justify-between gap-4 text-sm">
 			if h.Back != "" {
 				@BackLink(h.Back, "shrink-0", nil) {
-					{ backWords(ctx, h.BackText) }
+					{ backLabel(ctx, h.BackText) }
 				}
 			}
 			<span class="min-w-0 truncate text-slate-600">{ h.Name }</span>
 		</div>
-		if p := h.Progress(); p != "" {
+		if p := h.Progress(ctx); p != "" {
 			<div class="mt-1">
 				<p class="text-sm font-medium text-slate-800">{ p }<span class="font-normal text-slate-600">: { h.Label }</span></p>
 				<div class="mt-2 flex gap-1" aria-hidden="true">
@@ -447,7 +446,7 @@ templ StepNav(h FlowHead) {
 		<p class="text-sm text-slate-600">{ h.Name }</p>
 		if h.Step > 0 {
 			<div class="mt-4">
-				<ol aria-label={ T(ctx, "frame.step.progress") } class="flex items-center gap-3">
+				<ol aria-label={ T(ctx, "flow.progress_label") } class="flex items-center gap-3">
 					for i, l := range h.Steps {
 						<li class={ "flex items-center gap-3", templ.KV("flex-1", i < len(h.Steps)-1) } { currentStep(i+1 == h.Step)... }>
 							<span
@@ -464,7 +463,7 @@ templ StepNav(h FlowHead) {
 								templ.KV("text-slate-700", i+1 < h.Step), templ.KV("text-slate-600", i+1 > h.Step) }
 							>
 								<span class="sr-only">
-									@Msg("frame.step.of", i18n.A("n", fmt.Sprint(i+1)), i18n.A("total", fmt.Sprint(len(h.Steps))))
+									@Msg("flow.step_of", i18n.A("step", i+1), i18n.A("total", len(h.Steps)))
 								</span>
 								{ l }
 							</span>
@@ -504,7 +503,7 @@ templ StepActions(back, backText string) {
 		if back != "" {
 			<div class="hidden lg:block">
 				@LinkButton(back, Secondary, Large, "", nil) {
-					<span aria-hidden="true">‹</span>{ " " }{ backWords(ctx, backText) }
+					<span aria-hidden="true">‹</span>{ " " }{ backLabel(ctx, backText) }
 				}
 			</div>
 		}

@@ -3,6 +3,7 @@ package views
 import (
 	"fmt"
 	"github.com/assessgap/assessgap/internal/assessor"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"strings"
 )
 
@@ -34,9 +35,11 @@ templ detailsPanel(h FlowHead) {
 	@Sheet("details-panel", "details-panel-h") {
 		<div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-stone-200 bg-white/95 px-5 py-1 backdrop-blur">
 			@BackButton(templ.Attributes{"data-panel-close": true}) {
-				Back to your steps
+				@Msg("flow.details.back")
 			}
-			<h2 id="details-panel-h" class="text-sm font-semibold text-slate-600">All the details</h2>
+			<h2 id="details-panel-h" class="text-sm font-semibold text-slate-600">
+				@Msg("flow.details.title")
+			</h2>
 		</div>
 		<div data-panel-body></div>
 	}
@@ -55,7 +58,7 @@ templ flowNext(h FlowHead, href, text string) {
 templ detailsLink(href string) {
 	<p class="mt-2 text-center lg:text-right">
 		@ActionLink(href, "", "", templ.Attributes{"data-panel": true}) {
-			See all the details
+			@Msg("flow.details.link")
 		}
 	</p>
 }
@@ -63,7 +66,7 @@ templ detailsLink(href string) {
 // StandPage is where the home stands: one sentence, the chart from the home
 // page with this home's dot, and one way onward.
 templ StandPage(s Site, v Stand) {
-	@flowPage(s, v.FlowHead, "Where you stand") {
+	@flowPage(s, v.FlowHead, T(ctx, "flow.screen.stand")) {
 		// On a phone: the sentence, the chart, then the way onward. On a wide
 		// screen the chart moves to its own column beside the words (Columns
 		// Halves, whose rows let the chart span both); without a chart the
@@ -96,7 +99,7 @@ templ StandPage(s Site, v Stand) {
 			<div class="lg:col-start-1">
 				if v.Rate != "" {
 					@Measure("p", "mt-4 text-sm text-slate-700") {
-						{ v.Rate } { PastResults }
+						{ v.Rate } { T(ctx, "flow.stand.past_results") }
 					}
 				}
 				@flowStatus(v.Status, v.Assessor)
@@ -111,7 +114,7 @@ templ StandPage(s Site, v Stand) {
 // Board's, then the Assessor's while it's open (launch gate 1).
 templ flowStatus(s FlowStatus, assessor string) {
 	if s.Text != "" {
-		@Card("section", windowCard(s.State), "mt-4", templ.Attributes{"aria-label": "Your township's appeal dates"}) {
+		@Card("section", windowCard(s.State), "mt-4", templ.Attributes{"aria-label": T(ctx, "flow.status.label")}) {
 			<p class="font-semibold">{ s.Text }</p>
 			if assessor != "" {
 				<p class="mt-2">{ assessor }</p>
@@ -131,15 +134,17 @@ templ flowStatus(s FlowStatus, assessor string) {
 // guided check doesn't list homes, so none is singled out.
 templ flowChart(c Chart) {
 	@Card("figure", Plain, "mt-4 lg:mt-0", nil) {
-		<figcaption class="text-sm font-semibold text-ink">Building assessment per sq ft</figcaption>
+		<figcaption class="text-sm font-semibold text-ink">
+			@Msg("flow.chart.caption")
+		</figcaption>
 		// The flow's column is phone width on every screen, so the phone-scale
 		// layout is the one whose labels stay legible.
 		@chartSVG(c)
 		<p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600" aria-hidden="true">
-			<span class="flex items-center gap-1.5"><span class="size-3 rounded-full bg-ink ring-2 ring-white outline-2 outline-ink"></span>Your home</span>
-			<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>Similar homes nearby</span>
+			<span class="flex items-center gap-1.5"><span class="size-3 rounded-full bg-ink ring-2 ring-white outline-2 outline-ink"></span>{ T(ctx, "flow.chart.legend.home") }</span>
+			<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>{ T(ctx, "flow.chart.legend.similar") }</span>
 			if c.Gap {
-				<span class="flex items-center gap-1.5"><span class="h-0.5 w-3.5 bg-gap"></span>The gap</span>
+				<span class="flex items-center gap-1.5"><span class="h-0.5 w-3.5 bg-gap"></span>{ T(ctx, "flow.chart.legend.gap") }</span>
 			}
 		</p>
 	}
@@ -150,28 +155,34 @@ templ flowChart(c Chart) {
 // only: the list stays hidden where :has isn't supported, and the answer
 // still counts).
 templ ChecksPage(s Site, v Checks) {
-	@flowPage(s, v.FlowHead, "Quick checks") {
-		<form method="get" action={ templ.SafeURL(v.Action) }>
+	@flowPage(s, v.FlowHead, T(ctx, "flow.screen.checks")) {
+		<form method="get" action={ Href(ctx, v.Action) }>
 			@Columns(Halves, "") {
 				<div>
 					@Heading(1, Title, "", "") {
-						A few quick checks
+						@Msg("flow.checks.title")
 					}
-					<p class="mt-1 text-slate-700 lg:mt-3 lg:text-lg">A wrong detail or a missing exemption can raise a tax bill.</p>
+					<p class="mt-1 text-slate-700 lg:mt-3 lg:text-lg">
+						@Msg("flow.checks.lead")
+					</p>
 				</div>
 				<div class="mt-4 space-y-4 lg:mt-0">
 					if v.Record != "" {
 						@Card("fieldset", Plain, "group", nil) {
-							<legend class="float-left w-full font-medium text-slate-900">{ v.Record } Does that look right?</legend>
+							<legend class="float-left w-full font-medium text-slate-900">
+								@Msg("flow.checks.record_q", i18n.A("record", v.Record))
+							</legend>
 							if v.Flagged != "" {
 								<p class="clear-left pt-1 text-sm text-slate-600">{ v.Flagged }</p>
 							}
 							<div class="clear-left grid grid-cols-2 gap-2 pt-3">
-								@Choice("rec", "yes", "Yes", v.RecordYes, true)
-								@Choice("rec", "no", "No", v.RecordNo, true)
+								@Choice("rec", "yes", T(ctx, "flow.checks.yes"), v.RecordYes, true)
+								@Choice("rec", "no", T(ctx, "flow.checks.no"), v.RecordNo, true)
 							</div>
 							<fieldset class="mt-3 hidden group-has-[#rec-no:checked]:block">
-								<legend class="text-sm font-medium text-slate-800">Which ones look wrong? You can skip this.</legend>
+								<legend class="text-sm font-medium text-slate-800">
+									@Msg("flow.checks.which")
+								</legend>
 								<div class="mt-2 grid grid-cols-2 gap-2">
 									for _, d := range v.Details {
 										@CheckOption("wrong", d.Key, d.Checked) {
@@ -186,8 +197,8 @@ templ ChecksPage(s Site, v Checks) {
 						@Card("fieldset", Plain, "", nil) {
 							<legend class="float-left w-full font-medium text-slate-900">{ v.ExemptLead } { v.ExemptQ }</legend>
 							<div class="clear-left grid grid-cols-2 gap-2 pt-3">
-								@Choice("home", "yes", "Yes", v.HomeYes, true)
-								@Choice("home", "no", "No", v.HomeNo, true)
+								@Choice("home", "yes", T(ctx, "flow.checks.yes"), v.HomeYes, true)
+								@Choice("home", "no", T(ctx, "flow.checks.no"), v.HomeNo, true)
 							</div>
 						}
 					}
@@ -196,18 +207,14 @@ templ ChecksPage(s Site, v Checks) {
 					}
 					if v.OthersURL != "" {
 						<p class="text-sm text-slate-600">
-							Senior, disability and veterans exemptions aren't checked here.{ " " }
-							@TextLink(v.OthersURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-								The Assessor lists them
-								@newTab()
-							}.
+							@Msg("flow.checks.others", i18n.A("link", othersLink(v.OthersURL)))
 						</p>
 					}
 				</div>
 			}
 			@StepActions(v.Back, v.BackText) {
 				@StepSubmit() {
-					Continue <span aria-hidden="true">→</span>
+					{ T(ctx, "flow.checks.continue") } <span aria-hidden="true">→</span>
 				}
 			}
 		</form>
@@ -221,9 +228,9 @@ templ PacketPage(s Site, v Packet) {
 	@flowPage(s, v.FlowHead, v.Label) {
 		@Heading(1, Title, "", "") {
 			if v.Above {
-				Your evidence
+				@Msg("flow.screen.packet")
 			} else {
-				What you can do
+				@Msg("flow.screen.packet_other")
 			}
 		}
 		if v.Intro != "" {
@@ -234,7 +241,7 @@ templ PacketPage(s Site, v Packet) {
 		@todoList(v.Todos, v.Above)
 		if len(v.Also) > 0 {
 			@Heading(2, CardHead, "", "mt-6 lg:mt-8") {
-				Separate from your appeal
+				@Msg("flow.packet.also")
 			}
 			@todoList(v.Also, false)
 		}
@@ -250,7 +257,7 @@ templ PacketPage(s Site, v Packet) {
 			<div class={ "lg:mt-6 lg:grid lg:gap-4", templ.KV("lg:grid-cols-2", v.Report.LinkURL != "") }>
 				@Card("section", Plain, "mt-5 lg:mt-0", templ.Attributes{"aria-labelledby": "decide-h"}) {
 					@Heading(2, CardHead, "decide-h", "") {
-						If you decide to appeal
+						@Msg("flow.packet.decide")
 					}
 					if v.Window != "" {
 						<p class="mt-1 text-slate-800">{ v.Window }</p>
@@ -279,7 +286,7 @@ templ PacketPage(s Site, v Packet) {
 		if v.Next != "" {
 			@flowNext(v.FlowHead, v.Next, v.NextText)
 		} else {
-			@flowNext(v.FlowHead, "/", "Check another home")
+			@flowNext(v.FlowHead, "/", T(ctx, "flow.another"))
 		}
 		@detailsLink(v.Details)
 	}
@@ -295,7 +302,7 @@ templ todoList(todos []Todo, numbered bool) {
 			for i, t := range todos {
 				@Card("li", Plain, "flex gap-3", nil) {
 					if numbered {
-						<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-600"><span class="sr-only">Item </span>{ fmt.Sprint(i + 1) }</span>
+						<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-600"><span class="sr-only">{ T(ctx, "flow.todo.item") }{ " " }</span>{ fmt.Sprint(i + 1) }</span>
 					}
 					<div class="min-w-0">
 						<p class="font-semibold text-slate-900">{ t.Title }</p>
@@ -338,11 +345,11 @@ templ todoLink(t Todo) {
 // FilePage is the Board's filing steps with the values to type, and the
 // township's dates in one line.
 templ FilePage(s Site, v File) {
-	@flowPage(s, v.FlowHead, "File it") {
+	@flowPage(s, v.FlowHead, T(ctx, "flow.screen.file")) {
 		@Columns(Halves, "") {
 			<div>
 				@Heading(1, Title, "", "") {
-					File at the Board of Review
+					@Msg("flow.file.title")
 				}
 				<p class="mt-2 font-semibold text-slate-900">{ v.Window }</p>
 				if v.Due != "" {
@@ -374,11 +381,11 @@ templ FilePage(s Site, v File) {
 				if v.Assessor != "" {
 					// The Assessor stage, stated beside the Board's (docs/assessor-filing-facts.md §5).
 					@Measure("p", "mt-4 text-slate-700") {
-						{ v.Assessor } It takes appeals on its own site. The steps here are the Board's.
+						@Msg("flow.file.assessor", i18n.A("assessor", v.Assessor))
 					}
 					<p class="mt-1">
 						@ActionLink(assessor.FileURL, "↗", "text-sm", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-							The Assessor's online appeals
+							@Msg("flow.file.assessor_link")
 						}
 					</p>
 				}
@@ -400,7 +407,7 @@ templ FilePage(s Site, v File) {
 									}
 									if st.Copy {
 										@Button(Secondary, Regular, "ml-2", templ.Attributes{"type": "button", "hidden": true, "data-copy": v.CopyPIN}) {
-											Copy<span class="sr-only">{ " " }{ v.PINFmt }</span>
+											{ T(ctx, "flow.file.copy") }<span class="sr-only">{ " " }{ v.PINFmt }</span>
 										}
 									}
 								</p>
@@ -418,13 +425,13 @@ templ FilePage(s Site, v File) {
 									}
 								}
 								if len(st.PINs) > 0 {
-									@Fold(FoldInline, Text("Show the "+fmt.Sprint(len(st.PINs))+" PINs"), "mt-1", nil) {
+									@Fold(FoldInline, Text(TN(ctx, "flow.file.show_pins", len(st.PINs))), "mt-1", nil) {
 										<ul class="space-y-1 pb-1">
 											for _, p := range st.PINs {
 												<li class="flex items-center gap-2 text-sm tabular-nums text-slate-800">
 													{ p }
 													@Button(Secondary, Regular, "", templ.Attributes{"type": "button", "hidden": true, "data-copy": strings.ReplaceAll(p, "-", "")}) {
-														Copy<span class="sr-only">{ " " }{ p }</span>
+														{ T(ctx, "flow.file.copy") }<span class="sr-only">{ " " }{ p }</span>
 													}
 												</li>
 											}
@@ -452,12 +459,12 @@ templ FilePage(s Site, v File) {
 
 // AfterPage is what happens once the appeal is in, in step 3's cards (#110).
 templ AfterPage(s Site, v After) {
-	@flowPage(s, v.FlowHead, "After you file") {
+	@flowPage(s, v.FlowHead, T(ctx, "flow.screen.after")) {
 		@Heading(1, Title, "", "") {
-			After you file
+			@Msg("flow.screen.after")
 		}
 		@todoList(v.Lines, false)
-		@flowNext(v.FlowHead, "/", "Check another home")
+		@flowNext(v.FlowHead, "/", T(ctx, "flow.another"))
 		@detailsLink(v.Details)
 	}
 }

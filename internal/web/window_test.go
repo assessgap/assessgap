@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // TestWindow pins the report banner's dates and link in each state, using
@@ -40,7 +41,7 @@ func TestWindow(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			w := window(tt.township, tt.now)
+			w := window(i18n.En, tt.township, tt.now)
 			if w.State != tt.state || w.LinkURL != tt.link {
 				t.Errorf("window = %s, link %s; want %s, link %s", w.State, w.LinkURL, tt.state, tt.link)
 			}
@@ -79,7 +80,7 @@ func TestAssessorSentence(t *testing.T) {
 		{"Rich", at(time.December, 6), ""},
 	}
 	for _, tt := range tests {
-		if got := assessorSentence(tt.township, tt.now); got != tt.want {
+		if got := assessorSentence(i18n.En, tt.township, tt.now); got != tt.want {
 			t.Errorf("assessorSentence(%s, %s) = %q; want %q", tt.township, tt.now.Format(time.DateOnly), got, tt.want)
 		}
 	}

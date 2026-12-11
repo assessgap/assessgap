@@ -11,6 +11,7 @@ import (
 
 	"github.com/assessgap/assessgap/internal/assessor"
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -86,7 +87,7 @@ func TestTownshipTitlesAllStates(t *testing.T) {
 	for now := time.Date(2026, 1, 1, 12, 0, 0, 0, chicago); now.Year() < 2028; now = now.AddDate(0, 0, 1) {
 		titles := map[string]string{}
 		for _, name := range bor.Townships {
-			title, desc, _ := townshipMeta(name, now, compiledDates)
+			title, desc, _ := townshipMeta(i18n.En, name, now, compiledDates)
 			where := fmt.Sprintf("%s on %s", name, now.Format(time.DateOnly))
 			checkMeta(t, where, views.TabTitle(title), desc)
 			if other, dup := titles[title]; dup {
@@ -102,7 +103,7 @@ func TestTownshipTitlesAllStates(t *testing.T) {
 				t.Errorf("%s: title or description lacks the county: %q, %q", where, title, desc)
 			}
 		}
-		checkMeta(t, "/townships on "+now.Format(time.DateOnly), "Cook County property tax appeal dates by township", townshipsDesc(now))
+		checkMeta(t, "/townships on "+now.Format(time.DateOnly), "Cook County property tax appeal dates by township", townshipsDesc(i18n.En, now))
 	}
 	for _, s := range []string{"open", "upcoming", "closed", "unscheduled", "assessor-only"} {
 		if seen[s] == 0 {

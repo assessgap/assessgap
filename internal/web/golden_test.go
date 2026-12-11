@@ -11,6 +11,7 @@ import (
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/fixture"
 	"github.com/assessgap/assessgap/internal/golden"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -163,7 +164,7 @@ func TestGoldenTownships(t *testing.T) {
 		check("township-"+v.Slug+"-"+c.on, v)
 	}
 	for _, c := range assessorGoldens {
-		check("township-assessor-"+c.slug+"-"+c.on, assessorView(c.township, day(c.on), compiledDates))
+		check("township-assessor-"+c.slug+"-"+c.on, assessorView(i18n.En, c.township, day(c.on), compiledDates))
 	}
 	for _, c := range assessorOutcomeGoldens {
 		check("township-assessor-outcomes-"+c.slug, assessorOutcomesView(c.township, outcomes[c.township]))
