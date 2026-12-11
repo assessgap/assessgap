@@ -14,7 +14,7 @@ templ Deadlines(s Site, x DeadlinesData) {
 	@Layout(s, T(ctx, "deadlines.title"), T(ctx, "deadlines.desc", i18n.A("year", x.NextAssessorYear))) {
 		@Page() {
 			<div class="space-y-8">
-				@PageHeader([]Crumb{{Name: T(ctx, "deadlines.crumb.home"), Path: "/"}, {Name: T(ctx, "deadlines.crumb.deadlines"), Path: "/deadlines"}}, true) {
+				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: T(ctx, "deadlines.crumb.deadlines"), Path: "/deadlines"}}, true) {
 					@Heading(1, Title, "", "") {
 						@Msg("deadlines.h1")
 					}

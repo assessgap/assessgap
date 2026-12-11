@@ -73,7 +73,7 @@ func datasetJSON(ctx context.Context, p DataPage) string {
 		Keywords    []string   `json:"keywords"`
 		Files       []download `json:"distribution"`
 	}{
-		"https://schema.org", "Dataset", DataTitle(ctx, p), p.Lead + " " + T(ctx, "data.past_results") + " " + T(ctx, "data.caveat"), o + "/data",
+		"https://schema.org", "Dataset", DataTitle(ctx, p), p.Lead + " " + T(ctx, "frame.past_results") + " " + T(ctx, "data.caveat"), o + "/data",
 		org{"Organization", "AssessGap LLC", o + "/"}, p.First + "/" + p.Last, place{"Place", "Cook County, Illinois"},
 		BoardDatasetURL, true,
 		[]string{"Cook County", "Board of Review", "property tax appeals", "assessment appeals"},

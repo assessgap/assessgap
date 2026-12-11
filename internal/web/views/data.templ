@@ -12,7 +12,7 @@ templ Data(s Site, p DataPage) {
 	@Layout(s, dataTabTitle(ctx, p), dataDesc(ctx, p)) {
 		@Page() {
 			<div class="space-y-8">
-				@PageHeader([]Crumb{{Name: T(ctx, "data.crumb.home"), Path: "/"}, {Name: T(ctx, "data.crumb.data"), Path: "/data"}}, true) {
+				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: T(ctx, "data.crumb.data"), Path: "/data"}}, true) {
 					@Heading(1, Title, "", "") {
 						{ DataTitle(ctx, p) }
 					}
@@ -21,7 +21,7 @@ templ Data(s Site, p DataPage) {
 							{ p.Lead }
 						}
 						@Measure("p", "mt-3 text-slate-700") {
-							{ T(ctx, "data.past_results") } { T(ctx, "data.caveat") }
+							{ T(ctx, "frame.past_results") } { T(ctx, "data.caveat") }
 						}
 					} else {
 						@Measure("p", "mt-3 text-slate-700") {
@@ -124,7 +124,7 @@ templ dataTable(first string, rows []DataRow) {
 	</div>
 	// Each table keeps its caveat in reach, folded or not (#59; the
 	// /data exception in docs/writing.md).
-	<p class="mt-2 text-xs text-slate-600">{ T(ctx, "data.past_results") }</p>
+	<p class="mt-2 text-xs text-slate-600">{ T(ctx, "frame.past_results") }</p>
 }
 
 // placesRate is a data cell's rate, in a message's <rate>…</rate>.

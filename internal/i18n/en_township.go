@@ -7,11 +7,9 @@ package i18n
 func init() {
 	add(En, Catalog{
 		// /townships
-		"township.index.title":     "Cook County property tax appeal dates by township",
-		"township.crumb.home":      "Home",
-		"township.crumb.townships": "Townships",
-		"township.index.h1":        "Board of Review appeal dates by township",
-		"township.index.intro":     "The Cook County Board of Review opens each of the county's 38 townships for appeals each session, for at least 30 days. Pick your township for its dates, recent appeal outcomes and how to file on your own.",
+		"township.index.title": "Cook County property tax appeal dates by township",
+		"township.index.h1":    "Board of Review appeal dates by township",
+		"township.index.intro": "The Cook County Board of Review opens each of the county's 38 townships for appeals each session, for at least 30 days. Pick your township for its dates, recent appeal outcomes and how to file on your own.",
 		// {year}: the Board's session year, 2026. <link>: the Board's own page, which opens in a new tab.
 		"township.index.source":    "From the Board's {year} schedule, checked {date}. <link>The Board's dates and deadlines</link>",
 		"township.index.az":        "All 38 townships, A–Z",
@@ -110,7 +108,7 @@ func init() {
 		"township.facts.col_avg_cut":  "Average reduction",
 		"township.facts.row_pro_se":   "Filed on their own (pro se)",
 		"township.facts.row_attorney": "Filed by an attorney",
-		// {years}: "2023–2025". {past_results}: the sentence data.past_results.
+		// {years}: "2023–2025". {past_results}: the sentence frame.past_results.
 		"township.facts.source":     "Board of Review decisions from the county's open data, tax years {years}, for homes other than condos. The average reduction counts only appeals that got one, as a share of assessed value. {past_results}",
 		"township.facts.no_records": "We don't have recent Board of Review appeal records for {name} Township.",
 
@@ -122,7 +120,7 @@ func init() {
 		"township.outcomes.few_cuts":       "Fewer than 10 reductions",
 		"township.outcomes.note_undecided": "Decisions not all in yet",
 		"township.outcomes.note_few":       "Fewer than {n} appeals",
-		// {past_results}: the sentence data.past_results.
+		// {past_results}: the sentence frame.past_results.
 		"township.outcomes.source": "Assessor decisions from the county's open data, for the home classes above, owners and attorneys together. {past_results} A reduction means the Assessor's value after the appeal was lower than before it. The average counts only those, as a share of the value before the appeal, and needs at least 10 of them (a dash means fewer). A year with fewer than 10 decided appeals shows no figures. Each office starts from a different value, so this table and the Board's don't compare the two offices.",
 
 		// How to file at the Board, in five steps. “Submit an Appeal” and

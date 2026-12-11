@@ -453,7 +453,7 @@ func GuidePage(s Site, g Guide, d GuideData) templ.Component {
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = Msg("guides.results.line", i18n.A("outcome", d.Outcome), i18n.A("past_results", PastResults),
+								templ_7745c5c3_Err = Msg("guides.results.line", i18n.A("outcome", d.Outcome), i18n.A("past_results", T(ctx, "frame.past_results")),
 									i18n.A("link", siteLink("/data"))).Render(ctx, templ_7745c5c3_Buffer)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err

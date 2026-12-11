@@ -196,7 +196,7 @@ func Deadlines(s Site, x DeadlinesData) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = PageHeader([]Crumb{{Name: T(ctx, "deadlines.crumb.home"), Path: "/"}, {Name: T(ctx, "deadlines.crumb.deadlines"), Path: "/deadlines"}}, true).Render(templ.WithChildren(ctx, templ_7745c5c3_Var4), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: T(ctx, "deadlines.crumb.deadlines"), Path: "/deadlines"}}, true).Render(templ.WithChildren(ctx, templ_7745c5c3_Var4), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

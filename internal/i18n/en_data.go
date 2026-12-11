@@ -5,7 +5,6 @@ package i18n
 // "2023–2025".
 func init() {
 	add(En, Catalog{
-		"data.crumb.home": "Home",
 		"data.crumb.data": "Data",
 		// The page's heading and the dataset's name.
 		"data.title":       "Cook County Board of Review appeal results",
@@ -15,11 +14,11 @@ func init() {
 		// The search description.
 		"data.desc":       "Cook County Board of Review appeal results by year, class, township and neighborhood, self-filed and attorney-filed, with CSVs.",
 		"data.desc_years": "Cook County Board of Review appeal results for tax years {years} by year and class, self-filed and attorney-filed, with CSVs by township and neighborhood.",
-		// The caveat that follows every past appeal rate, on the township,
-		// neighborhood and data pages. It must not read as a prediction.
-		"data.past_results": "Past results for people who chose to appeal, not a prediction for any one home.",
-		// The selection caveat after it.
+		// The selection caveat after the past-results one (frame.past_results).
 		"data.caveat": "Owners choose whether to appeal, and attorneys choose which cases to take, so these rates describe the appeals that were filed. They don't compare owners with attorneys, or say what an appeal from any one home would get.",
+		// The guides' one dated sentence. {year}: a tax year; {rate}: a share,
+		// "62%"; {appeals}: a count.
+		"data.outcome": "In tax year {year}, {rate} of the {appeals} Board of Review appeals that Cook County owners filed on their own for homes other than condos got a reduction.",
 		// {rate}: a share, "62%"; {appeals}: a count.
 		"data.lead":          "In Cook County's open data on Board of Review decisions for tax years {years}, {rate} of the {appeals} appeals that owners filed on their own for homes other than condos got a reduction.",
 		"data.unavailable":   "The appeal tables aren't available right now. Please try again in a minute.",

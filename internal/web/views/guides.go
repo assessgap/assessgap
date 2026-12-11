@@ -73,7 +73,7 @@ func GuideCrumbs(ctx context.Context, g Guide) []Crumb {
 
 // guidesCrumbs are the guide index's breadcrumbs.
 func guidesCrumbs(ctx context.Context) []Crumb {
-	return []Crumb{{T(ctx, "guides.crumb.home"), "/"}, {T(ctx, "guides.crumb.guides"), "/guides"}}
+	return []Crumb{{"Home", "/"}, {T(ctx, "guides.crumb.guides"), "/guides"}}
 }
 
 // faqJSON is schema.org FAQPage JSON-LD with the same questions and answers

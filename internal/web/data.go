@@ -15,7 +15,6 @@ import (
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
-	"github.com/dustin/go-humanize"
 )
 
 // /data publishes the Board of Review appeal results the township and
@@ -51,9 +50,10 @@ type boardKey struct {
 type boardData struct {
 	page views.DataPage // in English; pageIn builds it in another language
 	csv  map[string][]byte
-	// outcome is the guides' one dated sentence: the latest year's
-	// self-filed rate, its group and year named (#83).
-	outcome string
+	// self and selfYear are the latest year's self-filed appeals, for the
+	// guides' one dated sentence (outcome).
+	self     boardCount
+	selfYear int
 	// The totals the page is built from.
 	county           map[boardKey]boardCount
 	groups           map[string]map[boardKey]boardCount
@@ -155,15 +155,11 @@ func buildBoardData(all []boardRow) (*boardData, error) {
 	d := &boardData{csv: map[string][]byte{}, county: county, groups: groups, years: years,
 		townships: len(towns), nbhds: len(nbhds)}
 	d.page = d.pageIn(i18n.En)
-	var self boardCount
+	d.selfYear = last
 	for k, n := range county {
 		if k.year == last && k.proSe {
-			self.add(n)
+			d.self.add(n)
 		}
-	}
-	if r := rate(i18n.En, self); r != "" {
-		d.outcome = fmt.Sprintf("In tax year %d, %s of the %s Board of Review appeals that Cook County owners filed on their own for homes other than condos got a reduction.",
-			last, r, humanize.Comma(int64(self.appeals)))
 	}
 	var err error
 	if d.csv[csvClasses], err = boardCSV(span, []string{"class"}, sortedKeys(classes, func(c string) []string { return []string{c} }),
@@ -217,6 +213,16 @@ func b2i(b bool) int {
 }
 
 // rate is a group's reduction rate in language l, "" under the floor.
+// outcome is the guides' one dated sentence in l: the latest year's
+// self-filed rate, its group and year named (#83); "" below the floor.
+func (d *boardData) outcome(l i18n.Lang) string {
+	r := rate(l, d.self)
+	if r == "" {
+		return ""
+	}
+	return i18n.T(l, "data.outcome", i18n.A("year", d.selfYear), i18n.A("rate", r), i18n.A("appeals", i18n.Num(l, float64(d.self.appeals))))
+}
+
 func rate(l i18n.Lang, c boardCount) string {
 	if c.appeals < dataFloor {
 		return ""

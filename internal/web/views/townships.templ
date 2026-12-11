@@ -12,7 +12,7 @@ templ Townships(s Site, x TownshipIndex) {
 	@Layout(s, T(ctx, "township.index.title"), x.Desc) {
 		@Page() {
 			<div class="space-y-8">
-				@PageHeader([]Crumb{{Name: T(ctx, "township.crumb.home"), Path: "/"}, {Name: T(ctx, "township.crumb.townships"), Path: "/townships"}}, true) {
+				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}}, true) {
 					@Heading(1, Title, "", "") {
 						@Msg("township.index.h1")
 					}
@@ -400,7 +400,7 @@ templ townshipFacts(t TownshipData) {
 							</tbody>
 						</table>
 					</div>
-					<p class="mt-3 text-sm text-slate-600">@Msg("township.facts.source", i18n.A("years", townshipYears(t)), i18n.A("past_results", T(ctx, "data.past_results")))</p>
+					<p class="mt-3 text-sm text-slate-600">@Msg("township.facts.source", i18n.A("years", townshipYears(t)), i18n.A("past_results", T(ctx, "frame.past_results")))</p>
 				} else {
 					<p class="mt-3 text-slate-700">@Msg("township.facts.no_records", i18n.A("name", t.Name))</p>
 				}
@@ -453,7 +453,7 @@ templ assessorOutcomes(o *AssessorOutcomes) {
 				</tbody>
 			</table>
 		</div>
-		<p class="mt-3 text-sm text-slate-600">@Msg("township.outcomes.source", i18n.A("past_results", T(ctx, "data.past_results")))</p>
+		<p class="mt-3 text-sm text-slate-600">@Msg("township.outcomes.source", i18n.A("past_results", T(ctx, "frame.past_results")))</p>
 	}
 }
 

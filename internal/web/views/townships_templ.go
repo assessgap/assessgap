@@ -145,7 +145,7 @@ func Townships(s Site, x TownshipIndex) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = PageHeader([]Crumb{{Name: T(ctx, "township.crumb.home"), Path: "/"}, {Name: T(ctx, "township.crumb.townships"), Path: "/townships"}}, true).Render(templ.WithChildren(ctx, templ_7745c5c3_Var4), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}}, true).Render(templ.WithChildren(ctx, templ_7745c5c3_Var4), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -2069,7 +2069,7 @@ func townshipFacts(t TownshipData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = Msg("township.facts.source", i18n.A("years", townshipYears(t)), i18n.A("past_results", T(ctx, "data.past_results"))).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = Msg("township.facts.source", i18n.A("years", townshipYears(t)), i18n.A("past_results", T(ctx, "frame.past_results"))).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -2307,7 +2307,7 @@ func assessorOutcomes(o *AssessorOutcomes) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("township.outcomes.source", i18n.A("past_results", T(ctx, "data.past_results"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("township.outcomes.source", i18n.A("past_results", T(ctx, "frame.past_results"))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

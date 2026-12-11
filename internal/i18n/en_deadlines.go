@@ -8,7 +8,6 @@ func init() {
 		"deadlines.title": "Cook County Assessor and Board of Review appeal deadlines",
 		// The search description. {year}: the next year, 2027.
 		"deadlines.desc":            "Every Cook County Assessor and Board of Review appeal deadline posted so far, by township, with the official source. The Assessor hasn't posted {year} dates yet.",
-		"deadlines.crumb.home":      "Home",
 		"deadlines.crumb.deadlines": "Deadlines",
 		"deadlines.h1":              "Cook County property tax appeal deadlines",
 		"deadlines.intro":           "Every appeal window and evidence deadline the Cook County Assessor and the Board of Review have posted. Each township has its own dates at each office. What's open comes first, then what's coming, soonest first.",

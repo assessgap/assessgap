@@ -17,7 +17,6 @@ func init() {
 		"guides.index.township_dates": "When your township opens: <link>appeal dates by township</link>.",
 
 		// Breadcrumbs.
-		"guides.crumb.home":   "Home",
 		"guides.crumb.guides": "Guides",
 
 		// On each guide.

@@ -44,8 +44,8 @@ func TestFileStepsMatchBor(t *testing.T) {
 	if step5 != want {
 		t.Errorf("step 5\n%q\nwant\n%q", step5, want)
 	}
-	if got := T(ctx, "data.past_results"); got != PastResults {
-		t.Errorf("data.past_results = %q, want PastResults %q", got, PastResults)
+	if got := T(ctx, "frame.past_results"); got != PastResults {
+		t.Errorf("frame.past_results = %q, want PastResults %q", got, PastResults)
 	}
 	if got := T(ctx, "data.caveat"); got != DataCaveat {
 		t.Errorf("data.caveat = %q, want DataCaveat %q", got, DataCaveat)

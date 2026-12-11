@@ -65,7 +65,7 @@ templ GuidePage(s Site, g Guide, d GuideData) {
 						if d.Outcome != "" {
 							@ProseSection("results", T(ctx, "guides.results.title")) {
 								<p>
-									@Msg("guides.results.line", i18n.A("outcome", d.Outcome), i18n.A("past_results", PastResults),
+									@Msg("guides.results.line", i18n.A("outcome", d.Outcome), i18n.A("past_results", T(ctx, "frame.past_results")),
 										i18n.A("link", siteLink("/data")))
 								</p>
 							}

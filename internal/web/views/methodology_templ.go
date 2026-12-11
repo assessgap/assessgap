@@ -747,7 +747,7 @@ func MethodologyPage(s Site, m Methodology) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = Msg("method.accuracy.homes_above", i18n.A("past_results", PastResults)).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = Msg("method.accuracy.homes_above", i18n.A("past_results", T(ctx, "frame.past_results"))).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

@@ -1,8 +1,6 @@
 package web
 
 import (
-	"fmt"
-
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
@@ -25,11 +23,4 @@ func windowSentence(l i18n.Lang, st bor.Status) string {
 		return i18n.T(l, "flow.window.closed", tw, i18n.A("year", bor.SessionYear), i18n.A("date", i18n.LongDate(l, st.Group.Close)))
 	}
 	return i18n.T(l, "flow.window.not_posted", tw)
-}
-
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return "1 " + one
-	}
-	return fmt.Sprintf("%d %s", n, many)
 }

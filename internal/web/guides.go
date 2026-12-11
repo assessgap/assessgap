@@ -72,7 +72,7 @@ func (s *Server) handleGuide(w http.ResponseWriter, r *http.Request) {
 		if g.Slug == r.PathValue("slug") {
 			var gd views.GuideData
 			if d := s.board.Load(); d != nil && g.Outcome {
-				gd.Outcome = d.outcome
+				gd.Outcome = d.outcome(l)
 			}
 			if g.Slug == views.ChicagoSlug {
 				gd.City = s.cityFacts(l)
