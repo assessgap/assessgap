@@ -218,8 +218,11 @@ type ReportData struct {
 	PIN, PINFmt, Address, Location string
 	Year                           int
 	Unsupported                    string
-	IsCondo                        bool
-	HasReport                      bool // an evidence report is offered (packet.Available)
+	// UnsupportedNamesType: Unsupported names the property's type ("We
+	// can't check condos yet"), so it is the card's heading (#108).
+	UnsupportedNamesType bool `json:"-"`
+	IsCondo              bool
+	HasReport            bool // an evidence report is offered (packet.Available)
 
 	Verdict  string // strong | possible | weak
 	Window   Window
@@ -229,9 +232,14 @@ type ReportData struct {
 	HeadlineGap string
 	// GroupRate is step 1's past-appeal rate for homes in the same spot, the
 	// only rate the page quotes (#83).
-	GroupRate  string
-	Badge      string
-	Reasons    []string
+	GroupRate string
+	Badge     string
+	Reasons   []string
+	// ReasonKeys are each reason's engine key (comps.Phrase), which
+	// moreReasons picks by in any language.
+	ReasonKeys []string `json:"-"`
+	// TooFew: too few similar homes to compare.
+	TooFew     bool `json:"-"`
 	StageLabel string
 	Mailed     bool
 
@@ -365,37 +373,33 @@ func (s Site) appealsShort(ctx context.Context) string {
 	return T(ctx, "home.stat.thousands", i18n.A("n", s.ProSeAppeals/1000))
 }
 
-// TooFewBadge is the badge of a report with too few similar homes to
-// compare: it has no chart, and its reasons are its whole result.
-const TooFewBadge = "Too few similar homes"
-
-func tooFew(r ReportData) bool { return r.Badge == TooFewBadge }
+// tooFew: a report with too few similar homes to compare has no chart, and
+// its reasons are its whole result.
+func tooFew(r ReportData) bool { return r.TooFew }
 
 // moreReasons are the report's reasons that the result card doesn't already
 // state. The card gives the value at the median rate when there is one (the
 // engine's "Assessed at the median rate" reason, comps.decide), and otherwise
 // the building's rate against the median (its first reason); the rest (a
-// widened search, a thin match, past appeals) are left for the detail.
+// widened search, a thin match, past appeals) are left for the detail. The
+// page quotes GroupRate, in step 1's words, instead of the engine's past
+// rate. Reasons are told apart by their keys, the same in every language.
 func moreReasons(r ReportData) []string {
 	if tooFew(r) || len(r.Reasons) == 0 {
 		return nil
 	}
-	rs := r.Reasons
+	start := 0
 	if r.Reduction == "" {
-		rs = rs[1:]
+		start = 1
 	}
 	var out []string
-	for _, s := range rs {
-		if !strings.HasPrefix(s, "Assessed at the median rate") && !isRate(s) {
-			out = append(out, s)
+	for i := start; i < len(r.Reasons); i++ {
+		if k := r.ReasonKeys[i]; k != "engine.reason.median_rate" && k != "engine.reason.past_rate" {
+			out = append(out, r.Reasons[i])
 		}
 	}
 	return out
 }
-
-// isRate: the engine's reason that quotes a past reduction rate. The page
-// quotes GroupRate instead, in step 1's words.
-func isRate(s string) bool { return strings.Contains(s, "got a reduction") }
 
 // PastResults is the one caveat that follows a past-appeal rate, once per
 // screen, on every page (#59; docs/writing.md).

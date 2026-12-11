@@ -46,7 +46,7 @@ func TestGoldenReportView(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			v := toView(r)
+			v := toView(i18n.En, r)
 			type labels struct{ Subject, Median string }
 			proj := struct {
 				views.ReportData

@@ -23,13 +23,13 @@ type Scheme struct {
 	InScope     func(class string) bool
 	Group       func(h Home) string
 	ScopeSQL    string
-	Unsupported func(class string) string
+	Unsupported func(class string) Wording
 	// ClassWords and GroupWords name the strict and the widened search steps
 	// in the report's description ("class 203", "one-story homes"), and
 	// ClassDiff a comparable's class unlike the subject's in its differences.
-	ClassWords func(h Home) string
-	GroupWords func(h Home) string
-	ClassDiff  func(comp, subject string) string
+	ClassWords func(h Home) Wording
+	GroupWords func(h Home) Wording
+	ClassDiff  func(comp, subject string) Wording
 
 	// Stage is which assessed value a report compares.
 	Stage Stage
@@ -89,16 +89,28 @@ var Cook = Scheme{
 	Group:       func(h Home) string { return classGroup[h.Class] },
 	ScopeSQL:    `a.class IN ('` + strings.Join(ScopeClasses(), "','") + `')`,
 	Unsupported: unsupportedReason,
-	ClassWords:  func(h Home) string { return "class " + h.Class },
-	GroupWords:  func(h Home) string { return classGroup[h.Class] + " homes" },
-	ClassDiff:   func(c, s string) string { return "class " + c + " vs " + s },
-	Stage:       Stage{Use: "certified", Else: "mailed", UseName: "certified", ElseName: "mailed"},
-	Tiers:       Tiers{StrongGap: possibleGap, StrongShare: strongShare, PossibleGap: possibleGap, Rates: &groupRates},
-	Valuer:      "Assessor",
-	Disclaimer:  Disclaimer,
-	LandNote:    LandNote,
-	Checks:      cookChecks,
-	Exemptions:  true, NbhdOutcomes: true, Sales: true,
+	ClassWords: func(h Home) Wording {
+		return wording("class "+h.Class, ph("engine.search.class", arg("class", KindText, h.Class)))
+	},
+	GroupWords: func(h Home) Wording {
+		return wording(classGroup[h.Class]+" homes", ph(groupHomesKeys[classGroup[h.Class]]))
+	},
+	ClassDiff: func(c, s string) Wording {
+		return wording("class "+c+" vs "+s, ph("engine.diff.class", arg("theirs", KindText, c), arg("yours", KindText, s)))
+	},
+	Stage:      Stage{Use: "certified", Else: "mailed", UseName: "certified", ElseName: "mailed"},
+	Tiers:      Tiers{StrongGap: possibleGap, StrongShare: strongShare, PossibleGap: possibleGap, Rates: &groupRates},
+	Valuer:     "Assessor",
+	Disclaimer: Disclaimer,
+	LandNote:   LandNote,
+	Checks:     cookChecks,
+	Exemptions: true, NbhdOutcomes: true, Sales: true,
+}
+
+// groupHomesKeys name each class group's homes, for the search description.
+var groupHomesKeys = map[string]string{
+	"one-story": "engine.search.one_story_homes", "multi-story": "engine.search.multi_story_homes",
+	"townhome": "engine.search.townhome_homes",
 }
 
 // cookChecks are the record checks and the checks against peers, with the

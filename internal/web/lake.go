@@ -204,7 +204,7 @@ func lakeStandView(rep *comps.Report, now time.Time) views.LakeStand {
 	case rep.Stats.TooFewToCompare():
 		v.Pre = tooFewSentence(i18n.En)
 		if len(rep.Reasons) > 0 {
-			v.Detail = rep.Reasons[0]
+			v.Detail = reasonText(rep, 0)
 		}
 	default:
 		st := rep.Stats

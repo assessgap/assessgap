@@ -321,7 +321,8 @@ func (s *Server) renderNotFound(w http.ResponseWriter, r *http.Request, c templ.
 // exemptions, past appeals and every similar home, for the few who want it.
 func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
 	if rep := s.loadReport(w, r); rep != nil {
-		v := toView(rep)
+		l := i18n.From(r.Context())
+		v := toView(l, rep)
 		if t, ok := bor.LookupTownship(rep.Township); ok {
 			v.Window.TownshipName, v.Window.TownshipURL = t, townshipPath(t)
 		}
@@ -329,7 +330,7 @@ func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
 		// The quick check's answer about the main home rides in from's query
 		// (#138); backTo has checked from is this home's own steps.
 		if u, err := url.Parse(v.BackTo); v.FromFlow && err == nil && parseAnswers(u.Query()).home == "no" {
-			v.Exemptions = exemptionsView(rep.Exemptions, true)
+			v.Exemptions = exemptionsView(l, rep.Exemptions, true)
 		}
 		s.render(w, r, views.Report(s.site, v))
 	}

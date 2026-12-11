@@ -3,31 +3,34 @@ package views
 import (
 	"context"
 	"fmt"
-	"github.com/assessgap/assessgap/internal/i18n"
 	"net/url"
 	"strings"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // Report is the full report at /check/{pin}/details: every figure behind the
 // guided check, for the few who want it. What to do next is the guided
 // check's job, so the page links back to it instead of repeating the steps.
 templ Report(s Site, r ReportData) {
-	@Layout(s, "All the details · "+reportName(r), "How "+reportName(r)+"'s assessment compares with similar homes.") {
+	@Layout(s, T(ctx, "report.title", i18n.A("name", reportName(ctx, r))), T(ctx, "report.description", i18n.A("name", reportName(ctx, r)))) {
 		@Page() {
 			if r.FromFlow {
 				<p data-flow-back class="-mt-2 mb-2 text-sm">
 					@BackLink(r.BackTo, "", nil) {
-						Back to your steps
+						@Msg("report.back")
 					}
 				</p>
 			}
-			@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: reportName(r), Path: r.BackTo}, {Name: "All the details", Path: "/check/" + r.PIN + "/details"}}, false) {
+			@PageHeader([]Crumb{{Name: T(ctx, "report.crumb.home"), Path: "/"}, {Name: reportName(ctx, r), Path: r.BackTo}, {Name: T(ctx, "report.crumb.details"), Path: "/check/" + r.PIN + "/details"}}, false) {
 				@Heading(1, Title, "", "") {
 					{ r.Address }
 				}
 				<p class="mt-1 text-sm text-slate-600 sm:text-base">
 					// The PIN stays on one line, to check against a tax bill (#164).
-					{ r.Location } · <span class="whitespace-nowrap">PIN { r.PINFmt }</span> · Tax year { fmt.Sprint(r.Year) }
+					@Msg("report.place", i18n.A("location", r.Location), i18n.A("pin", r.PINFmt), i18n.A("year", r.Year), i18n.A("nowrap", nowrap()))
 				</p>
 			}
 			<div class="space-y-6 sm:space-y-8">
@@ -83,7 +86,7 @@ templ resultCard(r ReportData) {
 			}
 		}
 		if r.Badge != "" && !tooFew(r) {
-			<p class="mt-3 font-medium text-slate-800">{ r.Badge }.</p>
+			<p class="mt-3 font-medium text-slate-800">@Msg("report.badge_sentence", i18n.A("badge", r.Badge))</p>
 		}
 		@Measure("div", "mt-3 space-y-2 text-slate-700") {
 			if tooFew(r) {
@@ -92,12 +95,10 @@ templ resultCard(r ReportData) {
 				}
 			} else {
 				if r.Reduction == "" {
-					<p>Your building: { r.SubjectBldgAVPerSF }. The median (the middle) of { fmt.Sprint(r.NumComps) } similar homes nearby: { r.MedianBldgAVPerSF }.</p>
+					<p>@MsgN("report.result.rate", r.NumComps, i18n.A("rate", r.SubjectBldgAVPerSF), i18n.A("median", r.MedianBldgAVPerSF))</p>
 				} else {
 					<p>
-						At their median rate, your home's assessed value would be { r.UniformityAV }, not { r.SubjectAV }:
-						<strong class="font-semibold text-slate-900">{ r.Reduction } less</strong>.
-						Your property tax is figured from assessed value, but this isn't your tax bill.
+						@Msg("report.result.reduction", i18n.A("value", r.UniformityAV), i18n.A("now", r.SubjectAV), i18n.A("less", r.Reduction), i18n.A("strong", strongFact()))
 					</p>
 				}
 			}
@@ -111,16 +112,16 @@ templ backToSteps(href string, report bool) {
 	@Card("section", Dark, "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between", templ.Attributes{"data-flow-back": true, "aria-labelledby": "next-h"}) {
 		<div>
 			@Heading(2, CardHeadDark, "next-h", "") {
-				What to do next
+				@Msg("report.next.heading")
 			}
 			if report {
-				<p class="mt-1">Your township's dates and the filing steps, one screen at a time, with the evidence report (a PDF) if you decide to appeal.</p>
+				<p class="mt-1">@Msg("report.next.with_report")</p>
 			} else {
-				<p class="mt-1">Your township's dates and the filing steps, one screen at a time.</p>
+				<p class="mt-1">@Msg("report.next.steps")</p>
 			}
 		</div>
 		@LinkButton(href, OnDark, Regular, "", nil) {
-			Go to the steps <span aria-hidden="true">→</span>
+			@Msg("report.next.button")
 		}
 	}
 }
@@ -130,13 +131,10 @@ templ backToSteps(href string, report bool) {
 templ compare(r ReportData) {
 	@Card("section", Plain, "", templ.Attributes{"id": "compare", "aria-labelledby": "compare-h"}) {
 		@Heading(2, CardHead, "compare-h", "") {
-			How your home compares
+			@Msg("report.compare.heading")
 		}
 		<p class="mt-1 text-sm text-slate-600">
-			Building assessment per square foot, from the county's public data. Land isn't part of it.{ " " }
-			@TextLink("/how-it-works", "whitespace-nowrap", nil) {
-				How it works →
-			}
+			@Msg("report.compare.lead", i18n.A("link", TextLink("/how-it-works", "whitespace-nowrap", nil)))
 		</p>
 		@chart(r.Chart, r.ChartNarrow, len(r.Closest))
 		if more := moreReasons(r); len(more) > 0 {
@@ -157,21 +155,27 @@ templ compare(r ReportData) {
 // goes in the subject so we can find the parcel; it only reaches our inbox.
 templ reportProblem(pinFmt string) {
 	<p class="text-sm text-slate-700">
-		Something here look wrong?{ " " }
-		@TextLink("mailto:support@assessgap.com?subject="+url.PathEscape("Problem with the report for PIN "+pinFmt), "", nil) {
-			Email us
-		}
-		{ " " }with what you see, and we'll check it against the county's data.
+		@Msg("report.problem", i18n.A("link", TextLink("mailto:support@assessgap.com?subject="+url.PathEscape(T(ctx, "report.problem.subject", i18n.A("pin", pinFmt))), "", nil)))
 	</p>
 }
 
 // reportName is the report's last breadcrumb: the address, or the PIN for a
 // parcel with no address on record.
-func reportName(r ReportData) string {
+func reportName(ctx context.Context, r ReportData) string {
 	if r.Address != "" {
 		return r.Address
 	}
-	return "PIN " + r.PINFmt
+	return T(ctx, "report.pin", i18n.A("pin", r.PINFmt))
+}
+
+// nowrap keeps its words on one line.
+templ nowrap() {
+	<span class="whitespace-nowrap">{ children... }</span>
+}
+
+// strongFact is the result's figure, set in bold.
+templ strongFact() {
+	<strong class="font-semibold text-slate-900">{ children... }</strong>
 }
 
 // chart draws the strip chart. The legend names the evidence report's homes
@@ -187,13 +191,13 @@ templ chart(wide, narrow Chart, closest int) {
 		<figcaption class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
 			<span class="flex items-center gap-1.5"><span class="size-3 rounded-full bg-ink ring-2 ring-white outline-2 outline-ink"></span>{ wide.SubjectLbl }</span>
 			if closest > 0 {
-				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-slate-600"></span>{ upperFirst(mostSimilar(closest)) } (listed below)</span>
-				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>Other similar homes</span>
+				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-slate-600"></span>@Msg("report.chart.closest", i18n.A("homes", upperFirst(mostSimilar(ctx, closest))))</span>
+				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>@Msg("report.chart.others")</span>
 			} else {
-				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>Similar homes</span>
+				<span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-white ring-[1.5px] ring-slate-500 ring-inset"></span>@Msg("report.chart.similar")</span>
 			}
 			if wide.Gap {
-				<span class="flex items-center gap-1.5"><span class="h-0.5 w-3.5 bg-gap"></span>The gap</span>
+				<span class="flex items-center gap-1.5"><span class="h-0.5 w-3.5 bg-gap"></span>@Msg("report.chart.gap_legend")</span>
 			}
 		</figcaption>
 	</figure>
@@ -236,12 +240,12 @@ templ nbhd(r ReportData) {
 	if r.GroupRate != "" {
 		@Card("section", Plain, "", templ.Attributes{"id": "appeals", "aria-labelledby": "appeals-h"}) {
 			@Heading(2, CardHead, "appeals-h", "") {
-				Past appeals
+				@Msg("report.appeals.heading")
 			}
 			@Measure("p", "mt-1 text-slate-700") {
 				{ r.GroupRate }
 			}
-			<p class="mt-3 text-sm text-slate-600">{ PastResults }</p>
+			<p class="mt-3 text-sm text-slate-600">@Msg("report.past_results")</p>
 		}
 	}
 }
@@ -252,9 +256,9 @@ templ evidenceList(r ReportData) {
 	if len(r.Closest) > 0 {
 		<div id="closest" class="mt-6 border-t border-stone-200 pt-5">
 			@Heading(3, Minor, "", "") {
-				{ upperFirst(mostSimilar(len(r.Closest))) }, in your evidence report
+				@Msg("report.closest.heading", i18n.A("homes", upperFirst(mostSimilar(ctx, len(r.Closest)))))
 			}
-			<p class="mt-1 text-sm text-slate-600">Most similar first ({ r.ClosestLower }), and how each differs from your home.</p>
+			<p class="mt-1 text-sm text-slate-600">@Msg("report.closest.lead", i18n.A("lower", r.ClosestLower))</p>
 			<ol class="mt-4 divide-y divide-stone-100">
 				for _, c := range r.Closest {
 					<li class="py-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
@@ -262,7 +266,7 @@ templ evidenceList(r ReportData) {
 							<p class="font-medium text-slate-900">{ c.Address } <span class="whitespace-nowrap text-xs font-normal text-slate-600">{ c.PINFmt }</span></p>
 							<p class="text-sm text-slate-600">{ c.Differences }</p>
 						</div>
-						<p class="shrink-0 tabular-nums font-medium text-slate-900">{ c.PerSF }{ " " }<span class="text-sm font-normal text-slate-600">per sq ft</span></p>
+						<p class="shrink-0 tabular-nums font-medium text-slate-900">{ c.PerSF }{ " " }<span class="text-sm font-normal text-slate-600">@Msg("report.per_sq_ft")</span></p>
 					</li>
 				}
 			</ol>
@@ -272,61 +276,53 @@ templ evidenceList(r ReportData) {
 
 // gridCaption says exactly which rows are shaded: the subject, and the
 // evidence report's homes listed above.
-func gridCaption(r ReportData) string {
-	c := "Matched on: " + r.SearchDesc + ". Your home is the first row."
-	switch n := len(r.Closest); n {
-	case 0:
-	case 1:
-		c += " The shaded row is the home in your evidence report, listed above."
-	default:
-		c += fmt.Sprintf(" Shaded rows are the %d homes in your evidence report, listed above.", n)
+func gridCaption(ctx context.Context, r ReportData) string {
+	c := T(ctx, "report.grid.matched", i18n.A("search", r.SearchDesc))
+	if n := len(r.Closest); n > 0 {
+		c += " " + TN(ctx, "report.grid.shaded", n)
 	}
-	return c + " Scroll sideways for more."
+	return c + " " + T(ctx, "report.grid.scroll")
 }
 
 // mostSimilar names the evidence report's homes: "the 3 most similar homes".
-func mostSimilar(n int) string {
-	if n == 1 {
-		return "the most similar home"
-	}
-	return fmt.Sprintf("the %d most similar homes", n)
-}
+func mostSimilar(ctx context.Context, n int) string { return TN(ctx, "report.most_similar", n) }
 
 // upperFirst capitalizes a phrase that starts a heading or legend.
 func upperFirst(s string) string {
-	if s == "" {
+	r, size := utf8.DecodeRuneInString(s)
+	if size == 0 {
 		return s
 	}
-	return strings.ToUpper(s[:1]) + s[1:]
+	return string(unicode.ToUpper(r)) + s[size:]
 }
 
 // homesGrid is every similar home with every detail. It folds: on a phone
 // it is three screens of a table that scrolls sideways.
 templ homesGrid(r ReportData) {
 	@Fold(FoldCard, homesSummary(len(r.Comps)), "", templ.Attributes{"id": "homes"}) {
-		<p class="-mt-2 px-5 pb-3 text-sm text-slate-600 sm:px-6">{ gridCaption(r) }</p>
+		<p class="-mt-2 px-5 pb-3 text-sm text-slate-600 sm:px-6">{ gridCaption(ctx, r) }</p>
 		<div class="overflow-x-auto" tabindex="0" role="region" aria-labelledby="homes-h">
 			<table class="w-full text-sm whitespace-nowrap">
 				<thead class="bg-stone-50 text-left text-slate-600">
 					<tr>
-						<th scope="col" class="sticky left-0 z-[1] bg-stone-50 px-4 sm:px-6 py-2 font-medium">Address</th>
-						<th scope="col" class="px-3 py-2 font-medium text-right">Building per sq ft</th>
-						<th scope="col" class="px-3 py-2 font-medium text-right">Away</th>
-						<th scope="col" class="px-3 py-2 font-medium text-right">Sq ft</th>
-						<th scope="col" class="px-3 py-2 font-medium text-right">Built</th>
-						<th scope="col" class="px-3 py-2 font-medium">Class</th>
-						<th scope="col" class="px-3 py-2 font-medium">Stories</th>
-						<th scope="col" class="px-3 py-2 font-medium">Construction</th>
-						<th scope="col" class="px-3 py-2 font-medium text-right">Beds</th>
-						<th scope="col" class="px-3 py-2 font-medium text-right">Baths</th>
-						<th scope="col" class="px-3 py-2 font-medium">Basement</th>
-						<th scope="col" class="px-3 py-2 font-medium">Central air</th>
-						<th scope="col" class="px-3 py-2 font-medium text-right">Fireplaces</th>
-						<th scope="col" class="px-3 py-2 font-medium">Garage</th>
-						<th scope="col" class="px-3 py-2 font-medium text-right">Land sq ft</th>
-						<th scope="col" class="px-3 py-2 font-medium text-right">Building AV</th>
-						<th scope="col" class="px-3 py-2 font-medium text-right">Land AV</th>
-						<th scope="col" class="px-4 sm:px-6 py-2 font-medium text-right">Total AV</th>
+						<th scope="col" class="sticky left-0 z-[1] bg-stone-50 px-4 sm:px-6 py-2 font-medium">@Msg("report.grid.col.address")</th>
+						<th scope="col" class="px-3 py-2 font-medium text-right">@Msg("report.grid.col.per_sf")</th>
+						<th scope="col" class="px-3 py-2 font-medium text-right">@Msg("report.grid.col.away")</th>
+						<th scope="col" class="px-3 py-2 font-medium text-right">@Msg("report.grid.col.sq_ft")</th>
+						<th scope="col" class="px-3 py-2 font-medium text-right">@Msg("report.grid.col.built")</th>
+						<th scope="col" class="px-3 py-2 font-medium">@Msg("report.grid.col.class")</th>
+						<th scope="col" class="px-3 py-2 font-medium">@Msg("report.grid.col.stories")</th>
+						<th scope="col" class="px-3 py-2 font-medium">@Msg("report.grid.col.construction")</th>
+						<th scope="col" class="px-3 py-2 font-medium text-right">@Msg("report.grid.col.beds")</th>
+						<th scope="col" class="px-3 py-2 font-medium text-right">@Msg("report.grid.col.baths")</th>
+						<th scope="col" class="px-3 py-2 font-medium">@Msg("report.grid.col.basement")</th>
+						<th scope="col" class="px-3 py-2 font-medium">@Msg("report.grid.col.air")</th>
+						<th scope="col" class="px-3 py-2 font-medium text-right">@Msg("report.grid.col.fireplaces")</th>
+						<th scope="col" class="px-3 py-2 font-medium">@Msg("report.grid.col.garage")</th>
+						<th scope="col" class="px-3 py-2 font-medium text-right">@Msg("report.grid.col.land_sq_ft")</th>
+						<th scope="col" class="px-3 py-2 font-medium text-right">@Msg("report.grid.col.bldg_av")</th>
+						<th scope="col" class="px-3 py-2 font-medium text-right">@Msg("report.grid.col.land_av")</th>
+						<th scope="col" class="px-4 sm:px-6 py-2 font-medium text-right">@Msg("report.grid.col.total_av")</th>
 					</tr>
 				</thead>
 				<tbody class="divide-y divide-stone-100">
@@ -345,7 +341,7 @@ templ homesGrid(r ReportData) {
 // readers and the summary's button role wins (#79). The table's region is
 // labelled by it.
 templ homesSummary(n int) {
-	<span id="homes-h" class={ headingClass(CardHead) }>{ allHomes(n) }</span>
+	<span id="homes-h" class={ headingClass(CardHead) }>{ allHomes(ctx, n) }</span>
 }
 
 func rowBG(h HomeRow, subject bool) string {
@@ -363,12 +359,12 @@ templ homeTR(h HomeRow, subject bool) {
 	<tr class={ rowBG(h, subject), templ.KV("font-medium", subject) }>
 		<th scope="row" class={ "sticky left-0 z-[1] px-4 sm:px-6 py-2.5 text-left font-[inherit]", rowBG(h, subject) }>
 			if subject {
-				Your home
+				{ T(ctx, "report.grid.your_home") }
 			} else {
 				{ h.Address }
 			}
 			if h.InReport {
-				<span class="sr-only">(in your evidence report)</span>
+				<span class="sr-only">@Msg("report.grid.in_report")</span>
 			}
 			{ " " }
 			<span class="block text-xs font-normal text-slate-600">{ h.PINFmt }</span>
@@ -401,25 +397,24 @@ templ homeTR(h HomeRow, subject bool) {
 templ onFile(r ReportData) {
 	@Card("section", Plain, "", templ.Attributes{"id": "on-file", "aria-labelledby": "on-file-h"}) {
 		@Heading(2, CardHead, "on-file-h", "") {
-			What the Assessor has on file
+			@Msg("report.onfile.heading")
 		}
 		@Measure("p", "mt-1 text-sm text-slate-600") {
-			The Assessor values your home from these details, so check them against the real thing. Being different from similar
-			homes is normal. Being wrong isn't, and you can ask to have it corrected.
+			@Msg("report.onfile.lead")
 		}
 		if r.Verify > 0 {
 			<p class="mt-3 font-medium text-slate-900">
-				{ plural(r.Verify, "detail stands", "details stand") } out from similar homes. Worth a second look.
+				@MsgN("report.onfile.stand_out", r.Verify)
 			</p>
 		}
 		<table class="mt-4 hidden w-full text-left text-sm sm:table">
-			<caption class="sr-only">What the Assessor has on file, next to similar homes</caption>
+			<caption class="sr-only">@Msg("report.onfile.caption")</caption>
 			<thead class="text-slate-600">
 				<tr class="border-b border-stone-200">
-					<th scope="col" class="py-2 pr-4 font-medium">Detail</th>
-					<th scope="col" class="py-2 pr-4 font-medium">On file</th>
-					<th scope="col" class="py-2 pr-4 font-medium">Typical for similar homes</th>
-					<th scope="col" class="py-2 font-medium">Based on</th>
+					<th scope="col" class="py-2 pr-4 font-medium">@Msg("report.onfile.col.detail")</th>
+					<th scope="col" class="py-2 pr-4 font-medium">@Msg("report.onfile.col.on_file")</th>
+					<th scope="col" class="py-2 pr-4 font-medium">@Msg("report.onfile.col.typical")</th>
+					<th scope="col" class="py-2 font-medium">@Msg("report.onfile.col.based_on")</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -430,7 +425,7 @@ templ onFile(r ReportData) {
 							if len(row.Verify) > 0 {
 								<span class="ml-1">
 									@Badge(BadgeInk) {
-										Please verify
+										@Msg("report.onfile.verify")
 									}
 								</span>
 							}
@@ -459,12 +454,12 @@ templ onFile(r ReportData) {
 						<span class="text-right tabular-nums text-slate-900">{ row.Recorded }</span>
 					</div>
 					if row.Compared != "" {
-						<p class="mt-0.5 text-sm text-slate-600">Typical: <span class="tabular-nums text-slate-800">{ row.Typical }</span> · { row.Compared }</p>
+						<p class="mt-0.5 text-sm text-slate-600">@Msg("report.onfile.typical", i18n.A("typical", row.Typical), i18n.A("compared", row.Compared), i18n.A("figure", typicalFigure()))</p>
 					}
 					if len(row.Verify) > 0 {
 						<div class="mt-2 border-l-4 border-ink pl-3">
 							@Badge(BadgeInk) {
-								Please verify
+								@Msg("report.onfile.verify")
 							}
 							for _, m := range row.Verify {
 								<p class="mt-1 text-sm text-slate-800">{ m }</p>
@@ -474,9 +469,9 @@ templ onFile(r ReportData) {
 				</li>
 			}
 		</ul>
-		@Fold(FoldTile, Text("How to correct a record"), "mt-5", nil) {
+		@Fold(FoldTile, Msg("report.correct.heading"), "mt-5", nil) {
 			@Measure("p", "text-sm text-slate-600") {
-				As each office describes it on its own website (checked { r.CorrectionsChecked }).
+				@Msg("report.correct.lead", i18n.A("date", r.CorrectionsChecked))
 			}
 			<ul class="mt-3 space-y-4">
 				for _, c := range r.Corrections {
@@ -493,11 +488,9 @@ templ onFile(r ReportData) {
 	}
 }
 
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return "1 " + one
-	}
-	return fmt.Sprintf("%d %s", n, many)
+// typicalFigure sets the typical value in figures.
+templ typicalFigure() {
+	<span class="tabular-nums text-slate-800">{ children... }</span>
 }
 
 // exemptions is the homeowner exemption on each tax bill in the Certificate
@@ -507,13 +500,16 @@ func plural(n int, one, many string) string {
 templ exemptions(x *Exemptions) {
 	@Card("section", Plain, "", templ.Attributes{"id": "exemptions", "aria-labelledby": "exemptions-h"}) {
 		@Heading(2, CardHead, "exemptions-h", "") {
-			Exemptions on your tax bills
+			@Msg("report.exemptions.heading")
 		}
 		<p class="mt-1 text-sm text-slate-600">
-			Whether each tax bill from { x.Years } had a homeowner exemption.
-			if !x.NotMain {
+			// The spaces are as the page has always had them.
+			@Msg("report.exemptions.lead", i18n.A("years", x.Years))
+			if x.NotMain {
 				{ " " }
-				A missed one from these years can still be claimed through the Assessor's Certificate of Error process.
+			} else {
+				{ "   " }
+				@Msg("report.exemptions.coe")
 			}
 		</p>
 		<ul class="mt-4 divide-y divide-stone-100">
@@ -540,39 +536,42 @@ templ exemptions(x *Exemptions) {
 			}
 		</ul>
 		if x.NotMainLine {
-			<p class="mt-2 text-slate-700">You told us this wasn't your main home on January 1 of any of the years without it.</p>
+			<p class="mt-2 text-slate-700">@Msg("report.exemptions.not_main_line")</p>
 		}
 		if x.NoBill {
 			// Why a year can have no bill (#138): the two cases the engine names
 			// for OnRecord false (comps.ExemptionYear).
 			@Measure("p", "mt-2 text-sm text-slate-600") {
-				A year with no bill on record can be one before this PIN existed, as after a lot split or a condo conversion, when
-				the bills were under the PIN it came from. Or the property wasn't taxed as a home that year, as a vacant lot before a
-				house was built.
+				@Msg("report.exemptions.no_bill_why")
 			}
 		}
 		if x.Missing > 0 && !x.NotMain {
 			<p class="mt-1">
 				@ActionLink(x.CoEURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-					The Assessor's Certificate of Error page
+					@Msg("report.exemptions.coe_link")
 				}
 			</p>
 		}
 		<p class="mt-2 text-sm text-slate-600">{ x.Source }</p>
-		@Fold(FoldTile, Text("Senior, disability and veterans exemptions"), "mt-4", nil) {
+		@Fold(FoldTile, Msg("report.exemptions.others"), "mt-4", nil) {
 			<p class="text-sm text-slate-700">{ x.Note }</p>
 			<ul class="mt-3 space-y-2 text-sm text-slate-700">
 				for _, o := range x.Others {
-					<li><strong class="font-semibold text-slate-900">{ o.Name }:</strong> { o.Who }</li>
+					<li>@Msg("report.exemptions.other", i18n.A("name", o.Name), i18n.A("who", o.Who), i18n.A("strong", exemptionName()))</li>
 				}
 			</ul>
 			<p class="mt-2">
 				@ActionLink(x.ExemptionsURL, "↗", "text-sm", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-					Each exemption's requirements (Assessor)
+					@Msg("report.exemptions.requirements")
 				}
 			</p>
 		}
 	}
+}
+
+// exemptionName sets an exemption's name in bold.
+templ exemptionName() {
+	<strong class="font-semibold text-slate-900">{ children... }</strong>
 }
 
 // exemptionBadge marks a year without the exemption in ink: the gap colors
@@ -590,12 +589,12 @@ func exemptionBadge(state string) BadgeKind {
 templ sales(r ReportData) {
 	@Card("section", Plain, "", templ.Attributes{"id": "sales", "aria-labelledby": "sales-h"}) {
 		@Heading(2, CardHead, "sales-h", "") {
-			Recorded sales of this property
+			@Msg("report.sales.heading")
 		}
-		<p class="mt-1 text-sm text-slate-600">From county records.</p>
+		<p class="mt-1 text-sm text-slate-600">@Msg("report.sales.lead")</p>
 		<ul class="mt-3 text-slate-700 tabular-nums">
 			for _, s := range r.Sales {
-				<li>{ s.Date }: { s.Price }</li>
+				<li>@Msg("report.sales.row", i18n.A("date", s.Date), i18n.A("price", s.Price))</li>
 			}
 		</ul>
 	}
@@ -604,7 +603,7 @@ templ sales(r ReportData) {
 // unsupported says first that there's no comparison for this property;
 // what the owner can still do is in the steps below it.
 templ unsupported(r ReportData) {
-	{{ head, text := unsupportedWords(r) }}
+	{{ head, text := unsupportedWords(ctx, r) }}
 	@Card("section", Plain, "", templ.Attributes{"id": "summary", "aria-labelledby": "summary-h"}) {
 		@Heading(2, Lead, "summary-h", "") {
 			{ head }
@@ -618,11 +617,11 @@ templ unsupported(r ReportData) {
 // unsupportedWords is the card's heading and text, in one phrase (#108): the
 // engine's own sentence as the heading when it names the type ("We can't
 // check condos yet"), so the text never says it again in other words.
-func unsupportedWords(r ReportData) (head, text string) {
-	if strings.HasPrefix(r.Unsupported, "We can't check ") {
+func unsupportedWords(ctx context.Context, r ReportData) (head, text string) {
+	if r.UnsupportedNamesType {
 		head = strings.TrimSuffix(r.Unsupported, ".")
 	} else {
-		head, text = "We can't check this property yet", r.Unsupported
+		head, text = T(ctx, "report.unsupported.heading"), r.Unsupported
 	}
 	return head, text
 }
@@ -648,9 +647,4 @@ func chartLabel(ctx context.Context, c Chart) string {
 }
 
 // allHomes is the folded table's heading.
-func allHomes(n int) string {
-	if n == 1 {
-		return "The 1 similar home, with every detail"
-	}
-	return fmt.Sprintf("All %d similar homes, with every detail", n)
-}
+func allHomes(ctx context.Context, n int) string { return TN(ctx, "report.grid.all_homes", n) }

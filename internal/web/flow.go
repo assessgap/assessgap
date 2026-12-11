@@ -265,7 +265,7 @@ func (f flow) stand() views.Stand {
 	if st.TooFewToCompare() {
 		v.Pre = tooFewSentence(f.l)
 		if len(r.Reasons) > 0 {
-			v.Detail = r.Reasons[0]
+			v.Detail = reasonText(r, 0)
 		}
 		return v
 	}

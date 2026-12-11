@@ -73,16 +73,24 @@ func DefaultParams() Params {
 	return p
 }
 
-func (s Search) describe(sc Scheme, subject Home) string {
+// describe words the search, with its phrase; maxMiles, when set, is the
+// distance cap it held to.
+func (s Search) describe(sc Scheme, subject Home, maxMiles float64) (string, Phrase) {
 	who := sc.ClassWords(subject)
 	if !s.SameClass {
 		who = sc.GroupWords(subject)
 	}
-	age := fmt.Sprintf(", built within ±%d years", s.AgeTol)
+	age, ageP := fmt.Sprintf(", built within ±%d years", s.AgeTol), ph("engine.search.age#", arg("n", KindInt, s.AgeTol))
 	if s.AgeTol == 0 {
-		age = ""
+		age, ageP = "", Phrase{}
 	}
-	return fmt.Sprintf("same neighborhood, %s, building sq ft within ±%.0f%%%s", who, 100*s.SFTolerance, age)
+	text := fmt.Sprintf("same neighborhood, %s, building sq ft within ±%.0f%%%s", who.Text, 100*s.SFTolerance, age)
+	within := Phrase{}
+	if maxMiles > 0 {
+		text += fmt.Sprintf(", within %g %s", maxMiles, pick(maxMiles == 1, "mile", "miles"))
+		within = ph(pick(maxMiles == 1, "engine.search.within_mile", "engine.search.within_miles"), arg("miles", KindFloat, maxMiles))
+	}
+	return text, ph("engine.search", sub("who", who.Phrase), arg("sf", KindPct, s.SFTolerance), sub("age", ageP), sub("within", within))
 }
 
 // distance scores how different c is from s; 0 = identical on every measure.
@@ -226,11 +234,12 @@ func (p Params) SelectCompsIn(sc Scheme, subject Home, pool []Home) ([]Comp, Sea
 		}
 	}
 	used.Candidates = len(cands)
-	used.Description = used.describe(sc, subject)
 	// The distance cap holds at every step but the last (strictAdmits).
+	capMiles := 0.0
 	if p.MaxMiles > 0 && used.Level < p.Steps[len(p.Steps)-1].Level {
-		used.Description += fmt.Sprintf(", within %g %s", p.MaxMiles, pick(p.MaxMiles == 1, "mile", "miles"))
+		capMiles = p.MaxMiles
 	}
+	used.Description, used.DescriptionPhrase = used.describe(sc, subject, capMiles)
 
 	comps := make([]Comp, len(cands))
 	for i, h := range cands {

@@ -193,13 +193,16 @@ func landFlag(s Home, comps []Comp, st Stats) []Flag {
 	// At land rates under about $1, two rates more than 1% apart can round to
 	// the same cents; show a third decimal then, so the figures differ as stated.
 	subjS, medS := perSF(st.SubjectLandAVPerSF), perSF(st.MedianLandAVPerSF)
+	subjA, medA := arg("rate", KindPerSF, st.SubjectLandAVPerSF), arg("median", KindPerSF, st.MedianLandAVPerSF)
 	if subjS == medS {
 		subjS, medS = fmt.Sprintf("$%.3f", subj), fmt.Sprintf("$%.3f", median(rates))
+		subjA, medA = arg("rate", KindPerSF3, subj), arg("median", KindPerSF3, median(rates))
 	}
 	return []Flag{{Field: "land", Message: fmt.Sprintf(
 		"Please verify your land assessment. The Assessor has land AV of %s on %s sq ft, or %s per sq ft. "+
 			"Similar homes' median is %s per sq ft, and land is usually assessed at one rate across a neighborhood.",
-		money(s.LandAV), humanize.Comma(int64(s.LandSF)), subjS, medS)}}
+		money(s.LandAV), humanize.Comma(int64(s.LandSF)), subjS, medS),
+		Phrase: ph("engine.flag.land", arg("land_av", KindMoney, s.LandAV), arg("land_sf", KindNum, int64(s.LandSF)), subjA, medA)}}
 }
 
 func pct(x float64) string { return fmt.Sprintf("%.0f%%", 100*x) }
@@ -208,43 +211,57 @@ func money(x float64) string { return "$" + humanize.Comma(int64(x+0.5)) }
 
 func perSF(x float64) string { return fmt.Sprintf("$%.2f", x) }
 
-// decide applies the county's tiers and explains them in plain English.
-func decide(sc Scheme, r *Report) (string, []string) {
+// decide applies the county's tiers and explains them in plain English, with
+// each reason's phrase.
+func decide(sc Scheme, r *Report) (string, []string, []Phrase) {
 	st, s := r.Stats, r.Subject
 	n, ev := st.NumComps, len(r.Evidence)
 	var why []string
+	var phr []Phrase
+	say := func(text string, p Phrase) {
+		why = append(why, text)
+		phr = append(phr, p)
+	}
 
 	if st.TooFewToCompare() {
-		return Weak, []string{fmt.Sprintf(
-			"We found only %d similar %s in your neighborhood. That's too few for a fair comparison.", n, plural(n, "home"))}
+		say(fmt.Sprintf(
+			"We found only %d similar %s in your neighborhood. That's too few for a fair comparison.", n, plural(n, "home")),
+			ph("engine.reason.too_few#", arg("n", KindInt, n)))
+		return Weak, why, phr
 	}
 
 	gap := st.PctAboveMedian
 	var rel string
+	var relP Phrase
 	switch {
 	case InLine(gap):
-		rel = "in line with the median"
+		rel, relP = "in line with the median", ph("engine.rel.in_line")
 	case gap > 0:
-		rel = pct(gap) + " above the median"
+		rel, relP = pct(gap)+" above the median", ph("engine.rel.above", arg("pct", KindPct, gap))
 	default:
-		rel = pct(-gap) + " below the median"
+		rel, relP = pct(-gap)+" below the median", ph("engine.rel.below", arg("pct", KindPct, -gap))
 	}
 	// The headline and badge already give the gap and the count, and the
 	// numbers section gives LandNote, so these add only what they don't.
-	why = append(why, fmt.Sprintf(
+	say(fmt.Sprintf(
 		"Your building is assessed at %s per sq ft. The median for %d similar homes in your neighborhood is %s, so yours is %s.",
-		perSF(s.BldgAVPerSF), n, perSF(st.MedianBldgAVPerSF), rel))
+		perSF(s.BldgAVPerSF), n, perSF(st.MedianBldgAVPerSF), rel),
+		ph("engine.reason.rate#", arg("rate", KindPerSF, s.BldgAVPerSF), arg("n", KindInt, n),
+			arg("median", KindPerSF, st.MedianBldgAVPerSF), sub("rel", relP)))
 	if r.Search.Level > 0 {
-		why = append(why, "There weren't enough close matches, so we widened the search ("+
-			r.Search.Description+"). The match is looser as a result.")
+		say("There weren't enough close matches, so we widened the search ("+
+			r.Search.Description+"). The match is looser as a result.",
+			ph("engine.reason.widened", sub("search", r.Search.DescriptionPhrase)))
 	}
 
 	// Facts only: no recommendation about whether to appeal. The verdict is an
 	// internal tier (styling, and whether the guided check goes on to filing), never shown as a label.
 	if AboveMedian(gap) {
-		why = append(why, fmt.Sprintf(
+		say(fmt.Sprintf(
 			"Assessed at the median rate, plus your land (%s), your home would be at %s, or %s less than now.",
-			money(s.LandAV), money(st.UniformityAV), money(st.PotentialAVReduction)))
+			money(s.LandAV), money(st.UniformityAV), money(st.PotentialAVReduction)),
+			ph(ReasonMedianRate, arg("land", KindMoney, s.LandAV), arg("value", KindMoney, st.UniformityAV),
+				arg("less", KindMoney, st.PotentialAVReduction)))
 	}
 	// A county quotes only its own published rates (Tiers.Rates); none is
 	// ever borrowed from another county.
@@ -252,23 +269,34 @@ func decide(sc Scheme, r *Report) (string, []string) {
 		g := Group(*st)
 		// The caveat sits in the same sentence pair as the rate, so no surface can
 		// quote one without the other (internal/golden's compliance tests check).
-		why = append(why, fmt.Sprintf("In 2025, homeowners who appealed on their own with a building %s "+
+		say(fmt.Sprintf("In 2025, homeowners who appealed on their own with a building %s "+
 			"got a reduction about %d%% of the time. "+
-			"That's what happened to past appeals, not a prediction for any one home.", groupWords[g], rates[g]))
+			"That's what happened to past appeals, not a prediction for any one home.", groupWords[g], rates[g]),
+			ph(ReasonPastRate, sub("group", ph(groupKeys[g])), arg("rate", KindInt, rates[g])))
 	}
 	top := gap >= sc.Tiers.StrongGap && st.ShareLower() >= sc.Tiers.StrongShare
 	switch {
 	case top && n >= sc.Params.MinComps && ev >= minEvidence:
-		return Strong, why
+		return Strong, why, phr
 	case gap >= sc.Tiers.PossibleGap && ev >= minEvidence:
 		if top {
-			why = append(why, fmt.Sprintf("This rests on only %d similar homes.", n))
+			say(fmt.Sprintf("This rests on only %d similar homes.", n), ph("engine.reason.thin#", arg("n", KindInt, n)))
 		}
-		return Possible, why
+		return Possible, why, phr
 	default:
-		return Weak, why
+		return Weak, why, phr
 	}
 }
+
+// The keys of the reasons a surface may leave out because it says the same
+// in its own words: the value at the median rate, and the past reduction
+// rate.
+const (
+	ReasonMedianRate = "engine.reason.median_rate"
+	ReasonPastRate   = "engine.reason.past_rate"
+)
+
+var groupKeys = [5]string{"engine.group.0", "engine.group.1", "engine.group.2", "engine.group.3", "engine.group.4"}
 
 var groupWords = [5]string{
 	"at least 1% above the median and above three quarters or more of similar homes",
@@ -326,8 +354,8 @@ const (
 // is for that year; the wall clock doesn't enter into it.
 func characteristicFlags(s Home, pool []Home, year int) []Flag {
 	var flags []Flag
-	add := func(field, msg string, args ...any) {
-		flags = append(flags, Flag{Field: field, Message: fmt.Sprintf(msg, args...)})
+	add := func(field string, p Phrase, msg string, args ...any) {
+		flags = append(flags, Flag{Field: field, Message: fmt.Sprintf(msg, args...), Phrase: p})
 	}
 
 	// Building sqft vs. same-group homes with the same rooms and bedrooms.
@@ -338,20 +366,29 @@ func characteristicFlags(s Home, pool []Home, year int) []Flag {
 	if len(peerSF) >= minPeers {
 		med := median(peerSF)
 		if s.BldgSF > sfHighFactor*med || s.BldgSF < sfLowFactor*med {
-			add("bldg_sf",
+			add("bldg_sf", ph("engine.flag.bldg_sf", arg("sf", KindNum, int64(s.BldgSF)), arg("n", KindInt, len(peerSF)),
+				arg("rooms", KindInt, s.Rooms), arg("beds", KindInt, s.Beds), arg("median", KindNum, int64(med))),
 				"Please verify your building square footage. The Assessor has %s sq ft. The median for %d homes in your neighborhood with %d rooms and %d bedrooms is %s sq ft. If the record is wrong, fixing it may matter more than any comparison.",
 				humanize.Comma(int64(s.BldgSF)), len(peerSF), s.Rooms, s.Beds, humanize.Comma(int64(med)))
 		}
 	}
 
 	if s.Rooms > 0 && s.Beds > s.Rooms {
-		add("beds", "Please verify the room counts. The record has %d bedrooms but only %d rooms in total.", s.Beds, s.Rooms)
+		add("beds", ph("engine.flag.beds", arg("beds", KindInt, s.Beds), arg("rooms", KindInt, s.Rooms)),
+			"Please verify the room counts. The record has %d bedrooms but only %d rooms in total.", s.Beds, s.Rooms)
 	}
 	if s.FullBaths == 0 {
-		add("fbath", "Please verify the bathroom count. The record has no full bathrooms.")
+		add("fbath", ph("engine.flag.fbath"), "Please verify the bathroom count. The record has no full bathrooms.")
 	}
 	if s.YearBuilt < 1800 || s.YearBuilt > year {
-		add("yrblt", "Please verify the year built. The record has %d.", s.YearBuilt)
+		flags = append(flags, yearBuiltFlag(s.YearBuilt))
 	}
 	return flags
+}
+
+// yearBuiltFlag asks the owner to verify a year built the record can't mean,
+// in Cook's and Lake's words alike.
+func yearBuiltFlag(y int) Flag {
+	return Flag{Field: "yrblt", Message: fmt.Sprintf("Please verify the year built. The record has %d.", y),
+		Phrase: ph("engine.flag.yrblt", arg("year", KindInt, y))}
 }

@@ -79,6 +79,8 @@ type Search struct {
 	AgeTol      int     `json:"age_tolerance"` // ±years built; 0 = not applied
 	Description string  `json:"description"`
 	Candidates  int     `json:"candidates"` // homes passing the filters, before the MaxComps cut (30)
+	// DescriptionPhrase is Description for the website's languages.
+	DescriptionPhrase Phrase `json:"-"`
 }
 
 // Stats summarizes the subject against its comps. Rates are building AV per
@@ -120,6 +122,8 @@ type Sale struct {
 type Flag struct {
 	Field   string `json:"field"`
 	Message string `json:"message"`
+	// Phrase is Message for the website's languages.
+	Phrase Phrase `json:"-"`
 }
 
 // Report is the full comparison for one PIN and tax year.
@@ -133,15 +137,19 @@ type Report struct {
 	Nbhd        string `json:"nbhd,omitempty"`
 	Class       string `json:"class,omitempty"`
 	Unsupported string `json:"unsupported,omitempty"`
+	// UnsupportedPhrase is Unsupported for the website's languages.
+	UnsupportedPhrase Phrase `json:"-"`
 
-	Subject  *Home    `json:"subject,omitempty"`
-	Search   *Search  `json:"search,omitempty"`
-	Stats    *Stats   `json:"stats,omitempty"`
-	Verdict  string   `json:"verdict,omitempty"`
-	Reasons  []string `json:"reasons,omitempty"`
-	Evidence []Comp   `json:"evidence_comps,omitempty"`
-	Comps    []Comp   `json:"comps,omitempty"`
-	Flags    []Flag   `json:"please_verify,omitempty"`
+	Subject *Home    `json:"subject,omitempty"`
+	Search  *Search  `json:"search,omitempty"`
+	Stats   *Stats   `json:"stats,omitempty"`
+	Verdict string   `json:"verdict,omitempty"`
+	Reasons []string `json:"reasons,omitempty"`
+	// ReasonPhrases are Reasons for the website's languages, one for each.
+	ReasonPhrases []Phrase `json:"-"`
+	Evidence      []Comp   `json:"evidence_comps,omitempty"`
+	Comps         []Comp   `json:"comps,omitempty"`
+	Flags         []Flag   `json:"please_verify,omitempty"`
 	// OnFile is what the Assessor has on file for a supported subject, each
 	// characteristic next to what's typical for its peers, with Flags placed
 	// on their rows.
