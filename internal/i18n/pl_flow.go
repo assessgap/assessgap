@@ -119,7 +119,7 @@ func init() {
 		"flow.checks.exempt_q.two":     "Czy 1 stycznia któregoś z tych dwóch lat był to Państwa główny dom (stałe miejsce zamieszkania)?",
 		"flow.checks.exempt_q.many":    "Czy 1 stycznia któregoś z tych lat był to Państwa główny dom (stałe miejsce zamieszkania)?",
 		"flow.checks.exempt_ok":        "Każdy rachunek podatkowy, jaki mamy za lata {first}–{last}, uwzględnia ulgę dla właściciela-mieszkańca (homeowner exemption).",
-		"flow.checks.others":           "Ulg dla seniorów, osób z niepełnosprawnościami i weteranów tu nie sprawdzamy. <link>Assessor podaje ich listę</link>.",
+		"flow.checks.others":           "Ulg dla seniorów, osób z niepełnosprawnościami i weteranów tu nie sprawdzamy. <link>Cook County Assessor (urząd szacujący nieruchomości hrabstwa Cook) podaje ich listę</link>.",
 		"flow.checks.continue":         "Dalej",
 
 		// What the answers call for. {what}: flow.fix.record.details or the
@@ -191,7 +191,7 @@ func init() {
 		"flow.file.due":               "Dowody należy przesłać {evidence}.",
 		"flow.file.due_closed":        "Jeśli odwołanie zostało złożone przed zamknięciem, dowody należy przesłać {evidence}.",
 		"flow.file.wait_closed":       "Board of Review otwiera każdą gminę raz w sesji i nie ustala terminów z wyprzedzeniem.",
-		"flow.file.wait_not_posted":   "Board of Review przyjmuje odwołania z każdej gminy przez co najmniej 30 dni, gdy Assessor oszacuje już wszystkie nieruchomości w tej gminie. Wtedy składa się odwołanie. Wstępna rejestracja nie jest obowiązkowa: można ją zrobić już teraz na portalu Board of Review, podając gminę, imię i nazwisko, adres i PIN.",
+		"flow.file.wait_not_posted":   "Board of Review przyjmuje odwołania z każdej gminy przez co najmniej 30 dni, gdy Cook County Assessor (urząd szacujący nieruchomości hrabstwa Cook) oszacuje już wszystkie nieruchomości w tej gminie. Wtedy składa się odwołanie. Wstępna rejestracja nie jest obowiązkowa: można ją zrobić już teraz na portalu Board of Review, podając gminę, imię i nazwisko, adres i PIN.",
 		// {assessor} is window.assessor.open.
 		"flow.file.assessor":       "{assessor} Assessor przyjmuje odwołania na własnej stronie. Opisane tu kroki dotyczą Board of Review.",
 		"flow.file.assessor_link":  "Odwołania online do Assessora",
@@ -237,8 +237,8 @@ func init() {
 		"flow.after.upload.text":    "Jeśli pisemne stanowisko i zdjęcie nie zostały jeszcze przesłane, należy to zrobić do {date}. Board of Review nie przyjmuje dowodów po terminie.",
 		"flow.after.exempt.title":   "Brakująca ulga",
 		"flow.after.exempt.text":    "Niezależnie od odwołania brakującą ulgę dla właściciela-mieszkańca załatwia się wnioskiem Certificate of Error (korekta błędu) u Assessora.",
-		"flow.after.decides":        "Board of Review wydaje decyzję {weeks} tygodni po zamknięciu gminy.",
-		"flow.after.decides_on":     "Board of Review wydaje decyzję {weeks} tygodni po zamknięciu gminy {township}, które następuje {date}.",
+		"flow.after.decides":        "Board of Review (Komisja Odwoławcza) wydaje decyzję {weeks} tygodni po zamknięciu gminy.",
+		"flow.after.decides_on":     "Board of Review (Komisja Odwoławcza) wydaje decyzję {weeks} tygodni po zamknięciu gminy {township}, które następuje {date}.",
 		"flow.after.decision.title": "Decyzja",
 		"flow.after.decision.mail":  "Board of Review wysyła decyzję pocztą, a jeśli odwołanie złożono z konta, także e-mailem.",
 		"flow.after.decision.link":  "Sprawdź status",

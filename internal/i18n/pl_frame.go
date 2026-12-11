@@ -33,8 +33,7 @@ func init() {
 		// The link to the source code on GitHub.
 		"frame.footer.source": "Bezpłatny i otwarty kod źródłowy",
 		// "AssessGap LLC" is the company's legal name: keep it.
-		"frame.footer.disclaimer": "AssessGap to bezpłatne, niezależne narzędzie firmy AssessGap LLC. Nie jesteśmy powiązani z Cook County Assessor, Board of Review ani żadnym urzędem. Nie jesteśmy kancelarią prawną, nie udzielamy porad prawnych, a nic na tej stronie nie jest wyceną.",
-
+		"frame.footer.disclaimer": "AssessGap to bezpłatne, niezależne narzędzie firmy AssessGap LLC. Nie jesteśmy powiązani z Cook County Assessor (urząd szacujący nieruchomości hrabstwa Cook), Board of Review (Komisja Odwoławcza) ani żadnym urzędem. Nie jesteśmy kancelarią prawną, nie udzielamy porad prawnych, a nic na tej stronie nie jest wyceną.",
 		// Read by screen readers after every link to another site.
 		"frame.new_tab": "(otwiera się w nowej karcie)",
 		// The breadcrumbs' landmark, and the two crumbs many pages share.

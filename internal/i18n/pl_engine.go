@@ -61,8 +61,8 @@ func init() {
 		"engine.flag.yrblt":   "Prosimy sprawdzić rok budowy. W rejestrze: {year}.",
 		// {baths} is engine.baths.*; {median} may have a decimal ("2,5").
 		"engine.flag.baths":          "Prosimy sprawdzić liczbę łazienek. Assessor podaje: {baths}. Mediana liczby łazienek dla {n} domów w tym rejonie z {rooms} pokojami i {beds} sypialniami wynosi {median} (niepełna łazienka liczy się jako pół).",
-		"engine.flag.bsmt_fin":       "Prosimy sprawdzić wykończenie piwnicy. Assessor podaje, że piwnica jest wykończona (pomieszczenie rekreacyjne), ale {m} z {n} podobnych domów z piwnicą ma piwnicę niewykończoną.",
-		"engine.flag.air":            "Prosimy sprawdzić klimatyzację centralną. Assessor ma ją w rejestrze, ale {m} z {n} podobnych domów jej nie ma.",
+		"engine.flag.bsmt_fin":       "Prosimy sprawdzić wykończenie piwnicy. Assessor podaje, że piwnica jest wykończona (pomieszczenie rekreacyjne). Podobne domy z piwnicą niewykończoną: {m} z {n}.",
+		"engine.flag.air":            "Prosimy sprawdzić klimatyzację centralną. Assessor ma ją w rejestrze. Podobne domy bez klimatyzacji centralnej: {m} z {n}.",
 		"engine.baths.full#one":      "{n} pełna łazienka",
 		"engine.baths.full#few":      "{n} pełne łazienki",
 		"engine.baths.full#many":     "{n} pełnych łazienek",

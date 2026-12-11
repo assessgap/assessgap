@@ -19,7 +19,7 @@ func init() {
 		// The selection caveat after it.
 		"data.caveat": "Właściciele sami decydują, czy złożyć odwołanie, a prawnicy wybierają, których spraw się podejmą, więc te odsetki opisują złożone odwołania. Nie porównują właścicieli z prawnikami i nie mówią, jaki wynik dałoby odwołanie dla konkretnego domu.",
 		// {rate}: a share, "62%"; {appeals}: a count.
-		"data.lead":          "Według otwartych danych hrabstwa Cook o decyzjach Board of Review (Komisja Odwoławcza) za lata podatkowe {years} {rate} z {appeals} odwołań złożonych samodzielnie przez właścicieli dla domów innych niż mieszkania (condo) zakończyło się obniżeniem wartości szacunkowej.",
+		"data.lead":          "Według otwartych danych hrabstwa Cook o decyzjach Board of Review (Komisja Odwoławcza) za lata podatkowe {years} obniżeniem wartości szacunkowej zakończyło się {rate} z {appeals} odwołań złożonych samodzielnie przez właścicieli dla domów innych niż mieszkania (condo).",
 		"data.unavailable":   "Tabele odwołań są w tej chwili niedostępne. Prosimy spróbować ponownie za minutę.",
 		"data.by_year":       "Według roku podatkowego, {years}",
 		"data.by_class":      "Według klasy",

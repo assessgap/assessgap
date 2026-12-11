@@ -218,18 +218,18 @@ var bannedIn = map[i18n.Lang][]*regexp.Regexp{
 		regexp.MustCompile(`(?i)\bwartoś\pL* rynkow\pL*`),
 		regexp.MustCompile(`(?i)\bcen\pL* sprzedaży`),
 		regexp.MustCompile(`(?i)\b(mocn|siln|słab)\pL* (sprawa|sprawy|sprawę|argument\pL*)`),
-		// "should appeal", or a sentence that opens with "one must appeal"
-		// ("Nie mówimy, czy należy złożyć odwołanie", "we don't say whether
-		// to appeal", is a denial).
+		// "should appeal", "one must/ought to/it's worth appealing", said as
+		// a statement (a FAQ may ask it; the site's own denial is worded
+		// "Nie oceniamy, czy składać odwołanie").
 		regexp.MustCompile(`(?i)\b(powinni|powinien|powinna) (Państwo )?(się odwołać|złożyć odwołanie)`),
-		regexp.MustCompile(`(?i)(^|[.!?]\s+)należy (się odwołać|złożyć odwołanie)`),
+		regexp.MustCompile(`(?i)(^|[.!?]\s+)[^.!?]*\b(należy|trzeba|warto|powinno się) (się odwołać|odwołać się|złożyć odwołanie|wnieść odwołanie)[^.!?]*[.!]`),
 		regexp.MustCompile(`(?i)\b(zalecamy|radzimy|polecamy)`),
 		regexp.MustCompile(`(?i)\bszans\pL* (na|że)`),
 		regexp.MustCompile(`(?i)\bskutecznoś\pL*`),
 		regexp.MustCompile(`(?i)\b(otrzymają|dostaną|należy się) (Państwo )?zwrot\pL*`),
-		// "lower your taxes / your bill", as English bans; a question about
-		// what a reduction does to "the bill" is the published fact.
-		regexp.MustCompile(`(?i)\b(obniż\pL*|zmniejsz\pL*) Państwa (podat\pL*|rachun\pL*)`),
+		// "lowers your/the tax bill" said as a statement; a question about
+		// what a reduction does to the bill is the FAQ's.
+		regexp.MustCompile(`(?i)(^|[.!?]\s+)[^.!?]*\b(obniż|zmniejsz)\pL* (Państwa |swój |swoje |swoich )?(podat|rachun)\pL*[^.!?]*[.!]`),
 		regexp.MustCompile(`(?i)\b(asesor|Assessor) (popełnił|się pomylił)`),
 		regexp.MustCompile(`(?i)\b(ostatnia szansa|nie przegap\pL*|działaj\pL* (teraz|dziś))`),
 	},
@@ -272,7 +272,7 @@ func violationsIn(l i18n.Lang, text string) []string {
 var (
 	rateIn = map[i18n.Lang]*regexp.Regexp{
 		i18n.Es: regexp.MustCompile(`(?i)\b(obtuv\pL*|consigui\pL*) una reducción`),
-		i18n.Pl: regexp.MustCompile(`(?i)\buzyska\pL* obniżeni\pL*`),
+		i18n.Pl: regexp.MustCompile(`(?i)\b(uzyska\pL* obniżeni\pL*|obniżeni\pL* uzyska\pL*|zakończy\pL* się obniżeniem)`),
 	}
 	caveatIn = map[i18n.Lang]*regexp.Regexp{
 		i18n.Es: regexp.MustCompile(`(?i)\bno (es )?una predicción para ninguna vivienda`),
@@ -330,8 +330,11 @@ func TestViolationsIn(t *testing.T) {
 		{i18n.Pl, "Jego wartość rynkowa jest wyższa.", true},
 		{i18n.Pl, "Nie jest to wycena.", false},
 		{i18n.Pl, "Oszczędności są pewne.", true},
-		{i18n.Pl, "Nie mówimy, czy należy złożyć odwołanie.", false},
+		{i18n.Pl, "Nie oceniamy, czy składać odwołanie.", false},
 		{i18n.Pl, "Należy złożyć odwołanie.", true},
+		{i18n.Pl, "Jeśli dom jest oszacowany wyżej, warto złożyć odwołanie.", true},
+		{i18n.Pl, "Odwołanie obniży rachunek podatkowy.", true},
+		{i18n.Pl, "Czy trzeba odwołać się do Assessora?", false},
 		{i18n.Pl, "Powinni Państwo się odwołać.", true},
 		{i18n.Pl, "To obniży Państwa podatki.", true},
 		{i18n.Pl, "Czy obniżenie zmniejszy rachunek podatkowy?", false},

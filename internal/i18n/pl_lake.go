@@ -63,7 +63,7 @@ func init() {
 		// The home's values as the county has them: dollar amounts and square feet.
 		"lake.check.record": "Wartość szacunkowa: {av} (budynek {building}, grunt {land}). {sqft} stóp² powierzchni mieszkalnej nad ziemią.",
 		// Which values the page compares. {year} is the roll year.
-		"lake.check.year_published": "Są to wartości szacunkowe za {year} opublikowane przez gminny urząd szacunkowy, przed jakąkolwiek zmianą przez Board of Review.",
+		"lake.check.year_published": "Są to wartości szacunkowe za {year} r. opublikowane przez gminny urząd szacunkowy, przed jakąkolwiek zmianą przez Lake County Board of Review (Komisja Odwoławcza hrabstwa Lake).",
 		"lake.check.year_board":     "Są to wartości szacunkowe za {year} po rozpatrzeniu przez Board of Review.",
 		// Added when those values' appeals are past: {year} is theirs, {next} the coming one.
 		"lake.check.year_next": "Termin odwołań od wartości za {year} minął w {year}. Następne odwołanie będzie dotyczyć wartości szacunkowych za {next}, gdy każda gmina je opublikuje, i wtedy te liczby się zmienią.",
@@ -81,7 +81,7 @@ func init() {
 		"lake.window.closed":   "Okres składania odwołań w gminie {township} w roku {year} zakończył się {deadline}.",
 
 		// The second screen: how to appeal.
-		"lake.file.heading": "Odwołanie do Lake County Board of Review",
+		"lake.file.heading": "Odwołanie do Lake County Board of Review (Komisja Odwoławcza hrabstwa Lake)",
 		"lake.file.homes":   "Domy najbardziej podobne do tego domu",
 		// Each similar home's rate ({rate}, dollars per sq ft) against the reader's home.
 		"lake.file.home_higher": "{rate}, oszacowany wyżej na stopę²",
@@ -101,7 +101,7 @@ func init() {
 		"lake.steps.talk":      "Rozmowa z gminnym urzędem szacunkowym",
 		"lake.steps.talk_text": "Regulamin Board of Review zaleca rozmowę z Township Assessor's Office (gminny urząd szacunkowy) przed złożeniem odwołania. Nie przesuwa to terminu.",
 		"lake.steps.file":      "Złożenie odwołania w Smartfile w terminie gminy",
-		"lake.steps.file_text": "Odwołania składa się online na portalu Smartfile Board of Review, jedna sprawa na nieruchomość: nieruchomość z kilkoma numerami PIN to jedna sprawa. Termin upływa 30 dni po opublikowaniu wartości szacunkowych w {township}. Board of Review wymaga przedstawienia dowodów przy składaniu odwołania.",
+		"lake.steps.file_text": "Odwołania składa się online na portalu Smartfile Board of Review, jedna sprawa na nieruchomość: nieruchomość z kilkoma numerami PIN to jedna sprawa. {township}: termin upływa 30 dni po opublikowaniu wartości szacunkowych w tej gminie. Board of Review wymaga przedstawienia dowodów przy składaniu odwołania.",
 		// The link to the Board's online filing portal (its name).
 		"lake.steps.smartfile": "Smartfile",
 		"lake.steps.after":     "Po złożeniu odwołania",

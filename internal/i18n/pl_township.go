@@ -31,7 +31,7 @@ func init() {
 
 		// A township's page.
 		"township.page.h1":    "Odwołania w sprawie podatku od nieruchomości: gmina {name}",
-		"township.page.intro": "Terminy Assessora i Board of Review dla gminy (township) {name}, niedawne wyniki odwołań i jak samodzielnie złożyć odwołanie do Board of Review.",
+		"township.page.intro": "Terminy Cook County Assessor (urząd szacujący nieruchomości hrabstwa Cook) i Board of Review (Komisja Odwoławcza) dla gminy (township) {name}, niedawne wyniki odwołań i jak samodzielnie złożyć odwołanie do Board of Review.",
 		// <link>: back to /townships.
 		"township.page.not_this":   "To nie {name}? <link>Terminy odwołań według gmin →</link>",
 		"township.page.check_home": "Sprawdź dom w gminie {name}",

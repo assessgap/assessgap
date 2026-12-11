@@ -14,7 +14,7 @@ func init() {
 		"nbhd.appeals.heading":  "Właściciele domów, którzy złożyli odwołanie samodzielnie, {years}",
 		"nbhd.appeals.appeals":  "Odwołania",
 		"nbhd.appeals.reduced":  "Z obniżeniem",
-		"nbhd.appeals.sentence": "{reduced} z {appeals} odwołań złożonych tutaj przez właścicieli domów bez prawnika zakończyło się obniżeniem wartości szacunkowej.",
+		"nbhd.appeals.sentence": "Odwołania złożone tutaj przez właścicieli domów bez prawnika, zakończone obniżeniem wartości szacunkowej: {reduced} z {appeals}.",
 		// {reduced}: a share, "41%".
 		"nbhd.appeals.attorney":     "Odwołania złożone przez prawników: {appeals}; {reduced} zakończyło się obniżeniem.",
 		"nbhd.when.heading":         "Kiedy można złożyć odwołanie",

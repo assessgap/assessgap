@@ -84,7 +84,7 @@ func init() {
 
 		"method.checks.title": "Dane „do sprawdzenia”",
 		// {tuning_rate} and {holdout_rate}: percents.
-		"method.checks.lead": "Niektóre raporty proszą o sprawdzenie danych, które Assessor ma w dokumentacji. Każdą kontrolę zmierzyliśmy na odwołaniach złożonych samodzielnie: odsetek oznaczonych odwołań, w których Board of Review obniżyła wartość, podzielony przez ten sam odsetek dla pozostałych. To jest lift (wskaźnik przewagi). Lift równy 1 oznacza brak różnicy, a poniżej 1 oznacza, że oznaczone odwołania rzadziej kończyły się obniżeniem. Dla porównania: w latach {tuning_years} obniżenie uzyskało {tuning_rate} wszystkich odwołań złożonych samodzielnie, a w roku {year} – {holdout_rate}.",
+		"method.checks.lead": "Niektóre raporty proszą o sprawdzenie danych, które Assessor ma w dokumentacji. Każdą kontrolę zmierzyliśmy na odwołaniach złożonych samodzielnie: odsetek oznaczonych odwołań, w których Board of Review obniżyła wartość, podzielony przez ten sam odsetek dla pozostałych. To jest lift (wskaźnik przewagi). Lift równy 1 oznacza brak różnicy, a poniżej 1 oznacza, że oznaczone odwołania rzadziej kończyły się obniżeniem. Dla porównania: w latach {tuning_years} Board of Review obniżyła wartość w {tuning_rate} wszystkich odwołań złożonych samodzielnie, a w roku {year} – w {holdout_rate}.",
 		// <lift> shows a lift figure in bold; lifts are decimals ("1.23"), rates percents.
 		"method.checks.lift":     "Lift <lift>{tuning_lift}</lift> w latach {tuning_years} (oznaczonych: {tuning_flagged}; obniżenie: {tuning_rate}, wobec {tuning_other} pozostałych) oraz <lift>{holdout_lift}</lift> w roku {year} (oznaczonych: {holdout_flagged}; {holdout_rate} wobec {holdout_other}).",
 		"method.checks.too_rare": "Za mało przypadków do pomiaru: oznaczonych odwołań w latach {tuning_years} było {tuning_flagged}, a w roku {year} – {holdout_flagged} (aby podać lift, potrzeba co najmniej {min} w każdym okresie).",
@@ -180,10 +180,9 @@ func init() {
 		"method.flag.baths.name":    "Łazienki",
 		"method.flag.baths.rule":    "Co najmniej o {n} łazienki więcej (łazienka bez wanny/prysznica liczy się jako pół) niż mediana co najmniej {peers} domów w rejonie z tą samą liczbą pomieszczeń i sypialni",
 		"method.flag.bsmt_fin.name": "Wykończenie piwnicy",
-		"method.flag.bsmt_fin.rule": "Zarejestrowana wykończona piwnica, podczas gdy co najmniej {most} z co najmniej {peers} podobnych domów z piwnicą ma piwnicę niewykończoną",
+		"method.flag.bsmt_fin.rule": "Zarejestrowana wykończona piwnica, a wśród podobnych domów z piwnicą co najmniej {most} z co najmniej {peers} to domy z piwnicą niewykończoną",
 		"method.flag.air.name":      "Centralna klimatyzacja",
-		"method.flag.air.rule":      "Zarejestrowana centralna klimatyzacja, podczas gdy co najmniej {most} z co najmniej {peers} podobnych domów jej nie ma",
-
+		"method.flag.air.rule":      "Zarejestrowana centralna klimatyzacja, a wśród podobnych domów co najmniej {most} z co najmniej {peers} to domy bez niej",
 		// What each committed results file holds (beside its file name).
 		"method.source.holdout_backtest": "Rok podatkowy {year}: odsetek obniżeń według grup, AUC, jak często sprawdzenie krok po kroku przechodzi do etapów składania odwołania",
 		"method.source.tuning_backtest":  "Lata podatkowe {years} (lata kalibracji): te same tabele",
