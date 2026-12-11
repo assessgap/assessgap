@@ -4,15 +4,21 @@ package views
 templ shortPINResult(sp ShortPIN, inPage bool) {
 	@resultsFrame(inPage, "px-5 py-4 text-slate-700") {
 		if sp.Lake != nil {
-			<p class="font-medium text-slate-900">That looks like a Lake County PIN.</p>
+			<p class="font-medium text-slate-900">
+				@Msg("search.short_pin.lake")
+			</p>
 			<p class="mt-1">
 				@ActionLink(sp.Lake.URL, "→", "", nil) {
 					{ sp.Lake.Label }
 				}
 			</p>
-			<p class="mt-1 text-sm text-slate-600">{ cookIfCook }</p>
+			<p class="mt-1 text-sm text-slate-600">{ T(ctx, cookIfCook) }</p>
 		} else {
-			<p><span class="font-medium text-slate-900">That isn't a full Cook County PIN.</span>{ " " + notCookPIN }</p>
+			<p>
+				<span class="font-medium text-slate-900">
+					@Msg("search.short_pin.not_full")
+				</span>{ " " + T(ctx, notCookPIN) }
+			</p>
 		}
 	}
 }
@@ -31,14 +37,14 @@ templ ShortPINPage(s Site, q string, sp ShortPIN, f SearchFor) {
 
 // CheckShortPIN is the 404 for /check/ with a 10-digit PIN.
 templ CheckShortPIN(s Site, sp ShortPIN) {
-	@Layout(s, "Not a full Cook County PIN", "") {
+	@Layout(s, T(ctx, "search.short_pin.title"), "") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
-					That isn't a full Cook County PIN
+					@Msg("search.short_pin.h1")
 				}
 				if sp.Lake == nil {
-					<p class="mt-3 text-slate-600">{ notCookPIN }</p>
+					<p class="mt-3 text-slate-600">{ T(ctx, notCookPIN) }</p>
 				}
 			}
 			if sp.Lake != nil {

@@ -1,8 +1,9 @@
 package views
 
+import "github.com/assessgap/assessgap/internal/i18n"
+
 templ Home(s Site) {
-	@Layout(s, "Free Cook County property tax appeal check",
-		"Is your Cook County assessment higher than your neighbors'? Compare your home's assessed value with similar homes nearby. Free, from public county data.") {
+	@Layout(s, T(ctx, "home.title"), T(ctx, "home.desc")) {
 		@templ.Raw(siteJSON(ctx))
 		<section id="check" class="relative overflow-visible border-b border-stone-200 bg-white" aria-labelledby="check-h">
 			<div class="bg-blueprint absolute inset-0" aria-hidden="true"></div>
@@ -11,25 +12,20 @@ templ Home(s Site) {
 				<div>
 					<p class="flex items-center gap-3 text-xs font-medium tracking-wide text-slate-700 uppercase">
 						<span class="h-px w-5 bg-ink" aria-hidden="true"></span>
-						Free, no sign-up
+						{ T(ctx, "home.eyebrow") }
 					</p>
 					@Heading(1, Display, "check-h", "mt-5") {
-						Is your home assessed
-						{ " " }
-						@gapWord("higher")
-						{ " " }
-						per square foot than similar homes nearby?
+						@Msg("home.h1", i18n.A("gap", heroGap()))
 					}
 					@Measure("p", "mt-5 text-slate-700 text-pretty sm:text-lg") {
-						We compare your building's assessed value per square foot with similar homes in your neighborhood, using the county's own data.
-						Land isn't part of it: the Assessor values land at one rate for the whole neighborhood.
+						@Msg("home.lead")
 					}
 					<div class="mt-7 text-left">
 						@SearchBox("", true)
 					</div>
 					<p class="mt-3 text-sm">
 						@ActionLink("/townships", "→", "", nil) {
-							Appeal dates by township
+							@Msg("frame.nav.townships")
 						}
 					</p>
 				</div>
@@ -37,57 +33,73 @@ templ Home(s Site) {
 				}
 			</div>
 		</section>
-		<section class={ pageX, "py-12 sm:py-16" } aria-label="Board of Review facts">
+		<section class={ pageX, "py-12 sm:py-16" } aria-label={ T(ctx, "home.facts.label") }>
 			@Card("div", Flush, "grid divide-y divide-stone-200 lg:grid-cols-3 lg:divide-x lg:divide-y-0", nil) {
-				@stat(s.WinRate(), "of homeowners who appealed on their own at the Board of Review, "+s.Years()+", got a reduction in assessed value, of any size", "Board of Review decisions on homes other than condos, from Cook County's open data")
-				@stat(s.AppealsShort(), "homeowner appeals in our data, filed without a lawyer", "Board of Review, "+s.Years())
-				@stat("Free", "to file at the Board of Review. No lawyer needed.", "")
+				@stat(s.winRate(ctx), T(ctx, "home.stat.rate", i18n.A("years", s.Years())), T(ctx, "home.stat.rate_source"))
+				@stat(s.appealsShort(ctx), T(ctx, "home.stat.appeals"), T(ctx, "home.stat.appeals_source", i18n.A("years", s.Years())))
+				@stat(T(ctx, "home.stat.free"), T(ctx, "home.stat.free_label"), "")
 			}
-			<p class="mt-3 text-sm text-slate-600">{ PastResults }</p>
+			<p class="mt-3 text-sm text-slate-600">{ T(ctx, "home.past_results") }</p>
 			@Card("div", Dark, "mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between", nil) {
 				<div>
 					@Heading(2, CardHeadDark, "", "") {
-						Find your township
+						@Msg("home.township.h2")
 					}
-					<p class="mt-1 text-stone-300">When each of the county's 38 townships opens for Board of Review appeals, once the Board posts the dates.</p>
+					<p class="mt-1 text-stone-300">
+						@Msg("home.township.body")
+					</p>
 				</div>
 				@LinkButton("/townships", OnDark, Regular, "", nil) {
-					Appeal dates by township <span aria-hidden="true">→</span>
+					{ T(ctx, "frame.nav.townships") }
+					<span aria-hidden="true">→</span>
 				}
 			}
 		</section>
 		<section class="border-y border-stone-200 bg-stone-100" aria-labelledby="steps">
 			<div class={ pageX, "py-12 sm:py-16" }>
-				<h2 id="steps" class="sr-only">How it works</h2>
+				<h2 id="steps" class="sr-only">
+					@Msg("frame.nav.how")
+				</h2>
 				<div class="grid gap-10 lg:grid-cols-3">
-					@step("01", "Find your home", "Search by address or PIN. We pull up its assessment and details from the Assessor's public data.", false)
-					@step("02", "See how you compare", "We find similar homes in your neighborhood, close in size, age and style, and compare what each building is assessed per square foot.", false)
-					@step("03", "File it yourself", "If similar homes are assessed lower, you can appeal to the Board of Review on your own, for free. Our evidence report lists the closest ones, lower and higher.", true)
+					@step("01", T(ctx, "home.step1.title"), T(ctx, "home.step1.body"), false)
+					@step("02", T(ctx, "home.step2.title"), T(ctx, "home.step2.body"), false)
+					@step("03", T(ctx, "home.step3.title"), T(ctx, "home.step3.body"), true)
 				</div>
 				<p class="mt-8 flex flex-wrap gap-x-6 text-sm">
 					@ActionLink("/how-it-works", "→", "", nil) {
-						How it works
+						@Msg("frame.nav.how")
 					}
 					@ActionLink("/how-it-works#faq", "→", "", nil) {
-						Common questions
+						@Msg("home.faq_link")
 					}
 				</p>
 			</div>
 		</section>
 		<section class={ pageX, "py-12 sm:py-16" } aria-labelledby="questions">
-			<h2 id="questions" class="sr-only">A common question</h2>
+			<h2 id="questions" class="sr-only">
+				@Msg("home.question.label")
+			</h2>
 			@Columns(Sidehead, "") {
 				@Heading(3, CardHead, "", "") {
-					Why not use Cook Viewer, or let the Board pick comparables?
+					@Msg("home.question.h3")
 				}
 				@Measure("p", "mt-2 text-slate-600 lg:mt-0") {
-					Cook Viewer and the Assessor's site show one home at a time. You don't need a list of other homes to appeal. The Board's
-					analysts pull their own for every appeal, but you don't see them before you decide to file. We find the similar homes and show
-					you how yours compares first.
+					@Msg("home.question.body")
 				}
 			}
 		</section>
 	}
+}
+
+// heroGap is gapWord around the headline's words: the gap word, which the
+// message wraps so a translation can move it. The spaces around it are the
+// ones the headline always had, so the English page's bytes don't move.
+templ heroGap() {
+	{ " " }
+	@gapMark() {
+		{ children... }
+	}
+	{ "  " }
 }
 
 // gapWord is a word in the gap color with the measuring bracket under it, for
@@ -95,9 +107,15 @@ templ Home(s Site) {
 // It sits in the word's own bottom padding, which deepens only that line, so
 // it never touches the next line at any heading size (#162).
 templ gapWord(w string) {
-	<span class="relative inline-block whitespace-nowrap pb-2 text-gap">
+	@gapMark() {
 		{ w }
-		<svg class="absolute inset-x-0 bottom-0 h-2 w-full overflow-visible" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+	}
+}
+
+// gapMark is gapWord around its children.
+templ gapMark() {
+	<span class="relative inline-block whitespace-nowrap pb-2 text-gap">
+		{ children... }{ " " }<svg class="absolute inset-x-0 bottom-0 h-2 w-full overflow-visible" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
 			<path d="M1 6 H99 M1 1 V11 M99 1 V11" fill="none" class="stroke-gap" stroke-width="3" vector-effect="non-scaling-stroke"></path>
 		</svg>
 	</span>
@@ -108,26 +126,29 @@ templ gapWord(w string) {
 templ sampleChart() {
 	@Card("figure", Plain, "", nil) {
 		<figcaption class="flex items-baseline justify-between gap-3 text-sm">
-			<span class="font-semibold text-ink">Building assessment per sq ft</span>
-			<span class="text-slate-600">Sample neighborhood</span>
+			<span class="font-semibold text-ink">
+				@Msg("home.sample.caption")
+			</span>
+			<span class="text-slate-600">
+				@Msg("home.sample.label")
+			</span>
 		</figcaption>
-		<svg viewBox="0 0 360 150" class="mt-3 h-auto w-full" role="img" aria-label="Illustration: one home's building is assessed above the median of similar homes; the distance between them is the gap.">
+		@sampleSVG(T(ctx, "home.sample.alt")) {
 			<line x1="0" x2="360" y1="118" y2="118" class="stroke-stone-300" stroke-width="1"></line>
-			for _, x := range []int{22, 44, 62, 76, 90, 100, 110, 128, 142, 152, 162, 174, 186, 200, 274, 300} {
-				<circle cx={ px(float64(x)) } cy="110" r="5" class="fill-slate-400"></circle>
-			}
-			for _, x := range []int{120, 134, 148} {
-				<circle cx={ px(float64(x)) } cy="97" r="5" class="fill-slate-400"></circle>
-			}
+			@templ.Raw(sampleDots())
 			<line x1="137" x2="137" y1="34" y2="118" class="stroke-slate-500" stroke-width="1" stroke-dasharray="3 3"></line>
 			<line x1="252" x2="252" y1="34" y2="118" class="stroke-gap" stroke-width="1" stroke-dasharray="3 3"></line>
 			<path d="M137 34 H252 M137 28 V40 M252 28 V40" fill="none" class="stroke-gap" stroke-width="2" stroke-linecap="round"></path>
 			<text x="194.5" y="20" text-anchor="middle" font-size="12" font-weight="700" class="fill-gap-text">+18%</text>
 			<circle cx="252" cy="106" r="11" class="fill-white stroke-ink" stroke-width="2"></circle>
 			<circle cx="252" cy="106" r="7" class="fill-ink"></circle>
-			<text x="137" y="138" text-anchor="middle" font-size="11" class="fill-slate-600">Median</text>
-			<text x="252" y="138" text-anchor="middle" font-size="11" font-weight="600" class="fill-ink">Your home</text>
-		</svg>
+			<text x="137" y="138" text-anchor="middle" font-size="11" class="fill-slate-600">
+				@Msg("home.sample.median")
+			</text>
+			<text x="252" y="138" text-anchor="middle" font-size="11" font-weight="600" class="fill-ink">
+				@Msg("home.sample.yours")
+			</text>
+		}
 	}
 }
 
@@ -151,7 +172,7 @@ templ step(n, title, body string, gap bool) {
 			<span class={ "h-2.5 w-px", templ.KV("bg-gap", gap), templ.KV("bg-slate-400", !gap) }></span>
 		</div>
 		@Heading(3, CardHead, "", "mt-4") {
-			<span class="sr-only">Step { n }: </span>{ title }
+			<span class="sr-only">{ T(ctx, "home.step", i18n.A("n", n)) + " " }</span>{ title }
 		}
 		<p class="mt-2 text-slate-600">{ body }</p>
 	</div>

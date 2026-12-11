@@ -16,5 +16,5 @@ package views
 // newTab is an external link's cue: the arrow for the eye, the words for a
 // screen reader.
 templ newTab() {
-	<span aria-hidden="true" class="ml-1">↗</span><span class="sr-only">{ " (opens in a new tab)" }</span>
+	<span aria-hidden="true" class="ml-1">↗</span><span class="sr-only">{ " " + T(ctx, "frame.new_tab") }</span>
 }

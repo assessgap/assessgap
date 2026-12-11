@@ -20,12 +20,12 @@ templ header(home, place string, links []navLink, path string) {
 				}
 			</a>
 			@langNav("ml-auto text-sm", false)
-			<nav aria-label="Main" class="hidden items-center gap-1 text-sm sm:flex">
+			<nav aria-label={ T(ctx, "frame.nav.main") } class="hidden items-center gap-1 text-sm sm:flex">
 				for _, l := range links {
 					{{ cur := navCurrent(l.Section, path) }}
 					if l.Section == "check" {
 						@LinkButton(l.Href, Primary, Regular, "order-last ml-2", nil) {
-							{ l.Label }
+							{ T(ctx, l.Label) }
 						}
 					} else {
 						<a
@@ -36,9 +36,9 @@ templ header(home, place string, links []navLink, path string) {
 							class={ navItemClass(cur != "") }
 						>
 							if l.Short != "" {
-								<span class="lg:hidden">{ l.Short }</span><span class="hidden lg:inline">{ l.Label }</span>
+								<span class="lg:hidden">{ T(ctx, l.Short) }</span><span class="hidden lg:inline">{ T(ctx, l.Label) }</span>
 							} else {
-								{ l.Label }
+								{ T(ctx, l.Label) }
 							}
 						</a>
 					}
@@ -46,10 +46,10 @@ templ header(home, place string, links []navLink, path string) {
 			</nav>
 			<details class="group sm:hidden">
 				<summary class={ menuSummaryClass }>
-					Menu
+					{ T(ctx, "frame.menu") }
 					<svg viewBox="0 0 20 20" class="size-4 transition-transform group-open:rotate-180" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
 				</summary>
-				<nav aria-label="Main" class={ menuPanelClass }>
+				<nav aria-label={ T(ctx, "frame.nav.main") } class={ menuPanelClass }>
 					<ul class="divide-y divide-stone-100 px-5 py-1">
 						for _, l := range links {
 							{{ cur := navCurrent(l.Section, path) }}
@@ -61,7 +61,7 @@ templ header(home, place string, links []navLink, path string) {
 									}
 									class={ menuItemClass(cur != "") }
 								>
-									{ l.Label }
+									{ T(ctx, l.Label) }
 									<span aria-hidden="true" class="text-slate-600">→</span>
 								</a>
 							</li>
@@ -82,30 +82,33 @@ templ siteFooter() {
 			</a>
 			<div class="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 text-sm sm:grid-cols-4">
 				<nav aria-labelledby="footer-site">
-					<h2 id="footer-site" class="font-semibold text-white">Site</h2>
+					<h2 id="footer-site" class="font-semibold text-white">
+						@Msg("frame.footer.site")
+					</h2>
 					<ul class="mt-1">
-						@footerLink("/#check", "Check my home")
-						@footerLink("/townships", "Appeal dates by township")
-						@footerLink("/deadlines", "All appeal deadlines")
-						@footerLink("/how-it-works", "How it works")
-						@footerLink("/guides", "Guides to appealing")
-						@footerLink("/methodology", "Methodology")
-						@footerLink("/data", "Appeal results data")
+						@footerLink("/#check", T(ctx, "frame.nav.check"))
+						@footerLink("/townships", T(ctx, "frame.nav.townships"))
+						@footerLink("/deadlines", T(ctx, "frame.footer.deadlines"))
+						@footerLink("/how-it-works", T(ctx, "frame.nav.how"))
+						@footerLink("/guides", T(ctx, "frame.footer.guides"))
+						@footerLink("/methodology", T(ctx, "frame.footer.methodology"))
+						@footerLink("/data", T(ctx, "frame.footer.data"))
 					</ul>
 				</nav>
 				<nav aria-labelledby="footer-about">
-					<h2 id="footer-about" class="font-semibold text-white">About</h2>
+					<h2 id="footer-about" class="font-semibold text-white">
+						@Msg("frame.footer.about_head")
+					</h2>
 					<ul class="mt-1">
-						@footerLink("/about", "About")
-						@footerLink("/terms", "Terms")
-						@footerLink("/privacy", "Privacy")
-						@footerLink("https://github.com/assessgap/assessgap", "Free and open source")
+						@footerLink("/about", T(ctx, "frame.footer.about"))
+						@footerLink("/terms", T(ctx, "frame.footer.terms"))
+						@footerLink("/privacy", T(ctx, "frame.footer.privacy"))
+						@footerLink("https://github.com/assessgap/assessgap", T(ctx, "frame.footer.source"))
 						@footerLink("mailto:support@assessgap.com", "support@assessgap.com")
 					</ul>
 				</nav>
 				<p class="col-span-2 text-stone-400 sm:order-first">
-					AssessGap is a free, independent tool from AssessGap LLC. We're not affiliated with the Cook County Assessor, the Board of Review
-					or any government office. We're not a law firm, we don't give legal advice, and nothing here is an appraisal.
+					@Msg("frame.footer.disclaimer")
 				</p>
 			</div>
 			@langNav("mt-6 text-sm", true)

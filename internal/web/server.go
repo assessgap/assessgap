@@ -412,7 +412,7 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	}
 	email, err := signup.Address(r.PostForm.Get("email"))
 	if err != nil {
-		again("That email address doesn't look right.")
+		again(i18n.T(i18n.From(r.Context()), "frame.notify.email_invalid"))
 		return
 	}
 	// A report's form sends its PIN only to find the township here. The PIN
@@ -427,7 +427,7 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	if slices.Contains(chosen, signup.TownshipOpens) && !slices.Contains(chosen, signup.LakeTownshipOpens) {
 		if _, ok := bor.LookupTownship(township); !ok {
 			// Nothing could ever be sent for it.
-			again("We couldn't find this home's township. Sign up on your township's page instead.")
+			again(i18n.T(i18n.From(r.Context()), "frame.notify.no_township"))
 			return
 		}
 	}

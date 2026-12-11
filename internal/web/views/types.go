@@ -3,11 +3,13 @@
 package views
 
 import (
+	"context"
 	"fmt"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/a-h/templ"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // emailAttrs are the signup form's email field, marked invalid with errMsg.
@@ -145,10 +147,10 @@ const (
 // searchMiss is what a search with no match says: a hint under 3
 // characters, empty included (on /search only; the dropdown stays shut), a
 // PIN's words for digits, else the address's.
-func searchMiss(q string, inPage bool) string {
+func searchMiss(ctx context.Context, q string, inPage bool) string {
 	if utf8.RuneCountInString(q) < 3 {
 		if inPage {
-			return "Type at least 3 characters: the start of your address, or the 14-digit PIN from your tax bill."
+			return T(ctx, "search.miss.short")
 		}
 		return ""
 	}
@@ -159,19 +161,27 @@ func searchMiss(q string, inPage bool) string {
 			digits++
 		case r == '-' || r == ' ':
 		default:
-			return "No Cook County address starts with “" + q + "”. Try the street number and name, like “1234 W Main”."
+			return withQuery(T(ctx, "search.miss.address", typed), q)
 		}
 	}
 	switch digits {
 	case 0:
-		return "No Cook County address starts with “" + q + "”. Try the street number and name, like “1234 W Main”."
+		return withQuery(T(ctx, "search.miss.address", typed), q)
 	case 14: // 10 digits never get here: /search answers them first (ShortPIN)
-		return "No home in our data has the PIN “" + q + "”. Check it against your tax bill."
+		return withQuery(T(ctx, "search.miss.pin", typed), q)
 	}
-	return fmt.Sprintf("No Cook County address starts with “%s”, and it isn't a PIN: a PIN has 14 digits, and this has %d.", q, digits)
+	return withQuery(TN(ctx, "search.miss.digits", digits, typed), q)
 }
 
-func searchFieldAttrs(q string, autofocus bool, f SearchFor, target string) templ.Attributes {
+// typed holds the {q} slot of a search miss for withQuery: T decodes
+// entities in what it returns, and what the reader typed must come back as
+// typed.
+var typed = i18n.A("q", "\x00")
+
+// withQuery puts the reader's search text q into a miss T has worded.
+func withQuery(s, q string) string { return strings.ReplaceAll(s, "\x00", q) }
+
+func searchFieldAttrs(ctx context.Context, q string, autofocus bool, f SearchFor, target string) templ.Attributes {
 	a := templ.Attributes{
 		"id":               "q",
 		"name":             "q",
@@ -179,10 +189,10 @@ func searchFieldAttrs(q string, autofocus bool, f SearchFor, target string) temp
 		"value":            q,
 		"autocomplete":     "off",
 		"autofocus":        autofocus,
-		"placeholder":      "e.g. 1234 W Main St",
+		"placeholder":      T(ctx, "search.placeholder"),
 		"aria-describedby": "q-help",
 		"aria-controls":    target,
-		"hx-get":           "/search",
+		"hx-get":           HrefString(ctx, "/search"),
 		"hx-trigger":       "input changed delay:200ms, search",
 		"hx-target":        "#" + target,
 		"hx-sync":          "this:replace",
@@ -342,6 +352,17 @@ func (s Site) AppealsShort() string {
 		return fmt.Sprint(s.ProSeAppeals)
 	}
 	return fmt.Sprintf("%dk", s.ProSeAppeals/1000)
+}
+
+// winRate is WinRate in the page's language.
+func (s Site) winRate(ctx context.Context) string { return i18n.Pct(lang(ctx), s.ProSeWinRate) }
+
+// appealsShort is AppealsShort in the page's language.
+func (s Site) appealsShort(ctx context.Context) string {
+	if s.ProSeAppeals < 1000 {
+		return i18n.Num(lang(ctx), float64(s.ProSeAppeals))
+	}
+	return T(ctx, "home.stat.thousands", i18n.A("n", s.ProSeAppeals/1000))
 }
 
 // TooFewBadge is the badge of a report with too few similar homes to

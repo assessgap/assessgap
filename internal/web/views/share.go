@@ -119,22 +119,23 @@ func FitDesc(base string, alts ...string) string {
 	return base
 }
 
+// The generic link preview's words, as catalog keys.
 const (
-	shareTitle = "AssessGap: free Cook County property tax appeal check"
-	shareDesc  = "Free, open-source check that compares a Cook County home's assessed value with similar homes nearby, using public county data."
-	shareAlt   = "AssessGap: Free, open-source Cook County property tax appeal check"
+	shareTitle = "frame.share.title"
+	shareDesc  = "frame.share.desc"
+	shareAlt   = "frame.share.image_alt"
 
-	lakeShareTitle = "AssessGap: free Lake County property tax appeal check"
-	lakeShareDesc  = "Free, open-source check that compares a Lake County, Illinois home's assessed value with similar homes nearby, using public county data."
+	lakeShareTitle = "frame.share.lake_title"
+	lakeShareDesc  = "frame.share.lake_desc"
 )
 
 // previewText is the title and description a link preview shows.
-func (sh Share) previewText(title, desc string) (string, string) {
+func (sh Share) previewText(ctx context.Context, title, desc string) (string, string) {
 	if sh.Private {
-		return shareTitle, shareDesc
+		return T(ctx, shareTitle), T(ctx, shareDesc)
 	}
 	if desc == "" {
-		desc = shareDesc
+		desc = T(ctx, shareDesc)
 	}
 	return title, desc
 }

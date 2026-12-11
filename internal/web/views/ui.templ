@@ -1,6 +1,10 @@
 package views
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/assessgap/assessgap/internal/i18n"
+)
 
 // The site's components. ui.go has the class sets and what each is for;
 // CONTRIBUTING.md ("Components") has the list.
@@ -76,14 +80,14 @@ templ Breadcrumbs(cs []Crumb, structured bool) {
 	if structured {
 		@templ.Raw(breadcrumbJSON(ctx, cs))
 	}
-	<nav aria-label="Breadcrumb" class="-ml-1 text-sm text-slate-600">
+	<nav aria-label={ T(ctx, "frame.breadcrumb") } class="-ml-1 text-sm text-slate-600">
 		<ol class="flex flex-wrap items-center">
 			for i, c := range cs {
 				<li class="flex items-center">
 					if i == len(cs)-1 {
-						<span aria-current="page" class="inline-flex min-h-11 items-center px-1 text-slate-900 sm:min-h-8">{ c.Name }</span>
+						<span aria-current="page" class="inline-flex min-h-11 items-center px-1 text-slate-900 sm:min-h-8">{ crumbName(ctx, c.Name) }</span>
 					} else {
-						<a href={ templ.SafeURL(c.Path) } class="inline-flex min-h-11 items-center px-1 underline decoration-1 underline-offset-4 hover:text-slate-900 hover:decoration-2 sm:min-h-8">{ c.Name }</a>
+						<a href={ Href(ctx, c.Path) } class="inline-flex min-h-11 items-center px-1 underline decoration-1 underline-offset-4 hover:text-slate-900 hover:decoration-2 sm:min-h-8">{ crumbName(ctx, c.Name) }</a>
 						<span aria-hidden="true" class="px-1 text-slate-600">›</span>
 					}
 				</li>
@@ -380,8 +384,10 @@ templ ProseSection(id, title string) {
 // (the phone copy and the side column, one hidden at each width), so it is
 // named by aria-label, not by an id the two copies would share (#79).
 templ OnThisPage() {
-	@Card("nav", Tile, "text-sm", templ.Attributes{"aria-label": "On this page"}) {
-		<h2 class="text-sm font-medium text-slate-600">On this page</h2>
+	@Card("nav", Tile, "text-sm", templ.Attributes{"aria-label": T(ctx, "frame.on_this_page")}) {
+		<h2 class="text-sm font-medium text-slate-600">
+			@Msg("frame.on_this_page")
+		</h2>
 		<div class="flex flex-wrap gap-x-4 lg:flex-col lg:gap-x-0">
 			{ children... }
 		</div>
@@ -400,7 +406,9 @@ templ StepNumber(n string) {
 
 // SkipLink jumps past the header to the page's main content.
 templ SkipLink() {
-	<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-white focus:px-4 focus:py-3 focus:font-medium focus:text-slate-900">Skip to content</a>
+	<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-white focus:px-4 focus:py-3 focus:font-medium focus:text-slate-900">
+		@Msg("frame.skip")
+	</a>
 }
 
 // Sheet is a modal panel: from the right on a wide screen, over the whole
@@ -419,7 +427,7 @@ templ StepNav(h FlowHead) {
 		<div class="flex items-center justify-between gap-4 text-sm">
 			if h.Back != "" {
 				@BackLink(h.Back, "shrink-0", nil) {
-					{ backLabel(h.BackText) }
+					{ backWords(ctx, h.BackText) }
 				}
 			}
 			<span class="min-w-0 truncate text-slate-600">{ h.Name }</span>
@@ -439,7 +447,7 @@ templ StepNav(h FlowHead) {
 		<p class="text-sm text-slate-600">{ h.Name }</p>
 		if h.Step > 0 {
 			<div class="mt-4">
-				<ol aria-label="Progress" class="flex items-center gap-3">
+				<ol aria-label={ T(ctx, "frame.step.progress") } class="flex items-center gap-3">
 					for i, l := range h.Steps {
 						<li class={ "flex items-center gap-3", templ.KV("flex-1", i < len(h.Steps)-1) } { currentStep(i+1 == h.Step)... }>
 							<span
@@ -456,7 +464,7 @@ templ StepNav(h FlowHead) {
 								templ.KV("text-slate-700", i+1 < h.Step), templ.KV("text-slate-600", i+1 > h.Step) }
 							>
 								<span class="sr-only">
-									Step { fmt.Sprint(i + 1) } of { fmt.Sprint(len(h.Steps)) }:
+									@Msg("frame.step.of", i18n.A("n", fmt.Sprint(i+1)), i18n.A("total", fmt.Sprint(len(h.Steps))))
 								</span>
 								{ l }
 							</span>
@@ -496,7 +504,7 @@ templ StepActions(back, backText string) {
 		if back != "" {
 			<div class="hidden lg:block">
 				@LinkButton(back, Secondary, Large, "", nil) {
-					<span aria-hidden="true">‹</span>{ " " }{ backLabel(backText) }
+					<span aria-hidden="true">‹</span>{ " " }{ backWords(ctx, backText) }
 				}
 			</div>
 		}
@@ -532,7 +540,7 @@ templ WithSide(toc templ.Component, check string) {
 		<div class="min-w-0">
 			{ children... }
 		</div>
-		<aside class="mt-10 space-y-4 lg:sticky lg:top-20 lg:mt-0 lg:self-start" aria-label="More">
+		<aside class="mt-10 space-y-4 lg:sticky lg:top-20 lg:mt-0 lg:self-start" aria-label={ T(ctx, "frame.side.more") }>
 			if toc != nil {
 				<div class="hidden lg:block">
 					@toc
@@ -540,11 +548,11 @@ templ WithSide(toc templ.Component, check string) {
 			}
 			@Card("div", Muted, "", nil) {
 				@LinkButton(check, Primary, Regular, "w-full", nil) {
-					Check my home
+					@Msg("frame.nav.check")
 				}
 				<p class="mt-3 text-center">
 					@ActionLink("/townships", "→", "text-sm", nil) {
-						Appeal dates by township
+						@Msg("frame.nav.townships")
 					}
 				</p>
 			}

@@ -1,5 +1,7 @@
 package views
 
+import "context"
+
 // The site's shared look. Every width, corner, shadow, focus ring, link and
 // button style lives here and in ui.templ; pages compose the components and
 // add only spacing and text color. TestNoRawStyles (ui_test.go) fails when a
@@ -239,6 +241,15 @@ const footerLinkClass = "inline-flex min-h-11 items-center [overflow-wrap:anywhe
 
 // brandLinkClass is the logo's link in the header and footer.
 const brandLinkClass = "-ml-1 inline-flex h-11 shrink-0 items-center gap-2 rounded-control px-1"
+
+// backWords is a Back link's words in the page's language: text, which a
+// screen gives in its language, or "Back".
+func backWords(ctx context.Context, text string) string {
+	if text == "" {
+		return T(ctx, "frame.back")
+	}
+	return backLabel(text)
+}
 
 // listRowClass is a link that fills a row of a Flush card's list.
 const listRowClass = "flex px-5 py-3 hover:bg-stone-100"
