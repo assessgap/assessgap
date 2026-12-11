@@ -139,17 +139,19 @@ func (h Home) features() (Features, FeaturePhrases) {
 	if h.Fireplaces >= 0 {
 		frpl = alone(KindInt, h.Fireplaces)
 	}
-	return Features{
+	f := Features{
 		Stories:      capitalize(stories.Text),
 		Construction: capitalize(wall.Text),
 		Basement:     capitalize(bsmt.Text),
 		Air:          capitalize(air.Text),
 		Fireplaces:   fireplaceCount(h.Fireplaces),
 		Garage:       capitalize(garage.Text),
-	}, FeaturePhrases{
+	}
+	p := FeaturePhrases{
 		Stories: capPhrase(stories.Phrase), Construction: capPhrase(wall.Phrase), Basement: capPhrase(bsmt.Phrase),
 		Air: capPhrase(air.Phrase), Fireplaces: frpl, Garage: capPhrase(garage.Phrase),
 	}
+	return f, p
 }
 
 func capitalize(s string) string {
