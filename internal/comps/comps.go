@@ -75,6 +75,11 @@ func (e *Engine) Report(ctx context.Context, pin string, year int) (*Report, err
 	}
 	if u := e.sc.unsupported(sub, year); u.Text != "" {
 		r.Unsupported, r.UnsupportedPhrase = u.Text, u.Phrase
+		if e.sc.Sales && e.sc.SalesUnsupported {
+			if r.Sales, err = e.loadSales(ctx, pin); err != nil {
+				return nil, fmt.Errorf("sales: %w", err)
+			}
+		}
 		return r, nil
 	}
 	subject := sub.Home

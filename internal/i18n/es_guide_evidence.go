@@ -51,7 +51,7 @@ func init() {
 		"guide.evidence.by_ground.factual_lists":    "Un plano de agrimensura, una carta de un arquitecto certificado o un dibujo de un arquitecto (por ejemplo, para la superficie en pies cuadrados del área habitable)",
 		"guide.evidence.by_ground.special":          "Circunstancias especiales",
 		"guide.evidence.by_ground.special_lists":    "Incendio, inundación, demolición u otra cosa imprevisible que dejó la vivienda inhabitable",
-		"guide.evidence.by_ground.rule18":           "Sea cual sea el motivo, la Regla 18 de la Board dice que una compra dentro de los 3 años anteriores a la fecha de gravamen debe declararse, con los documentos de la venta.",
+		"guide.evidence.by_ground.rule18":           "Sea cual sea el motivo, la Regla 18 de la Board dice que una compra dentro de los 3 años de la fecha de gravamen debe declararse, con los documentos de la venta.",
 
 		"guide.evidence.deadline.p1": "Cuando presenta en línea, sube la evidencia después de enviar la apelación, en el  <ext>portal de apelaciones</ext>  de la Board.",
 		// <link>: appeal dates on this site; <ext>: the Board's own dates page.

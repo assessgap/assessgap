@@ -134,6 +134,10 @@ func TestPurchaseRule(t *testing.T) {
 		}
 		return r
 	}
+	condo := func(sale string) *comps.Report {
+		return &comps.Report{PIN: "2", Township: "Hyde Park", Class: "299", Unsupported: "We can't check condos yet.",
+			Sales: []comps.Sale{{Date: sale, Price: 200000}}}
+	}
 	y := bor.SessionYear
 	edge := fmt.Sprintf("%d-01-01", y-3)   // exactly 3 years before the lien date: inside
 	before := fmt.Sprintf("%d-12-31", y-4) // a day earlier: outside
@@ -150,6 +154,8 @@ func TestPurchaseRule(t *testing.T) {
 		{"above, undated or unparsable sale: nowhere", report(comps.Strong, "", fmt.Sprintf("%d-5-1", y-2)), 0, 0, fmt.Sprintf("January 1, %d", y)},
 		{"below, sale in the window: on File it", report(comps.Weak, edge), 0, 1, fmt.Sprintf("January 1, %d", y-3)},
 		{"below, sale a day before the window: nowhere", report(comps.Weak, before), 0, 0, fmt.Sprintf("December 31, %d", y-4)},
+		{"condo, sale in the window: on File it", condo(edge), 0, 1, fmt.Sprintf("January 1, %d", y-3)},
+		{"condo, sale a day before the window: nowhere", condo(before), 0, 0, fmt.Sprintf("December 31, %d", y-4)},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -168,6 +174,18 @@ func TestPurchaseRule(t *testing.T) {
 				t.Errorf("File it shows %q %d times, want %d:\n%s", tt.date, got, tt.file, fl.String())
 			}
 		})
+	}
+}
+
+// TestPurchaseRuleCantCheck: a property the engine can't compare still gets
+// its recorded sales from the database, so File it states Rule 18 for the
+// fixture's condo 16171310251001, sold 2024-06-11, inside the 2026 window
+// (#183 review). The sale's date is the marker.
+func TestPurchaseRuleCantCheck(t *testing.T) {
+	ts := newTestServer(t)
+	_, _, body := get(t, ts.URL+"/check/16171310251001/file")
+	if got := strings.Count(string(body), "June 11, 2024"); got != 1 {
+		t.Errorf("condo's File it shows its sale date %d times, want 1", got)
 	}
 }
 

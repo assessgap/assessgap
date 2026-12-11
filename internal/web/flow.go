@@ -495,6 +495,8 @@ func (f flow) packet() views.Packet {
 				LinkText: f.t("flow.packet.statement.link"), LinkURL: "/guides/written-statement"},
 		}
 		if text := f.purchase(); text != "" {
+			// The intro names everything the list asks for.
+			v.Intro = f.t("flow.packet.intro_purchase") + " " + f.whenToUpload()
 			v.Todos = append(v.Todos, views.Todo{Title: f.t("flow.packet.purchase.title"), Text: text,
 				LinkText: f.t("flow.packet.purchase.link"), LinkURL: bor.RulesURL, External: true})
 		}
