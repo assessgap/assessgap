@@ -29,7 +29,7 @@ var catalogs = map[Lang]Catalog{}
 var duplicates []string
 
 // add merges c into language l's catalog.
-func add(l Lang, c Catalog) {
+func add(l Lang, c Catalog) { //nolint:unparam // only English's files call it until es_*.go and pl_*.go exist
 	m := catalogs[l]
 	if m == nil {
 		m = Catalog{}

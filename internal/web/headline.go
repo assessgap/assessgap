@@ -65,8 +65,6 @@ func partsText(ps []i18n.Part) string {
 // tooFewSentence is the headline of a home with too few similar homes.
 func tooFewSentence(l i18n.Lang) string { return i18n.T(l, "flow.headline.too_few") }
 
-func tooFewSentenceIn(l i18n.Lang) string { return i18n.T(l, "report.headline.too_few") }
-
 // groupRate is the one past-appeal rate a home is quoted, naming its group
 // and its year (#83): the 2025 reduction rate for homeowners who appealed on
 // their own with a home in the same spot among similar homes. Every surface
