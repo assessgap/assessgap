@@ -44,8 +44,8 @@ func init() {
 		"township.notify.title_closed": "Reciba un correo cuando {name} vuelva a abrir",
 		"township.notify.title_open":   "Reciba las fechas de {name} por correo",
 		"township.notify.title":        "Reciba un correo cuando {name} abra",
-		"township.notify.intro_open":   "El municipio de {name} está abierto para apelaciones hasta el {date}. Los correos están en inglés.",
-		"township.notify.intro":        "Le escribiremos cuando la Board of Review abra el municipio de {name} para apelaciones. Los correos están en inglés.",
+		"township.notify.intro_open":   "El municipio de {name} está abierto para apelaciones hasta el {date}.",
+		"township.notify.intro":        "Le escribiremos cuando la Board of Review abra el municipio de {name} para apelaciones.",
 
 		// El período de presentación de la Board of Review. {year}: la sesión, 2026.
 		"township.window.heading":         "Período de presentación de la Board of Review, sesión de {year}",

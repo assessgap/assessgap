@@ -25,15 +25,15 @@ func init() {
 		"engine.reason.widened": "No había suficientes viviendas muy parecidas, así que ampliamos la búsqueda ({search}). Por eso la comparación es menos estrecha.",
 		// {land}, {value} y {less} son valores tasados en dólares, no valores
 		// de venta ni impuestos.
-		"engine.reason.median_rate": "Con la tasa mediana, más su terreno ({land}), el valor tasado de su vivienda sería {value}, o {less} menos que ahora.",
+		"engine.reason.median_rate": "Con el valor tasado mediano por pie² de las viviendas similares, más su terreno ({land}), el valor tasado de su vivienda sería {value}, o {less} menos que ahora.",
 		// Una tasa pasada y su advertencia, siempre juntas. {group} es uno de
 		// engine.group.*; {rate} es un número entero, antes del signo de por ciento.
-		"engine.reason.past_rate":  "En 2025, los propietarios de viviendas que apelaron por su cuenta con una construcción {group} obtuvieron una reducción alrededor del {rate}% de las veces. Eso es lo que pasó con apelaciones pasadas, no es una predicción para ninguna vivienda en particular.",
-		"engine.group.0":           "al menos 1% por encima de la mediana y por encima de tres cuartas partes o más de las viviendas similares",
-		"engine.group.1":           "al menos 1% por encima de la mediana pero por encima de menos de tres cuartas partes de las viviendas similares",
-		"engine.group.2":           "a menos de 1% de la mediana",
-		"engine.group.3":           "más de 1% por debajo de la mediana pero aún por encima de una cuarta parte o más de las viviendas similares",
-		"engine.group.4":           "más de 1% por debajo de la mediana y por encima de menos de una cuarta parte de las viviendas similares",
+		"engine.reason.past_rate":  "En 2025, los propietarios de viviendas que apelaron por su cuenta con una construcción {group} obtuvieron una reducción alrededor del {rate} % de las veces. Eso es lo que pasó con apelaciones pasadas, no es una predicción para ninguna vivienda en particular.",
+		"engine.group.0":           "al menos 1 % por encima de la mediana y por encima de tres cuartas partes o más de las viviendas similares",
+		"engine.group.1":           "al menos 1 % por encima de la mediana pero por encima de menos de tres cuartas partes de las viviendas similares",
+		"engine.group.2":           "a menos de 1 % de la mediana",
+		"engine.group.3":           "más de 1 % por debajo de la mediana pero aún por encima de una cuarta parte o más de las viviendas similares",
+		"engine.group.4":           "más de 1 % por debajo de la mediana y por encima de menos de una cuarta parte de las viviendas similares",
 		"engine.reason.thin#one":   "Esto se basa en solo {n} vivienda similar.",
 		"engine.reason.thin#other": "Esto se basa en solo {n} viviendas similares.",
 
@@ -161,7 +161,7 @@ func init() {
 		// dólares y centavos; {source} es el nombre de un conjunto de datos.
 		"engine.exemption.on":      "Exención de propietario de vivienda (Homeowner Exemption) de {eav} en valor tasado ecualizado (EAV) en la factura de {year}.",
 		"engine.exemption.off":     "No hay exención de propietario de vivienda (Homeowner Exemption) en la factura de {year}. Si esta era su vivienda principal el 1 de enero de {year}, puede solicitarla con el proceso del Certificate of Error (Certificado de Error) del Assessor.",
-		"engine.exemption.tax":     "Con la tasa de impuestos de {year} de esta propiedad, del {rate}%, la exención usual de {eav} equivale a {tax} de impuesto.",
+		"engine.exemption.tax":     "Con la tasa de impuestos de {year} de esta propiedad, del {rate} %, la exención usual de {eav} equivale a {tax} de impuesto.",
 		"engine.exemption.not_yet": "Las facturas de {year} aún no están en {source}.",
 		"engine.exemption.no_bill": "No hay factura de impuestos residencial registrada para este PIN en {year}.",
 		// Por qué solo se muestra la exención de propietario de vivienda.

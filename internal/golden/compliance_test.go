@@ -167,22 +167,46 @@ func violations(text string) []string {
 // "ahorro"; Polish "zaoszczędzić", "zaoszczędzą", "oszczędności".
 var bannedIn = map[i18n.Lang][]*regexp.Regexp{
 	i18n.Es: {
-		regexp.MustCompile(`(?i)\bahorr(ar|ará|arán|aría|arían|e|en|o|os)`),
-		regexp.MustCompile(`(?i)\bgan(ar|ará|arán|aría|e|en|ó|aron)(\s|[.,;:!?]|$)`),
-		regexp.MustCompile(`(?i)\b(pag\pL*|cobr\pL*) de más`),
+		// Savings, winning, overpaying: every form ("ahorra", "ahorró",
+		// "ganando"); "gana" alone too, since Spanish says "si gana".
+		regexp.MustCompile(`(?i)\bahorr\pL*`),
+		regexp.MustCompile(`(?i)\bgan(ar|ará|arán|aría|arían|e|en|ó|aron|ado|ando|aremos)(\s|[.,;:!?]|$)`),
+		regexp.MustCompile(`(?i)\b(pag\pL*|cobr\pL*) de más\b`),
 		regexp.MustCompile(`(?i)\b(sobrepag\pL*|pago en exceso)`),
-		regexp.MustCompile(`(?i)\bvalor (de|en el) mercado`),
-		regexp.MustCompile(`(?i)\bprecio de venta`),
-		regexp.MustCompile(`(?i)\bcaso (sólido|fuerte|débil|ganador|bueno)`),
-		regexp.MustCompile(`(?i)\b(usted|los propietarios?) (debe|debería|deberían|deben) (apelar|presentar)`),
-		regexp.MustCompile(`(?i)\ble (recomendamos|aconsejamos|conviene)`),
+		// Market value and a sale price.
+		regexp.MustCompile(`(?i)\bvalor (justo |real )?(de|en el) mercado\b`),
+		regexp.MustCompile(`(?i)\bvalor comercial\b`),
+		regexp.MustCompile(`(?i)\bprecio de venta\b`),
+		regexp.MustCompile(`(?i)\bse vender\pL* (en|por) \$`),
+		// Verdicts and advice. Spanish drops the subject, so "Debería apelar."
+		// is caught at a sentence start; "No le decimos si debe apelar" isn't.
+		regexp.MustCompile(`(?i)\b(un |su )?(caso|argumento) (sólido|fuerte|débil|ganador|bueno)`),
+		regexp.MustCompile(`(?i)\bbuen caso\b`),
+		regexp.MustCompile(`(?i)(^|[.;:!?¿¡]\s*|\b(usted|ustedes|los propietarios?)\s+)(debe|debería|deberían|deben|tiene que|tienen que)\s+(apelar|presentar)`),
+		regexp.MustCompile(`(?i)\bvale la pena (apelar|presentar)`),
+		regexp.MustCompile(`(?i)\b(le |les )?(recomendamos|aconsejamos|sugerimos)\b`),
+		regexp.MustCompile(`(?i)\ble conviene\b`),
 		regexp.MustCompile(`(?i)\b(probablemente|seguramente) (gane|ganará|obtendrá|consiga)`),
-		regexp.MustCompile(`(?i)\b(sus|las) (probabilidades|posibilidades) de`),
-		regexp.MustCompile(`(?i)\btasa de éxito`),
+		regexp.MustCompile(`(?i)\bes probable que (obtenga|gane|consiga|reciba)`),
+		regexp.MustCompile(`(?i)\b(sus|las) (probabilidades|posibilidades) de\b`),
+		regexp.MustCompile(`(?i)\btasa de éxito\b`),
+		// Refunds and eligibility.
 		regexp.MustCompile(`(?i)\b(recibirá|obtendrá|le devolverán) (un )?reembolso`),
-		regexp.MustCompile(`(?i)\ble (deben|adeudan) dinero`),
+		regexp.MustCompile(`(?i)\btiene derecho a (un )?reembolso`),
+		regexp.MustCompile(`(?i)\ble (deben|adeudan) dinero\b`),
+		regexp.MustCompile(`(?i)\brecuperar\pL* (unos |alrededor de )?\$`),
+		regexp.MustCompile(`(?i)\b(usted|su vivienda) (califica|es elegible|podría calificar|probablemente califica)(\s|[.,;:!?]|$)`),
+		// Lower your taxes, a fair or wrong assessment, an Assessor's error.
 		regexp.MustCompile(`(?i)\b(bajar|reducir|rebajar) (sus|su) (impuestos?|factura)`),
-		regexp.MustCompile(`(?i)\bel asesor (cometió|se equivocó|tiene un error)`),
+		regexp.MustCompile(`(?i)\btasad[ao]s? (correctamente|justamente|de forma justa)`),
+		regexp.MustCompile(`(?i)\bsu (valor tasado|evaluación) (es|parece) (justo|justa|correcto|correcta|demasiado alt[oa]|demasiado baj[oa])`),
+		regexp.MustCompile(`(?i)\bel (asesor|assessor|tasador) (cometió|ha cometido|se equivocó|tiene un error)`),
+		regexp.MustCompile(`(?i)(^|[.;:!?]\s+)(su|el|este) registro (está|es) (equivocado|incorrecto|erróneo)`),
+		// We never file, and an appeal is never "ready".
+		regexp.MustCompile(`(?i)\b(presentaremos|prepararemos|enviaremos) su apelación`),
+		regexp.MustCompile(`(?i)\bsu apelación está lista\b`),
+		regexp.MustCompile(`(?i)\ba los abogados les va mejor\b`),
+		// Urgency.
 		regexp.MustCompile(`(?i)\b(no se (lo )?pierda|última oportunidad|actúe (ya|hoy|ahora))`),
 	},
 	i18n.Pl: {
@@ -284,6 +308,13 @@ func TestViolationsIn(t *testing.T) {
 		{i18n.Es, "Resultado garantizado.", true},
 		{i18n.Es, "Su valor de mercado es mayor.", true},
 		{i18n.Es, "Ha pagado de más por años.", true},
+		{i18n.Es, "Usted ahorra $500 al año.", true},
+		{i18n.Es, "Debería apelar.", true},
+		{i18n.Es, "No le decimos si debe apelar.", false},
+		{i18n.Es, "El Assessor se equivocó.", true},
+		{i18n.Es, "Si el registro está equivocado, pídale que lo corrija.", false},
+		{i18n.Es, "Su vivienda califica.", true},
+		{i18n.Es, "Con el valor tasado mediano por pie², sería $20,615.", false},
 		{i18n.Pl, "Można zaoszczędzić 500 $.", true},
 		{i18n.Pl, "To nie jest wycena.", false},
 		{i18n.Pl, "Wycena domu.", true},
@@ -521,6 +552,11 @@ func TestComplianceWebsite(t *testing.T) {
 	// township's page), plus the report page for every case.
 	// A redirect (followed to the page), both 404 pages and the search page.
 	paths := []string{"/townships/lakeview", "/townships/springfield", "/no-such-page", "/search?q=2329+n+lock"}
+	for _, l := range i18n.Ready {
+		for _, p := range paths[:4] {
+			paths = append(paths, i18n.Path(l, p))
+		}
+	}
 	notFound := map[string]bool{"/townships/springfield": true, "/no-such-page": true}
 	resp, err := http.Get(ts.URL + "/sitemap.xml")
 	if err != nil {

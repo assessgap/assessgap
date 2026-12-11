@@ -30,7 +30,7 @@ func init() {
 		"report.result.rate#other": "Su construcción: {rate}. La mediana (el valor del medio) de {n} viviendas similares cercanas: {median}.",
 		// El valor tasado a la tasa mediana de las viviendas similares. No es
 		// un valor de venta ni una factura de impuestos.
-		"report.result.reduction": "Con la tasa mediana de esas viviendas, el valor tasado de su vivienda sería {value}, no {now}: <strong>{less} menos</strong>. Su impuesto a la propiedad se calcula a partir del valor tasado, pero esto no es su factura de impuestos.",
+		"report.result.reduction": "Con el valor tasado mediano por pie² de esas viviendas, el valor tasado de su vivienda sería {value}, no {now}: <strong>{less} menos</strong>. Su impuesto a la propiedad se calcula a partir del valor tasado, pero esto no es su factura de impuestos.",
 		// Una tasa con su unidad.
 		"report.per_sq_ft_short": "{rate}/pie²",
 

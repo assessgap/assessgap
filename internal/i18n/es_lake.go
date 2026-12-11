@@ -63,8 +63,8 @@ func init() {
 		// The home's values as the county has them: dollar amounts and square feet.
 		"lake.check.record": "Valor tasado de {av} (construcción {building}, terreno {land}). {sqft} pies cuadrados de área habitable sobre el nivel del suelo.",
 		// Which values the page compares. {year} is the roll year.
-		"lake.check.year_published": "Estos son los valores tasados de {year} que publicó el tasador del municipio, antes de cualquier cambio de la Board of Review.",
-		"lake.check.year_board":     "Estos son los valores tasados de {year} después de la Board of Review.",
+		"lake.check.year_published": "Estos son los valores tasados de {year} que publicó el tasador del municipio, antes de cualquier cambio de la Lake County Board of Review (Junta de Revisión del Condado de Lake).",
+		"lake.check.year_board":     "Estos son los valores tasados de {year} después de la Lake County Board of Review (Junta de Revisión del Condado de Lake).",
 		// Added when those values' appeals are past: {year} is theirs, {next} the coming one.
 		"lake.check.year_next": "Las apelaciones de los valores de {year} vencieron en {year}. La próxima apelación será sobre los valores tasados de {next}, cuando cada municipio publique los suyos, y entonces estas cifras cambiarán.",
 		// For screen readers: the card with the home's recent sale.
@@ -115,7 +115,7 @@ func init() {
 		"lake.townships.title": "Municipios del Condado de Lake",
 		"lake.township.title":  "Municipio de {name}, Condado de Lake",
 		// {year} is the filing session's year.
-		"lake.township.window": "Período de presentación ante la Board of Review, {year}",
+		"lake.township.window": "Período de presentación ante la Lake County Board of Review (Junta de Revisión del Condado de Lake), {year}",
 		"lake.township.dates":  "El condado publica los valores tasados de cada municipio en su propia fecha, y las apelaciones vencen 30 días después. Las fechas de cada municipio están en la <link>página de fechas límite de presentación</link> del condado.",
 		// 35 ILCS 200/9-145 is the Illinois law; keep it.
 		"lake.township.level": "El Condado de Lake tasa las viviendas a un tercio de su valor justo en efectivo (fair cash value, 35 ILCS 200/9-145).",
