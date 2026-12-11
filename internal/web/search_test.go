@@ -63,6 +63,10 @@ func TestSearchHandler(t *testing.T) {
 		{"2329 N Lokwood", "", false, http.StatusOK, "", `href="/check/13331030130000"`, ""},
 		{"2329 N Lockwood St", "", false, http.StatusOK, "", `href="/check/13331030130000"`, ""},
 		{"2329 N Lokwood", "", true, http.StatusOK, "", `href="/check/13331030130000"`, ""},
+		// "Illinois" here is a street, not the state: 1932 N Lockwood Ave is
+		// the fixture's one home at 1932 N and must not open.
+		{"1932 N Illinois", "", false, http.StatusOK, "", "", "/check/13331150140000"},
+		{"1932 N Il", "", false, http.StatusOK, "", "", "/check/13331150140000"},
 		// Without a house number nothing is guessed.
 		{"Lockwood", "", false, http.StatusOK, "", "", "/check/13331030130000"},
 	}

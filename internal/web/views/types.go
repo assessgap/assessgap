@@ -156,7 +156,7 @@ func searchMiss(ctx context.Context, q string, inPage bool) string {
 	}
 	// Every address starts with its house number, so a query that doesn't
 	// is told to (#179).
-	if t := strings.TrimLeft(q, " -"); t == "" || t[0] < '0' || t[0] > '9' {
+	if t := strings.TrimLeft(q, " -#"); t == "" || t[0] < '0' || t[0] > '9' {
 		return withQuery(T(ctx, "search.miss.no_number", typed), q)
 	}
 	digits := 0

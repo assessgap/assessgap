@@ -27,6 +27,11 @@ func TestNormalizeQuery(t *testing.T) {
 		// ...but not a unit number, or a house number with nothing after it.
 		{"221 s evergreen apt 12345", "221 S EVERGREEN UNIT 12345"},
 		{"12345 60639", "12345 60639"},
+		// A street named Illinois, or a ZIP-like word, after only a direction
+		// stays: dropping it would leave every home at "1932 N".
+		{"1932 N Illinois", "1932 N ILLINOIS"},
+		{"1932 N Il", "1932 N IL"},
+		{"12345 S 60639", "12345 S 60639"},
 	}
 	for _, tt := range tests {
 		if got := NormalizeQuery(tt.in); got != tt.want {
@@ -131,7 +136,9 @@ func TestFindWithCity(t *testing.T) {
 		('13331030140000', '2329 N LAWNDALE AVE', 'CHICAGO', '203'),
 		('29171000010000', '16000 LOUIS AVE', 'SOUTH HOLLAND', '203'),
 		('08101000010000', '100 E MAIN ST', 'ELK GROVE VILLAGE', '203'),
-		('08101000020000', '100 E MAIN ST UNIT 2', 'ELK GROVE VILLAGE', '299')`)
+		('08101000020000', '100 E MAIN ST UNIT 2', 'ELK GROVE VILLAGE', '299'),
+		('13331150140000', '1932 N LOCKWOOD AVE', 'CHICAGO', '203'),
+		('17101000010000', '1932 N ILLINOIS ST', 'CHICAGO', '203')`)
 	tests := []struct {
 		q    string
 		want []string
@@ -147,6 +154,11 @@ func TestFindWithCity(t *testing.T) {
 		{"2329 N Chicago", nil},
 		// A unit that doesn't exist isn't dropped as if it were a city.
 		{"100 E Main St Unit 3", nil},
+		// Illinois St typed without "St" is the street, never the state: the
+		// one other home at 1932 N must not come back (it would open).
+		{"1932 N Illinois", []string{"17101000010000"}},
+		{"1932 N Il", []string{"17101000010000"}},
+		{"1932 N Lockwood Ave IL", []string{"13331150140000"}},
 	}
 	for _, tt := range tests {
 		ms, err := Find(context.Background(), db, tt.q)
@@ -173,7 +185,8 @@ func TestNear(t *testing.T) {
 		('13331030160000', '2329 N LAWNDALE AVE', 'CHICAGO', '203'),
 		('13331030170000', '2331 N LOCKWOOD AVE', 'CHICAGO', '203'),
 		('13331030180000', '2329 S LOCKWOOD AVE', 'CHICAGO', '203'),
-		('13331030190000', '2329 ELM ST', 'EVANSTON', '203')`)
+		('13331030190000', '2329 ELM ST', 'EVANSTON', '203'),
+		('13331030200000', '2338 N LOCKWOOD AVE 2', 'CHICAGO', '211')`)
 	tests := []struct {
 		q    string
 		want []string
@@ -185,6 +198,8 @@ func TestNear(t *testing.T) {
 		// No direction typed: both Lockwoods.
 		{"2329 Lockwood St", []string{"13331030130000", "13331030180000"}},
 		{"2329 Elk", []string{"13331030190000"}},
+		// A unit stored as a bare last word isn't part of the street's name.
+		{"2338 N Lokwood", []string{"13331030200000"}},
 		// Too far from any street at 2329.
 		{"2329 N Lunt", nil},
 		{"Lockwood", nil},

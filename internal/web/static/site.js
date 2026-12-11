@@ -4,15 +4,18 @@
 // The search box's suggestions close when focus or a click leaves the search
 // form, so they never cover the next focused link or the hint under the box,
 // and on Escape, which then keeps what was typed (#180). They show again when
-// focus comes back to the box, and htmx fills them only while it has focus.
+// focus comes back to the box, unless Escape closed them: then only typing
+// does. htmx fills them only while the form has focus.
 (() => {
   document.querySelectorAll("form[role=search]").forEach((form) => {
     const list = form.querySelector("#search-results");
     const box = form.querySelector("input[type=search]");
+    const said = form.querySelector("[data-search-status]");
     if (!list || !box) return;
+    let dismissed = false;
     const open = () => list.childElementCount > 0 && !list.hidden;
     const shut = () => { list.hidden = true; };
-    const show = () => { list.hidden = !form.contains(document.activeElement); };
+    const show = () => { list.hidden = dismissed || !form.contains(document.activeElement); };
     // Tab out of the form. A click leaves through pointerdown below: some
     // browsers move focus nowhere on a click, and closing then would lose a
     // click on a suggestion.
@@ -23,11 +26,21 @@
       if (!form.contains(e.target)) shut();
     });
     box.addEventListener("focus", show);
-    list.addEventListener("htmx:afterSwap", show);
+    box.addEventListener("input", () => { dismissed = false; });
+    list.addEventListener("htmx:afterSwap", () => {
+      show();
+      // Say only the list's first line (how many match, or why none do),
+      // not every row, each time it fills.
+      if (said && !list.hidden) {
+        const first = list.querySelector("p");
+        said.textContent = first ? first.textContent.trim() : "";
+      }
+    });
     form.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || !open()) return;
       // A search field clears itself on Escape; here Escape only closes.
       e.preventDefault();
+      dismissed = true;
       shut();
       box.focus();
     });

@@ -56,6 +56,11 @@ const (
 // normalize is NormalizeQuery, abbreviating direction words only among the
 // first dirWords words.
 func normalize(q string, dirWords int) string {
+	return strings.Join(trimStateZIP(queryWords(q, dirWords)), " ")
+}
+
+// queryWords is normalize's words before trimStateZIP.
+func queryWords(q string, dirWords int) []string {
 	q = strings.ToUpper(q)
 	q = strings.ReplaceAll(q, "#", " UNIT ")
 	if i := strings.Index(q, ","); i >= 0 { // drop ", CHICAGO IL 60641"
@@ -73,14 +78,17 @@ func normalize(q string, dirWords int) string {
 			toks[i] = a
 		}
 	}
-	return strings.Join(trimStateZIP(toks), " ")
+	return toks
 }
 
 // trimStateZIP drops a trailing ZIP code and state typed without a comma
 // ("2329 N Lockwood Ave IL 60639"), as the comma cut does for ", IL 60639".
-// It keeps the house number and a word after it, and a number after UNIT.
+// What is left must still be a house number and a street word (hasStreet):
+// in "1932 N Illinois" or "1932 N Il" (still typing) the word is the street,
+// and dropping it would leave "1932 N", every home at that number. A number
+// after UNIT stays too.
 func trimStateZIP(toks []string) []string {
-	for len(toks) > 2 {
+	for len(toks) > 2 && hasStreet(toks[:len(toks)-1]) {
 		last := toks[len(toks)-1]
 		if last != "IL" && last != "ILLINOIS" && (!isZIP(last) || toks[len(toks)-2] == "UNIT") {
 			break
@@ -214,8 +222,24 @@ func startsWithDigit(s string) bool { return s != "" && s[0] >= '0' && s[0] <= '
 // spellings are the address prefixes to try for q, the usual one first:
 // "1921 W North Ave" is "1921 W N AVE", then "1921 W NORTH AVE"; "1921 North
 // Ave" is also "1921 NORTH AVE", which the direction retry finds.
+//
+// Each comes first as typed, then without a trailing state or ZIP
+// (trimStateZIP), so a street that is named like one is found before it is
+// taken for one.
 func spellings(q string) []string {
-	return []string{normalize(q, allWords), normalize(q, afterNumber), normalize(q, noDirectionAt)}
+	var out []string
+	for _, trim := range []bool{false, true} {
+		for _, d := range []int{allWords, afterNumber, noDirectionAt} {
+			w := queryWords(q, d)
+			if trim {
+				w = trimStateZIP(w)
+			}
+			if s := strings.Join(w, " "); !slices.Contains(out, s) {
+				out = append(out, s)
+			}
+		}
+	}
+	return out
 }
 
 // findAddress looks up a normalized address prefix, retrying with each street
@@ -338,6 +362,10 @@ func streetName(words []string) string {
 	if i := slices.Index(words, "UNIT"); i >= 0 {
 		words = words[:i]
 	}
+	// A unit stored as a bare last word ("LOCKWOOD AVE 2", "AVE 1ST").
+	for len(words) > 1 && startsWithDigit(words[len(words)-1]) {
+		words = words[:len(words)-1]
+	}
 	if len(words) > 1 && suffixes[words[len(words)-1]] {
 		words = words[:len(words)-1]
 	}
@@ -380,7 +408,7 @@ func Exact(q string, ms []Match) (Match, bool) {
 	ps := spellings(q)
 	var found []Match
 	for _, m := range ms {
-		if m.Address == ps[0] || m.Address == ps[1] || m.Address == ps[2] {
+		if slices.Contains(ps, m.Address) {
 			found = append(found, m)
 		}
 	}
