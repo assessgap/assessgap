@@ -701,9 +701,12 @@ Lower
 Median building AV / sq ft of the 30 similar homes: $13.75. The property: $13.87 (about equal to the median).
 The 3 most similar homes have buildings assessed from $13.72 to $15.13 per square foot. At $13.87, the property is within that range, not above it: 1 of the 3 is assessed lower per square foot.
 Differences of each of the most similar homes from the property (theirs vs the property's):
-1. 2154 N Latrobe Ave (13-33-111-022-0000): under 0.1 mi away · 1 more half bath
-2. 2152 N Latrobe Ave (13-33-111-023-0000): under 0.1 mi away · 1 more half bath · finished basement vs unfinished
-3. 2142 N Latrobe Ave (13-33-111-026-0000): under 0.1 mi away · 1 more half bath · central air vs none · 2-car garage vs 1-car
+1.
+2154 N Latrobe Ave (13-33-111-022-0000): under 0.1 mi away · 1 more half bath
+2.
+2152 N Latrobe Ave (13-33-111-023-0000): under 0.1 mi away · 1 more half bath · finished basement vs unfinished
+3.
+2142 N Latrobe Ave (13-33-111-026-0000): under 0.1 mi away · 1 more half bath · central air vs none · 2-car garage vs 1-car
 PIN 13-33-111-021-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.

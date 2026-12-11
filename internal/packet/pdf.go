@@ -156,7 +156,8 @@ func (d *doc) writeTo(w io.Writer) error {
 		offsets = append(offsets, out.Len())
 		fmt.Fprintf(&out, "%d 0 obj\n%s\nendobj\n", len(offsets), body)
 	}
-	out.WriteString("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+	// 1.7: /Tabs is PDF 1.5 and the footer artifact's /Subtype 1.7.
+	out.WriteString("%PDF-1.7\n%\xe2\xe3\xcf\xd3\n")
 
 	// 1 catalog, 2 pages, 3–4 fonts, 5 info, then (page, content) pairs, the
 	// structure tree root, its parent tree, the XMP metadata and the

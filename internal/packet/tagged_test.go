@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -21,7 +22,10 @@ import (
 // of a structure element, or an artifact (the footer); every line and box is
 // an artifact; the parent tree maps each marked-content ID back to its
 // element; and reading the tree in order visits every run once, in the order
-// it's drawn, with the footer drawn after the page's body.
+// it's drawn, with the footer drawn after the page's body and the
+// not-affiliated line, printed only in the footer, read once, last. Grid
+// headers broken over two lines or abbreviated, and shortened addresses,
+// read in full (/ActualText); list items have labels.
 func TestTaggedPDF(t *testing.T) {
 	r, err := comps.New(fixture.Open(t)).Report(context.Background(), "13331030130000", 0)
 	if err != nil {
@@ -39,10 +43,11 @@ func TestTaggedPDF(t *testing.T) {
 	for _, tt := range []struct {
 		name, title string
 		pdf         []byte
-		steps       int // items in page 3's list
+		steps       int    // items in page 3's list
+		cut         string // an address the grid shortens, "" for none
 	}{
-		{"cook", "Evidence report, PIN 13-33-103-013-0000, tax year 2026", cook.Bytes(), 11},
-		{"county", "Evidence report, PIN 13331030130000, Lake County, 2026", county.Bytes(), 2},
+		{"cook", "Evidence report, PIN 13-33-103-013-0000, tax year 2026", cook.Bytes(), 11, "2329 N Lockwood Ave"},
+		{"county", "Evidence report, PIN 13331030130000, Lake County, 2026", county.Bytes(), 2, ""},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			objs := readObjects(t, tt.pdf)
@@ -64,7 +69,25 @@ func TestTaggedPDF(t *testing.T) {
 				if !strings.Contains(pd, fmt.Sprintf("/StructParents %d ", i)) {
 					t.Errorf("page %d: no /StructParents %d: %s", i+1, i, pd)
 				}
-				marked[i] = markedContent(t, i+1, string(objs[ref(t, pd, "Contents")].stream))
+				var after []string
+				marked[i], after = markedContent(t, i+1, string(objs[ref(t, pd, "Contents")].stream))
+				// After the footer artifact: nothing, but on the last page the
+				// not-affiliated line, as a paragraph.
+				var want []string
+				if i == len(pageObjs)-1 {
+					want = []string{"P"}
+				}
+				if !slices.Equal(after, want) {
+					t.Errorf("page %d: marked content after the footer %v, want %v", i+1, after, want)
+				}
+			}
+			for _, want := range []string{"Fireplaces", "Building assessed value per square foot", "Neighborhood"} {
+				if !anyObject(objs, "/S /TH ", "/ActualText ("+want+")") {
+					t.Errorf("no TH reads %q", want)
+				}
+			}
+			if tt.cut != "" && !anyObject(objs, "/S /TD ", "/ActualText ("+tt.cut+")") {
+				t.Errorf("the shortened address %q has no TD reading it in full", tt.cut)
 			}
 
 			// The parent tree maps each page's MCIDs to their elements.
@@ -131,8 +154,8 @@ func TestTaggedPDF(t *testing.T) {
 				if role == "TR" {
 					trs = append(trs, cells)
 				}
-				if role == "LI" && (len(cells) == 0 || cells[len(cells)-1] != "LBody") {
-					t.Errorf("list item %d has kids %v, want an LBody last", obj, cells)
+				if role == "LI" && !slices.Equal(cells, []string{"Lbl", "LBody"}) {
+					t.Errorf("list item %d has kids %v, want Lbl and LBody", obj, cells)
 				}
 			}
 			walk(ref(t, root, "K"), 0)
@@ -175,6 +198,20 @@ type run struct {
 	page int
 }
 
+// anyObject reports whether one object's dictionary has every one of parts.
+func anyObject(objs map[int]pdfObject, parts ...string) bool {
+	for _, o := range objs {
+		all := true
+		for _, s := range parts {
+			all = all && strings.Contains(o.dict, s)
+		}
+		if all {
+			return true
+		}
+	}
+	return false
+}
+
 // countBefore counts the runs on pages other than page (all before it, when
 // the tree is in order).
 func countBefore(rs []run, page int) int {
@@ -193,12 +230,11 @@ var (
 )
 
 // markedContent checks a page's content stream and returns the tag of each
-// marked-content ID in order: every run of text is marked content or inside
-// an artifact, every path is inside an artifact, the IDs count up from 0, and
-// the footer (a pagination artifact) comes after all of them.
-func markedContent(t *testing.T, page int, s string) []string {
+// marked-content ID in order, and the tags of those drawn after the footer
+// (a pagination artifact): every run of text is marked content or inside an
+// artifact, every path is inside an artifact, and the IDs count up from 0.
+func markedContent(t *testing.T, page int, s string) (roles, afterFooter []string) {
 	t.Helper()
-	var roles []string
 	depth, footer := 0, -1
 	for i, ln := range strings.Split(strings.TrimSpace(s), "\n") {
 		switch m := mcidRun.FindStringSubmatch(ln); {
@@ -211,7 +247,7 @@ func markedContent(t *testing.T, page int, s string) []string {
 			}
 			roles = append(roles, m[1])
 			if footer >= 0 {
-				t.Errorf("page %d line %d: content after the footer: %s", page, i, ln)
+				afterFooter = append(afterFooter, m[1])
 			}
 		case strings.HasPrefix(ln, "/Artifact << /Type /Pagination"):
 			footer = i
@@ -227,7 +263,7 @@ func markedContent(t *testing.T, page int, s string) []string {
 	if depth != 0 || footer < 0 {
 		t.Errorf("page %d: artifacts unbalanced (%d) or no footer artifact (%d)", page, depth, footer)
 	}
-	return roles
+	return roles, afterFooter
 }
 
 // lastList counts the items of the structure's last list (page 3's steps).

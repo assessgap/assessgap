@@ -60,6 +60,20 @@ var columns = []column{
 	{"vs\nproperty", 37, false, func(c gridRow) string { return c.vs }},
 }
 
+// spoken is what a screen reader reads for a column title that is shortened
+// or broken over two lines (its /ActualText), so "Fire- places" reads as
+// one word and "AV" as what it stands for (#184).
+var spoken = map[string]string{
+	"Nbhd":             "Neighborhood",
+	"Bldg\nsq ft":      "Building square feet",
+	"Fire-\nplaces":    "Fireplaces",
+	"Land\nsq ft":      "Land square feet",
+	"Building\nAV":     "Building assessed value",
+	"Land\nAV":         "Land assessed value",
+	"Total\nAV":        "Total assessed value",
+	"Bldg AV\n/ sq ft": "Building assessed value per square foot",
+}
+
 const (
 	cellSize    = 6.8
 	rowH        = 11.5
@@ -159,14 +173,38 @@ func (p *pager) differences(m, cw float64, closest []comps.Comp) {
 		if format.TitleCase(c.Address) != "" {
 			addr += " (" + p.pin(c.PIN) + ")" // two homes can share an address (#90)
 		}
-		p.tag("LI", func() {
-			p.tag("LBody", func() { p.para(m, cw, regular, 7, fmt.Sprintf("%d. %s: %s", i+1, addr, diff)) })
-		})
+		p.numbered(m, cw, fmt.Sprintf("%d.", i+1), addr+": "+diff)
 		p.y -= 4
 		if p.rowH < rowH {
 			p.y-- // a long grid leaves less room below it
 		}
 	}
+}
+
+// numbered writes "lbl s" in 7 pt type wrapped as one paragraph, as a list
+// item: lbl (the number) is the item's label and the rest its body. The label
+// is drawn on its own, where it sits in the wrapped line.
+func (p *pager) numbered(x, w float64, lbl, s string) {
+	const size = 7.0
+	lines := wrap(regular, size, w, lbl+" "+s)
+	p.tag("LI", func() {
+		p.tag("Lbl", func() { p.text(x, p.y, regular, size, lbl) })
+		p.tag("LBody", func() {
+			p.tag("P", func() {
+				for i, ln := range lines {
+					if i == 0 {
+						if rest := strings.TrimPrefix(strings.TrimPrefix(ln, lbl), " "); rest != "" {
+							p.text(x+textWidth(regular, size, lbl+" "), p.y, regular, size, rest)
+						}
+					} else {
+						p.text(x, p.y, regular, size, ln)
+					}
+					p.y += size * 1.38
+				}
+			})
+		})
+	})
+	p.y += 4
 }
 
 // vsSubject says how a home's building rate compares with the subject's,
@@ -193,7 +231,11 @@ func (p *pager) header(x0 float64) {
 				p.line(x, p.y, x, p.y+h, 0.4)
 			}
 			// A title's two lines are one header cell.
-			p.tagWith("TH", "/A << /O /Table /Scope /Column >>", func() {
+			extra := "/A << /O /Table /Scope /Column >>"
+			if s, ok := spoken[c.title]; ok {
+				extra += " /ActualText (" + pdfString(s) + ")"
+			}
+			p.tagWith("TH", extra, func() {
 				lines := strings.Split(c.title, "\n")
 				base := p.y + h - 4.5 - float64(len(lines)-1)*(cellSize+1)
 				for j, ln := range lines {
@@ -235,7 +277,11 @@ func (p *pager) cells(x0, h float64, f font, gray float64, val func(column) stri
 			} else {
 				p.line(x, p.y, x, p.y+h, 0.4)
 			}
-			p.tagWith(role, extra, func() { p.cell(x, p.y, c.w, h, f, val(c), c.right, c.title == "Address") })
+			v, cut := val(c), c.title == "Address"
+			if s, _ := cellText(f, c.w-2*cellPad, v, cut); s != v {
+				extra = "/ActualText (" + pdfString(v) + ")" // a shortened address reads in full
+			}
+			p.tagWith(role, extra, func() { p.cell(x, p.y, c.w, h, f, v, c.right, cut) })
 			x += c.w
 		}
 	})

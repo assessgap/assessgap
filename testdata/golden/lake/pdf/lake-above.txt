@@ -261,9 +261,12 @@ Higher
 Median building AV / sq ft of the 8 similar homes: $64.52. The property: $69.05 (7% above the median).
 The 3 most similar homes have buildings assessed from $63.96 to $68.93 per square foot. At $69.05, the property is above that range, 0.2% above the highest of them.
 Differences of each of the most similar homes from the property (theirs vs the property's):
-1. 570 Valley View Ct (02-07-401-023): under 0.1 mi away · a different house type · 15% larger
-2. 652 Asbury Ct (02-07-401-111): 0.1 mi away · a different house type · 18% larger · 1 fewer full bath · no central air vs central air
-3. 666 Asbury Ct (02-07-401-109): 0.1 mi away · a different house type · 1 fewer full bath
+1.
+570 Valley View Ct (02-07-401-023): under 0.1 mi away · a different house type · 15% larger
+2.
+652 Asbury Ct (02-07-401-111): 0.1 mi away · a different house type · 18% larger · 1 fewer full bath · no central air vs central air
+3.
+666 Asbury Ct (02-07-401-109): 0.1 mi away · a different house type · 1 fewer full bath
 PIN 02-07-401-105 · Lake County · 2026 assessment
 Page 2 of 3
 AssessGap is not affiliated with Lake County. You file and sign your own appeal.

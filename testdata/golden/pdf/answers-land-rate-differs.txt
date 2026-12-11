@@ -709,9 +709,12 @@ Higher
 Median building AV / sq ft of the 30 similar homes: $11.75. The property: $6.66 (43% below the median).
 The 3 most similar homes have buildings assessed from $7.46 to $10.22 per square foot. At $6.66, the property is below that range, not above it.
 Differences of each of the most similar homes from the property (theirs vs the property's):
-1. 4834 W Belden Ave (13-33-206-022-0000): under 0.1 mi away · partial basement vs full basement
-2. 4943 W Medill Ave (13-33-205-005-0000): 0.1 mi away · 5% smaller · 2-car garage vs 1-car
-3. 2231 N Lavergne Ave (13-33-211-010-0000): 0.2 mi away · 12% smaller · 1 more half bath · no garage vs 1-car
+1.
+4834 W Belden Ave (13-33-206-022-0000): under 0.1 mi away · partial basement vs full basement
+2.
+4943 W Medill Ave (13-33-205-005-0000): 0.1 mi away · 5% smaller · 2-car garage vs 1-car
+3.
+2231 N Lavergne Ave (13-33-211-010-0000): 0.2 mi away · 12% smaller · 1 more half bath · no garage vs 1-car
 PIN 13-33-206-038-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.

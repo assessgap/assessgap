@@ -138,22 +138,31 @@ func (p *pager) newPageSized(title string, w, h, m float64) {
 
 // footer draws the current page's running footer. It is drawn after the
 // page's body, so the content stream reads in order, and it is a pagination
-// artifact, outside the structure a screen reader reads (#184).
+// artifact, outside the structure a screen reader reads (#184). The
+// not-affiliated line is printed nowhere else (#77), so on the last page it
+// is a paragraph, the last thing a screen reader reads; on the other pages it
+// is part of the artifact, so it isn't read three times.
 func (p *pager) footer() {
 	m, w := p.m, p.cur.w
 	y := p.cur.h - m + 6
+	pin := fmt.Sprintf("PIN %s · Tax year %d", format.PIN(p.r.PIN), p.r.Year)
+	notAffiliated := NotAffiliated
+	if c := p.county; c != nil {
+		pin = fmt.Sprintf("PIN %s · %s · %d assessment", c.PIN(p.r.PIN), c.Name, p.r.Year)
+		notAffiliated = "AssessGap is not affiliated with " + c.Name + ". You file and sign your own appeal."
+	}
+	last := p.page == Pages
 	p.drawArtifact("<< /Type /Pagination /Subtype /Footer >>", func() {
 		p.line(m, y-12, w-m, y-12, 0.5)
-		if c := p.county; c != nil {
-			p.text(m, y, regular, 8, fmt.Sprintf("PIN %s · %s · %d assessment", c.PIN(p.r.PIN), c.Name, p.r.Year))
-			p.textRight(w-m, y, regular, 8, fmt.Sprintf("Page %d of %d", p.page, Pages))
-			p.text(m, y+11, regular, 8, "AssessGap is not affiliated with "+c.Name+". You file and sign your own appeal.")
-			return
-		}
-		p.text(m, y, regular, 8, fmt.Sprintf("PIN %s · Tax year %d", format.PIN(p.r.PIN), p.r.Year))
+		p.text(m, y, regular, 8, pin)
 		p.textRight(w-m, y, regular, 8, fmt.Sprintf("Page %d of %d", p.page, Pages))
-		p.text(m, y+11, regular, 8, NotAffiliated)
+		if !last {
+			p.text(m, y+11, regular, 8, notAffiliated)
+		}
 	})
+	if last {
+		p.tag("P", func() { p.text(m, y+11, regular, 8, notAffiliated) })
+	}
 }
 
 // pin writes a PIN in the report's county's format.

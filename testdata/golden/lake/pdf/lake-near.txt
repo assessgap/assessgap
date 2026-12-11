@@ -418,9 +418,12 @@ Lower
 Median building AV / sq ft of the 16 similar homes: $51.19. The property: $53.82 (5% above the median).
 The 3 most similar homes have buildings assessed from $49.27 to $58.12 per square foot. At $53.82, the property is within that range, not above it: 2 of the 3 are assessed lower per square foot.
 Differences of each of the most similar homes from the property (theirs vs the property's):
-1. 639 Asbury Ct (02-07-401-101): under 0.1 mi away · 22% larger
-2. 583 Plumtree Ln (02-07-401-130): under 0.1 mi away · 9% larger · no central air vs central air
-3. 591 Plumtree Ln (02-07-401-131): 0.1 mi away · a different house type
+1.
+639 Asbury Ct (02-07-401-101): under 0.1 mi away · 22% larger
+2.
+583 Plumtree Ln (02-07-401-130): under 0.1 mi away · 9% larger · no central air vs central air
+3.
+591 Plumtree Ln (02-07-401-131): 0.1 mi away · a different house type
 PIN 02-07-401-098 · Lake County · 2026 assessment
 Page 2 of 3
 AssessGap is not affiliated with Lake County. You file and sign your own appeal.

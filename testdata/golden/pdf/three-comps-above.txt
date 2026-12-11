@@ -160,9 +160,12 @@ Lower
 Median building AV / sq ft of the 3 similar homes: $25.03. The property: $28.96 (16% above the median).
 The 3 most similar homes have buildings assessed from $23.16 to $25.48 per square foot. At $28.96, the property is above that range, 14% above the highest of them.
 Differences of each of the most similar homes from the property (theirs vs the property's):
-1. 745 S Lombard Ave (16-17-119-032-0000): under 0.1 mi away · class 205 vs 207 · masonry vs frame and masonry · 18% larger · built 30 years earlier · full basement vs partial basement
-2. 518 S Lyman Ave (16-17-106-007-0000): 0.3 mi away · frame vs frame and masonry · 11% larger · built 17 years later · slab vs partial basement
-3. 914 S Lombard Ave (16-17-304-008-0000): 0.2 mi away · frame vs frame and masonry · 41% larger · built 30 years later · 1 more full bath · full basement vs partial basement
+1.
+745 S Lombard Ave (16-17-119-032-0000): under 0.1 mi away · class 205 vs 207 · masonry vs frame and masonry · 18% larger · built 30 years earlier · full basement vs partial basement
+2.
+518 S Lyman Ave (16-17-106-007-0000): 0.3 mi away · frame vs frame and masonry · 11% larger · built 17 years later · slab vs partial basement
+3.
+914 S Lombard Ave (16-17-304-008-0000): 0.2 mi away · frame vs frame and masonry · 41% larger · built 30 years later · 1 more full bath · full basement vs partial basement
 PIN 16-17-119-035-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.

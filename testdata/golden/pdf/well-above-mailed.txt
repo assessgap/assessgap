@@ -701,9 +701,12 @@ Lower
 Median building AV / sq ft of the 30 similar homes: $13.26. The property: $19.17 (45% above the median).
 The 3 most similar homes have buildings assessed from $14.54 to $17.32 per square foot. At $19.17, the property is above that range, 11% above the highest of them.
 Differences of each of the most similar homes from the property (theirs vs the property's):
-1. 2325 N Lockwood Ave (13-33-103-014-0000): under 0.1 mi away
-2. 2319 N Lockwood Ave (13-33-103-016-0000): under 0.1 mi away · finished basement vs unfinished
-3. 2323 N Lockwood Ave (13-33-103-015-0000): under 0.1 mi away · 2 more full baths · 1 more half bath
+1.
+2325 N Lockwood Ave (13-33-103-014-0000): under 0.1 mi away
+2.
+2319 N Lockwood Ave (13-33-103-016-0000): under 0.1 mi away · finished basement vs unfinished
+3.
+2323 N Lockwood Ave (13-33-103-015-0000): under 0.1 mi away · 2 more full baths · 1 more half bath
 PIN 13-33-103-013-0000 · Tax year 2026
 Page 2 of 3
 AssessGap is not affiliated with Cook County. You file and sign your own appeal.
