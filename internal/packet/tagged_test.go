@@ -310,8 +310,12 @@ func readObjects(t *testing.T, pdf []byte) map[int]pdfObject {
 			t.Fatalf("object %d isn't at its xref offset %d", i, off)
 		}
 		body := pdf[off+len(head):]
+		end := bytes.Index(body, []byte("\nendobj\n"))
+		if end < 0 {
+			t.Fatalf("object %d has no endobj", i)
+		}
 		var o pdfObject
-		if s := bytes.Index(body, []byte("\nstream\n")); s >= 0 && s < bytes.Index(body, []byte("\nendobj\n")) {
+		if s := bytes.Index(body, []byte("\nstream\n")); s >= 0 && s < end {
 			o.dict = string(body[:s])
 			length, _ := strconv.Atoi(field(o.dict, "Length"))
 			o.stream = body[s+8 : s+8+length]
@@ -325,7 +329,7 @@ func readObjects(t *testing.T, pdf []byte) map[int]pdfObject {
 				}
 			}
 		} else {
-			o.dict = string(body[:bytes.Index(body, []byte("\nendobj\n"))])
+			o.dict = string(body[:end])
 		}
 		objs[i] = o
 	}
