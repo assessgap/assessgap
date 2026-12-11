@@ -1,6 +1,6 @@
 package views
 
-import "fmt"
+import "github.com/assessgap/assessgap/internal/i18n"
 
 // Lake County's frame (docs/design/multi-county.md): its pages' own header
 // and footer, so a Lake owner sees where they are, which county's offices the
@@ -17,7 +17,7 @@ templ LakeLayout(s Site, title, desc string) {
 // lakeHeader is the bar on Lake's pages: the brand leads to /lake, and the
 // links are Lake's own.
 templ lakeHeader(path string) {
-	@header("/lake", "Lake County", lakeNavLinks, path)
+	@header("/lake", T(ctx, "lake.county"), lakeNav(ctx), path)
 }
 
 templ lakeFooter(s Site) {
@@ -27,38 +27,44 @@ templ lakeFooter(s Site) {
 				@brandMark(true, "size-7")
 				@wordmark(true, "text-xl")
 				{ " " }
-				<span class="text-sm font-medium text-stone-300">Lake County</span>
+				<span class="text-sm font-medium text-stone-300">
+					@Msg("lake.county")
+				</span>
 			</a>
 			<div class="mt-6 grid grid-cols-2 gap-x-6 gap-y-6 text-sm sm:grid-cols-4">
 				<nav aria-labelledby="footer-lake">
-					<h2 id="footer-lake" class="font-semibold text-white">Lake County</h2>
+					<h2 id="footer-lake" class="font-semibold text-white">
+						@Msg("lake.county")
+					</h2>
 					<ul class="mt-1">
-						@footerLink("/lake#check", "Check a home")
-						@footerLink("/lake/townships", "Townships")
+						@footerLink("/lake#check", T(ctx, "lake.check_home"))
+						@footerLink("/lake/townships", T(ctx, "lake.townships"))
 						if s.Lake.DatesURL != "" {
-							@footerLink(s.Lake.DatesURL, "The Board's filing dates")
+							@footerLink(s.Lake.DatesURL, T(ctx, "lake.footer.dates"))
 						}
 						if s.Lake.RulesURL != "" {
-							@footerLink(s.Lake.RulesURL, fmt.Sprintf("The Board's %d rules", s.Lake.RulesYear))
+							@footerLink(s.Lake.RulesURL, T(ctx, "lake.footer.rules", i18n.A("year", s.Lake.RulesYear)))
 						}
 					</ul>
 				</nav>
 				<nav aria-labelledby="footer-about">
-					<h2 id="footer-about" class="font-semibold text-white">About</h2>
+					<h2 id="footer-about" class="font-semibold text-white">
+						@Msg("lake.footer.about_head")
+					</h2>
 					<ul class="mt-1">
-						@footerLink("/about", "About")
-						@footerLink("/terms", "Terms")
-						@footerLink("/privacy", "Privacy")
-						@footerLink("https://github.com/assessgap/assessgap", "Free and open source")
+						@footerLink("/about", T(ctx, "lake.footer.about"))
+						@footerLink("/terms", T(ctx, "lake.footer.terms"))
+						@footerLink("/privacy", T(ctx, "lake.footer.privacy"))
+						@footerLink("https://github.com/assessgap/assessgap", T(ctx, "lake.footer.source"))
 						@footerLink("mailto:support@assessgap.com", "support@assessgap.com")
 					</ul>
 				</nav>
 				<div class="col-span-2 space-y-3 text-stone-400 sm:order-first">
 					<p>
-						Assessed values, building records and sales are from Lake County's public data: the county's GIS parcel layer and its Data Extract. The filing steps follow the Lake County Board of Review's { fmt.Sprint(s.Lake.RulesYear) } rules.
+						@Msg("lake.footer.sources", i18n.A("year", s.Lake.RulesYear))
 					</p>
 					<p>
-						AssessGap is a free, independent tool from AssessGap LLC. We're not affiliated with Lake County, its Board of Review, the Chief County Assessment Office, any township assessor or any government office. We're not a law firm, we don't give legal advice, and nothing here is an appraisal.
+						@Msg("lake.footer.disclaimer")
 					</p>
 				</div>
 			</div>
@@ -70,7 +76,7 @@ templ lakeFooter(s Site) {
 // LakeNotifyPage is the email signup's result from a Lake township page,
 // posted without JavaScript.
 templ LakeNotifyPage(s Site, result templ.Component) {
-	@LakeLayout(s, "Email updates", "") {
+	@LakeLayout(s, T(ctx, "lake.notify.title"), "") {
 		@Page() {
 			@PageHeader(nil, false)
 			@Card("div", Plain, "", nil) {
@@ -83,17 +89,14 @@ templ LakeNotifyPage(s Site, result templ.Component) {
 
 // LakeError is the error page on a Lake path.
 templ LakeError(s Site) {
-	@LakeLayout(s, "Something went wrong", "") {
+	@LakeLayout(s, T(ctx, "lake.error.title"), "") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
-					Something went wrong on our end
+					@Msg("lake.error.heading")
 				}
 				<p class="mt-3 text-slate-600">
-					Please try again in a minute. If it keeps happening, email{ " " }
-					@TextLink("mailto:support@assessgap.com", "", nil) {
-						support@assessgap.com
-					}.
+					@Msg("lake.error.text", i18n.A("email", "support@assessgap.com"), i18n.A("link", TextLink("mailto:support@assessgap.com", "", nil)))
 				</p>
 			}
 			@lakeLinks()
@@ -104,19 +107,19 @@ templ LakeError(s Site) {
 // LakeNoReport answers a Lake home's report.pdf when the home has no
 // evidence report: why, and the way on to the filing steps.
 templ LakeNoReport(s Site, name, why, steps string) {
-	@LakeLayout(s, "Evidence report · "+name, "") {
+	@LakeLayout(s, T(ctx, "lake.noreport.title", i18n.A("name", name)), "") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
 					{ why }
 				}
 				@Measure("p", "mt-3 text-slate-700") {
-					The evidence report compares a home with similar homes nearby, so there's none for this one. Where and how to file with the Board of Review is the same for every home.
+					@Msg("lake.noreport.text")
 				}
 			}
 			<p>
 				@ActionLink(steps, "→", "", nil) {
-					See how appeals work in Lake County
+					@Msg("lake.check.see_how")
 				}
 			</p>
 		}
@@ -128,12 +131,12 @@ templ lakeLinks() {
 	<ul class="mt-8 flex flex-wrap gap-x-6">
 		<li>
 			@ActionLink("/lake", "", "", nil) {
-				Lake County home page
+				@Msg("lake.links.home")
 			}
 		</li>
 		<li>
 			@ActionLink("/lake/townships", "", "", nil) {
-				Townships
+				@Msg("lake.townships")
 			}
 		</li>
 	</ul>
