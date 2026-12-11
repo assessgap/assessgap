@@ -8,6 +8,7 @@ import (
 
 	"github.com/assessgap/assessgap/internal/assessor"
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -42,11 +43,12 @@ var indexedPaths = func() []string {
 func (s *Server) share(r *http.Request) views.Share {
 	o := origin(r)
 	sh := views.Share{Origin: o, URL: o + "/", Image: o + s.ogImage, Private: true, Path: r.URL.Path}
-	if slices.Contains(indexedPaths, r.URL.Path) || s.isNbhdPage(r.URL.Path) {
+	indexed := slices.Contains(indexedPaths, r.URL.Path) || s.isNbhdPage(r.URL.Path)
+	if indexed {
 		sh.URL, sh.Private = o+r.URL.Path, false
 		sh.Canonical = sh.URL
 	}
-	return sh
+	return s.langShare(r, sh, indexed)
 }
 
 // origin is the public scheme and host for absolute URLs, taken from the request
@@ -65,7 +67,13 @@ func (s *Server) handleRobots(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, "User-agent: *\nDisallow: /\n")
 		return
 	}
-	fmt.Fprintf(w, "User-agent: *\nDisallow: /search\nDisallow: /notify\nDisallow: /confirm\nDisallow: /unsubscribe\n\nSitemap: %s/sitemap.xml\n", origin(r))
+	var langs strings.Builder
+	for _, l := range s.langs {
+		for _, p := range []string{"/search", "/notify", "/confirm", "/unsubscribe"} {
+			fmt.Fprintf(&langs, "Disallow: %s\n", i18n.Path(l, p))
+		}
+	}
+	fmt.Fprintf(w, "User-agent: *\nDisallow: /search\nDisallow: /notify\nDisallow: /confirm\nDisallow: /unsubscribe\n%s\nSitemap: %s/sitemap.xml\n", langs.String(), origin(r))
 }
 
 // datedPage reports whether page p shows the filing calendars (/deadlines
@@ -85,12 +93,16 @@ func (s *Server) handleSitemap(w http.ResponseWriter, r *http.Request) {
 	var b strings.Builder
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
 	b.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` + "\n")
-	for _, p := range append(slices.Clone(indexedPaths), s.nbhdPaths()...) {
-		if datedPage(p) {
-			fmt.Fprintf(&b, "  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n", o, p, scheduleLastmod())
-			continue
+	// Each enabled language's pages follow the English ones; with none, the
+	// sitemap is as it always was.
+	for _, l := range append([]i18n.Lang{i18n.En}, s.langs...) {
+		for _, p := range append(slices.Clone(indexedPaths), s.nbhdPaths()...) {
+			if datedPage(p) {
+				fmt.Fprintf(&b, "  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n", o, i18n.Path(l, p), scheduleLastmod())
+				continue
+			}
+			fmt.Fprintf(&b, "  <url><loc>%s%s</loc></url>\n", o, i18n.Path(l, p))
 		}
-		fmt.Fprintf(&b, "  <url><loc>%s%s</loc></url>\n", o, p)
 	}
 	b.WriteString("</urlset>\n")
 	w.Write([]byte(b.String()))

@@ -29,6 +29,7 @@ import (
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/signup"
@@ -66,6 +67,10 @@ type Server struct {
 	// until then, and for good if the load fails. boardDone closes when it ends.
 	board     atomic.Pointer[boardData]
 	boardDone chan struct{}
+
+	// langs are the languages enabled besides English (EnableLangs); none
+	// by default, and then no page changes (docs/design/i18n.md).
+	langs []i18n.Lang
 
 	// lake is Lake County's half, nil unless EnableLake turned it on: then
 	// every /lake path is the site's 404 (docs/design/multi-county.md).
@@ -226,6 +231,7 @@ func (s *Server) Handler() http.Handler {
 	h := cop.Handler(mux)
 	h = canonical(h) // trailing slashes and dashed PINs, as every /x/ was (#73)
 	h = s.headers(h)
+	h = s.language(h) // "/es/…": the language into the context, the plain path on
 	h = s.logRequests(h)
 	return h
 }
@@ -537,10 +543,12 @@ var (
 )
 
 // maskPIN keeps PINs out of the server's log: a log line with a PIN, an IP's
-// time and a signup's hour could be lined up.
+// time and a signup's hour could be lined up. A language prefix ("/es/check/…")
+// is masked the same way.
 func maskPIN(path string) string {
-	path = lakePINInPath.ReplaceAllString(path, "/lake/check/{pin}")
-	return pinInPath.ReplaceAllString(path, "/check/{pin}")
+	l, p := i18n.Split(path, i18n.All)
+	p = lakePINInPath.ReplaceAllString(p, "/lake/check/{pin}")
+	return i18n.Path(l, pinInPath.ReplaceAllString(p, "/check/{pin}"))
 }
 
 // unlogged are the email routes. A signup's time in a request log, next to

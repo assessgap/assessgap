@@ -44,6 +44,7 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 | | `internal/assessor` | Assessor appeal windows and reassessment triads (sources in `docs/assessor-filing-facts.md`) |
 | | `internal/search` | PIN parsing, address lookup |
 | | `internal/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
+| | `internal/i18n` | The website's languages ([design/i18n.md](design/i18n.md)): the message catalog, plural rules, numbers and dates by language, and `Path`, the one function that puts a language in a URL. English is `format`'s output; the PDF, CLI and emails stay English |
 | Data | `internal/socrata` | Socrata API client |
 | | `internal/arcgis` | A public ArcGIS REST layer, page by page, only the fields asked for, with a request cap (Lake County's GIS) |
 | | `internal/pdftext` | A small PDF reader with no dependency: each page's text (`tools/ptab`'s PTAB decisions) or where each character sits (Lake's docket books) |
@@ -68,7 +69,7 @@ cmd/assessgap ─► cli ─► web ─► web/views
                   └─► refresh ─► ingest
 ```
 
-1. **Leaves import nothing from this module:** `comps`, `bor`, `assessor`, `search`, `format`, `socrata`, `signup`, `illinois`. The exceptions are `search`, which uses `format` for `FormatPIN`, and `bor`, which reads the state layer (`illinois`). `county` sits above the leaves: it imports `comps` and `illinois`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
+1. **Leaves import nothing from this module:** `comps`, `bor`, `assessor`, `search`, `format`, `i18n`, `socrata`, `signup`, `illinois`. The exceptions are `search`, which uses `format` for `FormatPIN`, and `bor`, which reads the state layer (`illinois`). `county` sits above the leaves: it imports `comps` and `illinois`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
 2. **Presentation (`web`, `web/views`, `packet`) never imports the data side** (`store`, `ingest`, `refresh`, `live`, `socrata`). It reads a `comps.Report`, or the served tables through the `*sql.DB` it's given.
 3. **The data side never imports presentation or `cli`.**
 4. **Only `cli` imports `web`; only `web` imports `web/views`; only `cmd/assessgap` imports `cli`.** `mail` imports only the leaves (`bor`, `format`, `signup`); `web` and `cli` use it. `fixture` and `golden` are imported only by tests; `e2e` holds only tests.

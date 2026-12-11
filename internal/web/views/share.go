@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // Share is the link-preview (Open Graph, Twitter card) and canonical-URL
@@ -21,6 +23,22 @@ type Share struct {
 	// NotFound marks a 404, whose header marks no page current: the path
 	// names a page that isn't there (#69).
 	NotFound bool
+	// Langs are the languages the server enables besides English (none by
+	// default): the page links to itself in each, and an indexed page lists
+	// them as alternates. PathQuery is the request's English path and query,
+	// which each language's link prefixes (docs/design/i18n.md).
+	Langs     []i18n.Lang
+	PathQuery string
+	// Alternates are an indexed page's URLs in every language, for its
+	// hreflang links; none when no other language is on.
+	Alternates []Alternate
+}
+
+// Alternate is one language's URL of a page, for <link rel="alternate">;
+// Lang "x-default" is the one for readers of any other language.
+type Alternate struct {
+	Lang string
+	URL  string
 }
 
 type shareKey struct{}

@@ -9,6 +9,9 @@ templ shareTags(title, desc string) {
 		if sh.Canonical != "" {
 			<link rel="canonical" href={ templ.SafeURL(sh.Canonical) }/>
 		}
+		for _, a := range sh.Alternates {
+			<link rel="alternate" hreflang={ a.Lang } href={ templ.SafeURL(a.URL) }/>
+		}
 		<meta property="og:type" content="website"/>
 		<meta property="og:site_name" content="AssessGap"/>
 		<meta property="og:title" content={ t }/>

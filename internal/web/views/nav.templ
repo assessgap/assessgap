@@ -11,7 +11,7 @@ templ siteHeader(path string) {
 templ header(home, place string, links []navLink, path string) {
 	<header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
 		<div class={ pageX, "relative flex h-14 items-center justify-between gap-3" }>
-			<a href={ templ.SafeURL(home) } class={ brandLinkClass }>
+			<a href={ Href(ctx, home) } class={ brandLinkClass }>
 				@brandMark(false, "size-7")
 				@wordmark(false, "text-xl")
 				if place != "" {
@@ -19,6 +19,7 @@ templ header(home, place string, links []navLink, path string) {
 					<span class="text-sm font-medium text-slate-600">{ place }</span>
 				}
 			</a>
+			@langNav("ml-auto text-sm", false)
 			<nav aria-label="Main" class="hidden items-center gap-1 text-sm sm:flex">
 				for _, l := range links {
 					{{ cur := navCurrent(l.Section, path) }}
@@ -28,7 +29,7 @@ templ header(home, place string, links []navLink, path string) {
 						}
 					} else {
 						<a
-							href={ templ.SafeURL(l.Href) }
+							href={ Href(ctx, l.Href) }
 							if cur != "" {
 								aria-current={ cur }
 							}
@@ -54,7 +55,7 @@ templ header(home, place string, links []navLink, path string) {
 							{{ cur := navCurrent(l.Section, path) }}
 							<li>
 								<a
-									href={ templ.SafeURL(l.Href) }
+									href={ Href(ctx, l.Href) }
 									if cur != "" {
 										aria-current={ cur }
 									}
@@ -75,7 +76,7 @@ templ header(home, place string, links []navLink, path string) {
 templ siteFooter() {
 	<footer class="surface-dark bg-ink text-stone-300">
 		<div class={ pageX, "pt-10 pb-8" }>
-			<a href="/" class={ brandLinkClass }>
+			<a href={ Href(ctx, "/") } class={ brandLinkClass }>
 				@brandMark(true, "size-7")
 				@wordmark(true, "text-xl")
 			</a>
@@ -107,8 +108,35 @@ templ siteFooter() {
 					or any government office. We're not a law firm, we don't give legal advice, and nothing here is an appraisal.
 				</p>
 			</div>
+			@langNav("mt-6 text-sm", true)
 		</div>
 	</footer>
+}
+
+// langNav links to this page in the site's other languages, each name in
+// its own language. It renders nothing when the server enables no other
+// language, so English pages are unchanged (docs/design/i18n.md).
+templ langNav(class string, onDark bool) {
+	if ls := langLinks(ctx); len(ls) > 0 {
+		<nav aria-label={ T(ctx, "frame.languages") } class={ class }>
+			<ul class="flex flex-wrap gap-x-4">
+				for _, l := range ls {
+					<li>
+						<a
+							href={ templ.SafeURL(l.URL) }
+							hreflang={ string(l.Lang) }
+							lang={ string(l.Lang) }
+							if onDark {
+								class={ footerLinkClass }
+							} else {
+								class={ navItemClass(false) }
+							}
+						>{ l.Lang.Name() }</a>
+					</li>
+				}
+			</ul>
+		</nav>
+	}
 }
 
 // brandMark is the measuring A: graphite legs, and a crossbar drawn as a
@@ -129,7 +157,7 @@ templ wordmark(onDark bool, size string) {
 templ footerLink(href, label string) {
 	<li>
 		<a
-			href={ templ.SafeURL(href) }
+			href={ Href(ctx, href) }
 			if external(href) {
 				target="_blank"
 				rel="noopener"

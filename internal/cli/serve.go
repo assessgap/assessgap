@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/store"
 	"github.com/assessgap/assessgap/internal/web"
@@ -27,6 +28,8 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 	dev := fl.Bool("dev", true, "dev mode (noindex)")
 	// The one switch for Lake County's hidden pages (docs/design/multi-county.md).
 	lakePath := fl.String("lake", env.Getenv("ASSESSGAP_LAKE_DB"), "Lake County database: turns on the hidden /lake pages (default $ASSESSGAP_LAKE_DB; empty, off)")
+	// The switch for the translated pages under /es and /pl (docs/design/i18n.md).
+	langList := fl.String("langs", env.Getenv("ASSESSGAP_LANGS"), "languages besides English to serve, e.g. es,pl (default $ASSESSGAP_LANGS; empty, none)")
 	if _, err := parseArgs(fl, args); err != nil {
 		return err
 	}
@@ -53,6 +56,14 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 	// The ops side's re-check date for the schedules, beside app.db
 	// (ops/deploy/assessgap.service says who writes it).
 	site.WatchScheduleChecked(filepath.Dir(*appPath))
+	langs, err := i18n.ParseList(*langList)
+	if err != nil {
+		return fmt.Errorf("-langs: %w", err)
+	}
+	if len(langs) > 0 {
+		site.EnableLangs(langs)
+		log.Info("translated pages are on", "langs", fmt.Sprint(langs))
+	}
 	if *lakePath != "" {
 		// A Lake file that is missing or incomplete never takes Cook down:
 		// Lake stays off (its paths 404) and /healthz answers 503 saying why,

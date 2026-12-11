@@ -23,7 +23,7 @@ templ lakeHeader(path string) {
 templ lakeFooter(s Site) {
 	<footer class="surface-dark bg-ink text-stone-300">
 		<div class={ pageX, "pt-10 pb-8" }>
-			<a href="/lake" class={ brandLinkClass }>
+			<a href={ Href(ctx, "/lake") } class={ brandLinkClass }>
 				@brandMark(true, "size-7")
 				@wordmark(true, "text-xl")
 				{ " " }
@@ -62,6 +62,7 @@ templ lakeFooter(s Site) {
 					</p>
 				</div>
 			</div>
+			@langNav("mt-6 text-sm", true)
 		</div>
 	</footer>
 }

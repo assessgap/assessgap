@@ -29,6 +29,7 @@ var allowedImports = map[string][]string{
 	"internal/assessor": nil,
 	"internal/comps":    nil,
 	"internal/format":   nil,
+	"internal/i18n":     nil, // the website's languages: catalog, plurals, number and date formats, URL prefix
 	"internal/search":   {"internal/format"},
 	"internal/socrata":  nil,
 	"internal/arcgis":   nil, // a public ArcGIS REST layer, page by page
@@ -50,12 +51,12 @@ var allowedImports = map[string][]string{
 	// Presentation (the read side).
 	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
 	"internal/mail":      {"internal/bor", "internal/county", "internal/format", "internal/signup"}, // the emails and their sender; Lake's dates from its profile
-	"internal/web/views": {"internal/assessor", "internal/bor"},
-	"internal/web": {"internal/assessor", "internal/bor", "internal/comps", "internal/county", "internal/format", "internal/illinois",
+	"internal/web/views": {"internal/assessor", "internal/bor", "internal/i18n"},
+	"internal/web": {"internal/assessor", "internal/bor", "internal/comps", "internal/county", "internal/format", "internal/i18n", "internal/illinois",
 		"internal/packet", "internal/search", "internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
-	"internal/cli": {"internal/bor", "internal/comps", "internal/county", "internal/format", "internal/ingest", "internal/lakeingest", "internal/live",
+	"internal/cli": {"internal/bor", "internal/comps", "internal/county", "internal/format", "internal/i18n", "internal/ingest", "internal/lakeingest", "internal/live",
 		"internal/mail", "internal/packet", "internal/refresh", "internal/search", "internal/signup", "internal/store", "internal/web"},
 
 	// Test support, imported only from _test.go files. internal/e2e holds only
