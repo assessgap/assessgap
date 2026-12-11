@@ -160,18 +160,18 @@ func TestGoldenTownships(t *testing.T) {
 		golden.CheckFields(t, "web/"+name+".txt", name, header, got)
 	}
 	for _, c := range townshipGoldens {
-		v := townshipView(c.township, facts[c.township], day(c.on), compiledDates)
+		v := townshipView(i18n.En, c.township, facts[c.township], day(c.on), compiledDates)
 		check("township-"+v.Slug+"-"+c.on, v)
 	}
 	for _, c := range assessorGoldens {
 		check("township-assessor-"+c.slug+"-"+c.on, assessorView(i18n.En, c.township, day(c.on), compiledDates))
 	}
 	for _, c := range assessorOutcomeGoldens {
-		check("township-assessor-outcomes-"+c.slug, assessorOutcomesView(c.township, outcomes[c.township]))
+		check("township-assessor-outcomes-"+c.slug, assessorOutcomesView(i18n.En, c.township, outcomes[c.township]))
 	}
 	// All is bor.Townships in order, not data: left out, like the report's Window.
 	check("townships-index-"+townshipIndexOn, struct {
 		views.TownshipIndex
 		All struct{}
-	}{TownshipIndex: townshipIndex(day(townshipIndexOn), compiledDates)})
+	}{TownshipIndex: townshipIndex(i18n.En, day(townshipIndexOn), compiledDates)})
 }

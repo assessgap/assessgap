@@ -1,78 +1,76 @@
 package views
 
 import (
+	"context"
 	"fmt"
 	"github.com/assessgap/assessgap/internal/assessor"
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // Deadlines is /deadlines: every posted Assessor and Board of Review window
 // and evidence deadline in one list, current and upcoming first.
 templ Deadlines(s Site, x DeadlinesData) {
-	@Layout(s, "Cook County Assessor and Board of Review appeal deadlines",
-		"Every Cook County Assessor and Board of Review appeal deadline posted so far, by township, with the official source. The Assessor hasn't posted "+x.NextAssessorYear+" dates yet.") {
+	@Layout(s, T(ctx, "deadlines.title"), T(ctx, "deadlines.desc", i18n.A("year", x.NextAssessorYear))) {
 		@Page() {
 			<div class="space-y-8">
-				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Deadlines", Path: "/deadlines"}}, true) {
+				@PageHeader([]Crumb{{Name: T(ctx, "deadlines.crumb.home"), Path: "/"}, {Name: T(ctx, "deadlines.crumb.deadlines"), Path: "/deadlines"}}, true) {
 					@Heading(1, Title, "", "") {
-						Cook County property tax appeal deadlines
+						@Msg("deadlines.h1")
 					}
 					@Measure("p", "mt-3 text-slate-600") {
-						Every appeal window and evidence deadline the Cook County Assessor and the Board of Review have posted. Each township has its own dates at each office. What's open comes first, then what's coming, soonest first.
+						@Msg("deadlines.intro")
 					}
 					@Measure("p", "mt-2 text-slate-600") {
-						Each year the Assessor's window for a township comes first, then the Board of Review's. You don't have to appeal at the Assessor before the Board.{ " " }
-						@TextLink("/guides/board-of-review-vs-assessor", "", nil) {
-							How the two offices differ
-						}
+						@Msg("deadlines.order", i18n.A("link", TextLink("/guides/board-of-review-vs-assessor", "", nil)))
 					}
 					<p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 						@ActionLink("/townships#find", "→", "", nil) {
-							Don't know your township? Find it by address
+							@Msg("deadlines.find_township")
 						}
 						@ActionLink("#calendars", "↓", "", nil) {
-							Calendar files by township
+							@Msg("deadlines.calendars")
 						}
 					</p>
 				}
 				<section aria-labelledby="current">
 					@Heading(2, Section, "current", "") {
-						Open now and coming up
+						@Msg("deadlines.current")
 					}
 					if len(x.Current) > 0 {
 						@deadlineList(x.Current, "mt-3")
 					} else {
-						<p class="mt-2 text-slate-700">Nothing is open, and nothing ahead is posted.</p>
+						<p class="mt-2 text-slate-700">@Msg("deadlines.none")</p>
 					}
 				</section>
 				@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "next-year"}) {
 					@Heading(2, CardHead, "next-year", "") {
-						{ x.NextAssessorYear } Assessor dates: not posted yet
+						@Msg("deadlines.next_year.heading", i18n.A("year", x.NextAssessorYear))
 					}
 					@Measure("p", "mt-2 text-slate-700") {
-						The Assessor hasn't posted any { x.NextAssessorYear } dates (checked { x.AssessorAsOf }). It opens every township for appeals each year. The City of Chicago's eight townships are also reassessed in { x.CityYear }.
+						@Msg("deadlines.next_year.body", i18n.A("year", x.NextAssessorYear), i18n.A("date", x.AssessorAsOf), i18n.A("city_year", x.CityYear))
 					}
 					<p class="mt-3 text-sm">
 						@ActionLink(assessor.CalendarURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-							The Assessor's calendar
+							@Msg("deadlines.source.assessor")
 						}
 					</p>
 				}
 				if len(x.BORNotPosted) > 0 {
 					@Card("section", Plain, "", templ.Attributes{"aria-labelledby": "bor-not-posted"}) {
 						@Heading(2, CardHead, "bor-not-posted", "") {
-							Board of Review dates not posted yet ({ fmt.Sprint(len(x.BORNotPosted)) } townships)
+							@MsgN("deadlines.not_posted.heading", len(x.BORNotPosted))
 						}
 						@Measure("p", "mt-2 text-slate-700") {
-							Checked { x.BORAsOf }. You can pre-register with the Board before a township opens.
+							@Msg("deadlines.not_posted.body", i18n.A("date", x.BORAsOf))
 						}
 						@townshipAZ(x.BORNotPosted)
 						<p class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
 							@ActionLink(bor.PortalURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-								Pre-register with the Board
+								@Msg("deadlines.preregister")
 							}
 							@ActionLink(bor.DatesURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-								The Board's dates and deadlines
+								@Msg("deadlines.source.bor")
 							}
 						</p>
 					}
@@ -86,10 +84,10 @@ templ Deadlines(s Site, x DeadlinesData) {
 				}
 				@Card("section", Plain, "", templ.Attributes{"id": "calendars", "aria-labelledby": "calendars-h"}) {
 					@Heading(2, CardHead, "calendars-h", "") {
-						Calendar files by township
+						@Msg("deadlines.calendars")
 					}
 					@Measure("p", "mt-2 text-slate-700") {
-						Each file has the township's posted dates as all-day events for your calendar. It doesn't update itself, so download it again when new dates are posted.
+						@Msg("deadlines.calendars_body")
 					}
 					<ul class="mt-3 grid grid-cols-2 gap-x-2 text-sm sm:grid-cols-4 sm:gap-x-4">
 						for _, t := range x.Calendars {
@@ -109,7 +107,7 @@ templ Deadlines(s Site, x DeadlinesData) {
 // pastSummary is the folded past list's summary line, styled as a heading
 // but not one: a heading inside <summary> loses its role (#79).
 templ pastSummary(n int) {
-	<span class={ headingClass(CardHead) }>Past windows and deadlines ({ fmt.Sprint(n) })</span>
+	<span class={ headingClass(CardHead) }>@Msg("deadlines.past", i18n.A("n", fmt.Sprint(n)))</span>
 }
 
 // deadlineList is a list of windows and deadlines: one row each, the date
@@ -136,7 +134,7 @@ templ deadlineList(rows []DeadlineRow, class string) {
 						if r.Reopened {
 							{ " " }
 							@Badge(BadgeSoft) {
-								Reopened
+								@Msg("deadlines.reopened")
 							}
 						}
 					</p>
@@ -151,11 +149,10 @@ templ deadlineList(rows []DeadlineRow, class string) {
 						}
 					</p>
 					<p class="mt-1 text-sm text-slate-600">
-						@TextLink(r.Source, "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-							{ sourceName(r.Office) }
-							@newTab()
+						@placesNewTab(r.Source) {
+							{ sourceName(ctx, r.Office) }
 						}
-						, <span class="whitespace-nowrap">checked { r.Checked }</span>
+						, <span class="whitespace-nowrap">@Msg("deadlines.checked", i18n.A("date", r.Checked))</span>
 					</p>
 				</div>
 			</li>
@@ -164,9 +161,9 @@ templ deadlineList(rows []DeadlineRow, class string) {
 }
 
 // sourceName is the office's page a row's dates come from.
-func sourceName(office string) string {
+func sourceName(ctx context.Context, office string) string {
 	if office == "assessor" {
-		return "The Assessor's calendar"
+		return T(ctx, "deadlines.source.assessor")
 	}
-	return "The Board's dates and deadlines"
+	return T(ctx, "deadlines.source.bor")
 }

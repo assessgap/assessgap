@@ -10,9 +10,8 @@ import (
 	"github.com/assessgap/assessgap/internal/assessor"
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
-	"github.com/dustin/go-humanize"
 )
 
 // Assessor-stage outcomes: what happened to Assessor appeals of the homes
@@ -82,7 +81,7 @@ func loadAssessorOutcomes(ctx context.Context, db *sql.DB) (map[string][]assesso
 
 // assessorOutcomesView formats a township's years, newest first. It is nil
 // when there are none, so the section is simply absent.
-func assessorOutcomesView(township string, ys []assessorYear) *views.AssessorOutcomes {
+func assessorOutcomesView(l i18n.Lang, township string, ys []assessorYear) *views.AssessorOutcomes {
 	if len(ys) == 0 {
 		return nil
 	}
@@ -92,14 +91,14 @@ func assessorOutcomesView(township string, ys []assessorYear) *views.AssessorOut
 		r := views.AssessorYear{Year: fmt.Sprint(y.year), Reassessment: tr.Reassessed(y.year)}
 		switch {
 		case float64(y.decided) < minDecided*float64(y.appeals):
-			r.Note = "Decisions not all in yet"
+			r.Note = i18n.T(l, "township.outcomes.note_undecided")
 		case y.decided < minCell:
-			r.Note = fmt.Sprintf("Fewer than %d appeals", minCell)
+			r.Note = i18n.T(l, "township.outcomes.note_few", i18n.A("n", minCell))
 		default:
-			r.Appeals = humanize.Comma(int64(y.decided))
-			r.Reduced = format.Pct(float64(y.reduced) / float64(y.decided))
+			r.Appeals = i18n.Num(l, float64(y.decided))
+			r.Reduced = i18n.Pct(l, float64(y.reduced)/float64(y.decided))
 			if y.reduced >= minCell {
-				r.AvgCut = format.Pct(y.cutSum / float64(y.reduced))
+				r.AvgCut = i18n.Pct(l, y.cutSum/float64(y.reduced))
 			}
 		}
 		v.Years = append(v.Years, r)

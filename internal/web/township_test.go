@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // TestLoadTownshipFacts checks the aggregation across neighborhoods on a
@@ -44,7 +45,7 @@ func TestLoadTownshipFacts(t *testing.T) {
 	// widen over later rows. Homes: classes 203 and 278 are checked, 299 isn't. Appeals: 10+30+5 = 45,
 	// reduced 8+2 = 10 (22%). Average cut weighted by reductions:
 	// (0.10*8 + 0.20*2) / 10 = 0.12, not the plain mean 0.15. 99999 is no township's.
-	got := appealsView(w.proSe, w.hasProSe)
+	got := appealsView(i18n.En, w.proSe, w.hasProSe)
 	if w.homes != 2 || got.Appeals != "45" || got.Reduced != "22%" || got.AvgCut != "12%" || got.Years != "2023–2025" {
 		t.Errorf("Worth: homes %d, %+v; want 2 homes, 45 appeals, 22%% reduced, 12%% average cut, 2023–2025", w.homes, *got)
 	}

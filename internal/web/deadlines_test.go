@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // TestDeadlinesPage pins /deadlines' order on December 6, 2026: what's open
@@ -15,7 +17,7 @@ func TestDeadlinesPage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	v := deadlinesPage(time.Date(2026, 12, 6, 15, 0, 0, 0, chicago), compiledDates)
+	v := deadlinesPage(i18n.En, time.Date(2026, 12, 6, 15, 0, 0, 0, chicago), compiledDates)
 	row := func(what, status string, towns ...string) string {
 		return what + " | " + status + " | " + strings.Join(towns, ", ")
 	}

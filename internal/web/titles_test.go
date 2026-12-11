@@ -147,14 +147,14 @@ func TestNbhdTitles(t *testing.T) {
 			"Oak Park property tax appeals, neighborhood 27080"},
 	}
 	for _, tt := range tests {
-		title, desc := nbhdMeta(tt.f, "1,234", "2023–2025")
+		title, desc := nbhdMeta(i18n.En, tt.f, "1,234", "2023–2025")
 		where := "neighborhood " + tt.f.code
 		checkMeta(t, where, views.TabTitle(title), desc)
 		if title != tt.title {
 			t.Errorf("%s: title %q, want %q", where, title, tt.title)
 		}
 		named := false
-		for _, p := range placeLabels(tt.f)[:min(2, len(placeLabels(tt.f)))] {
+		for _, p := range placeLabels(i18n.En, tt.f)[:min(2, len(placeLabels(i18n.En, tt.f)))] {
 			named = named || strings.HasPrefix(desc, p+", "+tt.f.township+" Township, Cook County, neighborhood "+tt.f.code+": 1,234 ")
 		}
 		if !named {

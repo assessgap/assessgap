@@ -11,10 +11,8 @@ import (
 
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
-	"github.com/dustin/go-humanize"
 )
 
 // townshipSlug is a township's URL path segment: "Lake View" → "lake-view".
@@ -133,35 +131,35 @@ func loadTownshipFacts(ctx context.Context, db *sql.DB) (map[string]townshipFact
 	return facts, rows.Err()
 }
 
-func appealsView(t appealTotals, has bool) *views.TownshipAppeals {
+func appealsView(l i18n.Lang, t appealTotals, has bool) *views.TownshipAppeals {
 	if !has || t.appeals == 0 {
 		return nil
 	}
 	v := &views.TownshipAppeals{
-		Appeals: humanize.Comma(int64(t.appeals)),
-		Reduced: format.Pct(float64(t.reduced) / float64(t.appeals)),
+		Appeals: i18n.Num(l, float64(t.appeals)),
+		Reduced: i18n.Pct(l, float64(t.reduced)/float64(t.appeals)),
 		Years:   fmt.Sprintf("%d–%d", t.first, t.last),
 	}
 	if t.cutReduced > 0 {
-		v.AvgCut = format.Pct(t.cutWeighted / float64(t.cutReduced))
+		v.AvgCut = i18n.Pct(l, t.cutWeighted/float64(t.cutReduced))
 	}
 	return v
 }
 
-func townshipView(name string, f townshipFacts, now time.Time, checked scheduleDates) views.TownshipData {
+func townshipView(l i18n.Lang, name string, f townshipFacts, now time.Time, checked scheduleDates) views.TownshipData {
 	v := views.TownshipData{
 		Name: name, Slug: townshipSlug(name),
-		Window:        townshipWindow(i18n.En, name, now),
-		ScheduleAsOf:  longISODate(checked.bor),
-		Assessor:      assessorView(i18n.En, name, now, checked),
+		Window:        townshipWindow(l, name, now),
+		ScheduleAsOf:  longISODateIn(l, checked.bor),
+		Assessor:      assessorView(l, name, now, checked),
 		CalendarAhead: hasUpcoming(name, now),
-		ProSe:         appealsView(f.proSe, f.hasProSe),
-		Attorney:      appealsView(f.attorney, f.hasAtt),
+		ProSe:         appealsView(l, f.proSe, f.hasProSe),
+		Attorney:      appealsView(l, f.attorney, f.hasAtt),
 	}
-	v.Title, v.Desc, v.Lead = townshipMeta(i18n.En, name, now, checked)
-	v.ResultsRev, v.ResultsAsOf = longISODate(bor.ResultsRev), longISODate(bor.ResultsAsOf)
+	v.Title, v.Desc, v.Lead = townshipMeta(l, name, now, checked)
+	v.ResultsRev, v.ResultsAsOf = longISODateIn(l, bor.ResultsRev), longISODateIn(l, bor.ResultsAsOf)
 	if f.found { // otherwise show no count rather than a confident 0
-		v.Homes = humanize.Comma(int64(f.homes))
+		v.Homes = i18n.Num(l, float64(f.homes))
 	}
 	all := townshipLinks()
 	for i, l := range all {
@@ -182,38 +180,38 @@ func townshipLinks() []views.TownshipLink {
 }
 
 // townshipIndex groups every township by its window's state at now.
-func townshipIndex(now time.Time, checked scheduleDates) views.TownshipIndex {
+func townshipIndex(l i18n.Lang, now time.Time, checked scheduleDates) views.TownshipIndex {
 	groups := []views.TownshipGroup{
-		{State: bor.Open.Slug(), Heading: "Open now"},
-		{State: bor.Upcoming.Slug(), Heading: "Opening soon"},
-		{State: bor.Unscheduled.Slug(), Heading: "Dates not posted yet"},
-		{State: bor.Closed.Slug(), Heading: fmt.Sprintf("Closed for the %d session", bor.SessionYear)},
+		{State: bor.Open.Slug(), Heading: i18n.T(l, "township.group.open")},
+		{State: bor.Upcoming.Slug(), Heading: i18n.T(l, "township.group.upcoming")},
+		{State: bor.Unscheduled.Slug(), Heading: i18n.T(l, "township.group.unscheduled")},
+		{State: bor.Closed.Slug(), Heading: i18n.T(l, "township.group.closed", i18n.A("year", bor.SessionYear))},
 	}
 	for _, t := range bor.Townships {
-		w := townshipWindow(i18n.En, t, now)
-		l := views.TownshipLink{Name: t, Slug: townshipSlug(t)}
+		w := townshipWindow(l, t, now)
+		tl := views.TownshipLink{Name: t, Slug: townshipSlug(t)}
 		switch w.State {
 		case bor.Open.Slug():
-			l.Dates = "Closes " + w.Close + " (" + w.DaysLeft + ")"
+			tl.Dates = i18n.T(l, "township.row.open", i18n.A("date", w.Close), i18n.A("days_left", w.DaysLeft))
 		case bor.Upcoming.Slug():
-			l.Dates = "Opens " + w.Open + ", closes " + w.Close
+			tl.Dates = i18n.T(l, "township.row.upcoming", i18n.A("open", w.Open), i18n.A("close", w.Close))
 		case bor.Closed.Slug():
-			l.Dates = "Closed " + w.Close
+			tl.Dates = i18n.T(l, "township.row.closed", i18n.A("date", w.Close))
 		default:
-			l.Dates = "The Board hasn't posted dates yet"
+			tl.Dates = i18n.T(l, "township.row.unscheduled")
 		}
 		for i := range groups {
 			if groups[i].State == w.State {
-				groups[i].Townships = append(groups[i].Townships, l)
+				groups[i].Townships = append(groups[i].Townships, tl)
 			}
 		}
 	}
-	return views.TownshipIndex{All: townshipLinks(), Groups: groups, ScheduleAsOf: longISODate(checked.bor), Lead: townshipsLead(i18n.En, now), Desc: townshipsDesc(i18n.En, now)}
+	return views.TownshipIndex{All: townshipLinks(), Groups: groups, ScheduleAsOf: longISODateIn(l, checked.bor), Lead: townshipsLead(l, now), Desc: townshipsDesc(l, now)}
 }
 
 func (s *Server) handleTownships(w http.ResponseWriter, r *http.Request) {
 	now := time.Now()
-	s.render(w, r, views.Townships(s.site, townshipIndex(now, s.checked.dates(now))))
+	s.render(w, r, views.Townships(s.site, townshipIndex(i18n.From(r.Context()), now, s.checked.dates(now))))
 }
 
 func (s *Server) handleTownship(w http.ResponseWriter, r *http.Request) {
@@ -221,20 +219,21 @@ func (s *Server) handleTownship(w http.ResponseWriter, r *http.Request) {
 		s.handleTownshipICS(w, r, seg)
 		return
 	}
+	l := i18n.From(r.Context())
 	name, canonical, ok := resolveTownship(r.PathValue("slug"))
 	if !ok {
 		s.renderNotFound(w, r, views.NotFoundTownship(s.site, townshipLinks()))
 		return
 	}
 	if !canonical {
-		http.Redirect(w, r, (&url.URL{Path: townshipPath(name)}).String(), http.StatusMovedPermanently)
+		http.Redirect(w, r, i18n.Path(l, (&url.URL{Path: townshipPath(name)}).String()), http.StatusMovedPermanently)
 		return
 	}
 	now := time.Now()
-	v := townshipView(name, s.towns[name], now, s.checked.dates(now))
-	v.Nbhds = s.nbhdLinks(name)
+	v := townshipView(l, name, s.towns[name], now, s.checked.dates(now))
+	v.Nbhds = s.nbhdLinks(l, name)
 	if m := s.ccao.Load(); m != nil {
-		v.AssessorOutcomes = assessorOutcomesView(name, (*m)[name])
+		v.AssessorOutcomes = assessorOutcomesView(l, name, (*m)[name])
 	}
 	s.render(w, r, views.Township(s.site, v))
 }

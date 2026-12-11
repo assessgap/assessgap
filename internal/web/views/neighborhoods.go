@@ -1,5 +1,11 @@
 package views
 
+import (
+	"context"
+
+	"github.com/assessgap/assessgap/internal/i18n"
+)
+
 // NbhdData is a neighborhood page (/townships/<township>/<code>): one
 // Assessor neighborhood's Board of Review appeals and where its homes are.
 type NbhdData struct {
@@ -25,10 +31,14 @@ const MinNbhdProSe = 50
 // PlaceRow is one municipality or ZIP code and its share of the homes.
 type PlaceRow struct{ Name, Homes, Share string }
 
-// NbhdLink is one neighborhood page in its township's list.
-type NbhdLink struct{ Code, Place, Path, Appeals string }
+// NbhdLink is one neighborhood page in its township's list: Appeals is N,
+// the self-filed appeals, written out.
+type NbhdLink struct {
+	Code, Place, Path, Appeals string
+	N                          int
+}
 
 // NbhdCrumbs are a neighborhood page's breadcrumbs.
-func NbhdCrumbs(n NbhdData) []Crumb {
-	return append(TownshipCrumbs(n.Township, n.TownshipSlug), Crumb{"Neighborhood " + n.Code, "/townships/" + n.TownshipSlug + "/" + n.Code})
+func NbhdCrumbs(ctx context.Context, n NbhdData) []Crumb {
+	return append(TownshipCrumbs(n.Township, n.TownshipSlug), Crumb{T(ctx, "nbhd.crumb", i18n.A("code", n.Code)), "/townships/" + n.TownshipSlug + "/" + n.Code})
 }

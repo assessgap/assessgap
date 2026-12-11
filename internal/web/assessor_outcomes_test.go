@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
@@ -23,7 +24,7 @@ func TestAssessorOutcomesFailSafe(t *testing.T) {
 	if _, err := loadAssessorOutcomes(context.Background(), db); err == nil {
 		t.Fatal("loadAssessorOutcomes without ccao_appeal: no error")
 	}
-	if v := assessorOutcomesView("Worth", nil); v != nil {
+	if v := assessorOutcomesView(i18n.En, "Worth", nil); v != nil {
 		t.Errorf("no years: view %+v, want nil", v)
 	}
 	var b strings.Builder
@@ -39,7 +40,7 @@ func TestAssessorOutcomesFailSafe(t *testing.T) {
 // figures; an average needs 10 reductions; a year still being decided shows
 // none.
 func TestAssessorOutcomesSuppression(t *testing.T) {
-	v := assessorOutcomesView("Jefferson", []assessorYear{
+	v := assessorOutcomesView(i18n.En, "Jefferson", []assessorYear{
 		{year: 2026, appeals: 500, decided: 60},                           // in progress
 		{year: 2025, appeals: 9, decided: 9, reduced: 5, cutSum: 0.5},     // under 10 appeals
 		{year: 2024, appeals: 40, decided: 40, reduced: 9, cutSum: 0.9},   // under 10 reductions
