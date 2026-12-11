@@ -141,6 +141,7 @@ func init() {
 		// Your evidence / What you can do.
 		"flow.packet.size_note":             "En el paso 1 comparamos su vivienda con el tamaño registrado, {sqft} pies cuadrados. La comparación es por pie cuadrado, así que un tamaño menor pondría su vivienda más arriba y uno mayor más abajo, y las viviendas similares también podrían cambiar.",
 		"flow.packet.intro":                 "La Board of Review (Junta de Revisión) exige una foto y una declaración escrita breve. Su informe de evidencia (en inglés) está listo para agregarlo.",
+		"flow.packet.intro_purchase":        "La Board of Review (Junta de Revisión) exige una foto y una declaración escrita breve, y su Regla 18 exige los documentos de la venta. Su informe de evidencia (en inglés) está listo para agregarlo.",
 		"flow.packet.upload_open":           "Puede presentar la apelación ahora y subirlas después, a más tardar el {date}.",
 		"flow.packet.upload_upcoming":       "Puede presentar la apelación cuando abra el municipio, el {open}, y subirlas a más tardar el {evidence}.",
 		"flow.packet.upload_later":          "Puede presentar la apelación primero y subirlas después.",
@@ -149,6 +150,9 @@ func init() {
 		"flow.packet.statement.title":       "Una declaración escrita breve",
 		"flow.packet.statement.text":        "La Board la llama brief (escrito) y la exige, con la foto incluida. No tiene un formulario para ella ni fija una extensión.",
 		"flow.packet.statement.link":        "Qué incluir, con una plantilla",
+		"flow.packet.purchase.title":        "Los documentos de la venta",
+		"flow.packet.purchase.text":         "Los registros del condado muestran una venta de esta vivienda el {date}. Según la Regla 18 de la Board, el contribuyente “debe declarar el precio de compra de la propiedad” y “la fecha de compra si ocurrió dentro de los tres años de la fecha de gravamen” (lien date), y “presentar ante la Board of Review todos los documentos de venta apropiados y pertinentes”. La fecha de gravamen es el {lien}.",
+		"flow.packet.purchase.link":         "Las reglas de la Board",
 		"flow.packet.next":                  "Siguiente: cómo presentar",
 		"flow.packet.also":                  "Aparte de su apelación",
 		"flow.packet.nothing":               "Nada que corregir según estas revisiones.",

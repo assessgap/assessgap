@@ -57,6 +57,10 @@ type Scheme struct {
 	// recent one as its own fact when it falls in the Board's window for a
 	// sale (RecentSale).
 	Exemptions, NbhdOutcomes, Sales, RecentSale bool
+	// SalesUnsupported loads recorded sales for a parcel the engine can't
+	// compare too: Cook's Board Rule 18 on a recent purchase applies to any
+	// appeal (#183).
+	SalesUnsupported bool
 }
 
 // Stage picks a report's assessed value from the assessment table's stages:
@@ -104,7 +108,7 @@ var Cook = Scheme{
 	Disclaimer: Disclaimer,
 	LandNote:   LandNote,
 	Checks:     cookChecks,
-	Exemptions: true, NbhdOutcomes: true, Sales: true,
+	Exemptions: true, NbhdOutcomes: true, Sales: true, SalesUnsupported: true,
 }
 
 // groupHomesKeys name each class group's homes, for the search description.

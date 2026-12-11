@@ -145,6 +145,7 @@ func init() {
 		// Your evidence / What you can do.
 		"flow.packet.size_note":             "W kroku 1 dom porównano na podstawie zapisanej powierzchni: {sqft} stóp². Porównanie dotyczy wartości na stopę kwadratową, więc mniejsza powierzchnia przesunęłaby dom wyżej, a większa niżej. Mogłyby też zmienić się podobne domy.",
 		"flow.packet.intro":                 "Board of Review (Komisja Odwoławcza) wymaga zdjęcia i krótkiego pisemnego stanowiska. Raport z dowodami (w języku angielskim) jest gotowy, aby go do nich dołączyć.",
+		"flow.packet.intro_purchase":        "Board of Review (Komisja Odwoławcza) wymaga zdjęcia i krótkiego pisemnego stanowiska, a jej Rule 18 wymaga dokumentów sprzedaży. Raport z dowodami (w języku angielskim) jest gotowy, aby go do nich dołączyć.",
 		"flow.packet.upload_open":           "Można złożyć odwołanie teraz, a dokumenty przesłać później, do {date}.",
 		"flow.packet.upload_upcoming":       "Odwołanie można złożyć, gdy gmina zacznie je przyjmować ({open}), a dokumenty przesłać do {evidence}.",
 		"flow.packet.upload_later":          "Można najpierw złożyć odwołanie, a dokumenty przesłać później.",
@@ -153,6 +154,9 @@ func init() {
 		"flow.packet.statement.title":       "Krótkie pisemne stanowisko",
 		"flow.packet.statement.text":        "Board of Review nazywa je brief (pisemne stanowisko) i go wymaga, razem ze zdjęciem. Nie ma na to formularza ani wymaganej długości.",
 		"flow.packet.statement.link":        "Co w nim umieścić, ze wzorem",
+		"flow.packet.purchase.title":        "Dokumenty sprzedaży",
+		"flow.packet.purchase.text":         "Według rejestrów hrabstwa dom sprzedano {date}. Zgodnie z Rule 18 Board of Review podatnik „ujawnia cenę zakupu nieruchomości” oraz „datę zakupu, jeśli nastąpił w ciągu trzech lat od daty stanu (lien date)”, a także „składa w Board of Review wszystkie właściwe i istotne dokumenty sprzedaży”. Datą stanu jest {lien}.",
+		"flow.packet.purchase.link":         "Regulamin Board of Review",
 		"flow.packet.next":                  "Dalej: jak złożyć odwołanie",
 		"flow.packet.also":                  "Niezależnie od odwołania",
 		"flow.packet.nothing":               "To sprawdzenie nie wykazało niczego do poprawienia.",

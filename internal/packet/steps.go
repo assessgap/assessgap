@@ -49,9 +49,11 @@ func (p *pager) steps(now time.Time) {
 	if s := p.owner.exemptionStep(r.Exemptions); s != "" {
 		steps = append(steps, s)
 	}
-	for i, s := range steps {
-		p.checkItem(i+1, s)
-	}
+	p.list(func() {
+		for i, s := range steps {
+			p.checkItem(i+1, s)
+		}
+	})
 	p.y += 8
 	p.boxed(r.Disclaimer) // NotAffiliated is in the footer (#77)
 }
@@ -85,10 +87,13 @@ func windowStep(township string, now time.Time) string {
 	}
 }
 
+// checkItem writes step n of a list: a box to tick (an artifact), the number
+// as the item's label, and s.
 func (p *pager) checkItem(n int, s string) {
 	const box, indent = 9.0, 38.0
-	p.strokeRect(margin, p.y-box+1, box, box, 0.7)
-	p.text(margin+box+6, p.y, bold, bodySize, fmt.Sprintf("%d.", n))
-	p.para(margin+indent, contentW-indent, regular, bodySize, s)
+	p.item(func() {
+		p.strokeRect(margin, p.y-box+1, box, box, 0.7)
+		p.text(margin+box+6, p.y, bold, bodySize, fmt.Sprintf("%d.", n))
+	}, indent, s)
 	p.y += 2
 }

@@ -56,7 +56,7 @@ func TestRenderEveryHome(t *testing.T) {
 		}
 		rendered++
 		out := buf.Bytes()
-		if !bytes.HasPrefix(out, []byte("%PDF-1.4")) || !bytes.HasSuffix(out, []byte("%%EOF\n")) {
+		if !bytes.HasPrefix(out, []byte("%PDF-1.7")) || !bytes.HasSuffix(out, []byte("%%EOF\n")) {
 			t.Errorf("%s: not a complete PDF", pin)
 		}
 		if got := countPages(out); got != Pages {

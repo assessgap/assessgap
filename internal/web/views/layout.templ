@@ -38,6 +38,7 @@ templ frame(s Site, title, desc string, lake bool) {
 				<meta name="htmx-config" content='{"includeIndicatorStyles":false}'/>
 				<script src="/static/htmx.min.js" defer></script>
 			}
+			<script src="/static/site.js" defer></script>
 		</head>
 		<body class="min-h-full flex flex-col bg-stone-50 text-slate-800 antialiased has-[dialog[open]]:overflow-hidden">
 			@SkipLink()
@@ -91,8 +92,11 @@ templ searchForm(q string, autofocus bool, f SearchFor, target string) {
 			}
 			// Suggestions open as a panel attached under the input, over the help
 			// text and whatever follows, like any search dropdown.
+			// The panel isn't a live region: shown again on focus, it would be
+			// read row by row. site.js says its first line in the status below.
 			if target == DropdownResults {
-				<div id={ DropdownResults } aria-live="polite" class="absolute inset-x-0 top-full z-20 mt-1.5"></div>
+				<div id={ DropdownResults } class="absolute inset-x-0 top-full z-20 mt-1.5"></div>
+				<p role="status" class="sr-only" data-search-status></p>
 			}
 		</div>
 		@FieldHint("q-help") {
@@ -112,12 +116,20 @@ templ hintStrong() {
 
 // SearchResults are the matches for q: a dropdown under the search box, or
 // on /search (inPage) a list in the page, in a card like the page's others.
-templ SearchResults(q string, ms []Match, f SearchFor, inPage bool) {
+// near: no address starts with q, and ms are the closest spellings
+// (search.Near), so the list says so before the reader picks one.
+templ SearchResults(q string, ms []Match, f SearchFor, inPage, near bool) {
 	if len(ms) > 0 {
 		@resultsFrame(inPage, "") {
-			<p class="border-b border-stone-200 bg-stone-50 px-5 py-2 text-xs font-medium tracking-wide text-slate-600 uppercase">
-				{ matchCount(ctx, len(ms), f) }
-			</p>
+			if near {
+				<p class="border-b border-stone-200 bg-stone-50 px-5 py-2 text-sm text-slate-700">
+					{ withQuery(T(ctx, "search.near", typed), q) }
+				</p>
+			} else {
+				<p class="border-b border-stone-200 bg-stone-50 px-5 py-2 text-xs font-medium tracking-wide text-slate-600 uppercase">
+					{ matchCount(ctx, len(ms), f) }
+				</p>
+			}
 			<ul class={ "divide-y divide-stone-100", templ.KV("max-h-[60vh] overflow-y-auto", !inPage) }>
 				for _, m := range ms {
 					if f == ForTownship {
@@ -209,9 +221,9 @@ templ matchAddress(m Match) {
 	</span>
 }
 
-templ SearchPage(s Site, q string, ms []Match, f SearchFor) {
+templ SearchPage(s Site, q string, ms []Match, f SearchFor, near bool) {
 	@searchPage(s, q, f) {
-		@SearchResults(q, ms, f, true)
+		@SearchResults(q, ms, f, true, near)
 	}
 }
 

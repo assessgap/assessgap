@@ -494,6 +494,12 @@ func (f flow) packet() views.Packet {
 				Text:     f.t("flow.packet.statement.text"),
 				LinkText: f.t("flow.packet.statement.link"), LinkURL: "/guides/written-statement"},
 		}
+		if text := f.purchase(); text != "" {
+			// The intro names everything the list asks for.
+			v.Intro = f.t("flow.packet.intro_purchase") + " " + f.whenToUpload()
+			v.Todos = append(v.Todos, views.Todo{Title: f.t("flow.packet.purchase.title"), Text: text,
+				LinkText: f.t("flow.packet.purchase.link"), LinkURL: bor.RulesURL, External: true})
+		}
 		// Round 2: a missed exemption in the same list read as a fourth
 		// appeal task. It's a separate filing with the Assessor.
 		v.Also = fixes
@@ -544,6 +550,36 @@ func (f flow) reportTodo() views.Todo {
 		t.Text += " " + f.t("flow.report.answers")
 	}
 	return t
+}
+
+// purchase is Board Rule 18 for a home with a recorded sale in its window,
+// measured from the lien date of the tax year the Board's session hears,
+// never from today: "" for any other home, which the guides cover (#183).
+// The evidence report's steps page doesn't repeat it: with the exemption
+// step it already fills the page.
+func (f flow) purchase() string {
+	sale, ok := recentPurchase(f.r.Sales, bor.SessionYear)
+	if !ok {
+		return ""
+	}
+	return f.t("flow.packet.purchase.text", i18n.A("date", i18n.LongDate(f.l, sale)),
+		i18n.A("lien", i18n.LongDate(f.l, bor.LienDate(bor.SessionYear))))
+}
+
+// recentPurchase is the newest recorded sale in Board Rule 18's window for
+// tax year year (bor.Rule18), and whether there is one. A sale whose date
+// doesn't parse counts as none: the window is never guessed. Recorded sales
+// leave some transfers out (build.sql's filters), so no sale here doesn't
+// mean no purchase.
+func recentPurchase(sales []comps.Sale, year int) (time.Time, bool) {
+	var newest time.Time
+	for _, s := range sales {
+		t, err := time.Parse(time.DateOnly, s.Date)
+		if err == nil && bor.Rule18(t, year) && t.After(newest) {
+			newest = t
+		}
+	}
+	return newest, !newest.IsZero()
 }
 
 // whenToUpload is when the photo and statement go in, by the township's
@@ -682,6 +718,12 @@ func (f flow) file() views.File {
 		{Text: f.t("flow.file.step.comparables"), Value: f.t("flow.file.step.comparables_value"), After: comparables, PINs: pins},
 		{Text: f.t("flow.file.step.submit"), After: f.t("flow.file.step.submit_after")},
 		{Text: f.t(upload, i18n.A("evidence", evidence)), After: f.condoPhoto(), LinkText: f.t("flow.file.step.upload_link"), LinkURL: "/guides/written-statement"},
+	}
+	if text := f.purchase(); text != "" && f.path != pathAbove {
+		// Off the full path there is no list of what to bring, so Rule 18
+		// goes with the upload; on it, the packet's list says it.
+		up := &v.Steps[len(v.Steps)-1]
+		up.After = strings.TrimSpace(up.After + " " + text)
 	}
 	if !posted {
 		// bor-filing-facts §5: each group's deadline is in the Board's dates.

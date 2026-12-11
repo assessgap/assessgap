@@ -60,6 +60,20 @@ var columns = []column{
 	{"vs\nproperty", 37, false, func(c gridRow) string { return c.vs }},
 }
 
+// spoken is what a screen reader reads for a column title that is shortened
+// or broken over two lines (its /ActualText), so "Fire- places" reads as
+// one word and "AV" as what it stands for (#184).
+var spoken = map[string]string{
+	"Nbhd":             "Neighborhood",
+	"Bldg\nsq ft":      "Building square feet",
+	"Fire-\nplaces":    "Fireplaces",
+	"Land\nsq ft":      "Land square feet",
+	"Building\nAV":     "Building assessed value",
+	"Land\nAV":         "Land assessed value",
+	"Total\nAV":        "Total assessed value",
+	"Bldg AV\n/ sq ft": "Building assessed value per square foot",
+}
+
 const (
 	cellSize    = 6.8
 	rowH        = 11.5
@@ -97,20 +111,30 @@ func (p *pager) grid() {
 	x0 := m + (cw-tableW)/2
 
 	top := p.y
-	p.header(x0)
-	p.section(x0, tableW, "The property")
-	p.row(x0, comps.Comp{Home: *r.Subject, Miles: -1}, bold, 0.92)
 	closest := Closest(r)
-	p.section(x0, tableW, fmt.Sprintf("The %d most similar homes, most similar first, whether assessed lower or higher", len(closest)))
-	for _, c := range closest {
-		p.row(x0, c, regular, -1)
-	}
-	if rest := r.Comps[len(closest):]; len(rest) > 0 {
-		p.section(x0, tableW, fmt.Sprintf("Other similar homes (%d), in order of similarity; the median below includes all %d", len(rest), len(r.Comps)))
-		for _, c := range rest {
-			p.row(x0, c, regular, -1)
+	// A table: the column titles in THead, and each group of rows, under its
+	// label row, a TBody (#184).
+	p.tag("Table", func() {
+		p.tag("THead", func() { p.header(x0) })
+		p.tag("TBody", func() {
+			p.section(x0, tableW, "The property")
+			p.row(x0, comps.Comp{Home: *r.Subject, Miles: -1}, bold, 0.92)
+		})
+		p.tag("TBody", func() {
+			p.section(x0, tableW, fmt.Sprintf("The %d most similar homes, most similar first, whether assessed lower or higher", len(closest)))
+			for _, c := range closest {
+				p.row(x0, c, regular, -1)
+			}
+		})
+		if rest := r.Comps[len(closest):]; len(rest) > 0 {
+			p.tag("TBody", func() {
+				p.section(x0, tableW, fmt.Sprintf("Other similar homes (%d), in order of similarity; the median below includes all %d", len(rest), len(r.Comps)))
+				for _, c := range rest {
+					p.row(x0, c, regular, -1)
+				}
+			})
 		}
-	}
+	})
 	p.strokeRect(x0, top, tableW, p.y-top, 0.8)
 
 	p.y += 10
@@ -123,8 +147,17 @@ func (p *pager) grid() {
 	p.y -= 2
 	p.para(m, cw, bold, 8, spanOf(r).sentence())
 	p.y -= 3
-	p.text(m, p.y, bold, 7.5, "Differences of each of the most similar homes from the property (theirs vs the property's):")
+	p.tag("P", func() {
+		p.text(m, p.y, bold, 7.5, "Differences of each of the most similar homes from the property (theirs vs the property's):")
+	})
 	p.y += 9
+	p.list(func() { p.differences(m, cw, closest) })
+}
+
+// differences writes, for each of the most similar homes, how it differs
+// from the property: a list whose items carry their own numbers.
+func (p *pager) differences(m, cw float64, closest []comps.Comp) {
+	r := p.r
 	for i, c := range closest {
 		addr := format.TitleCase(c.Address)
 		if addr == "" {
@@ -140,12 +173,38 @@ func (p *pager) grid() {
 		if format.TitleCase(c.Address) != "" {
 			addr += " (" + p.pin(c.PIN) + ")" // two homes can share an address (#90)
 		}
-		p.para(m, cw, regular, 7, fmt.Sprintf("%d. %s: %s", i+1, addr, diff))
+		p.numbered(m, cw, fmt.Sprintf("%d.", i+1), addr+": "+diff)
 		p.y -= 4
 		if p.rowH < rowH {
 			p.y-- // a long grid leaves less room below it
 		}
 	}
+}
+
+// numbered writes "lbl s" in 7 pt type wrapped as one paragraph, as a list
+// item: lbl (the number) is the item's label and the rest its body. The label
+// is drawn on its own, where it sits in the wrapped line.
+func (p *pager) numbered(x, w float64, lbl, s string) {
+	const size = 7.0
+	lines := wrap(regular, size, w, lbl+" "+s)
+	p.tag("LI", func() {
+		p.tag("Lbl", func() { p.text(x, p.y, regular, size, lbl) })
+		p.tag("LBody", func() {
+			p.tag("P", func() {
+				for i, ln := range lines {
+					if i == 0 {
+						if rest := strings.TrimPrefix(strings.TrimPrefix(ln, lbl), " "); rest != "" {
+							p.text(x+textWidth(regular, size, lbl+" "), p.y, regular, size, rest)
+						}
+					} else {
+						p.text(x, p.y, regular, size, ln)
+					}
+					p.y += size * 1.38
+				}
+			})
+		})
+	})
+	p.y += 4
 }
 
 // vsSubject says how a home's building rate compares with the subject's,
@@ -165,23 +224,32 @@ func vsSubject(subject, c comps.Home) string {
 func (p *pager) header(x0 float64) {
 	const h = rowH + 7
 	x := x0
-	for i, c := range columns {
-		p.fillRect(x, p.y, c.w, h, 0.82)
-		if i > 0 {
-			p.line(x, p.y, x, p.y+h, 0.4)
-		}
-		lines := strings.Split(c.title, "\n")
-		base := p.y + h - 4.5 - float64(len(lines)-1)*(cellSize+1)
-		for j, ln := range lines {
-			y := base + float64(j)*(cellSize+1)
-			if c.right {
-				p.textRight(x+c.w-cellPad, y, bold, cellSize, ln)
-			} else {
-				p.text(x+cellPad, y, bold, cellSize, ln)
+	p.tag("TR", func() {
+		for i, c := range columns {
+			p.fillRect(x, p.y, c.w, h, 0.82)
+			if i > 0 {
+				p.line(x, p.y, x, p.y+h, 0.4)
 			}
+			// A title's two lines are one header cell.
+			extra := "/A << /O /Table /Scope /Column >>"
+			if s, ok := spoken[c.title]; ok {
+				extra += " /ActualText (" + pdfString(s) + ")"
+			}
+			p.tagWith("TH", extra, func() {
+				lines := strings.Split(c.title, "\n")
+				base := p.y + h - 4.5 - float64(len(lines)-1)*(cellSize+1)
+				for j, ln := range lines {
+					y := base + float64(j)*(cellSize+1)
+					if c.right {
+						p.textRight(x+c.w-cellPad, y, bold, cellSize, ln)
+					} else {
+						p.text(x+cellPad, y, bold, cellSize, ln)
+					}
+				}
+			})
+			x += c.w
 		}
-		x += c.w
-	}
+	})
 	p.y += h
 	p.line(x0, p.y, x, p.y, 0.4)
 }
@@ -198,24 +266,37 @@ func (p *pager) row(x0 float64, c comps.Comp, f font, gray float64) {
 // gray < 0 means no fill.
 func (p *pager) cells(x0, h float64, f font, gray float64, val func(column) string) {
 	x := x0
-	for i, c := range columns {
-		if gray >= 0 {
-			p.fillRect(x, p.y, c.w, h, gray)
+	p.tag("TR", func() {
+		for i, c := range columns {
+			if gray >= 0 {
+				p.fillRect(x, p.y, c.w, h, gray)
+			}
+			role, extra := "TD", ""
+			if i == 0 { // the PIN names the row
+				role, extra = "TH", "/A << /O /Table /Scope /Row >>"
+			} else {
+				p.line(x, p.y, x, p.y+h, 0.4)
+			}
+			v, cut := val(c), c.title == "Address"
+			if s, _ := cellText(f, c.w-2*cellPad, v, cut); s != v {
+				extra = "/ActualText (" + pdfString(v) + ")" // a shortened address reads in full
+			}
+			p.tagWith(role, extra, func() { p.cell(x, p.y, c.w, h, f, v, c.right, cut) })
+			x += c.w
 		}
-		if i > 0 {
-			p.line(x, p.y, x, p.y+h, 0.4)
-		}
-		p.cell(x, p.y, c.w, h, f, val(c), c.right, c.title == "Address")
-		x += c.w
-	}
+	})
 	p.y += h
 	p.line(x0, p.y, x, p.y, 0.4)
 }
 
-// section draws a full-width label row.
+// section draws a full-width label row: one cell spanning every column.
 func (p *pager) section(x0, w float64, title string) {
 	p.fillRect(x0, p.y, w, p.rowH, 0.96)
-	p.text(x0+cellPad, p.y+baseline(p.rowH), bold, cellSize, title)
+	p.tag("TR", func() {
+		p.tagWith("TD", fmt.Sprintf("/A << /O /Table /ColSpan %d >>", len(columns)), func() {
+			p.text(x0+cellPad, p.y+baseline(p.rowH), bold, cellSize, title)
+		})
+	})
 	p.y += p.rowH
 	p.line(x0, p.y, x0+w, p.y, 0.4)
 }

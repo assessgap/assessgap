@@ -1,9 +1,6 @@
 # Lake evidence report text for PIN 0207401105, prepared 2026-11-24
 # Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
 Evidence report: Lake County, 2026
-PIN 02-07-401-105 · Lake County · 2026 assessment
-Page 1 of 3
-AssessGap is not affiliated with Lake County. You file and sign your own appeal.
 Prepared November 24, 2026 from public Lake County data: the county GIS layer's assessed values and building records, and
 the county's Data Extract. Figures are assessed values (AV) as the county publishes them.
 Property
@@ -41,10 +38,10 @@ feet, and adding the property's land AV of $12,402, gives an assessed value of $
 less than the current assessed value of $107,761.
 This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any
 home would sell for.
-Similar homes, side by side
 PIN 02-07-401-105 · Lake County · 2026 assessment
-Page 2 of 3
+Page 1 of 3
 AssessGap is not affiliated with Lake County. You file and sign your own appeal.
+Similar homes, side by side
 2026 assessed values from Lake County's public data; building characteristics are the county's records. Homes are compared on building AV per square foot of above-ground living area. Every home is in the
 property's assessment neighborhood (Nbhd). The first rows are the homes most similar to the property, whether assessed lower or higher. "vs property" says whether a home's building is assessed lower,
 higher or the same per square foot as the property's. Class is the county's house type code. Away = straight-line distance from the property.
@@ -264,13 +261,16 @@ Higher
 Median building AV / sq ft of the 8 similar homes: $64.52. The property: $69.05 (7% above the median).
 The 3 most similar homes have buildings assessed from $63.96 to $68.93 per square foot. At $69.05, the property is above that range, 0.2% above the highest of them.
 Differences of each of the most similar homes from the property (theirs vs the property's):
-1. 570 Valley View Ct (02-07-401-023): under 0.1 mi away · a different house type · 15% larger
-2. 652 Asbury Ct (02-07-401-111): 0.1 mi away · a different house type · 18% larger · 1 fewer full bath · no central air vs central air
-3. 666 Asbury Ct (02-07-401-109): 0.1 mi away · a different house type · 1 fewer full bath
-Filing steps: Lake County Board of Review
+1.
+570 Valley View Ct (02-07-401-023): under 0.1 mi away · a different house type · 15% larger
+2.
+652 Asbury Ct (02-07-401-111): 0.1 mi away · a different house type · 18% larger · 1 fewer full bath · no central air vs central air
+3.
+666 Asbury Ct (02-07-401-109): 0.1 mi away · a different house type · 1 fewer full bath
 PIN 02-07-401-105 · Lake County · 2026 assessment
-Page 3 of 3
+Page 2 of 3
 AssessGap is not affiliated with Lake County. You file and sign your own appeal.
+Filing steps: Lake County Board of Review
 How a homeowner files their own appeal, from the Lake County Board of Review's 2026 Rules
 (https://www.lakecountyil.gov/DocumentCenter/View/91439/2026-Rules-of-the-Lake-County--Board-of-Review). Rules
 and dates change; the Board is the final word. This is general information, not legal advice. You file, sign and present
@@ -301,3 +301,6 @@ The Board decides at the hearing and sends its written decision after the townsh
 You can appeal to the state Property Tax Appeal Board within 30 days of that written decision.
 This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any
 home would sell for.
+PIN 02-07-401-105 · Lake County · 2026 assessment
+Page 3 of 3
+AssessGap is not affiliated with Lake County. You file and sign your own appeal.

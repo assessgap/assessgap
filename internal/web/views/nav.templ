@@ -8,17 +8,27 @@ templ siteHeader(path string) {
 // header is a county's bar: the brand leads to home, place (if any) names the
 // county beside it, and links are its pages. Wide screens show the links;
 // phones get a <details> menu, which opens and closes without JavaScript.
+// The place sits beside the wordmark while the row has room and wraps under
+// it on a narrow phone, so the menu stays on screen (#185); its 16 px line
+// keeps the two lines inside the link's 44 px.
 templ header(home, place string, links []navLink, path string) {
 	<header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
 		<div class={ pageX, "relative flex h-14 items-center justify-between gap-3" }>
-			<a href={ Href(ctx, home) } class={ brandLinkClass }>
-				@brandMark(false, "size-7")
-				@wordmark(false, "text-xl")
-				if place != "" {
-					{ " " }
-					<span class="text-sm font-medium text-slate-600">{ place }</span>
-				}
-			</a>
+			if place == "" {
+				<a href={ Href(ctx, home) } class={ brandLinkClass }>
+					@brandMark(false, "size-7")
+					@wordmark(false, "text-xl")
+				</a>
+			} else {
+				<a href={ Href(ctx, home) } class={ brandPlaceLinkClass }>
+					@brandMark(false, "size-7")
+					<span class="flex min-w-0 flex-wrap items-center gap-x-2">
+						@wordmark(false, "text-xl")
+						{ " " }
+						<span class="text-sm leading-4 font-medium text-slate-600">{ place }</span>
+					</span>
+				</a>
+			}
 			@langNav("ml-auto hidden text-sm sm:block", false)
 			<nav aria-label={ T(ctx, "frame.nav.main") } class="hidden items-center gap-1 text-sm sm:flex">
 				for _, l := range links {
@@ -44,7 +54,7 @@ templ header(home, place string, links []navLink, path string) {
 					}
 				}
 			</nav>
-			<details class="group sm:hidden">
+			<details class="group sm:hidden" data-menu>
 				<summary class={ menuSummaryClass }>
 					{ T(ctx, "frame.menu") }
 					<svg viewBox="0 0 20 20" class="size-4 transition-transform group-open:rotate-180" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"></path></svg>

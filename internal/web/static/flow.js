@@ -61,7 +61,12 @@
     if (!res || !res.ok) { f.submit(); return; }
     const t = document.createElement("template");
     t.innerHTML = await res.text();
+    // The result marks where focus goes, as htmx reads it elsewhere: the
+    // address to correct, or the message (#182). The swap removed the
+    // focused button, which would leave focus at the top of the page.
+    const next = t.content.querySelector("[autofocus]");
     f.replaceWith(t.content);
+    if (next) next.focus();
   });
 })();
 

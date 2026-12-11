@@ -56,6 +56,25 @@ var ReReviewShort = fmt.Sprintf("ask in writing for a re-review within %d days o
 // gives (312) 603-5542 (§1, §10).
 const CondoPhoto = "For a condo, the Board's rules don't say whether that's the front of the building or of the unit. The Board's staff help with any part of an appeal: (312) 603-5542."
 
+// RulesURL is the Board's official rules (bor-filing-facts.md, "Rules").
+const RulesURL = "https://www.cookcountyboardofreview.com/board-review-official-rules"
+
+// LienDate is January 1 of the tax year, the date the Board's rules measure
+// from.
+func LienDate(year int) time.Time { return time.Date(year, time.January, 1, 0, 0, 0, 0, time.UTC) }
+
+// Rule18 reports whether a purchase on day falls in Board Rule 18's window,
+// a purchase "within three years of the lien date", the "January 1st lien
+// date of the subject tax year" (Rule 19(A); bor-filing-facts §5, checked
+// 2026-12-11). The rule names no direction, so the window runs three years
+// each way, and both ends count: a purchase on January 1 three years before
+// is within three years (#183). day is a calendar date; its clock is ignored.
+func Rule18(day time.Time, year int) bool {
+	lien := LienDate(year)
+	on := time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, time.UTC)
+	return !on.Before(lien.AddDate(-3, 0, 0)) && !on.After(lien.AddDate(3, 0, 0))
+}
+
 // Group is one block of townships that open and close together.
 type Group struct {
 	Name        string
