@@ -1,0 +1,194 @@
+== before: pdf-before/cook-13331030130000.pdf (13788 bytes)
+catalog: << /Type /Catalog /Pages 2 0 R >>
+page 1 content stream, first 12 lines:
+  BT /F2 16.00 Tf 54.00 724.00 Td (Evidence report: tax year 2026) Tj ET
+  1.00 w 54.00 716.00 m 558.00 716.00 l S
+  0.50 w 54.00 60.00 m 558.00 60.00 l S
+  BT /F1 8.00 Tf 54.00 48.00 Td (PIN 13-33-103-013-0000 · Tax year 2026) Tj ET
+  BT /F1 8.00 Tf 517.08 48.00 Td (Page 1 of 3) Tj ET
+  BT /F1 8.00 Tf 54.00 37.00 Td (AssessGap is not affiliated with Cook County. You file and sign your own appeal.) Tj ET
+  BT /F1 9.00 Tf 54.00 696.00 Td (Prepared December 11, 2026 from public Cook County Assessor data. Figures are assessed values \(AV\) as published by t
+  BT /F1 9.00 Tf 54.00 683.58 Td (Assessor.) Tj ET
+  BT /F2 12.00 Tf 54.00 661.16 Td (Property) Tj ET
+  BT /F2 10.50 Tf 54.00 644.66 Td (Address) Tj ET
+  BT /F1 10.50 Tf 159.00 644.66 Td (2329 N Lockwood Ave, Chicago) Tj ET
+  BT /F2 10.50 Tf 54.00 630.16 Td (PIN) Tj ET
+
+== before: pdf-before/lake-0207401105.pdf (8468 bytes)
+catalog: << /Type /Catalog /Pages 2 0 R >>
+page 1 content stream, first 12 lines:
+  BT /F2 16.00 Tf 54.00 724.00 Td (Evidence report: Lake County, 2026) Tj ET
+  1.00 w 54.00 716.00 m 558.00 716.00 l S
+  0.50 w 54.00 60.00 m 558.00 60.00 l S
+  BT /F1 8.00 Tf 54.00 48.00 Td (PIN 02-07-401-105 · Lake County · 2026 assessment) Tj ET
+  BT /F1 8.00 Tf 517.08 48.00 Td (Page 1 of 3) Tj ET
+  BT /F1 8.00 Tf 54.00 37.00 Td (AssessGap is not affiliated with Lake County. You file and sign your own appeal.) Tj ET
+  BT /F1 9.00 Tf 54.00 696.00 Td (Prepared December 11, 2026 from public Lake County data: the county GIS layer's assessed values and building records, 
+  BT /F1 9.00 Tf 54.00 683.58 Td (the county's Data Extract. Figures are assessed values \(AV\) as the county publishes them.) Tj ET
+  BT /F2 12.00 Tf 54.00 661.16 Td (Property) Tj ET
+  BT /F2 10.50 Tf 54.00 644.66 Td (Address) Tj ET
+  BT /F1 10.50 Tf 159.00 644.66 Td (599 Valley View Ct, Antioch) Tj ET
+  BT /F2 10.50 Tf 54.00 630.16 Td (PIN) Tj ET
+
+== after: pdf-after/cook-13331030130000.pdf (93745 bytes)
+catalog: << /Type /Catalog /Pages 2 0 R /Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >> /MarkInfo << /Marked true >> /StructTreeRoot 12 0 R /Metadata 14 0 R >>
+XMP metadata:
+<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/">
+<dc:title><rdf:Alt><rdf:li xml:lang="x-default">Evidence report, PIN 13-33-103-013-0000, tax year 2026</rdf:li></rdf:Alt></dc:title>
+<dc:language><rdf:Bag><rdf:li>en-US</rdf:li></rdf:Bag></dc:language>
+<pdf:Producer>AssessGap</pdf:Producer>
+</rdf:Description></rdf:RDF></x:xmpmeta>
+<?xpacket end="r"?>
+structure tree root: << /Type /StructTreeRoot /K 15 0 R /ParentTree 13 0 R /ParentTreeNextKey 3 >>
+structure tree, first 60 elements:
+  Document
+    H1 MCID 0
+    P MCID 1,2
+    H2 MCID 3
+    Table
+      TR
+        TH [/O /Table /Scope /Row] MCID 4
+        TD MCID 5
+      TR
+        TH [/O /Table /Scope /Row] MCID 6
+        TD MCID 7
+      TR
+        TH [/O /Table /Scope /Row] MCID 8
+        TD MCID 9
+      TR
+        TH [/O /Table /Scope /Row] MCID 10
+        TD MCID 11
+      TR
+        TH [/O /Table /Scope /Row] MCID 12
+        TD MCID 13
+      TR
+        TH [/O /Table /Scope /Row] MCID 14
+        TD MCID 15
+      TR
+        TH [/O /Table /Scope /Row] MCID 16
+        TD MCID 17
+      TR
+        TH [/O /Table /Scope /Row] MCID 18
+        TD MCID 19
+    H2 MCID 20
+    P MCID 21,22,23
+    P MCID 24,25,26
+    P MCID 27,28,29,30
+    H2 MCID 31
+    P MCID 32,33,34
+    P MCID 35,36
+    H1 MCID 0
+    P MCID 1,2,3,4
+    Table
+      THead
+        TR
+          TH [/O /Table /Scope /Column] MCID 5
+          TH [/O /Table /Scope /Column] MCID 6
+          TH [/O /Table /Scope /Column] MCID 7
+          TH [/O /Table /Scope /Column] MCID 8
+          TH [/O /Table /Scope /Column] MCID 9
+          TH [/O /Table /Scope /Column] MCID 10
+          TH [/O /Table /Scope /Column] MCID 11
+          TH [/O /Table /Scope /Column] MCID 12,13
+          TH [/O /Table /Scope /Column] MCID 14
+          TH [/O /Table /Scope /Column] MCID 15,16
+          TH [/O /Table /Scope /Column] MCID 17
+          TH [/O /Table /Scope /Column] MCID 18,19
+          TH [/O /Table /Scope /Column] MCID 20,21
+page 1 content stream, first 12 lines:
+  /H1 <</MCID 0>> BDC BT /F2 16.00 Tf 54.00 724.00 Td (Evidence report: tax year 2026) Tj ET EMC
+  /Artifact BMC 1.00 w 54.00 716.00 m 558.00 716.00 l S
+  EMC
+  /P <</MCID 1>> BDC BT /F1 9.00 Tf 54.00 696.00 Td (Prepared December 11, 2026 from public Cook County Assessor data. Figures are assessed values \(AV\
+  /P <</MCID 2>> BDC BT /F1 9.00 Tf 54.00 683.58 Td (Assessor.) Tj ET EMC
+  /H2 <</MCID 3>> BDC BT /F2 12.00 Tf 54.00 661.16 Td (Property) Tj ET EMC
+  /TH <</MCID 4>> BDC BT /F2 10.50 Tf 54.00 644.66 Td (Address) Tj ET EMC
+  /TD <</MCID 5>> BDC BT /F1 10.50 Tf 159.00 644.66 Td (2329 N Lockwood Ave, Chicago) Tj ET EMC
+  /TH <</MCID 6>> BDC BT /F2 10.50 Tf 54.00 630.16 Td (PIN) Tj ET EMC
+  /TD <</MCID 7>> BDC BT /F1 10.50 Tf 159.00 630.16 Td (13-33-103-013-0000) Tj ET EMC
+  /TH <</MCID 8>> BDC BT /F2 10.50 Tf 54.00 615.66 Td (Property class) Tj ET EMC
+  /TD <</MCID 9>> BDC BT /F1 10.50 Tf 159.00 615.66 Td (203) Tj ET EMC
+
+== after: pdf-after/lake-0207401105.pdf (40663 bytes)
+catalog: << /Type /Catalog /Pages 2 0 R /Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >> /MarkInfo << /Marked true >> /StructTreeRoot 12 0 R /Metadata 14 0 R >>
+XMP metadata:
+<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/">
+<dc:title><rdf:Alt><rdf:li xml:lang="x-default">Evidence report, PIN 02-07-401-105, Lake County, 2026</rdf:li></rdf:Alt></dc:title>
+<dc:language><rdf:Bag><rdf:li>en-US</rdf:li></rdf:Bag></dc:language>
+<pdf:Producer>AssessGap</pdf:Producer>
+</rdf:Description></rdf:RDF></x:xmpmeta>
+<?xpacket end="r"?>
+structure tree root: << /Type /StructTreeRoot /K 15 0 R /ParentTree 13 0 R /ParentTreeNextKey 3 >>
+structure tree, first 60 elements:
+  Document
+    H1 MCID 0
+    P MCID 1,2
+    H2 MCID 3
+    Table
+      TR
+        TH [/O /Table /Scope /Row] MCID 4
+        TD MCID 5
+      TR
+        TH [/O /Table /Scope /Row] MCID 6
+        TD MCID 7
+      TR
+        TH [/O /Table /Scope /Row] MCID 8
+        TD MCID 9
+      TR
+        TH [/O /Table /Scope /Row] MCID 10
+        TD MCID 11
+      TR
+        TH [/O /Table /Scope /Row] MCID 12
+        TD MCID 13
+      TR
+        TH [/O /Table /Scope /Row] MCID 14
+        TD MCID 15
+      TR
+        TH [/O /Table /Scope /Row] MCID 16
+        TD MCID 17
+    P MCID 18,19,20
+    H2 MCID 21
+    P MCID 22,23,24
+    P MCID 25,26,27
+    P MCID 28,29,30,31
+    H2 MCID 32
+    P MCID 33,34,35
+    P MCID 36,37
+    H1 MCID 0
+    P MCID 1,2,3
+    Table
+      THead
+        TR
+          TH [/O /Table /Scope /Column] MCID 4
+          TH [/O /Table /Scope /Column] MCID 5
+          TH [/O /Table /Scope /Column] MCID 6
+          TH [/O /Table /Scope /Column] MCID 7
+          TH [/O /Table /Scope /Column] MCID 8
+          TH [/O /Table /Scope /Column] MCID 9
+          TH [/O /Table /Scope /Column] MCID 10
+          TH [/O /Table /Scope /Column] MCID 11,12
+          TH [/O /Table /Scope /Column] MCID 13
+          TH [/O /Table /Scope /Column] MCID 14,15
+          TH [/O /Table /Scope /Column] MCID 16
+          TH [/O /Table /Scope /Column] MCID 17,18
+          TH [/O /Table /Scope /Column] MCID 19,20
+          TH [/O /Table /Scope /Column] MCID 21
+          TH [/O /Table /Scope /Column] MCID 22,23
+page 1 content stream, first 12 lines:
+  /H1 <</MCID 0>> BDC BT /F2 16.00 Tf 54.00 724.00 Td (Evidence report: Lake County, 2026) Tj ET EMC
+  /Artifact BMC 1.00 w 54.00 716.00 m 558.00 716.00 l S
+  EMC
+  /P <</MCID 1>> BDC BT /F1 9.00 Tf 54.00 696.00 Td (Prepared December 11, 2026 from public Lake County data: the county GIS layer's assessed values and
+  /P <</MCID 2>> BDC BT /F1 9.00 Tf 54.00 683.58 Td (the county's Data Extract. Figures are assessed values \(AV\) as the county publishes them.) Tj ET 
+  /H2 <</MCID 3>> BDC BT /F2 12.00 Tf 54.00 661.16 Td (Property) Tj ET EMC
+  /TH <</MCID 4>> BDC BT /F2 10.50 Tf 54.00 644.66 Td (Address) Tj ET EMC
+  /TD <</MCID 5>> BDC BT /F1 10.50 Tf 159.00 644.66 Td (599 Valley View Ct, Antioch) Tj ET EMC
+  /TH <</MCID 6>> BDC BT /F2 10.50 Tf 54.00 630.16 Td (PIN) Tj ET EMC
+  /TD <</MCID 7>> BDC BT /F1 10.50 Tf 159.00 630.16 Td (02-07-401-105) Tj ET EMC
+  /TH <</MCID 8>> BDC BT /F2 10.50 Tf 54.00 615.66 Td (Township) Tj ET EMC
+  /TD <</MCID 9>> BDC BT /F1 10.50 Tf 159.00 615.66 Td (Antioch) Tj ET EMC
+
