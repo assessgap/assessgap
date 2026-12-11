@@ -368,6 +368,10 @@ func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
 	w.Write(buf.Bytes())
 }
 
+// maxEmailBytes is the longest email address (RFC 5321) the signup form
+// shows again after an error.
+const maxEmailBytes = 254
+
 func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
 	if err := r.ParseForm(); err != nil {
@@ -409,8 +413,11 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// The form again, with the address as typed: it goes back only to the
+	// browser that sent it, and is never logged or stored.
 	again := func(msg string) {
-		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, offered, chosen, msg)))
+		typed := truncate(strings.TrimSpace(r.PostForm.Get("email")), maxEmailBytes)
+		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, offered, chosen, msg, typed)))
 	}
 	if len(chosen) == 0 {
 		chosen = []string{} // not nil: the form shows the boxes as they were, unticked

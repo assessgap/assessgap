@@ -272,6 +272,61 @@ func TestNotifyInput(t *testing.T) {
 	}
 }
 
+// TestNotifyFocus: a reply marks where the page puts focus after the swap
+// (htmx and flow.js focus [autofocus]), and a rejected address comes back
+// as typed, to correct rather than retype (#182).
+func TestNotifyFocus(t *testing.T) {
+	_, ts := newSite(t, false)
+	field := regexp.MustCompile(`<input [^>]*id="email"[^>]*>`)
+	errLine := regexp.MustCompile(`<p [^>]*id="email-error"[^>]*>`)
+	tests := []struct {
+		name      string
+		form      url.Values
+		field     []string // in the email input
+		fieldNot  []string
+		errLine   []string // in the error message's <p>
+		elsewhere string   // anywhere in the reply
+	}{
+		{"bad address: focus it, as typed", url.Values{"email": {"a@b"}, "township": {"worth"}},
+			[]string{`value="a@b"`, "autofocus", `aria-invalid="true"`}, nil, []string{`role="alert"`}, ""},
+		{"none ticked: focus the message, keep the address", url.Values{"email": {"hu@example.com"}, "pin": {"13331120411001"},
+			"offer": {"township-opens", "condo-support"}},
+			[]string{`value="hu@example.com"`}, []string{"autofocus"}, []string{`tabindex="-1"`, "autofocus"}, ""},
+		{"thanks: focus it", url.Values{"email": {"jo@example.com"}, "township": {"worth"}},
+			nil, nil, nil, `<div tabindex="-1" autofocus>`},
+	}
+	client := 0
+	for _, tt := range tests {
+		for _, htmx := range []bool{true, false} {
+			client++ // each post from its own client, clear of the per-IP limit
+			h := map[string]string{"X-Forwarded-For": "203.0.113." + strconv.Itoa(client)}
+			if htmx {
+				h["HX-Request"] = "true"
+			}
+			_, body := postNotify(t, ts, tt.form, h)
+			f, e := field.FindString(body), errLine.FindString(body)
+			for _, want := range tt.field {
+				if !strings.Contains(f, want) {
+					t.Errorf("%s (htmx %v): email field %q lacks %s", tt.name, htmx, f, want)
+				}
+			}
+			for _, not := range tt.fieldNot {
+				if strings.Contains(f, not) {
+					t.Errorf("%s (htmx %v): email field %q has %s", tt.name, htmx, f, not)
+				}
+			}
+			for _, want := range tt.errLine {
+				if !strings.Contains(e, want) {
+					t.Errorf("%s (htmx %v): error line %q lacks %s", tt.name, htmx, e, want)
+				}
+			}
+			if !strings.Contains(body, tt.elsewhere) {
+				t.Errorf("%s (htmx %v): reply lacks %s", tt.name, htmx, tt.elsewhere)
+			}
+		}
+	}
+}
+
 // TestNotifyNoneTicked: the two-list form sent with no box ticked comes back
 // with the boxes as they were, and the error isn't pinned on the address.
 func TestNotifyNoneTicked(t *testing.T) {

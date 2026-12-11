@@ -13,12 +13,18 @@ import (
 )
 
 // emailAttrs are the signup form's email field, marked invalid with errMsg.
-func emailAttrs(errMsg string) templ.Attributes {
+// email is the address typed before an error, shown again so it can be
+// corrected rather than retyped (#182).
+func emailAttrs(errMsg, email string) templ.Attributes {
 	a := templ.Attributes{"id": "email", "name": "email", "type": "email", "required": true,
 		"autocomplete": "email", "placeholder": "you@example.com"}
+	if email != "" {
+		a["value"] = email
+	}
 	if errMsg != "" {
 		a["aria-invalid"] = "true"
 		a["aria-describedby"] = "email-error"
+		a["autofocus"] = true
 	}
 	return a
 }

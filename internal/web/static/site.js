@@ -1,6 +1,26 @@
 // Loaded on every page. Without JavaScript everything here still works, just
 // without these closing rules.
 
+// The phone menu (a <details> in the header) lies over the page, so it closes
+// when focus or a click leaves it, and on Escape, which puts focus back on
+// its Menu button (#181).
+(() => {
+  document.querySelectorAll("header details").forEach((menu) => {
+    const button = menu.querySelector("summary");
+    menu.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      button.focus();
+    });
+    menu.addEventListener("focusout", (e) => {
+      if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false;
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (menu.open && !menu.contains(e.target)) menu.open = false;
+    });
+  });
+})();
+
 // The search box's suggestions close when focus or a click leaves the search
 // form, so they never cover the next focused link or the hint under the box,
 // and on Escape, which then keeps what was typed (#180). They show again when
