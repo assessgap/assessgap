@@ -62,6 +62,14 @@
   .surface-dark :focus-visible {
     outline-color: #fff;
   }
+  /* The search suggestion the arrow keys highlight (site.js): focus stays
+     in the box, so the row wears the focus ring itself, inside the panel,
+     on the hover tint. */
+  [role="option"][aria-selected="true"] {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
+    background-color: var(--color-stone-100);
+  }
   /* Focused by script or the skip link, not by the keyboard: no ring. */
   [tabindex="-1"]:focus {
     outline: none;
