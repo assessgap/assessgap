@@ -34,6 +34,11 @@ func Build(ctx context.Context, db *sql.DB, log func(string, ...any)) error {
 			log("%-60.60s %s", firstLine(stmt), d.Round(time.Millisecond))
 		}
 	}
+	n, err := fillUnits(ctx, db)
+	if err != nil {
+		return err
+	}
+	log("parcel.unit: %d condo units from mailing addresses", n)
 	return nil
 }
 

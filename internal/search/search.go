@@ -9,6 +9,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/assessgap/assessgap/internal/address"
 	"github.com/assessgap/assessgap/internal/format"
 )
 
@@ -154,7 +155,42 @@ FROM parcel WHERE pin = ?`
 // street direction finds nothing ("5555 BELMONT"), it retries with each one.
 // If that finds nothing either, it tries again with direction words as typed,
 // for streets named North, West and so on ("1921 W North Ave").
+//
+// Matches are in address order, except that homes come first among matches as
+// close to q as each other (homesFirst).
 func Find(ctx context.Context, db *sql.DB, q string) ([]Match, error) {
+	ms, err := find(ctx, db, q)
+	if err != nil {
+		return nil, err
+	}
+	homesFirst(q, ms)
+	return ms, nil
+}
+
+// homesFirst puts homes (IsHome) before other property among matches that
+// are as close to q: first those whose street, unit aside, is what was typed
+// (Exact's spellings), then the rest. It never adds or drops a match.
+func homesFirst(q string, ms []Match) {
+	ps := spellings(q)
+	rank := func(m Match) int {
+		r := homeRank(m)
+		if street, _ := address.Split(m.Address); !slices.Contains(ps, m.Address) && !slices.Contains(ps, street) {
+			r += 2
+		}
+		return r
+	}
+	slices.SortStableFunc(ms, func(a, b Match) int { return rank(a) - rank(b) })
+}
+
+// homeRank sorts homes (0) before other property (1).
+func homeRank(m Match) int {
+	if IsHome(m.Kind()) {
+		return 0
+	}
+	return 1
+}
+
+func find(ctx context.Context, db *sql.DB, q string) ([]Match, error) {
 	if pin, ok := ParsePIN(q); ok {
 		return query(ctx, db, pinSQL, pin)
 	}
@@ -329,8 +365,14 @@ func Near(ctx context.Context, db *sql.DB, q string) ([]Match, error) {
 			found = append(found, near{m, best})
 		}
 	}
-	// Closest spelling first; rows came in address order, which ties keep.
-	slices.SortStableFunc(found, func(a, b near) int { return a.dist - b.dist })
+	// Closest spelling first, homes first among those as close; rows came in
+	// address order, which ties keep.
+	slices.SortStableFunc(found, func(a, b near) int {
+		if a.dist != b.dist {
+			return a.dist - b.dist
+		}
+		return homeRank(a.m) - homeRank(b.m)
+	})
 	var out []Match
 	for _, n := range found[:min(len(found), MaxMatches)] {
 		out = append(out, n.m)
@@ -440,20 +482,116 @@ func query(ctx context.Context, db *sql.DB, q string, args ...any) ([]Match, err
 	return out, rows.Err()
 }
 
-// ClassKind gives a plain-English label for an Assessor class.
+// The kinds ClassKind gives, in English (the CLI prints them; the website
+// words them in the reader's language).
+const (
+	KindCondo      = "Condo"
+	KindFlat       = "2–6 flat"
+	KindMixedUse   = "Shop and apartments"
+	KindTownhome   = "Townhome"
+	KindHouse      = "House"
+	KindCoop       = "Co-op"
+	KindLand       = "Vacant land"
+	KindGarage     = "Garage"
+	KindApartments = "Apartment building"
+	KindNonprofit  = "Not-for-profit"
+	KindCommercial = "Commercial"
+	KindIndustrial = "Industrial"
+	KindExempt     = "Exempt"
+	KindRailroad   = "Railroad"
+	KindOther      = "Other"
+)
+
+// industrial are the commercial-and-industrial and incentive classes the
+// Assessor defines as industrial ("Major Class 5B", 6b, and class 8's
+// industrial codes); the rest of 5, 7 and 8 are commercial.
+var industrial = map[string]bool{
+	"550": true, "580": true, "581": true, "583": true, "587": true, "589": true, "593": true,
+	"880": true, "881": true, "890": true, "893": true,
+}
+
+// commercialSix are major class 6's codes for "Class C", commercial/
+// industrial remediation; the rest of 6 is "Industrial Incentive" (6b).
+var commercialSix = map[string]bool{"637": true, "638": true, "654": true, "655": true, "666": true, "668": true, "669": true}
+
+// ClassKind gives a plain-English word for an Assessor class, from the
+// Assessor's "Definitions for the Classifications of Real Property"
+// (https://prodassets.cookcountyassessoril.gov/s3fs-public/form_documents/classcode.pdf,
+// read 2026-12-11). The word follows the major class (1 Vacant, 2
+// Residential, 3 and 9 Multi-Family rental apartments, 4 Not-For-Profit, 5A
+// Commercial, 5B Industrial, 6 Industrial Incentive, 7 Commercial Incentive,
+// 8 Commercial/Industrial Incentive, EX Exempt, RR Railroad), and within
+// class 2 the code ("2-11 Apartment building with 2 to 6 units", "2-99
+// Residential condominium"). An incentive class's letter suffix ("663A") is
+// ignored.
 func ClassKind(c string) string {
 	switch {
-	case c == "299":
-		return "Condo"
-	case c == "211" || c == "212":
-		return "Multi-family"
-	case c == "210" || c == "295":
-		return "Townhome"
-	case len(c) == 3 && c[0] == '2' && c != "200" && c != "201" && c != "241":
-		return "Home"
 	case c == "":
 		return ""
-	default:
-		return "Other"
+	case c == "EX":
+		return KindExempt
+	case c == "RR":
+		return KindRailroad
+	case len(c) < 3:
+		return KindOther
 	}
+	code := c[:3]
+	switch code[0] {
+	case '1':
+		return KindLand // 1-00 Vacant Land, 1-90 Minor Improvement on Vacant Land
+	case '2':
+		return residentialKind(code)
+	case '3', '9':
+		return KindApartments
+	case '4':
+		return KindNonprofit
+	case '5', '7', '8':
+		if industrial[code] {
+			return KindIndustrial
+		}
+		return KindCommercial
+	case '6':
+		if commercialSix[code] {
+			return KindCommercial
+		}
+		return KindIndustrial
+	}
+	return KindOther
+}
+
+// residentialKind words a class 2 code.
+func residentialKind(code string) string {
+	switch code {
+	case "299":
+		return KindCondo
+	case "211":
+		return KindFlat
+	case "212": // mixed-use commercial/residential, 6 units or less
+		return KindMixedUse
+	case "210", "295":
+		return KindTownhome
+	case "213":
+		return KindCoop
+	case "200", "241": // residential land; vacant land beside a residence
+		return KindLand
+	case "201":
+		return KindGarage
+	case "202", "203", "204", "205", "206", "207", "208", "209", "234", "278", "288":
+		// The one- and two-story residences by age and size, split level,
+		// and 2-88 (a home improvement exemption).
+		return KindHouse
+	}
+	// Bed and breakfasts, farm buildings, SROs, agricultural land, minor
+	// improvements and the rest.
+	return KindOther
+}
+
+// IsHome reports whether kind is a place someone lives in as a home: a
+// house, townhome, condo, co-op, 2–6 flat or shop with apartments.
+func IsHome(kind string) bool {
+	switch kind {
+	case KindHouse, KindTownhome, KindCondo, KindCoop, KindFlat, KindMixedUse:
+		return true
+	}
+	return false
 }

@@ -28,6 +28,14 @@ var ServingTables = []string{
 	"ccao_appeal",    // township pages' Assessor appeal outcomes
 }
 
+// OptionalServingTables are shipped with ServingTables, but a database
+// without them still serves, and is healthy: what reads them shows less. A
+// table read by code that must also run on a database synced before the
+// table was shipped goes here.
+var OptionalServingTables = []string{
+	"condo_char", // search results' condo sizes and bedrooms (matchFacts)
+}
+
 // LakeServingTables are the tables Lake County's pages read, from lake.db
 // (docs/design/multi-county.md); a Lake sync ships exactly these.
 var LakeServingTables = []string{

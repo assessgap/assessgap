@@ -76,8 +76,8 @@ templ lakeTownshipList(towns []TownshipLink) {
 	</ul>
 }
 
-// LakeSearch lists the Lake homes a search matched.
-templ LakeSearch(s Site, q string, ms []LakeMatch, cook string) {
+// LakeSearch lists the Lake homes a search matched, in rows like Cook's.
+templ LakeSearch(s Site, q string, ms []Match, cook string) {
 	@LakeLayout(s, T(ctx, "lake.search.title"), "") {
 		@Page() {
 			@PageHeader([]Crumb{{T(ctx, "lake.county"), "/lake"}}, false) {
@@ -96,14 +96,14 @@ templ LakeSearch(s Site, q string, ms []LakeMatch, cook string) {
 				}
 			}
 			if len(ms) > 0 {
-				@Measure("ul", "mt-6 space-y-2") {
-					for _, m := range ms {
-						<li>
-							@TextLink(m.URL, "", nil) {
-								{ m.Address }, { m.City }
+				// As wide as the search box above.
+				@Columns(Halves, "mt-6") {
+					@Card("div", Flush, "", nil) {
+						<ul class="divide-y divide-stone-100">
+							for _, m := range ms {
+								@homeMatch(m)
 							}
-							<span class="text-sm text-slate-600">{ " " }@Msg("lake.pin", i18n.A("pin", m.PIN))</span>
-						</li>
+						</ul>
 					}
 				}
 			}
