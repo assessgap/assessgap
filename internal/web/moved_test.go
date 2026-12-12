@@ -120,7 +120,7 @@ func TestOldURLsRedirect(t *testing.T) {
 // before the move, never a redirect that would name Lake's new home.
 func TestOldLakeURLsWithLakeOff(t *testing.T) {
 	ts := newTestServer(t)
-	for _, p := range []string{"/lake", "/lake/townships", "/lake/check/0207401105", "/il/lake", "/il/lake/check/0207401105"} {
+	for _, p := range []string{"/lake", "/lake/townships", "/lake/check/0207401105", "/il/lake", "/il/lake/check/0207401105", "/il/lake/check/02-07-401-105"} {
 		if code, loc, _ := noFollow(t, ts.URL+p); code != http.StatusNotFound {
 			t.Errorf("%s: %d %q, want 404 with Lake off", p, code, loc)
 		}
@@ -192,4 +192,19 @@ func TestNoLinkToOldURL(t *testing.T) {
 			}
 		}
 	}
+	// Downloads that name the site: the CSVs cite their page, the calendar
+	// links its township.
+	for _, p := range []string{"/il/cook/data/board-of-review-townships.csv", "/il/cook/data/board-of-review-neighborhoods.csv",
+		"/il/cook/data/board-of-review-classes.csv", "/il/cook/townships/jefferson.ics"} {
+		code, _, body := noFollow(t, ts.URL+p)
+		if code != http.StatusOK {
+			t.Errorf("%s: %d", p, code)
+		}
+		if m := oldSiteURL.FindString(body); m != "" {
+			t.Errorf("%s names %s, a URL that only redirects", p, m)
+		}
+	}
 }
+
+// oldSiteURL is an absolute site URL in a pre-move shape.
+var oldSiteURL = regexp.MustCompile(`assessgap\.com(/(es|pl))*/(check|townships|deadlines|data|guides|lake)([/?#.,\s"]|$)`)

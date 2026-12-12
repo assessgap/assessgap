@@ -55,7 +55,9 @@ func (s *Server) canonicalPath(p string) string {
 		p = strings.TrimRight(p, "/")
 	}
 	p = s.moved(p)
-	for _, c := range county.Counties {
+	// Only the counties this server serves: with Lake off, a dashed Lake PIN
+	// is as unknown as any other path, so nothing shows Lake is there.
+	for _, c := range s.counties() {
 		rest, ok := strings.CutPrefix(p, c.Path("/check/"))
 		if !ok {
 			continue

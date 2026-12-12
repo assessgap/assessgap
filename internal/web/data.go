@@ -13,6 +13,7 @@ import (
 
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
 )
@@ -282,7 +283,7 @@ func sortedKeys[K comparable, V any](m map[K]V, cols func(K) []string) []K {
 func boardCSV[K comparable](span string, cols []string, keys []K, counts func(K) map[boardKey]boardCount, years []int) ([]byte, error) {
 	var b bytes.Buffer
 	for _, l := range []string{
-		"AssessGap: Cook County Board of Review appeal results, tax years " + span + ". https://assessgap.com/data",
+		"AssessGap: Cook County Board of Review appeal results, tax years " + span + ". https://assessgap.com" + county.Cook.Path("/data"),
 		"Source: Cook County open data, Board of Review appeals (" + views.BoardDatasetURL + "), residential classes other than condos (299 and 399), for properties in the Assessor's parcel data. filed_by is attorney unless the Board recorded the taxpayer as the filer.",
 		views.PastResults + " " + views.DataCaveat,
 		fmt.Sprintf("reduced and reduction_rate_pct are blank where a row has fewer than %d appeals, too few for a rate.", dataFloor),
