@@ -44,6 +44,10 @@ func (l Lang) Name() string {
 	return "English"
 }
 
+// Code is the language's tag in capitals ("ES"), for the phone header's
+// compact language links.
+func (l Lang) Code() string { return strings.ToUpper(string(l)) }
+
 // ParseList reads a comma-separated list of languages ("es,pl") for the
 // server's switch. English is always on and may be listed; anything not in
 // Ready is an error.

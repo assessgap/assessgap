@@ -87,7 +87,7 @@ func init() {
 		"report.grid.col.class":        "Clase",
 		"report.grid.col.stories":      "Pisos",
 		"report.grid.col.construction": "Construcción",
-		"report.grid.col.beds":         "Recámaras",
+		"report.grid.col.beds":         "Dormitorios",
 		"report.grid.col.baths":        "Baños",
 		"report.grid.col.basement":     "Sótano",
 		"report.grid.col.air":          "Aire central",

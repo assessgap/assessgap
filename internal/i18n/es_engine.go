@@ -55,12 +55,12 @@ func init() {
 		// ---- Datos por verificar, bajo su fila de "Lo que el Assessor tiene
 		// registrado". Las cifras son de los registros del condado.
 		"engine.flag.land":    "Verifique el valor tasado de su terreno. El Assessor tiene un AV del terreno de {land_av} en {land_sf} pies cuadrados, o {rate} por pie². La mediana de viviendas similares es {median} por pie², y por lo general el terreno se tasa con una misma tasa en todo un vecindario.",
-		"engine.flag.bldg_sf": "Verifique los pies cuadrados de su construcción. El Assessor tiene {sf} pies cuadrados. La mediana de {n} viviendas de su vecindario con {rooms} cuartos y {beds} recámaras es {median} pies cuadrados. Si el registro está equivocado, corregirlo puede importar más que cualquier comparación.",
-		"engine.flag.beds":    "Verifique el número de cuartos. El registro tiene {beds} recámaras pero solo {rooms} cuartos en total.",
+		"engine.flag.bldg_sf": "Verifique los pies cuadrados de su construcción. El Assessor tiene {sf} pies cuadrados. La mediana de {n} viviendas de su vecindario con {rooms} cuartos y {beds} dormitorios es {median} pies cuadrados. Si el registro está equivocado, corregirlo puede importar más que cualquier comparación.",
+		"engine.flag.beds":    "Verifique el número de cuartos. El registro tiene {beds} dormitorios pero solo {rooms} cuartos en total.",
 		"engine.flag.fbath":   "Verifique el número de baños. El registro no tiene ningún baño completo.",
 		"engine.flag.yrblt":   "Verifique el año de construcción. El registro tiene {year}.",
 		// {baths} es engine.baths.*; {median} puede tener un decimal ("2.5").
-		"engine.flag.baths":          "Verifique el número de baños. El Assessor tiene {baths}. La mediana de {n} viviendas de su vecindario con {rooms} cuartos y {beds} recámaras es {median} baños (un medio baño cuenta como medio).",
+		"engine.flag.baths":          "Verifique el número de baños. El Assessor tiene {baths}. La mediana de {n} viviendas de su vecindario con {rooms} cuartos y {beds} dormitorios es {median} baños (un medio baño cuenta como medio).",
 		"engine.flag.bsmt_fin":       "Verifique el acabado del sótano. El Assessor lo tiene como terminado (un cuarto de recreo), pero {m} de las {n} viviendas similares con sótano lo tienen sin terminar.",
 		"engine.flag.air":            "Verifique el aire central. El Assessor tiene aire central en el registro, pero {m} de las {n} viviendas similares no lo tienen.",
 		"engine.baths.full#one":      "{n} baño completo",
@@ -184,7 +184,7 @@ func init() {
 		"engine.onfile.label.bldg_sf":   "Tamaño de la construcción",
 		"engine.onfile.label.land_sf":   "Tamaño del terreno",
 		"engine.onfile.label.rooms":     "Cuartos",
-		"engine.onfile.label.beds":      "Recámaras",
+		"engine.onfile.label.beds":      "Dormitorios",
 		"engine.onfile.label.baths":     "Baños",
 		"engine.onfile.label.bsmt":      "Sótano",
 		"engine.onfile.label.bsmt_fin":  "Acabado del sótano",
@@ -198,8 +198,8 @@ func init() {
 		"engine.onfile.no_basement":     "Sin sótano",
 		// De qué viviendas sale el valor usual. {layout} es
 		// engine.compared.layout; {m} de {n} viviendas tienen el valor usual.
-		"engine.compared.layout#one":           "en el vecindario con {rooms} cuartos y {n} recámara",
-		"engine.compared.layout#other":         "en el vecindario con {rooms} cuartos y {n} recámaras",
+		"engine.compared.layout#one":           "en el vecindario con {rooms} cuartos y {n} dormitorio",
+		"engine.compared.layout#other":         "en el vecindario con {rooms} cuartos y {n} dormitorios",
 		"engine.compared.rooms_unknown":        "cuartos no registrados",
 		"engine.compared.no_other_home":        "ninguna otra vivienda {layout}",
 		"engine.compared.none_similar":         "ninguna vivienda similar lo tiene registrado",

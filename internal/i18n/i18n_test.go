@@ -1,6 +1,7 @@
 package i18n
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -188,6 +189,21 @@ func TestPortalValuesEnglish(t *testing.T) {
 	}
 	if n == 0 {
 		t.Error("no flow.file.step.*_value keys: the test checks nothing")
+	}
+}
+
+// TestGlossary keeps the maintainer's term choices (docs/design/i18n.md,
+// "Glossary"): a rejected word appears in no message of its language.
+func TestGlossary(t *testing.T) {
+	rejected := map[Lang]*regexp.Regexp{
+		Es: regexp.MustCompile(`(?i)rec(a|á|a\x{0301})mara`), // "dormitorio" (2026-12-11); with or without the accent, composed or not
+	}
+	for l, re := range rejected {
+		for k, m := range Keys(l) {
+			if w := re.FindString(m); w != "" {
+				t.Errorf("%s %s uses %q: %q", l, k, w, m)
+			}
+		}
 	}
 }
 
