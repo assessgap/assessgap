@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/assessgap/assessgap/internal/address"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/format"
@@ -115,10 +116,10 @@ func (s *Server) handleLakeSearch(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/lake/check/"+ms[0].PIN, http.StatusSeeOther)
 		return
 	}
-	var out []views.LakeMatch
-	for _, m := range ms {
-		out = append(out, views.LakeMatch{URL: "/lake/check/" + m.PIN, Address: format.TitleCase(m.Address),
-			City: format.TitleCase(m.City), PIN: county.Lake.PIN.Format(m.PIN)})
+	out, err := s.lakeMatches(r.Context(), ms)
+	if err != nil {
+		s.fail(w, r, err)
+		return
 	}
 	// A Cook PIN typed here is Cook's, never a Lake home (design: the shared
 	// search box).
@@ -127,6 +128,30 @@ func (s *Server) handleLakeSearch(w http.ResponseWriter, r *http.Request) {
 		cook = "/check/" + p
 	}
 	s.render(w, r, views.LakeSearch(s.site, q, out, cook))
+}
+
+// lakeMatches are Lake search results as the list shows them: the street
+// and unit from the situs address, and the home's size and year built from
+// res_char. Lake's classes aren't Cook's, so no type is named.
+func (s *Server) lakeMatches(ctx context.Context, ms []search.Match) ([]views.Match, error) {
+	l := i18n.From(ctx)
+	out := make([]views.Match, 0, len(ms))
+	for _, m := range ms {
+		var f matchFact
+		err := s.lake.db.QueryRowContext(ctx, `SELECT COALESCE(bldg_sf, 0), COALESCE(yrblt, 0) FROM res_char WHERE pin = ?`, m.PIN).
+			Scan(&f.bldgSF, &f.yrblt)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return nil, err
+		}
+		street, unit := address.Split(m.Address)
+		v := views.Match{URL: "/lake/check/" + m.PIN, PIN: m.PIN, PINFmt: county.Lake.PIN.Format(m.PIN),
+			Address: format.TitleCase(street), City: format.TitleCase(m.City), Facts: matchFactsText(l, "", f)}
+		if unit != "" {
+			v.Unit = i18n.T(l, "search.unit", i18n.A("unit", unit))
+		}
+		out = append(out, v)
+	}
+	return out, nil
 }
 
 func digitsOnly(r rune) rune {

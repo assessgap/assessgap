@@ -139,6 +139,13 @@ templ SearchResults(q string, ms []Match, f SearchFor, inPage, near bool) {
 					}
 				}
 			</ul>
+			if name, url := oneTownship(ms); f != ForTownship && url != "" {
+				<p class="border-t border-stone-200 px-5 py-1 text-sm">
+					@ActionLink(url, "→", "", nil) {
+						@Msg("search.township_dates", i18n.A("township", name))
+					}
+				</p>
+			}
 		}
 	} else if miss := searchMiss(ctx, q, inPage); miss != "" {
 		@resultsFrame(inPage, "px-5 py-4 text-slate-600") {
@@ -169,23 +176,63 @@ func matchCount(ctx context.Context, n int, f SearchFor) string {
 	return TN(ctx, "search.matches.home", n)
 }
 
-// homeMatch is a result that opens the home's check, with its township's
-// page beside it.
+// homeMatch is a result: the whole row opens the home's check. Its township's
+// dates are on the check page, and under the list when every result shares
+// one township (oneTownship).
 templ homeMatch(m Match) {
-	<li class="flex flex-col sm:flex-row sm:items-stretch">
-		<a href={ Href(ctx, "/check/"+m.PIN) } class="group flex flex-1 items-center gap-3 px-5 py-3 hover:bg-stone-100">
+	<li>
+		<a href={ Href(ctx, m.URL) } class={ listRowClass, "group items-center gap-3" }>
 			<span class="min-w-0 flex-1">
 				@matchAddress(m)
-				<span class="block text-xs text-slate-600">{ m.Kind } · { m.PINFmt }</span>
+				<span class="sr-only">{ ", " }</span>
+				@matchFacts(m.Facts, m.PINFmt)
 			</span>
 			<span aria-hidden="true" class="text-lg text-slate-400 group-hover:text-ink">›</span>
 		</a>
-		if m.TownshipURL != "" {
-			@ActionLink(m.TownshipURL, "→", "shrink-0 px-5 pb-2 text-sm hover:bg-stone-100 sm:pb-0", nil) {
-				@Msg("search.township_dates", i18n.A("township", m.Township))
-			}
-		}
 	</li>
+}
+
+// matchFacts is a result's second line, what tells homes at one address
+// apart: its type, size and bedrooms or year built, then its PIN. On a narrow
+// screen the facts shorten with "…" and the PIN stays whole. The dots are
+// read as commas.
+templ matchFacts(facts []string, pin string) {
+	<span class="flex text-xs text-slate-600">
+		if len(facts) > 0 {
+			<span class="min-w-0 truncate">
+				for i, f := range facts {
+					if i > 0 {
+						@factDot()
+					}
+					{ f }
+				}
+			</span>
+			<span class="shrink-0 whitespace-nowrap">
+				@factDot()
+				{ pin }
+			</span>
+		} else {
+			<span>{ pin }</span>
+		}
+	</span>
+}
+
+// factDot separates facts. Its first space doesn't break, so a flex item
+// that starts with it (the PIN's) keeps it.
+templ factDot() {
+	<span aria-hidden="true">{ " · " }</span><span class="sr-only">{ ", " }</span>
+}
+
+// oneTownship is the township every result is in, with its page; "" when
+// they span several or one has none.
+func oneTownship(ms []Match) (name, url string) {
+	for i, m := range ms {
+		if m.TownshipURL == "" || (i > 0 && m.TownshipURL != url) {
+			return "", ""
+		}
+		name, url = m.Township, m.TownshipURL
+	}
+	return name, url
 }
 
 // townshipMatch is a result on the townships page: the whole row opens the
@@ -213,9 +260,12 @@ templ townshipMatch(m Match) {
 	</li>
 }
 
+// matchAddress is a result's first line: the street, its unit when known
+// ("Unit 203"), and the city.
 templ matchAddress(m Match) {
 	<span class="block">
-		<span class="font-medium text-slate-900">{ m.Address }</span>
+		<span class="font-medium text-slate-900">{ m.Street() }</span>
+		<span class="sr-only">{ "," }</span>
 		{ " " }
 		<span class="text-slate-600">{ m.City }</span>
 	</span>
