@@ -29,7 +29,7 @@ func TestJSONLD(t *testing.T) {
 			t.Fatalf("%s: checked %q isn't a date this test reads", g.Slug, g.Checked)
 		}
 		want := f[2] + "-" + months[f[0]] + "-" + strings.Repeat("0", 2-len(f[1])) + f[1]
-		if a["@type"] != "Article" || a["dateModified"] != want || a["url"] != "https://assessgap.com/guides/"+g.Slug || a["headline"] != g.H1 {
+		if a["@type"] != "Article" || a["dateModified"] != want || a["url"] != "https://assessgap.com/il/cook/guides/"+g.Slug || a["headline"] != g.H1 {
 			t.Errorf("%s: %v; want dateModified %s", g.Slug, a, want)
 		}
 	}

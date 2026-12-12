@@ -3,6 +3,7 @@ package views
 import (
 	"context"
 	"encoding/json"
+	"github.com/assessgap/assessgap/internal/county"
 	"time"
 
 	"github.com/a-h/templ"
@@ -68,12 +69,12 @@ type Source struct{ Name, URL string }
 
 // GuideCrumbs are a guide's breadcrumbs.
 func GuideCrumbs(ctx context.Context, g Guide) []Crumb {
-	return append(guidesCrumbs(ctx), Crumb{g.Crumb, "/guides/" + g.Slug})
+	return append(guidesCrumbs(ctx), Crumb{g.Crumb, county.Cook.Path("/guides/") + g.Slug})
 }
 
 // guidesCrumbs are the guide index's breadcrumbs.
 func guidesCrumbs(ctx context.Context) []Crumb {
-	return []Crumb{{"Home", "/"}, {T(ctx, "guides.crumb.guides"), "/guides"}}
+	return []Crumb{{"Home", "/"}, {T(ctx, "guides.crumb.guides"), county.Cook.Path("/guides")}}
 }
 
 // faqJSON is schema.org FAQPage JSON-LD with the same questions and answers

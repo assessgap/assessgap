@@ -192,7 +192,7 @@ func (s *Server) handleDeadlines(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, views.Deadlines(s.site, deadlinesPage(i18n.From(r.Context()), now, s.checked.dates(now))))
 }
 
-// icsPath is a township's calendar file: "/townships/bloom.ics".
+// icsPath is a township's calendar file: "/il/cook/townships/bloom.ics".
 func icsPath(name string) string { return townshipPath(name) + ".ics" }
 
 // trimICS splits "bloom.ics" into "bloom", true.

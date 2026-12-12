@@ -1,6 +1,7 @@
 package web
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"net/http"
 	"net/url"
 	"slices"
@@ -168,7 +169,7 @@ func (f flow) hasChecks() bool { return f.path != pathUnsupported || len(f.missi
 // url is a screen's path with the answers: an English path, which the
 // shared link components (and the redirect) put in the page's language.
 func (f flow) url(screen string) string {
-	p := "/check/" + f.r.PIN
+	p := county.Cook.Path("/check/") + f.r.PIN
 	if screen != "" {
 		p += "/" + screen
 	}
@@ -203,7 +204,7 @@ func (f flow) label(screen string) string {
 
 func (f flow) head(screen, back string) views.FlowHead {
 	h := views.FlowHead{PIN: f.r.PIN, Name: flowName(f.l, f.r), Back: back,
-		Details: "/check/" + f.r.PIN + "/details?from=" + url.QueryEscape(f.url(screen)), Label: f.label(screen)}
+		Details: county.Cook.Path("/check/") + f.r.PIN + "/details?from=" + url.QueryEscape(f.url(screen)), Label: f.label(screen)}
 	ss := f.screens()
 	if i := slices.Index(ss, screen); i >= 0 {
 		h.Step, h.Total = i+1, len(ss)
@@ -311,7 +312,7 @@ func (f flow) status() views.FlowStatus {
 var flaggedNames = map[string]string{"bldg_sf": "flow.checks.flagged.size", "beds": "flow.checks.flagged.beds", "fbath": "flow.checks.flagged.baths"}
 
 func (f flow) checks() views.Checks {
-	v := views.Checks{FlowHead: f.head(screenChecks, f.back(screenChecks)), Action: "/check/" + f.r.PIN + "/" + screenPacket}
+	v := views.Checks{FlowHead: f.head(screenChecks, f.back(screenChecks)), Action: county.Cook.Path("/check/") + f.r.PIN + "/" + screenPacket}
 	if f.path != pathUnsupported {
 		h := *f.r.Subject
 		v.Record = f.t("flow.checks.record", i18n.A("sqft", i18n.Num(f.l, h.BldgSF)), i18n.A("year", f.yearText(h.YearBuilt)),
@@ -492,7 +493,7 @@ func (f flow) packet() views.Packet {
 				Text: f.t("flow.packet.photo.text")},
 			{Title: f.t("flow.packet.statement.title"),
 				Text:     f.t("flow.packet.statement.text"),
-				LinkText: f.t("flow.packet.statement.link"), LinkURL: "/guides/written-statement"},
+				LinkText: f.t("flow.packet.statement.link"), LinkURL: county.Cook.Path("/guides/written-statement")},
 		}
 		if text := f.purchase(); text != "" {
 			// The intro names everything the list asks for.
@@ -545,7 +546,7 @@ func (f flow) reportTodo() views.Todo {
 	t := views.Todo{Title: f.t("flow.report.title"),
 		Text: f.t("flow.report.text", i18n.A("closest", closest(f.l, len(packet.Closest(f.r)))),
 			i18n.A("lower", f.closestLower())),
-		LinkText: f.t("flow.report.link"), LinkURL: "/check/" + f.r.PIN + "/report.pdf" + f.a.query(), Download: true}
+		LinkText: f.t("flow.report.link"), LinkURL: county.Cook.Path("/check/") + f.r.PIN + "/report.pdf" + f.a.query(), Download: true}
 	if f.a.rec == "no" || (f.a.home == "yes" && len(f.missing) > 0) {
 		t.Text += " " + f.t("flow.report.answers")
 	}
@@ -717,7 +718,7 @@ func (f flow) file() views.File {
 		{Text: f.t("flow.file.step.appellant"), Value: f.t("flow.file.step.appellant_value"), After: f.t("flow.file.step.appellant_after")},
 		{Text: f.t("flow.file.step.comparables"), Value: f.t("flow.file.step.comparables_value"), After: comparables, PINs: pins},
 		{Text: f.t("flow.file.step.submit"), After: f.t("flow.file.step.submit_after")},
-		{Text: f.t(upload, i18n.A("evidence", evidence)), After: f.condoPhoto(), LinkText: f.t("flow.file.step.upload_link"), LinkURL: "/guides/written-statement"},
+		{Text: f.t(upload, i18n.A("evidence", evidence)), After: f.condoPhoto(), LinkText: f.t("flow.file.step.upload_link"), LinkURL: county.Cook.Path("/guides/written-statement")},
 	}
 	if text := f.purchase(); text != "" && f.path != pathAbove {
 		// Off the full path there is no list of what to bring, so Rule 18

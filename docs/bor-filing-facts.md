@@ -144,7 +144,7 @@ Checked **2026-11-30**, one fetch of each page below. These are the routes `bor.
 
 ## 10. For the guide pages
 
-Checked **2026-12-05**, one fetch of each page below, for the guides (`/guides`). Quotes are verbatim.
+Checked **2026-12-05**, one fetch of each page below, for the guides (`/il/cook/guides`). Quotes are verbatim.
 
 **Rule 14(A), the brief** (Rules)
 - "All parties shall submit a brief as part of their evidence. In the brief, it is highly recommended that the Taxpayer provide a Summary of the Characteristics/Description of the Subject; Assessment History including the current Tax Year; the Rationale of the Requested Relief and the Valuation Evidence relied upon for said request including any and all legal arguments and the caselaw and/or statutes relied upon. The brief shall include a color photo of the front of the subject property taken within the previous twelve months that accurately shows the condition of the property as of the lien date."

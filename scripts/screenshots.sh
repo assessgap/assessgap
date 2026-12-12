@@ -2,8 +2,8 @@
 # Desktop and phone screenshots of site pages, for a PR's "Visual proof".
 #
 #   scripts/screenshots.sh [-redact REGEX] BASE_URL OUT_DIR PAGE...
-#   scripts/screenshots.sh http://127.0.0.1:8091 shots/after / /townships \
-#       'report-grid=/check/13124210120000@844!.overflow-x-auto'
+#   scripts/screenshots.sh http://127.0.0.1:8091 shots/after / /il/cook/townships \
+#       'report-grid=/il/cook/check/13124210120000@844!.overflow-x-auto'
 #
 # -redact REGEX replaces every match of the JavaScript regular expression in
 # the page's text, inputs and title with "[hidden]" before capturing, e.g.

@@ -56,7 +56,7 @@ func noFollow(t *testing.T, url string) (int, string, string) {
 // and nothing on a page mentions another language.
 func TestLangsOff(t *testing.T) {
 	ts := newLangSite(t)
-	for _, p := range []string{"/es", "/pl/townships", "/es/check/13331030130000"} {
+	for _, p := range []string{"/es", "/pl/il/cook/townships", "/es/il/cook/check/13331030130000"} {
 		if code, _, _ := noFollow(t, ts.URL+p); code != http.StatusNotFound {
 			t.Errorf("%s: %d, want 404", p, code)
 		}
@@ -80,45 +80,45 @@ func TestLangsOn(t *testing.T) {
 	o := ts.URL
 	for _, c := range []struct{ path, loc string }{
 		{"/es/", "/es"},
-		{"/es/townships/", "/es/townships"},
-		{"/es/check/13-33-103-013-0000/file", "/es/check/13331030130000/file"},
-		{"/es/search?q=13331030130000", "/es/check/13331030130000"},
+		{"/es/il/cook/townships/", "/es/il/cook/townships"},
+		{"/es/il/cook/check/13-33-103-013-0000/file", "/es/il/cook/check/13331030130000/file"},
+		{"/es/search?q=13331030130000", "/es/il/cook/check/13331030130000"},
 	} {
 		code, loc, _ := noFollow(t, o+c.path)
 		if code/100 != 3 || loc != c.loc {
 			t.Errorf("%s: %d to %q, want a redirect to %q", c.path, code, loc, c.loc)
 		}
 	}
-	if code, _, _ := noFollow(t, o+"/pl/townships"); code != http.StatusNotFound {
-		t.Errorf("/pl/townships with only Spanish on: %d, want 404", code)
+	if code, _, _ := noFollow(t, o+"/pl/il/cook/townships"); code != http.StatusNotFound {
+		t.Errorf("/pl/il/cook/townships with only Spanish on: %d, want 404", code)
 	}
-	code, _, page := noFollow(t, o+"/es/townships")
+	code, _, page := noFollow(t, o+"/es/il/cook/townships")
 	if code != 200 {
 		t.Fatalf("/es/townships: %d", code)
 	}
 	for _, want := range []string{
 		`<html lang="es"`,
-		`<link rel="canonical" href="` + o + `/es/townships">`,
-		`<link rel="alternate" hreflang="en" href="` + o + `/townships">`,
-		`<link rel="alternate" hreflang="es" href="` + o + `/es/townships">`,
-		`<link rel="alternate" hreflang="x-default" href="` + o + `/townships">`,
-		`href="/townships" hreflang="en" lang="en"`,
+		`<link rel="canonical" href="` + o + `/es/il/cook/townships">`,
+		`<link rel="alternate" hreflang="en" href="` + o + `/il/cook/townships">`,
+		`<link rel="alternate" hreflang="es" href="` + o + `/es/il/cook/townships">`,
+		`<link rel="alternate" hreflang="x-default" href="` + o + `/il/cook/townships">`,
+		`href="/il/cook/townships" hreflang="en" lang="en"`,
 	} {
 		if !strings.Contains(page, want) {
-			t.Errorf("/es/townships lacks %s", want)
+			t.Errorf("/es/il/cook/townships lacks %s", want)
 		}
 	}
-	_, _, en := noFollow(t, o+"/townships")
-	for _, want := range []string{`<html lang="en"`, `<link rel="canonical" href="` + o + `/townships">`, `href="/es/townships" hreflang="es" lang="es"`} {
+	_, _, en := noFollow(t, o+"/il/cook/townships")
+	for _, want := range []string{`<html lang="en"`, `<link rel="canonical" href="` + o + `/il/cook/townships">`, `href="/es/il/cook/townships" hreflang="es" lang="es"`} {
 		if !strings.Contains(en, want) {
-			t.Errorf("/townships lacks %s", want)
+			t.Errorf("/il/cook/townships lacks %s", want)
 		}
 	}
 	// A phone sees the other language in the header bar itself, not only
 	// behind the English "Menu", on Cook's and Lake's pages: its code, and
 	// its full name for screen readers. Lake's county label gives up its
 	// room on a phone but stays in the logo link's name.
-	for _, p := range []string{"/townships", "/lake"} {
+	for _, p := range []string{"/il/cook/townships", "/il/lake"} {
 		_, _, page := noFollow(t, o+p)
 		head, _, _ := strings.Cut(page, "<main")
 		bar, menu, _ := strings.Cut(head, "<details")
@@ -130,18 +130,18 @@ func TestLangsOn(t *testing.T) {
 		if strings.Contains(menu, "hreflang") {
 			t.Errorf("%s: the phone menu repeats the language links", p)
 		}
-		if p == "/lake" && !strings.Contains(bar, `<span class="text-sm leading-4 font-medium text-slate-600 sr-only sm:not-sr-only">Lake County</span>`) {
+		if p == "/il/lake" && !strings.Contains(bar, `<span class="text-sm leading-4 font-medium text-slate-600 sr-only sm:not-sr-only">Lake County</span>`) {
 			t.Error("/lake: the county label isn't kept for screen readers on a phone")
 		}
 	}
 	// A report keeps its answers in the other language's link, and isn't
 	// indexed, so it has no alternates.
-	_, _, rep := noFollow(t, o+"/check/13331030130000/file?rec=yes")
-	if !strings.Contains(rep, `href="/es/check/13331030130000/file?rec=yes"`) || strings.Contains(rep, "hreflang=\"x-default\"") {
+	_, _, rep := noFollow(t, o+"/il/cook/check/13331030130000/file?rec=yes")
+	if !strings.Contains(rep, `href="/es/il/cook/check/13331030130000/file?rec=yes"`) || strings.Contains(rep, "hreflang=\"x-default\"") {
 		t.Error("a report page's Spanish link lost its answers, or the page lists alternates")
 	}
 	_, _, sm := noFollow(t, o+"/sitemap.xml")
-	if !strings.Contains(sm, "<loc>"+o+"/es/townships</loc>") || !strings.Contains(sm, "<loc>"+o+"/es</loc>") {
+	if !strings.Contains(sm, "<loc>"+o+"/es/il/cook/townships</loc>") || !strings.Contains(sm, "<loc>"+o+"/es</loc>") {
 		t.Error("sitemap lacks the Spanish pages")
 	}
 }
@@ -175,12 +175,12 @@ func TestEnglishFormats(t *testing.T) {
 // TestMaskPINLang: a language prefix doesn't let a PIN into the log.
 func TestMaskPINLang(t *testing.T) {
 	for in, want := range map[string]string{
-		"/es/check/13331030130000/packet": "/es/check/{pin}/packet",
-		"/pl/lake/check/0207401105":       "/pl/lake/check/{pin}",
-		"/es/townships/lake":              "/es/townships/lake",
-		"/es/es/check/13331030130000":     "/es/es/check/{pin}",
-		"/en/check/13331030130000":        "/en/check/13331030130000", // not a prefix: a 404 anyway, nothing masked wrongly
-		"/es/static/app.css":              "/es/static/app.css",
+		"/es/il/cook/check/13331030130000/packet": "/es/il/cook/check/{pin}/packet",
+		"/pl/il/lake/check/0207401105":            "/pl/il/lake/check/{pin}",
+		"/es/il/cook/townships/lake":              "/es/il/cook/townships/lake",
+		"/es/es/il/cook/check/13331030130000":     "/es/es/il/cook/check/{pin}",
+		"/en/check/13331030130000":                "/en/check/13331030130000", // not a prefix: a 404 anyway, nothing masked wrongly
+		"/es/static/app.css":                      "/es/static/app.css",
 	} {
 		if got := maskPIN(in); got != want {
 			t.Errorf("maskPIN(%s) = %s, want %s", in, got, want)
@@ -191,7 +191,7 @@ func TestMaskPINLang(t *testing.T) {
 			t.Errorf("%s is logged", p)
 		}
 	}
-	if unlogged("/es/townships") {
-		t.Error("/es/townships isn't logged")
+	if unlogged("/es/il/cook/townships") {
+		t.Error("/es/il/cook/townships isn't logged")
 	}
 }

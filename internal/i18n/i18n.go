@@ -85,11 +85,13 @@ func From(ctx context.Context) Lang {
 
 // unprefixed are paths that are the same file in every language, so a link
 // to them never gets a language prefix: static files, the CSV downloads,
-// the evidence report PDF, calendar files and the files crawlers read.
+// the evidence report PDF, calendar files and the files crawlers read. A
+// county's files keep its prefix ("/il/cook/data/….csv"); only a language's
+// is left off.
 func unprefixed(p string) bool {
 	switch {
 	case strings.HasPrefix(p, "/static/"),
-		strings.HasPrefix(p, "/data/"),
+		strings.HasSuffix(p, ".csv"),
 		strings.HasSuffix(p, "/report.pdf"),
 		strings.HasSuffix(p, ".ics"):
 		return true
@@ -99,10 +101,10 @@ func unprefixed(p string) bool {
 	return false
 }
 
-// Path is the site path p (an English path: "/townships/worth", with any
-// query or fragment) as read in language l: "/es/townships/worth". It is
-// the only place that knows how a language sits in a URL, so a later
-// county prefix (/il/<county>/…) goes here too, inside the language. English,
+// Path is the site path p (an English path: "/il/cook/townships/worth", with
+// any query or fragment) as read in language l: "/es/il/cook/townships/worth".
+// It is the only place that knows how a language sits in a URL: outermost,
+// before the county's prefix (county.Profile.Path builds that). English,
 // external URLs, fragments, mailto: and files that are the same in every
 // language come back unchanged, and so does a path that already has a
 // language prefix, so a URL built in a handler and re-prefixed on its way

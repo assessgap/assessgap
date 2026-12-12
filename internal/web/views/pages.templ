@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"slices"
 
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -234,7 +235,7 @@ templ HowItWorks(s Site, h HowFigures) {
 					@Msg("pages.how.faq.official.a")
 				}
 				@faq(T(ctx, "pages.how.faq.when.q")) {
-					@Msg("pages.how.faq.when.a", i18n.A("link", pageLink("/townships")))
+					@Msg("pages.how.faq.when.a", i18n.A("link", pageLink(county.Cook.Path("/townships"))))
 				}
 			</div>
 		}
@@ -242,7 +243,7 @@ templ HowItWorks(s Site, h HowFigures) {
 			@ActionLink("/#check", "→", "", nil) {
 				@Msg("pages.how.check")
 			}
-			@ActionLink("/townships", "→", "", nil) {
+			@ActionLink(county.Cook.Path("/townships"), "→", "", nil) {
 				@Msg("pages.how.dates")
 			}
 		</p>

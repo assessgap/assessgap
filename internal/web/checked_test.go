@@ -220,7 +220,7 @@ func TestScheduleCheckedPages(t *testing.T) {
 	t.Cleanup(ts.Close)
 	want := "checked " + longISODate(today)
 
-	for _, path := range []string{"/townships", "/townships/worth", "/townships/jefferson", "/deadlines", "/townships/worth.ics"} {
+	for _, path := range []string{"/il/cook/townships", "/il/cook/townships/worth", "/il/cook/townships/jefferson", "/il/cook/deadlines", "/il/cook/townships/worth.ics"} {
 		status, _, body := get(t, ts.URL+path)
 		if status != 200 {
 			t.Fatalf("%s: status %d", path, status)

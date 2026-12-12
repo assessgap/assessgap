@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
@@ -31,12 +32,12 @@ templ guideFormsBody() {
 					<li>@Msg("guide.appeal_forms.complaint_form.form7")</li>
 					<li>@Msg("guide.appeal_forms.complaint_form.form8")</li>
 				</ul>
-				<p>@Msg("guide.appeal_forms.complaint_form.no_sample", i18n.A("link", guideLink("/guides/written-statement")))</p>
+				<p>@Msg("guide.appeal_forms.complaint_form.no_sample", i18n.A("link", guideLink(county.Cook.Path("/guides/written-statement"))))</p>
 			</div>
 		}
 	}
 	@ProseSection("online", T(ctx, "guide.appeal_forms.online.title")) {
-		<p>@Msg("guide.appeal_forms.online.p1", i18n.A("ext", guideExt(bor.PortalURL)), i18n.A("link", guideLink("/townships")))</p>
+		<p>@Msg("guide.appeal_forms.online.p1", i18n.A("ext", guideExt(bor.PortalURL)), i18n.A("link", guideLink(county.Cook.Path("/townships"))))</p>
 		@GuideSteps() {
 			@GuideStep("1") {
 				<p>@Msg("guide.appeal_forms.online.step1")</p>
@@ -86,19 +87,19 @@ templ guideFormsBody() {
 			@Msg("guide.appeal_forms.evidence.p1")
 		</p>
 		<ul>
-			<li>@Msg("guide.appeal_forms.evidence.li1", i18n.A("link", guideLink("/guides/written-statement")))</li>
+			<li>@Msg("guide.appeal_forms.evidence.li1", i18n.A("link", guideLink(county.Cook.Path("/guides/written-statement"))))</li>
 			<li>@Msg("guide.appeal_forms.evidence.li2")</li>
 			<li>@Msg("guide.appeal_forms.evidence.li3")</li>
 		</ul>
 		<p>
-			@Msg("guide.appeal_forms.evidence.p2", i18n.A("link", guideLink("#check")), i18n.A("link2", guideLink("/guides/evidence")))
+			@Msg("guide.appeal_forms.evidence.p2", i18n.A("link", guideLink("#check")), i18n.A("link2", guideLink(county.Cook.Path("/guides/evidence"))))
 		</p>
 	}
 	@ProseSection("three-forms", T(ctx, "guide.appeal_forms.three_forms.title")) {
 		<ul>
-			<li>@Msg("guide.appeal_forms.three_forms.li1", i18n.A("link", guideLink("/guides/board-of-review-vs-assessor")))</li>
+			<li>@Msg("guide.appeal_forms.three_forms.li1", i18n.A("link", guideLink(county.Cook.Path("/guides/board-of-review-vs-assessor"))))</li>
 			<li>@Msg("guide.appeal_forms.three_forms.li2")</li>
-			<li>@Msg("guide.appeal_forms.three_forms.li3", i18n.A("days", bor.PTABDays), i18n.A("link", guideLink("/guides/after-you-file")))</li>
+			<li>@Msg("guide.appeal_forms.three_forms.li3", i18n.A("days", bor.PTABDays), i18n.A("link", guideLink(county.Cook.Path("/guides/after-you-file"))))</li>
 		</ul>
 		@Fold(FoldTile, Text(T(ctx, "guide.appeal_forms.three_forms.fold")), "", nil) {
 			<div class="mt-3 space-y-3">

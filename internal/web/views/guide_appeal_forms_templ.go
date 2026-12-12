@@ -11,6 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import (
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
 
@@ -175,7 +176,7 @@ func guideFormsBody() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = Msg("guide.appeal_forms.complaint_form.no_sample", i18n.A("link", guideLink("/guides/written-statement"))).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = Msg("guide.appeal_forms.complaint_form.no_sample", i18n.A("link", guideLink(county.Cook.Path("/guides/written-statement")))).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -211,7 +212,7 @@ func guideFormsBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.appeal_forms.online.p1", i18n.A("ext", guideExt(bor.PortalURL)), i18n.A("link", guideLink("/townships"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.appeal_forms.online.p1", i18n.A("ext", guideExt(bor.PortalURL)), i18n.A("link", guideLink(county.Cook.Path("/townships")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -575,7 +576,7 @@ func guideFormsBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.appeal_forms.evidence.li1", i18n.A("link", guideLink("/guides/written-statement"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.appeal_forms.evidence.li1", i18n.A("link", guideLink(county.Cook.Path("/guides/written-statement")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -599,7 +600,7 @@ func guideFormsBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.appeal_forms.evidence.p2", i18n.A("link", guideLink("#check")), i18n.A("link2", guideLink("/guides/evidence"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.appeal_forms.evidence.p2", i18n.A("link", guideLink("#check")), i18n.A("link2", guideLink(county.Cook.Path("/guides/evidence")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -629,7 +630,7 @@ func guideFormsBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.appeal_forms.three_forms.li1", i18n.A("link", guideLink("/guides/board-of-review-vs-assessor"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.appeal_forms.three_forms.li1", i18n.A("link", guideLink(county.Cook.Path("/guides/board-of-review-vs-assessor")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -645,7 +646,7 @@ func guideFormsBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.appeal_forms.three_forms.li3", i18n.A("days", bor.PTABDays), i18n.A("link", guideLink("/guides/after-you-file"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.appeal_forms.three_forms.li3", i18n.A("days", bor.PTABDays), i18n.A("link", guideLink(county.Cook.Path("/guides/after-you-file")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -816,7 +817,7 @@ func guideLink(href string) templ.Component {
 		var templ_7745c5c3_Var18 string
 		templ_7745c5c3_Var18, templ_7745c5c3_Err = templruntime.NewAttributeExpression(Href(ctx, href)).ResolveURL(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_appeal_forms.templ`, Line: 144, Col: 26}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_appeal_forms.templ`, Line: 145, Col: 26}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var18)
 		if templ_7745c5c3_Err != nil {
@@ -865,7 +866,7 @@ func guideExt(href string) templ.Component {
 		var templ_7745c5c3_Var20 string
 		templ_7745c5c3_Var20, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(href)).ResolveURL(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_appeal_forms.templ`, Line: 150, Col: 30}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `guide_appeal_forms.templ`, Line: 151, Col: 30}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var20)
 		if templ_7745c5c3_Err != nil {

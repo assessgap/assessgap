@@ -68,11 +68,11 @@ func TestReportPDF(t *testing.T) {
 		status      int
 		disposition string // "" for errors, which must not be PDFs
 	}{
-		{"supported", "/check/13331030130000/report.pdf", 200, `attachment; filename="assessgap-13331030130000.pdf"`},
-		{"dashes are stripped", "/check/13-33-103-013-0000/report.pdf", 200, `attachment; filename="assessgap-13331030130000.pdf"`},
-		{"unsupported property", "/check/13331120411001/report.pdf", 404, ""},
-		{"unknown PIN", "/check/99999999999999/report.pdf", 404, ""},
-		{"malformed PIN", "/check/1328abc/report.pdf", 404, ""},
+		{"supported", "/il/cook/check/13331030130000/report.pdf", 200, `attachment; filename="assessgap-13331030130000.pdf"`},
+		{"dashes are stripped", "/il/cook/check/13-33-103-013-0000/report.pdf", 200, `attachment; filename="assessgap-13331030130000.pdf"`},
+		{"unsupported property", "/il/cook/check/13331120411001/report.pdf", 404, ""},
+		{"unknown PIN", "/il/cook/check/99999999999999/report.pdf", 404, ""},
+		{"malformed PIN", "/il/cook/check/1328abc/report.pdf", 404, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -108,19 +108,19 @@ func TestReportPageOffersPDF(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			status, _, body := get(t, ts.URL+"/check/"+tt.pin+"/packet")
+			status, _, body := get(t, ts.URL+"/il/cook/check/"+tt.pin+"/packet")
 			if status != 200 {
 				t.Fatalf("status %d", status)
 			}
-			if got := bytes.Contains(body, []byte("/check/"+tt.pin+"/report.pdf")); got != tt.offer {
+			if got := bytes.Contains(body, []byte("/il/cook/check/"+tt.pin+"/report.pdf")); got != tt.offer {
 				t.Errorf("PDF link shown = %v, want %v", got, tt.offer)
 			}
-			status, _, body = get(t, ts.URL+"/check/"+tt.pin+"/report.pdf")
+			status, _, body = get(t, ts.URL+"/il/cook/check/"+tt.pin+"/report.pdf")
 			if isPDF := status == 200 && bytes.HasPrefix(body, []byte("%PDF-")); isPDF != tt.offer {
 				t.Errorf("report.pdf: status %d, PDF %v, want PDF %v", status, isPDF, tt.offer)
 			}
 			if !tt.offer && (!bytes.Contains(body, []byte("so there's none for this one")) ||
-				bytes.Contains(body, []byte("couldn't find")) || !bytes.Contains(body, []byte(`href="/check/`+tt.pin+`"`))) {
+				bytes.Contains(body, []byte("couldn't find")) || !bytes.Contains(body, []byte(`href="/il/cook/check/`+tt.pin+`"`))) {
 				t.Errorf("report.pdf for a home without one doesn't say so, or lacks the link to its check:\n%s", body)
 			}
 		})
@@ -133,7 +133,7 @@ func TestReportPageOffersPDF(t *testing.T) {
 func TestSecurityHeaders(t *testing.T) {
 	for _, dev := range []bool{false, true} {
 		_, ts := newSite(t, dev)
-		for _, path := range []string{"/", "/check/13331030130000", "/check/13331030130000/report.pdf", "/nope"} {
+		for _, path := range []string{"/", "/il/cook/check/13331030130000", "/il/cook/check/13331030130000/report.pdf", "/nope"} {
 			_, h, _ := get(t, ts.URL+path)
 			want := map[string]string{
 				"Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; " +
@@ -144,7 +144,7 @@ func TestSecurityHeaders(t *testing.T) {
 			switch {
 			case dev:
 				want["X-Robots-Tag"] = "noindex, nofollow"
-			case strings.HasPrefix(path, "/check/"):
+			case strings.HasPrefix(path, "/il/cook/check/"):
 				want["X-Robots-Tag"] = "noindex"
 			default:
 				want["X-Robots-Tag"] = ""
@@ -385,17 +385,20 @@ func TestBackTo(t *testing.T) {
 		from, want string
 		flow       bool
 	}{
-		{"/check/" + pin, "/check/" + pin, true},
-		{"/check/" + pin + "?rec=no&wrong=sf", "/check/" + pin + "?rec=no&wrong=sf", true},
-		{"/check/" + pin + "/packet?rec=yes", "/check/" + pin + "/packet?rec=yes", true},
-		{"", "/check/" + pin, false},
-		{"https://evil.example/", "/check/" + pin, false},
-		{"//evil.example/check/" + pin, "/check/" + pin, false},
-		{"/check/" + pin + "//evil.example", "/check/" + pin, false},
-		{"/check/" + pin + "/\\evil.example", "/check/" + pin, false},
-		{"/check/13331020180000", "/check/" + pin, false},
-		{"/check/" + pin + "0", "/check/" + pin, false},
-		{"/check/" + pin + "/details?from=x", "/check/" + pin, false},
+		{"/il/cook/check/" + pin, "/il/cook/check/" + pin, true},
+		{"/il/cook/check/" + pin + "?rec=no&wrong=sf", "/il/cook/check/" + pin + "?rec=no&wrong=sf", true},
+		{"/il/cook/check/" + pin + "/packet?rec=yes", "/il/cook/check/" + pin + "/packet?rec=yes", true},
+		{"", "/il/cook/check/" + pin, false},
+		{"https://evil.example/", "/il/cook/check/" + pin, false},
+		{"//evil.example/check/" + pin, "/il/cook/check/" + pin, false},
+		{"/il/cook/check/" + pin + "//evil.example", "/il/cook/check/" + pin, false},
+		{"/il/cook/check/" + pin + "/\\evil.example", "/il/cook/check/" + pin, false},
+		{"/il/cook/check/13331020180000", "/il/cook/check/" + pin, false},
+		{"/il/cook/check/" + pin + "0", "/il/cook/check/" + pin, false},
+		{"/il/cook/check/" + pin + "/details?from=x", "/il/cook/check/" + pin, false},
+		// A details link shared before the move: its step, at the new URL.
+		{"/check/" + pin + "/file?rec=no", "/il/cook/check/" + pin + "/file?rec=no", true},
+		{"/check/" + pin + "//evil.example", "/il/cook/check/" + pin, false},
 	} {
 		got, flow := backTo(pin, c.from)
 		if got != c.want || flow != c.flow {
@@ -422,9 +425,16 @@ func TestClientIPv6(t *testing.T) {
 // TestMaskPIN: the request log never has a PIN.
 func TestMaskPIN(t *testing.T) {
 	for in, want := range map[string]string{
-		"/check/13331030130000/packet": "/check/{pin}/packet",
-		"/check/13-33-103-013-0000":    "/check/{pin}",
-		"/townships/lake":              "/townships/lake",
+		"/il/cook/check/13331030130000/packet": "/il/cook/check/{pin}/packet",
+		"/il/cook/check/13-33-103-013-0000":    "/il/cook/check/{pin}",
+		"/il/cook/townships/lake":              "/il/cook/townships/lake",
+		"/il/lake/check/02-07-401-105/file":    "/il/lake/check/{pin}/file",
+		"/es/il/cook/check/13331030130000":     "/es/il/cook/check/{pin}",
+		"/pl/pl/il/lake/check/0207401105":      "/pl/pl/il/lake/check/{pin}",
+		// Old URLs still arrive, and are logged as they redirect.
+		"/check/13331030130000/report.pdf": "/check/{pin}/report.pdf",
+		"/lake/check/0207401105":           "/lake/check/{pin}",
+		"/es/check/13-33-103-013-0000":     "/es/check/{pin}",
 	} {
 		if got := maskPIN(in); got != want {
 			t.Errorf("maskPIN(%s) = %s, want %s", in, got, want)

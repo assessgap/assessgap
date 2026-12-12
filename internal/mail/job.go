@@ -436,7 +436,7 @@ func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 			return rendered{}, false, nil
 		}
 		m, err := RenderLakeDates(cl.Email, LakeDates{Township: cl.Township, Session: county.LakeSession,
-			Published: w.Published, Deadline: w.Deadline, TownshipURL: j.Base + "/lake/townships/" + county.Slug(cl.Township), Unsubscribe: unsub})
+			Published: w.Published, Deadline: w.Deadline, TownshipURL: j.Base + county.Lake.Path("/townships/") + county.Slug(cl.Township), Unsubscribe: unsub})
 		return rendered{Message: m}, err == nil, err
 	}
 	st := bor.StatusOf(cl.Township, j.Now())
@@ -444,7 +444,7 @@ func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 		return rendered{}, false, nil
 	}
 	w := Window{Township: cl.Township, Opened: st.Group.Open, Closes: st.Group.Close, EvidenceDue: st.Group.EvidenceDue,
-		TownshipURL: j.Base + "/townships/" + bor.Slug(cl.Township), Unsubscribe: unsub, Only: st.DaysLeft <= Last7Days}
+		TownshipURL: j.Base + county.Cook.Path("/townships/") + bor.Slug(cl.Township), Unsubscribe: unsub, Only: st.DaysLeft <= Last7Days}
 	var m Message
 	var err error
 	if cl.Kind == signup.KindOpen {

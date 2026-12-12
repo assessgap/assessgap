@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"context"
 	"fmt"
 	"net/url"
@@ -24,7 +25,7 @@ templ Report(s Site, r ReportData) {
 					}
 				</p>
 			}
-			@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: reportName(ctx, r), Path: r.BackTo}, {Name: T(ctx, "report.crumb.details"), Path: "/check/" + r.PIN + "/details"}}, false) {
+			@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: reportName(ctx, r), Path: r.BackTo}, {Name: T(ctx, "report.crumb.details"), Path: county.Cook.Path("/check/") + r.PIN + "/details"}}, false) {
 				@Heading(1, Title, "", "") {
 					{ r.Address }
 				}

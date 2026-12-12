@@ -1,5 +1,7 @@
 package views
 
+import "github.com/assessgap/assessgap/internal/county"
+
 // siteHeader is the bar on every Cook page.
 templ siteHeader(path string) {
 	@header("/", "", navLinks, path)
@@ -99,12 +101,12 @@ templ siteFooter() {
 					</h2>
 					<ul class="mt-1">
 						@footerLink("/#check", T(ctx, "frame.nav.check"))
-						@footerLink("/townships", T(ctx, "frame.nav.townships"))
-						@footerLink("/deadlines", T(ctx, "frame.footer.deadlines"))
+						@footerLink(county.Cook.Path("/townships"), T(ctx, "frame.nav.townships"))
+						@footerLink(county.Cook.Path("/deadlines"), T(ctx, "frame.footer.deadlines"))
 						@footerLink("/how-it-works", T(ctx, "frame.nav.how"))
-						@footerLink("/guides", T(ctx, "frame.footer.guides"))
+						@footerLink(county.Cook.Path("/guides"), T(ctx, "frame.footer.guides"))
 						@footerLink("/methodology", T(ctx, "frame.footer.methodology"))
-						@footerLink("/data", T(ctx, "frame.footer.data"))
+						@footerLink(county.Cook.Path("/data"), T(ctx, "frame.footer.data"))
 					</ul>
 				</nav>
 				<nav aria-labelledby="footer-about">

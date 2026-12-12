@@ -53,7 +53,7 @@ func init() {
 		"data.method_body": "Cada decisión de la Board of Review sobre una propiedad residencial que no es un condominio (clases 299 y 399), años fiscales {years}, de los <link>datos abiertos del Condado de Cook</link>, para propiedades que están en los datos de parcelas del Assessor, que indican el municipio y el vecindario. Una reducción es una decisión de la Board de \"Decrease\" (reducción), de cualquier tamaño. \"Presentada por el propietario\" significa que la Board registró que el contribuyente presentó la apelación; las demás, incluidas algunas sin apelante registrado, cuentan como presentadas por un abogado. Un grupo con menos de 50 apelaciones muestra su número pero no una tasa. Son las mismas apelaciones que hay detrás de la cifra de la página de inicio y de la página de cada municipio y vecindario.",
 		"data.cite":        "Cómo citar",
 		// {title}: data.title_years.
-		"data.cite_body": "AssessGap, \"{title},\" https://assessgap.com/data, a partir de los datos abiertos del Condado de Cook (apelaciones ante la Board of Review). Indique la fecha en que los descargó.",
+		"data.cite_body": "AssessGap, \"{title},\" https://assessgap.com/il/cook/data, a partir de los datos abiertos del Condado de Cook (apelaciones ante la Board of Review). Indique la fecha en que los descargó.",
 		"data.outcome":   "En el año fiscal {year}, {rate} de las {appeals} apelaciones ante la Board of Review que propietarios del Condado de Cook presentaron por su cuenta, para viviendas que no son condominios, obtuvieron una reducción.",
 	})
 }

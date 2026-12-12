@@ -19,7 +19,7 @@ func optionNames(body string) map[string]string {
 	hidden := regexp.MustCompile(`<span aria-hidden="true"[^>]*>[^<]*</span>`)
 	tags := regexp.MustCompile(`<[^>]+>`)
 	out := map[string]string{}
-	for _, m := range regexp.MustCompile(`(?s)<a href="/check/(\d{14})"[^>]*>(.*?)</a>`).FindAllStringSubmatch(body, -1) {
+	for _, m := range regexp.MustCompile(`(?s)<a href="/il/cook/check/(\d{14})"[^>]*>(.*?)</a>`).FindAllStringSubmatch(body, -1) {
 		text := tags.ReplaceAllString(hidden.ReplaceAllString(m[2], ""), " ")
 		out[m[1]] = strings.Join(strings.Fields(html.UnescapeString(text)), " ")
 	}
@@ -63,7 +63,7 @@ func TestSearchRowsTellHomesApart(t *testing.T) {
 	if !reflect.DeepEqual(names, want) {
 		t.Errorf("1967 N Lockwood Ave rows:\n got %q\nwant %q", names, want)
 	}
-	if n := strings.Count(body, `href="/townships/jefferson"`); n != 1 || !strings.Contains(body, "Jefferson Township appeal dates") {
+	if n := strings.Count(body, `href="/il/cook/townships/jefferson"`); n != 1 || !strings.Contains(body, "Jefferson Township appeal dates") {
 		t.Errorf("want one line for Jefferson Township's dates under the list, got %d links", n)
 	}
 
@@ -83,7 +83,7 @@ func TestSearchRowsTellHomesApart(t *testing.T) {
 	// Homes first: the house at 244 Flournoy St before the vacant lot
 	// beside it, though the lot's PIN sorts first.
 	body = searchFragment(t, ts.URL, "244 Flournoy St")
-	house, lot := strings.Index(body, "/check/16173020170000"), strings.Index(body, "/check/16173020160000")
+	house, lot := strings.Index(body, "/il/cook/check/16173020170000"), strings.Index(body, "/il/cook/check/16173020160000")
 	if house < 0 || lot < 0 || house > lot {
 		t.Errorf("244 Flournoy St: house at %d, lot at %d; want the house first", house, lot)
 	}
@@ -156,33 +156,33 @@ func TestSearchHandler(t *testing.T) {
 		lacks    string // must not appear in the body
 	}{
 		// A full-page search with one match redirects to the report.
-		{"13-33-103-013-0000", "", false, http.StatusSeeOther, "/check/13331030130000", "", ""},
+		{"13-33-103-013-0000", "", false, http.StatusSeeOther, "/il/cook/check/13331030130000", "", ""},
 		// htmx gets the results fragment, never a redirect.
-		{"13-33-103-013-0000", "", true, http.StatusOK, "", `href="/check/13331030130000"`, ""},
+		{"13-33-103-013-0000", "", true, http.StatusOK, "", `href="/il/cook/check/13331030130000"`, ""},
 		// A home result also names its township and links to its page.
-		{"13-33-103-013-0000", "", true, http.StatusOK, "", `href="/townships/jefferson"`, ""},
+		{"13-33-103-013-0000", "", true, http.StatusOK, "", `href="/il/cook/townships/jefferson"`, ""},
 		// A full-page search with several matches lists them.
-		{"2106 n laramie", "", false, http.StatusOK, "", "/check/13331120411002", ""},
+		{"2106 n laramie", "", false, http.StatusOK, "", "/il/cook/check/13331120411002", ""},
 		// On the townships page, a result opens the township, not the check (#51)...
-		{"13-33-103-013-0000", "township", true, http.StatusOK, "", `href="/townships/jefferson"`, "/check/"},
+		{"13-33-103-013-0000", "township", true, http.StatusOK, "", `href="/il/cook/townships/jefferson"`, "/il/cook/check/"},
 		// ...and so does a plain submit, without JavaScript.
-		{"13-33-103-013-0000", "township", false, http.StatusSeeOther, "/townships/jefferson", "", ""},
-		{"2106 n laramie", "township", false, http.StatusOK, "", `href="/townships/jefferson"`, "/check/"},
+		{"13-33-103-013-0000", "township", false, http.StatusSeeOther, "/il/cook/townships/jefferson", "", ""},
+		{"2106 n laramie", "township", false, http.StatusOK, "", `href="/il/cook/townships/jefferson"`, "/il/cook/check/"},
 		// The city or ZIP typed without a comma is dropped, so the one home
 		// typed opens as with the comma (#179).
-		{"2329 N Lockwood Ave Chicago", "", false, http.StatusSeeOther, "/check/13331030130000", "", ""},
-		{"2329 N Lockwood Ave 60639", "", false, http.StatusSeeOther, "/check/13331030130000", "", ""},
+		{"2329 N Lockwood Ave Chicago", "", false, http.StatusSeeOther, "/il/cook/check/13331030130000", "", ""},
+		{"2329 N Lockwood Ave 60639", "", false, http.StatusSeeOther, "/il/cook/check/13331030130000", "", ""},
 		// A typo or another street type is only offered, never opened, even
 		// as the one match: it may be someone else's home (#179).
-		{"2329 N Lokwood", "", false, http.StatusOK, "", `href="/check/13331030130000"`, ""},
-		{"2329 N Lockwood St", "", false, http.StatusOK, "", `href="/check/13331030130000"`, ""},
-		{"2329 N Lokwood", "", true, http.StatusOK, "", `href="/check/13331030130000"`, ""},
+		{"2329 N Lokwood", "", false, http.StatusOK, "", `href="/il/cook/check/13331030130000"`, ""},
+		{"2329 N Lockwood St", "", false, http.StatusOK, "", `href="/il/cook/check/13331030130000"`, ""},
+		{"2329 N Lokwood", "", true, http.StatusOK, "", `href="/il/cook/check/13331030130000"`, ""},
 		// "Illinois" here is a street, not the state: 1932 N Lockwood Ave is
 		// the fixture's one home at 1932 N and must not open.
-		{"1932 N Illinois", "", false, http.StatusOK, "", "", "/check/13331150140000"},
-		{"1932 N Il", "", false, http.StatusOK, "", "", "/check/13331150140000"},
+		{"1932 N Illinois", "", false, http.StatusOK, "", "", "/il/cook/check/13331150140000"},
+		{"1932 N Il", "", false, http.StatusOK, "", "", "/il/cook/check/13331150140000"},
 		// Without a house number nothing is guessed.
-		{"Lockwood", "", false, http.StatusOK, "", "", "/check/13331030130000"},
+		{"Lockwood", "", false, http.StatusOK, "", "", "/il/cook/check/13331030130000"},
 	}
 	for _, tt := range tests {
 		v := url.Values{"q": {tt.q}}
@@ -222,7 +222,7 @@ func TestTownshipsSearchMode(t *testing.T) {
 	for _, tt := range []struct {
 		path string
 		want bool
-	}{{"/townships", true}, {"/", false}} {
+	}{{"/il/cook/townships", true}, {"/", false}} {
 		resp, err := http.Get(ts.URL + tt.path)
 		if err != nil {
 			t.Fatal(err)

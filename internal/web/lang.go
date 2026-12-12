@@ -21,7 +21,7 @@ func (s *Server) EnableLangs(ls []i18n.Lang) {
 // language takes an enabled language's prefix off the path, puts the
 // language in the request's context, and passes the plain path on, so every
 // handler and middleware inside sees the English path. A redirect a handler
-// writes ("/check/…") gets the prefix back on its way out. "/es/" goes to
+// writes ("/il/cook/check/…") gets the prefix back on its way out. "/es/" goes to
 // "/es", the one URL of the Spanish home page.
 func (s *Server) language(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -22,7 +22,7 @@ func TestGuides(t *testing.T) {
 		t.Fatalf("%d guides, want the 7 topics", len(views.Guides))
 	}
 	for _, g := range append([]views.Guide{{Slug: ""}}, views.Guides...) {
-		path := "/guides"
+		path := "/il/cook/guides"
 		if g.Slug != "" {
 			path += "/" + g.Slug
 		}
@@ -58,7 +58,7 @@ func TestGuides(t *testing.T) {
 		}
 	}
 	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	for path, want := range map[string]int{"/guides/no-such-guide": 404, "/guides/": 301} {
+	for path, want := range map[string]int{"/il/cook/guides/no-such-guide": 404, "/il/cook/guides/": 301} {
 		resp, err := client.Get(ts.URL + path)
 		if err != nil {
 			t.Fatal(err)
@@ -75,7 +75,7 @@ func TestGuides(t *testing.T) {
 func TestSitemapGuides(t *testing.T) {
 	rec := httptest.NewRecorder()
 	(&Server{}).handleSitemap(rec, httptest.NewRequest("GET", "https://assessgap.com/sitemap.xml", nil))
-	for _, p := range []string{"/guides", "/guides/written-statement", "/guides/appeal-forms", "/guides/missing-exemption"} {
+	for _, p := range []string{"/il/cook/guides", "/il/cook/guides/written-statement", "/il/cook/guides/appeal-forms", "/il/cook/guides/missing-exemption"} {
 		if !strings.Contains(rec.Body.String(), "<loc>https://assessgap.com"+p+"</loc>") {
 			t.Errorf("sitemap lacks %s", p)
 		}

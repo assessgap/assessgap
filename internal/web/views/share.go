@@ -2,7 +2,7 @@ package views
 
 import (
 	"context"
-	"strings"
+	"github.com/assessgap/assessgap/internal/county"
 	"unicode/utf8"
 
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -69,7 +69,7 @@ func headerPath(ctx context.Context) string {
 // have, the email signup, is posted in place by flow.js (and without
 // JavaScript as a plain form, which gets the full result page).
 func usesHTMX(path string) bool {
-	return path != "/check" && !strings.HasPrefix(path, "/check/")
+	return !county.IsCheckPath(path)
 }
 
 // MaxTitle is the longest page title, in characters: Bing and Google cut

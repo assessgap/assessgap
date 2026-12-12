@@ -11,6 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import (
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
 
@@ -114,7 +115,7 @@ func guideBORvsAssessorBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = Msg("guide.board_of_review_vs_assessor.order.step2", i18n.A("ext", guideExt(bor.DatesURL)), i18n.A("link", guideLink("/townships"))).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = Msg("guide.board_of_review_vs_assessor.order.step2", i18n.A("ext", guideExt(bor.DatesURL)), i18n.A("link", guideLink(county.Cook.Path("/townships")))).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -144,7 +145,7 @@ func guideBORvsAssessorBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = Msg("guide.board_of_review_vs_assessor.order.step3", i18n.A("appeal_type", bor.AppealType), i18n.A("link", guideLink("/guides/appeal-on-your-own"))).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = Msg("guide.board_of_review_vs_assessor.order.step3", i18n.A("appeal_type", bor.AppealType), i18n.A("link", guideLink(county.Cook.Path("/guides/appeal-on-your-own")))).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -204,7 +205,7 @@ func guideBORvsAssessorBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = Msg("guide.board_of_review_vs_assessor.order.step5", i18n.A("rereview", guideReReview(ctx)), i18n.A("days", bor.PTABDays), i18n.A("link", guideLink("/guides/after-you-file"))).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = Msg("guide.board_of_review_vs_assessor.order.step5", i18n.A("rereview", guideReReview(ctx)), i18n.A("days", bor.PTABDays), i18n.A("link", guideLink(county.Cook.Path("/guides/after-you-file")))).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -458,7 +459,7 @@ func guideBORvsAssessorBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.board_of_review_vs_assessor.past_years.p2", i18n.A("link", guideLink("/guides/missing-exemption"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.board_of_review_vs_assessor.past_years.p2", i18n.A("link", guideLink(county.Cook.Path("/guides/missing-exemption")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -512,7 +513,7 @@ func guideBORvsAssessorBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.board_of_review_vs_assessor.characteristics.li2", i18n.A("link", guideLink("/guides/evidence"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.board_of_review_vs_assessor.characteristics.li2", i18n.A("link", guideLink(county.Cook.Path("/guides/evidence")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -67,7 +67,7 @@ func LakeTownship(s string) (string, bool) {
 	return "", false
 }
 
-// Slug is a Lake township's URL path segment ("/lake/townships/west-deerfield").
+// Slug is a Lake township's URL path segment ("/il/lake/townships/west-deerfield").
 func Slug(township string) string {
 	return strings.ReplaceAll(strings.ToLower(township), " ", "-")
 }
@@ -76,7 +76,8 @@ func Slug(township string) string {
 var Lake = Profile{
 	ID:     "lake",
 	Name:   "Lake County",
-	Prefix: "/lake",
+	State:  "il",
+	Prefix: "/il/lake",
 	PIN:    PINFormat{Groups: []int{2, 2, 3, 3}},
 	Scheme: comps.Lake,
 	Stages: []Stage{

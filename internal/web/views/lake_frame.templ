@@ -1,5 +1,7 @@
 package views
 
+import "github.com/assessgap/assessgap/internal/county"
+
 import "github.com/assessgap/assessgap/internal/i18n"
 
 // Lake County's frame (docs/design/multi-county.md): its pages' own header
@@ -17,13 +19,13 @@ templ LakeLayout(s Site, title, desc string) {
 // lakeHeader is the bar on Lake's pages: the brand leads to /lake, and the
 // links are Lake's own.
 templ lakeHeader(path string) {
-	@header("/lake", T(ctx, "lake.county"), lakeNav(ctx), path)
+	@header(county.Lake.Path(""), T(ctx, "lake.county"), lakeNav(ctx), path)
 }
 
 templ lakeFooter(s Site) {
 	<footer class="surface-dark bg-ink text-stone-300">
 		<div class={ pageX, "pt-10 pb-8" }>
-			<a href={ Href(ctx, "/lake") } class={ brandLinkClass }>
+			<a href={ Href(ctx, county.Lake.Path("")) } class={ brandLinkClass }>
 				@brandMark(true, "size-7")
 				@wordmark(true, "text-xl")
 				{ " " }
@@ -37,8 +39,8 @@ templ lakeFooter(s Site) {
 						@Msg("lake.county")
 					</h2>
 					<ul class="mt-1">
-						@footerLink("/lake#check", T(ctx, "lake.check_home"))
-						@footerLink("/lake/townships", T(ctx, "lake.townships"))
+						@footerLink(county.Lake.Path("#check"), T(ctx, "lake.check_home"))
+						@footerLink(county.Lake.Path("/townships"), T(ctx, "lake.townships"))
 						if s.Lake.DatesURL != "" {
 							@footerLink(s.Lake.DatesURL, T(ctx, "lake.footer.dates"))
 						}
@@ -130,12 +132,12 @@ templ LakeNoReport(s Site, name, why, steps string) {
 templ lakeLinks() {
 	<ul class="mt-8 flex flex-wrap gap-x-6">
 		<li>
-			@ActionLink("/lake", "", "", nil) {
+			@ActionLink(county.Lake.Path(""), "", "", nil) {
 				@Msg("lake.links.home")
 			}
 		</li>
 		<li>
-			@ActionLink("/lake/townships", "", "", nil) {
+			@ActionLink(county.Lake.Path("/townships"), "", "", nil) {
 				@Msg("lake.townships")
 			}
 		</li>

@@ -51,6 +51,6 @@ func init() {
 		"data.method_body": "Every Board of Review decision on a residential property other than a condo (classes 299 and 399), tax years {years}, from <link>Cook County's open data</link>, for properties in the Assessor's parcel data, which gives the township and neighborhood. A reduction is a Board decision of \"Decrease\", of any size. Filed on their own means the Board recorded the appeal as filed by the taxpayer; the rest, including a few with no filer recorded, count as filed by an attorney. A group with fewer than 50 appeals shows its count but no rate. These are the same appeals behind the home page's figure and each township's and neighborhood's page.",
 		"data.cite":        "How to cite",
 		// {title}: data.title_years.
-		"data.cite_body": "AssessGap, \"{title},\" https://assessgap.com/data, from Cook County's open data (Board of Review appeals). Please give the date you downloaded it.",
+		"data.cite_body": "AssessGap, \"{title},\" https://assessgap.com/il/cook/data, from Cook County's open data (Board of Review appeals). Please give the date you downloaded it.",
 	})
 }

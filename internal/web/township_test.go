@@ -75,15 +75,15 @@ func TestTownshipRoutes(t *testing.T) {
 		status     int
 		location   string
 	}{
-		{"index", "/townships", 200, ""},
-		{"canonical slug", "/townships/lake-view", 200, ""},
-		{"Lake is not Lake View", "/townships/lake", 200, ""},
-		{"no hyphen", "/townships/lakeview", 301, "/townships/lake-view"},
-		{"capitals and underscore", "/townships/Lake_View", 301, "/townships/lake-view"},
-		{"township suffix", "/townships/new-trier-township", 301, "/townships/new-trier"},
-		{"encoded space", "/townships/Hyde%20Park", 301, "/townships/hyde-park"},
-		{"unknown township", "/townships/springfield", 404, ""},
-		{"empty slug", "/townships/", 301, "/townships"},
+		{"index", "/il/cook/townships", 200, ""},
+		{"canonical slug", "/il/cook/townships/lake-view", 200, ""},
+		{"Lake is not Lake View", "/il/cook/townships/lake", 200, ""},
+		{"no hyphen", "/il/cook/townships/lakeview", 301, "/il/cook/townships/lake-view"},
+		{"capitals and underscore", "/il/cook/townships/Lake_View", 301, "/il/cook/townships/lake-view"},
+		{"township suffix", "/il/cook/townships/new-trier-township", 301, "/il/cook/townships/new-trier"},
+		{"encoded space", "/il/cook/townships/Hyde%20Park", 301, "/il/cook/townships/hyde-park"},
+		{"unknown township", "/il/cook/townships/springfield", 404, ""},
+		{"empty slug", "/il/cook/townships/", 301, "/il/cook/townships"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -100,7 +100,7 @@ func TestTownshipRoutes(t *testing.T) {
 				t.Errorf("%s: %d %q, want %d %q", tt.path, resp.StatusCode, resp.Header.Get("Location"), tt.status, tt.location)
 			}
 			// A 200 page is the township it names, not a near match ("lake" vs "lake-view").
-			if tt.status == 200 && tt.path != "/townships" && !strings.Contains(string(body), `rel="canonical" href="`+ts.URL+tt.path+`"`) {
+			if tt.status == 200 && tt.path != "/il/cook/townships" && !strings.Contains(string(body), `rel="canonical" href="`+ts.URL+tt.path+`"`) {
 				t.Errorf("%s: page is not that township's canonical page", tt.path)
 			}
 		})

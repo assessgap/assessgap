@@ -21,11 +21,11 @@ func TestAnswersOnlyInURL(t *testing.T) {
 	// the no-report page.
 	for _, pin := range []string{"24294030030000", "13331020180000", "13332280060000", "13331120411001"} {
 		for _, s := range []string{"", "/checks", "/packet", "/file", "/after", "/details"} {
-			pages = append(pages, "/check/"+pin+s+q)
+			pages = append(pages, "/il/cook/check/"+pin+s+q)
 		}
 	}
 	// The no-report page, and 404s under /check (a typed URL keeps its query).
-	pages = append(pages, "/check/13331120411001/report.pdf"+q, "/check/99999999999999"+q, "/check"+q, "/check/13331030130000/nope"+q)
+	pages = append(pages, "/il/cook/check/13331120411001/report.pdf"+q, "/il/cook/check/99999999999999"+q, "/il/cook/check"+q, "/il/cook/check/13331030130000/nope"+q)
 	scripts := map[string]bool{}
 	for _, p := range pages {
 		_, h, body := get(t, ts.URL+p)
@@ -58,7 +58,7 @@ func TestAnswersOnlyInURL(t *testing.T) {
 		}
 	}
 	// Other pages keep htmx for their forms (search, the township signup).
-	if _, _, body := get(t, ts.URL+"/townships/worth"); !strings.Contains(string(body), "/static/htmx.min.js") {
+	if _, _, body := get(t, ts.URL+"/il/cook/townships/worth"); !strings.Contains(string(body), "/static/htmx.min.js") {
 		t.Errorf("a township page no longer loads htmx")
 	}
 }

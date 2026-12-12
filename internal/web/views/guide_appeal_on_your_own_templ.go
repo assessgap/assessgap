@@ -11,6 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import (
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
 
@@ -73,7 +74,7 @@ func guideOnYourOwnBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.steps.step1", i18n.A("link", guideLink("/townships"))).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.steps.step1", i18n.A("link", guideLink(county.Cook.Path("/townships")))).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -141,7 +142,7 @@ func guideOnYourOwnBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.steps.step3", i18n.A("link", guideLink("/guides/evidence")), i18n.A("ext", guideExt("https://www.cookcountyassessoril.gov/online-appeals"))).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.steps.step3", i18n.A("link", guideLink(county.Cook.Path("/guides/evidence"))), i18n.A("ext", guideExt("https://www.cookcountyassessoril.gov/online-appeals"))).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -273,7 +274,7 @@ func guideOnYourOwnBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.steps.step5_brief", i18n.A("link", guideLink("/guides/written-statement")), i18n.A("link2", guideLink("#check"))).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.steps.step5_brief", i18n.A("link", guideLink(county.Cook.Path("/guides/written-statement"))), i18n.A("link2", guideLink("#check"))).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -303,7 +304,7 @@ func guideOnYourOwnBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.steps.step6", i18n.A("weeks", bor.DecisionWeeks), i18n.A("ext", guideExtSpan(bor.DecisionsURL)), i18n.A("tax_bill", T(ctx, "guide.appeal_on_your_own.tax_bill")), i18n.A("link", guideLink("/guides/after-you-file"))).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.steps.step6", i18n.A("weeks", bor.DecisionWeeks), i18n.A("ext", guideExtSpan(bor.DecisionsURL)), i18n.A("tax_bill", T(ctx, "guide.appeal_on_your_own.tax_bill")), i18n.A("link", guideLink(county.Cook.Path("/guides/after-you-file")))).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -333,7 +334,7 @@ func guideOnYourOwnBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.steps.step7", i18n.A("rereview", guideReReview(ctx)), i18n.A("days", bor.PTABDays), i18n.A("link", guideLink("/guides/after-you-file#disagree"))).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.steps.step7", i18n.A("rereview", guideReReview(ctx)), i18n.A("days", bor.PTABDays), i18n.A("link", guideLink(county.Cook.Path("/guides/after-you-file#disagree")))).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -475,7 +476,7 @@ func guideOnYourOwnBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.other_ways.p1", i18n.A("link", guideLink("/guides/appeal-forms"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.other_ways.p1", i18n.A("link", guideLink(county.Cook.Path("/guides/appeal-forms")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -483,7 +484,7 @@ func guideOnYourOwnBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.other_ways.p2", i18n.A("link", guideLink("/guides/board-of-review-vs-assessor"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.appeal_on_your_own.other_ways.p2", i18n.A("link", guideLink(county.Cook.Path("/guides/board-of-review-vs-assessor")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -60,19 +60,17 @@ func (s *Server) EnableLake(db *sql.DB) error {
 // reason, while Cook serves as usual.
 func (s *Server) LakeUnavailable(reason string) { s.unhealthy("lake: " + reason) }
 
-// lakeRoutes adds Lake's routes, sharing the heavy-request limiter with
-// Cook's so both counties together run at most its count at once.
+// lakeRoutes are Lake County's pages: its landing page and search, its
+// townships, and its check, steps and PDF (servedCounty).
 func (s *Server) lakeRoutes(mux *http.ServeMux, heavy *busy) {
-	if s.lake == nil {
-		return
-	}
-	mux.HandleFunc("GET /lake", s.handleLakeHome)
-	mux.HandleFunc("GET /lake/search", heavy.limit(s.handleLakeSearch))
-	mux.HandleFunc("GET /lake/townships", s.handleLakeTownships)
-	mux.HandleFunc("GET /lake/townships/{slug}", s.handleLakeTownship)
-	mux.HandleFunc("GET /lake/check/{pin}", heavy.limit(s.handleLakeStand))
-	mux.HandleFunc("GET /lake/check/{pin}/file", heavy.limit(s.handleLakeFile))
-	mux.HandleFunc("GET /lake/check/{pin}/report.pdf", heavy.limit(s.handleLakePDF))
+	c := county.Lake.Path
+	mux.HandleFunc("GET "+c(""), s.handleLakeHome)
+	mux.HandleFunc("GET "+c("/search"), heavy.limit(s.handleLakeSearch))
+	mux.HandleFunc("GET "+c("/townships"), s.handleLakeTownships)
+	mux.HandleFunc("GET "+c("/townships/{slug}"), s.handleLakeTownship)
+	mux.HandleFunc("GET "+c("/check/{pin}"), heavy.limit(s.handleLakeStand))
+	mux.HandleFunc("GET "+c("/check/{pin}/file"), heavy.limit(s.handleLakeFile))
+	mux.HandleFunc("GET "+c("/check/{pin}/report.pdf"), heavy.limit(s.handleLakePDF))
 }
 
 func (s *Server) handleLakeHome(w http.ResponseWriter, r *http.Request) {
@@ -113,7 +111,7 @@ func (s *Server) handleLakeSearch(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if len(ms) == 1 {
-		http.Redirect(w, r, "/lake/check/"+ms[0].PIN, http.StatusSeeOther)
+		http.Redirect(w, r, county.Lake.Path("/check/")+ms[0].PIN, http.StatusSeeOther)
 		return
 	}
 	out, err := s.lakeMatches(r.Context(), ms)
@@ -125,7 +123,7 @@ func (s *Server) handleLakeSearch(w http.ResponseWriter, r *http.Request) {
 	// search box).
 	cook := ""
 	if p, ok := search.ParsePIN(q); ok && len(strings.Map(digitsOnly, q)) == 14 {
-		cook = "/check/" + p
+		cook = county.Cook.Path("/check/") + p
 	}
 	s.render(w, r, views.LakeSearch(s.site, q, out, cook))
 }
@@ -144,7 +142,7 @@ func (s *Server) lakeMatches(ctx context.Context, ms []search.Match) ([]views.Ma
 			return nil, err
 		}
 		street, unit := address.Split(m.Address)
-		v := views.Match{URL: "/lake/check/" + m.PIN, PIN: m.PIN, PINFmt: county.Lake.PIN.Format(m.PIN),
+		v := views.Match{URL: county.Lake.Path("/check/") + m.PIN, PIN: m.PIN, PINFmt: county.Lake.PIN.Format(m.PIN),
 			Address: format.TitleCase(street), City: format.TitleCase(m.City), Facts: matchFactsText(l, "", f)}
 		if unit != "" {
 			v.Unit = i18n.T(l, "search.unit", i18n.A("unit", unit))
@@ -209,7 +207,7 @@ func (s *Server) handleLakeStand(w http.ResponseWriter, r *http.Request) {
 }
 
 func lakeStandView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeStand {
-	v := views.LakeStand{FlowHead: lakeHead(l, rep, 1, "/lake"), Next: "/lake/check/" + rep.PIN + "/file",
+	v := views.LakeStand{FlowHead: lakeHead(l, rep, 1, county.Lake.Path("")), Next: county.Lake.Path("/check/") + rep.PIN + "/file",
 		NextText: i18n.T(l, "lake.check.next"), Window: lakeWindow(l, rep.Township, now)}
 	// Only a home above similar homes is led on to the steps; any other is
 	// told how appeals work, if it wants to look (as Cook's check does).
@@ -217,7 +215,7 @@ func lakeStandView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeStan
 		v.NextText = i18n.T(l, "lake.check.see_how")
 	}
 	v.BackText = i18n.T(l, "lake.check.another")
-	v.Township, v.TownshipURL = i18n.T(l, "lake.check.township", i18n.A("township", rep.Township)), "/lake/townships/"+county.Slug(rep.Township)
+	v.Township, v.TownshipURL = i18n.T(l, "lake.check.township", i18n.A("township", rep.Township)), county.Lake.Path("/townships/")+county.Slug(rep.Township)
 	switch {
 	case rep.Unsupported != "":
 		v.Pre = phraseText(l, rep.UnsupportedPhrase)
@@ -301,7 +299,7 @@ func lakeWindow(l i18n.Lang, township string, now time.Time) views.FlowStatus {
 	t := i18n.A("township", township)
 	if !ok {
 		return views.FlowStatus{State: "unscheduled", Text: i18n.T(l, "lake.window.unposted", t, i18n.A("year", county.LakeSession)),
-			LinkText: i18n.T(l, "lake.window.notify"), LinkURL: "/lake/townships/" + county.Slug(township) + "#notify"}
+			LinkText: i18n.T(l, "lake.window.notify"), LinkURL: county.Lake.Path("/townships/") + county.Slug(township) + "#notify"}
 	}
 	today := now.In(w.Deadline.Location()).Format(time.DateOnly)
 	deadline := i18n.A("deadline", i18n.LongDate(l, w.Deadline))
@@ -324,7 +322,7 @@ func (s *Server) handleLakeFile(w http.ResponseWriter, r *http.Request) {
 }
 
 func lakeFileView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeFile {
-	v := views.LakeFile{FlowHead: lakeHead(l, rep, 2, "/lake/check/"+rep.PIN), Window: lakeWindow(l, rep.Township, now)}
+	v := views.LakeFile{FlowHead: lakeHead(l, rep, 2, county.Lake.Path("/check/")+rep.PIN), Window: lakeWindow(l, rep.Township, now)}
 	v.Steps = lakeSteps(l, rep)
 	// The same homes, in the same order, as the evidence report's page 2:
 	// the most similar, lower and higher alike (both persona reads found a
@@ -348,7 +346,7 @@ func lakeFileView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeFile 
 	if packet.Available(rep) {
 		v.Report = views.Todo{Title: i18n.T(l, "lake.file.report"),
 			Text:     i18n.T(l, "lake.file.report_text", i18n.A("closest", closest(l, len(packet.Closest(rep)))), i18n.A("lower", closestLower(l, rep))),
-			LinkText: i18n.T(l, "lake.file.download"), LinkURL: "/lake/check/" + rep.PIN + "/report.pdf", Download: true}
+			LinkText: i18n.T(l, "lake.file.download"), LinkURL: county.Lake.Path("/check/") + rep.PIN + "/report.pdf", Download: true}
 	}
 	return v
 }
@@ -406,7 +404,7 @@ func (s *Server) handleLakePDF(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
 		l := i18n.From(r.Context())
-		s.render(w, r, views.LakeNoReport(s.site, lakeName(l, rep), noReportWhy(l, rep), "/lake/check/"+rep.PIN+"/file"))
+		s.render(w, r, views.LakeNoReport(s.site, lakeName(l, rep), noReportWhy(l, rep), county.Lake.Path("/check/")+rep.PIN+"/file"))
 		return
 	}
 	if err != nil {
@@ -441,7 +439,9 @@ func (s *Server) handleLakeTownship(w http.ResponseWriter, r *http.Request) {
 }
 
 // lakeHidden: Lake's pages are noindex until launch, whatever the mode.
-func lakeHidden(path string) bool { return path == "/lake" || strings.HasPrefix(path, "/lake/") }
+func lakeHidden(path string) bool {
+	return path == county.Lake.Path("") || strings.HasPrefix(path, county.Lake.Path("/"))
+}
 
 // LakePacket is the Lake evidence report's own words: its sources, the
 // published steps (fact-checked against the 2026 Rules, pages in comments)

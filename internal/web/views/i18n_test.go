@@ -17,22 +17,22 @@ func TestMsgRender(t *testing.T) {
 	err := renderParts(context.Background(), &b, i18n.Parse(m), []i18n.Arg{
 		i18n.A("q", `<script>"x"`),
 		i18n.A("town", "O'Hare & Co"),
-		i18n.A("link", TextLink("/townships", "", nil)),
+		i18n.A("link", TextLink("/il/cook/townships", "", nil)),
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `We couldn't find <q>&lt;script&gt;&#34;x&#34;</q>. See <a href="/townships" class="`
+	want := `We couldn't find <q>&lt;script&gt;&#34;x&#34;</q>. See <a href="/il/cook/townships" class="`
 	if got := b.String(); !strings.HasPrefix(got, want) || !strings.Contains(got, `>dates for O&#39;Hare &amp; Co</a>, or <strong>call</strong>.`) {
 		t.Errorf("got %s", got)
 	}
 	// On a Spanish page the link inside the message keeps the language.
 	b.Reset()
-	err = renderParts(i18n.With(context.Background(), i18n.Es), &b, i18n.Parse("see <link>dates</link>"), []i18n.Arg{i18n.A("link", TextLink("/townships", "", nil))})
+	err = renderParts(i18n.With(context.Background(), i18n.Es), &b, i18n.Parse("see <link>dates</link>"), []i18n.Arg{i18n.A("link", TextLink("/il/cook/townships", "", nil))})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(b.String(), `href="/es/townships"`) {
+	if !strings.Contains(b.String(), `href="/es/il/cook/townships"`) {
 		t.Errorf("a link in a Spanish message: %s", b.String())
 	}
 }

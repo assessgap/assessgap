@@ -58,8 +58,8 @@ func get(t *testing.T, url string) (int, http.Header, string) {
 	return resp.StatusCode, resp.Header, string(b)
 }
 
-var lakePaths = []string{"/lake", "/lake/townships", "/lake/townships/ela", "/lake/check/0207401105", "/lake/check/0207401105/file",
-	"/lake/check/0207401105/report.pdf", "/lake/search?q=0207401105"}
+var lakePaths = []string{"/il/lake", "/il/lake/townships", "/il/lake/townships/ela", "/il/lake/check/0207401105", "/il/lake/check/0207401105/file",
+	"/il/lake/check/0207401105/report.pdf", "/il/lake/search?q=0207401105"}
 
 // TestLakeUnavailable: a Lake file that isn't Lake's (here Cook's) is
 // refused; as serve does then, Lake stays off and /healthz answers 503 with a
@@ -85,7 +85,7 @@ func TestLakeUnavailable(t *testing.T) {
 	if code, _, body := get(t, ts.URL+"/healthz"); code != http.StatusServiceUnavailable || !strings.Contains(body, "lake: the Lake database lacks lake_meta") {
 		t.Errorf("/healthz: %d %q, want 503 naming Lake's missing table", code, body)
 	}
-	for p, want := range map[string]int{"/lake": 404, "/lake/check/0207401105": 404, "/": 200, "/check/13331030130000": 200} {
+	for p, want := range map[string]int{"/il/lake": 404, "/il/lake/check/0207401105": 404, "/": 200, "/il/cook/check/13331030130000": 200} {
 		if code, _, _ := get(t, ts.URL+p); code != want {
 			t.Errorf("%s: %d, want %d", p, code, want)
 		}
@@ -140,9 +140,9 @@ func TestLakeHiddenWhenOn(t *testing.T) {
 			t.Errorf("Lake signup for %q (pin %q): %d, want %d", tc.township, tc.pin, resp.StatusCode, tc.want)
 		}
 	}
-	for _, p := range []string{"/sitemap.xml", "/", "/townships", "/how-it-works"} {
+	for _, p := range []string{"/sitemap.xml", "/", "/il/cook/townships", "/how-it-works"} {
 		// Cook's own Lake Township is /townships/lake: only a Lake County path counts.
-		if _, _, body := get(t, ts.URL+p); strings.Contains(body, `href="/lake`) || strings.Contains(body, ts.URL+"/lake") {
+		if _, _, body := get(t, ts.URL+p); strings.Contains(body, `href="/il/lake`) || strings.Contains(body, ts.URL+"/il/lake") {
 			t.Errorf("Lake on: %s links to a Lake page", p)
 		}
 	}
@@ -154,7 +154,7 @@ func TestLakeHiddenWhenOn(t *testing.T) {
 // /lake path is the site's own 404, with nothing about Lake.
 func TestLakeFrame(t *testing.T) {
 	const (
-		lakeBrand  = `<a href="/lake" class=`
+		lakeBrand  = `<a href="/il/lake" class=`
 		lakeFooter = "We're not affiliated with Lake County, its Board of Review"
 		cookFooter = "We're not affiliated with the Cook County Assessor"
 	)
@@ -171,11 +171,11 @@ func TestLakeFrame(t *testing.T) {
 		path string
 		want int
 	}{
-		{"/lake", 200}, {"/lake/townships", 200}, {"/lake/townships/ela", 200}, {"/lake/check/0207401105", 200},
-		{"/lake/check/0207401105/file", 200}, {"/lake/search?q=lake", 200},
-		{"/lake/nope", 404}, {"/lake/check/0207409999", 404}, {"/lake/townships/nowhere", 404},
+		{"/il/lake", 200}, {"/il/lake/townships", 200}, {"/il/lake/townships/ela", 200}, {"/il/lake/check/0207401105", 200},
+		{"/il/lake/check/0207401105/file", 200}, {"/il/lake/search?q=lake", 200},
+		{"/il/lake/nope", 404}, {"/il/lake/check/0207409999", 404}, {"/il/lake/townships/nowhere", 404},
 		// A home with no house type has no evidence report.
-		{"/lake/check/1404104037/report.pdf", 404},
+		{"/il/lake/check/1404104037/report.pdf", 404},
 	} {
 		code, _, body := get(t, on.URL+tc.path)
 		if code != tc.want {
@@ -194,13 +194,13 @@ func TestLakeFrame(t *testing.T) {
 		t.Fatal(err)
 	}
 	lakeFrame("a Lake signup's result", resp.StatusCode, string(b))
-	for _, p := range []string{"/", "/townships/lake", "/nope", "/check/13331030130000"} {
+	for _, p := range []string{"/", "/il/cook/townships/lake", "/nope", "/il/cook/check/13331030130000"} {
 		if _, _, body := get(t, on.URL+p); strings.Contains(body, lakeFooter) || !strings.Contains(body, cookFooter) {
 			t.Errorf("Lake on: Cook's %s hasn't Cook's frame", p)
 		}
 	}
 	off := lakeSite(t, false)
-	for _, p := range []string{"/lake", "/lake/nope"} {
+	for _, p := range []string{"/il/lake", "/il/lake/nope"} {
 		code, _, body := get(t, off.URL+p)
 		if code != http.StatusNotFound || strings.Contains(body, "Lake County") || !strings.Contains(body, cookFooter) {
 			t.Errorf("Lake off: %s answers %d, or shows Lake", p, code)
@@ -212,12 +212,12 @@ func TestLakeFrame(t *testing.T) {
 // for every home in the Lake fixture, and every Lake evidence report.
 func TestComplianceLakePages(t *testing.T) {
 	ts := lakeSite(t, true)
-	paths := []string{"/lake", "/lake/townships"}
+	paths := []string{"/il/lake", "/il/lake/townships"}
 	for _, tw := range county.LakeTownships {
-		paths = append(paths, "/lake/townships/"+county.Slug(tw))
+		paths = append(paths, "/il/lake/townships/"+county.Slug(tw))
 	}
 	for _, pin := range lakePINs(t) {
-		paths = append(paths, "/lake/check/"+pin, "/lake/check/"+pin+"/file")
+		paths = append(paths, "/il/lake/check/"+pin, "/il/lake/check/"+pin+"/file")
 	}
 	mainRe := regexp.MustCompile(`(?s)<body[^>]*>(.*)</body>`)
 	tags := regexp.MustCompile(`(?s)<script.*?</script>|<style.*?</style>|<[^>]*>`)

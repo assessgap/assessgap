@@ -112,7 +112,7 @@ func init() {
 		// On a township's page; {township} is "Ela".
 		"lake.nonreporting": "Según las reglas de la Board, {township} es uno de seis municipios cuyas apelaciones usan un cuadro de propiedades comparables del sitio web del tasador del municipio.",
 
-		// /lake/townships and each township's page. {name} is the township's name.
+		// /il/lake/townships and each township's page. {name} is the township's name.
 		"lake.townships.title": "Municipios del Condado de Lake",
 		"lake.township.title":  "Municipio de {name}, Condado de Lake",
 		// {year} is the filing session's year.

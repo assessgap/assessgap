@@ -62,31 +62,31 @@ func FuzzTownshipSlug(f *testing.F) {
 		if canonical && seg != townshipSlug(name) {
 			t.Fatalf("resolveTownship(%q) = %q canonical, but its slug is %q", seg, name, townshipSlug(name))
 		}
-		w := serve(h, "/townships/"+seg, "", nil)
+		w := serve(h, "/il/cook/townships/"+seg, "", nil)
 		switch w.Code {
 		case http.StatusTemporaryRedirect, http.StatusPermanentRedirect:
 			// ServeMux cleaning "." or ".." segments; only check it stays on-site.
 			if loc := w.Header().Get("Location"); !strings.HasPrefix(loc, "/") || strings.HasPrefix(loc, "//") {
-				t.Fatalf("/townships/%q: mux redirects off-site: %q", seg, loc)
+				t.Fatalf("/il/cook/townships/%q: mux redirects off-site: %q", seg, loc)
 			}
 		case http.StatusOK, http.StatusNotFound:
 			if ok != (w.Code == http.StatusOK) && seg != "" {
-				t.Fatalf("/townships/%q: %d, resolveTownship ok=%v", seg, w.Code, ok)
+				t.Fatalf("/il/cook/townships/%q: %d, resolveTownship ok=%v", seg, w.Code, ok)
 			}
 		case http.StatusMovedPermanently:
 			loc := w.Header().Get("Location")
-			if !strings.HasPrefix(loc, "/townships") || strings.HasPrefix(loc, "//") {
-				t.Fatalf("/townships/%q redirects off the townships pages: %q", seg, loc)
+			if !strings.HasPrefix(loc, "/il/cook/townships") || strings.HasPrefix(loc, "//") {
+				t.Fatalf("/il/cook/townships/%q redirects off the townships pages: %q", seg, loc)
 			}
 			u, err := url.Parse(loc)
 			if err != nil {
-				t.Fatalf("/townships/%q: bad Location %q: %v", seg, loc, err)
+				t.Fatalf("/il/cook/townships/%q: bad Location %q: %v", seg, loc, err)
 			}
 			if got := serve(h, u.Path, "", nil); got.Code != http.StatusOK {
-				t.Fatalf("/townships/%q redirects to %q, which answers %d", seg, loc, got.Code)
+				t.Fatalf("/il/cook/townships/%q redirects to %q, which answers %d", seg, loc, got.Code)
 			}
 		default:
-			t.Fatalf("/townships/%q: status %d", seg, w.Code)
+			t.Fatalf("/il/cook/townships/%q: status %d", seg, w.Code)
 		}
 	})
 }
@@ -126,7 +126,7 @@ func FuzzCheckRoute(f *testing.F) {
 		if seg == "" || strings.ContainsRune(seg, '/') {
 			return // a different route
 		}
-		for _, p := range []string{"/check/" + seg, "/check/" + seg + "/report.pdf"} {
+		for _, p := range []string{"/il/cook/check/" + seg, "/il/cook/check/" + seg + "/report.pdf"} {
 			w := serve(h, p, "", nil)
 			if w.Code >= 500 {
 				t.Fatalf("%q: %d\n%s", p, w.Code, w.Body.String())

@@ -21,7 +21,7 @@ func TestSameResultSameWords(t *testing.T) {
 	rate := regexp.MustCompile(`Of homeowners who appealed on their own in \d{4} with a home [^.]*got a reduction\.`)
 	// Above, slightly above, in line and below.
 	for _, pin := range []string{"13331030130000", "13331030180000", "13331110210000", "13331020180000"} {
-		stand, details := text("/check/"+pin), text("/check/"+pin+"/details")
+		stand, details := text("/il/cook/check/"+pin), text("/il/cook/check/"+pin+"/details")
 		for _, re := range []*regexp.Regexp{headline, rate} {
 			a, b := re.FindString(stand), re.FindString(details)
 			if a == "" || a != b {
@@ -33,16 +33,16 @@ func TestSameResultSameWords(t *testing.T) {
 		}
 	}
 	// Too few similar homes: no headline gap, no rate, no caveat to hang.
-	for _, p := range []string{"/check/13332280060000", "/check/13332280060000/details"} {
+	for _, p := range []string{"/il/cook/check/13332280060000", "/il/cook/check/13332280060000/details"} {
 		if s := text(p); strings.Contains(s, "got a reduction") || strings.Contains(s, "Past appeals") {
 			t.Errorf("%s quotes a rate for a home with too few similar homes", p)
 		}
 	}
-	pages := map[string]int{"/": 1, "/how-it-works": 1, "/methodology": 1, "/townships/worth/39082": 1,
-		"/check/13331030130000": 1, "/check/13331030130000/details": 1,
+	pages := map[string]int{"/": 1, "/how-it-works": 1, "/methodology": 1, "/il/cook/townships/worth/39082": 1,
+		"/il/cook/check/13331030130000": 1, "/il/cook/check/13331030130000/details": 1,
 		// The Board's table and the Assessor's folded one each get it
 		// (docs/writing.md, "Required lines").
-		"/townships/worth": 2}
+		"/il/cook/townships/worth": 2}
 	for p, want := range pages {
 		if n := strings.Count(text(p), "not a prediction for any one home"); n != want {
 			t.Errorf("%s: the caveat appears %d times, want %d", p, n, want)

@@ -166,7 +166,7 @@ var Townships = []string{
 	"South Chicago", "Stickney", "Thornton", "West Chicago", "Wheeling", "Worth",
 }
 
-// Slug is a township's URL path segment on the site ("/townships/lake-view"),
+// Slug is a township's URL path segment on the site ("/il/cook/townships/lake-view"),
 // used by the pages and the emails that link to them.
 func Slug(township string) string {
 	return strings.ReplaceAll(strings.ToLower(township), " ", "-")

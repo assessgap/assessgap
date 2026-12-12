@@ -1,5 +1,7 @@
 package views
 
+import "github.com/assessgap/assessgap/internal/county"
+
 import "github.com/assessgap/assessgap/internal/i18n"
 
 // NotifyPage wraps the signup form's result in the site layout, for a form
@@ -21,7 +23,7 @@ templ mailLinks() {
 		@ActionLink("/", "", "", nil) {
 			@Msg("mail.back")
 		}
-		@ActionLink("/townships", "", "", nil) {
+		@ActionLink(county.Cook.Path("/townships"), "", "", nil) {
 			@Msg("mail.dates")
 		}
 	</p>

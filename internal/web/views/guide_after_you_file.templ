@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"context"
 
 	"github.com/assessgap/assessgap/internal/bor"
@@ -13,10 +14,10 @@ templ guideAfterBody() {
 	@ProseSection("timeline", T(ctx, "guide.after_you_file.timeline.title")) {
 		@GuideSteps() {
 			@GuideStep("1") {
-				<p>@Msg("guide.after_you_file.timeline.step1", i18n.A("link", guideLink("/townships")))</p>
+				<p>@Msg("guide.after_you_file.timeline.step1", i18n.A("link", guideLink(county.Cook.Path("/townships"))))</p>
 			}
 			@GuideStep("2") {
-				<p>@Msg("guide.after_you_file.timeline.step2", i18n.A("ext", guideExt(bor.PortalURL)), i18n.A("link", guideLink("/guides/evidence")))</p>
+				<p>@Msg("guide.after_you_file.timeline.step2", i18n.A("ext", guideExt(bor.PortalURL)), i18n.A("link", guideLink(county.Cook.Path("/guides/evidence"))))</p>
 			}
 			@GuideStep("3") {
 				<p>@Msg("guide.after_you_file.timeline.step3")</p>

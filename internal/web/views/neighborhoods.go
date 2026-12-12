@@ -2,6 +2,7 @@ package views
 
 import (
 	"context"
+	"github.com/assessgap/assessgap/internal/county"
 
 	"github.com/assessgap/assessgap/internal/i18n"
 )
@@ -40,5 +41,5 @@ type NbhdLink struct {
 
 // NbhdCrumbs are a neighborhood page's breadcrumbs.
 func NbhdCrumbs(ctx context.Context, n NbhdData) []Crumb {
-	return append(TownshipCrumbs(n.Township, n.TownshipSlug), Crumb{T(ctx, "nbhd.crumb", i18n.A("code", n.Code)), "/townships/" + n.TownshipSlug + "/" + n.Code})
+	return append(TownshipCrumbs(n.Township, n.TownshipSlug), Crumb{T(ctx, "nbhd.crumb", i18n.A("code", n.Code)), county.Cook.Path("/townships/") + n.TownshipSlug + "/" + n.Code})
 }

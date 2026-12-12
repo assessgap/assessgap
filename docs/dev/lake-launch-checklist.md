@@ -1,6 +1,6 @@
 # Turning Lake County on, and off
 
-The maintainer's steps. Lake County is built, merged and **off**: every `/lake` path is the site's 404, nothing links to Lake, and no Lake email is sent. Turning it on serves Lake's pages (still `noindex` and out of the sitemap and nav: the public launch is a separate change) and lets the mail job send Lake's "dates posted" emails.
+The maintainer's steps. Lake County is built, merged and **off**: every `/il/lake` path (and the pre-move `/lake` ones) is the site's 404, nothing links to Lake, and no Lake email is sent. Turning it on serves Lake's pages (still `noindex` and out of the sitemap and nav: the public launch is a separate change) and lets the mail job send Lake's "dates posted" emails.
 
 **The switch is one file on the server:** `/etc/assessgap/lake.env`, holding `ASSESSGAP_LAKE_DB=/srv/assessgap/data/lake.db`. Both units read it (`assessgap.service` and `assessgap-mail.service`, `EnvironmentFile=-/etc/assessgap/lake.env`). Without the file, Lake is off.
 
@@ -89,7 +89,7 @@ var LakeWindows = map[int]map[string]LakeWindow{
 
 ## 6. Roll back
 
-- **Turn Lake off:** `ssh assessgap-web 'sudo rm /etc/assessgap/lake.env && sudo systemctl restart assessgap'`. Every `/lake` path is a 404 again and the mail job sends no Lake email. Signups stay in `app.db`.
+- **Turn Lake off:** `ssh assessgap-web 'sudo rm /etc/assessgap/lake.env && sudo systemctl restart assessgap'`. Every `/il/lake` path is a 404 again and the mail job sends no Lake email. Signups stay in `app.db`.
 - **Bad Lake data:** on the MBP, `mv data/lake.db data/lake.db.failed && ln data/lake.db.prev data/lake.db && ops/deploy/sync-data.sh lake`.
 - **Bad code:** deploy the previous commit with `ops/deploy/deploy.sh` as for any change. Cook is unaffected by Lake's switch either way.
 

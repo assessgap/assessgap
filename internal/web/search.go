@@ -113,7 +113,7 @@ func matchView(l i18n.Lang, m search.Match, f matchFact) views.Match {
 	if unit == "" {
 		unit = f.unit
 	}
-	v := views.Match{URL: "/check/" + m.PIN, PIN: m.PIN, PINFmt: format.PIN(m.PIN), Address: format.TitleCase(street),
+	v := views.Match{URL: county.Cook.Path("/check/") + m.PIN, PIN: m.PIN, PINFmt: format.PIN(m.PIN), Address: format.TitleCase(street),
 		City: format.TitleCase(m.City), Facts: matchFactsText(l, m.Kind(), f)}
 	if unit != "" {
 		v.Unit = i18n.T(l, "search.unit", i18n.A("unit", unit))
@@ -172,7 +172,7 @@ func (s *Server) shortPIN(ctx context.Context, pin string, f views.SearchFor) (v
 	}
 	l := i18n.From(ctx)
 	if t, ok := county.LakeTownship(town.String); ok && f == views.ForTownship {
-		return views.ShortPIN{Lake: &views.ShortPINLake{URL: "/lake/townships/" + county.Slug(t),
+		return views.ShortPIN{Lake: &views.ShortPINLake{URL: county.Lake.Path("/townships/") + county.Slug(t),
 			Label: i18n.T(l, "search.short_pin.lake_township", i18n.A("township", t))}}, nil
 	}
 	label := i18n.T(l, "search.short_pin.lake_pin", i18n.A("pin", county.Lake.PIN.Format(pin)))
@@ -182,7 +182,7 @@ func (s *Server) shortPIN(ctx context.Context, pin string, f views.SearchFor) (v
 			label += ", " + c
 		}
 	}
-	return views.ShortPIN{Lake: &views.ShortPINLake{URL: "/lake/check/" + pin,
+	return views.ShortPIN{Lake: &views.ShortPINLake{URL: county.Lake.Path("/check/") + pin,
 		Label: i18n.T(l, "search.short_pin.lake_home", i18n.A("home", label))}}, nil
 }
 
@@ -275,7 +275,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	if len(ms) == 1 && !near {
 		switch {
 		case f == views.ForHome:
-			http.Redirect(w, r, "/check/"+ms[0].PIN, http.StatusSeeOther)
+			http.Redirect(w, r, county.Cook.Path("/check/")+ms[0].PIN, http.StatusSeeOther)
 			return
 		case results[0].TownshipURL != "":
 			http.Redirect(w, r, results[0].TownshipURL, http.StatusSeeOther)

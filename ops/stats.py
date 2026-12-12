@@ -18,6 +18,9 @@ TOWNSHIP = re.compile(r"^/townships/[a-z-]+$")
 REPORT = re.compile(r"^/check/[0-9-]+$")
 PDF = re.compile(r"^/check/[0-9-]+/report\.pdf$")
 LANG = re.compile(r"^/(es|pl)(?=/|$)")
+# Every county's pages are under /<state>/<county>/ (docs/dev/county-urls.md):
+# a township, report or PDF counts as one in any county.
+COUNTY = re.compile(r"^/[a-z]{2}/[a-z-]+(?=/)")
 
 day = collections.defaultdict(lambda: collections.Counter())
 visitors = collections.defaultdict(set)
@@ -50,8 +53,9 @@ for line in lines():
     ua = (h.get("User-Agent") or [""])[0]
     u = urlsplit(req.get("uri", ""))
     path, status, method = u.path, e.get("status", 0), req.get("method")
-    # A page in Spanish or Polish (/es/..., /pl/...) counts as that page.
-    path = LANG.sub("", path) or "/"
+    # A page in Spanish or Polish (/es/..., /pl/...) counts as that page, and
+    # so does Cook's /il/cook/townships as /townships was before the move.
+    path = COUNTY.sub("", LANG.sub("", path)) or "/"
     c = day[d]
     if status >= 500:
         c["5xx"] += 1

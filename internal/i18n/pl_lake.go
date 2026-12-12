@@ -112,7 +112,7 @@ func init() {
 		// On a township's page; {township} is "Ela".
 		"lake.nonreporting": "Według regulaminu Board of Review {township} należy do sześciu gmin, w których odwołania opierają się na tabeli porównywalnych nieruchomości ze strony internetowej gminnego urzędu szacunkowego.",
 
-		// /lake/townships and each township's page. {name} is the township's name.
+		// /il/lake/townships and each township's page. {name} is the township's name.
 		"lake.townships.title": "Gminy hrabstwa Lake",
 		"lake.township.title":  "Gmina {name}, hrabstwo Lake",
 		// {year} is the filing session's year.

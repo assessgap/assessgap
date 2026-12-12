@@ -52,7 +52,7 @@ func init() {
 		"data.method_body": "Każda decyzja Board of Review dotycząca nieruchomości mieszkalnej innej niż mieszkanie typu condo (klasy 299 i 399), lata podatkowe {years}, z <link>otwartych danych hrabstwa Cook</link>, dla nieruchomości ujętych w danych działek Assessora, które podają gminę i rejon. Obniżenie to decyzja Board of Review o treści „Decrease”, w dowolnej wysokości. „Złożone samodzielnie” oznacza, że Board of Review zapisała odwołanie jako złożone przez podatnika; pozostałe, w tym kilka bez zapisanego składającego, liczą się jako złożone przez prawnika. Grupa z mniej niż 50 odwołaniami ma podaną liczbę, ale bez odsetka. To te same odwołania, na których opiera się liczba na stronie głównej oraz strony każdej gminy i rejonu.",
 		"data.cite":        "Jak cytować",
 		// {title}: data.title_years.
-		"data.cite_body": "AssessGap, „{title}”, https://assessgap.com/data, na podstawie otwartych danych hrabstwa Cook (odwołania do Board of Review). Prosimy podać datę pobrania.",
+		"data.cite_body": "AssessGap, „{title}”, https://assessgap.com/il/cook/data, na podstawie otwartych danych hrabstwa Cook (odwołania do Board of Review). Prosimy podać datę pobrania.",
 		"data.outcome":   "W roku podatkowym {year} obniżenie uzyskało {rate} z {appeals} odwołań do Board of Review, które właściciele z hrabstwa Cook złożyli samodzielnie w sprawie domów innych niż mieszkania (condo).",
 	})
 }

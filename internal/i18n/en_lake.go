@@ -115,7 +115,7 @@ func init() {
 		// On a township's page; {township} is "Ela".
 		"lake.nonreporting": "{township} is one of six townships whose appeals rely on a comparable property grid from the township assessor's website, the Board's rules say.",
 
-		// /lake/townships and each township's page. {name} is the township's name.
+		// /il/lake/townships and each township's page. {name} is the township's name.
 		"lake.townships.title": "Lake County townships",
 		"lake.township.title":  "{name} Township, Lake County",
 		// {year} is the filing session's year.

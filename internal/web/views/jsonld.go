@@ -3,6 +3,7 @@ package views
 import (
 	"context"
 	"encoding/json"
+	"github.com/assessgap/assessgap/internal/county"
 	"time"
 
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -77,7 +78,7 @@ func articleJSON(ctx context.Context, g Guide) string {
 	} else if t, err := time.Parse("January 2, 2006", g.Checked); err == nil {
 		modified = t.Format(time.DateOnly)
 	}
-	u := o + HrefString(ctx, "/guides/"+g.Slug)
+	u := o + HrefString(ctx, county.Cook.Path("/guides/")+g.Slug)
 	return ldScript(struct {
 		Context     string `json:"@context"`
 		Type        string `json:"@type"`

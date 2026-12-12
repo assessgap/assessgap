@@ -3,6 +3,7 @@ package views
 import (
 	"context"
 	"encoding/json"
+	"github.com/assessgap/assessgap/internal/county"
 	"strings"
 
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -17,15 +18,15 @@ var navLinks = []navLink{
 	{"/#check", "frame.nav.check", "", "check"},
 	// One label everywhere (#76), but at 640 px it wraps onto two lines in
 	// the desktop bar, so up to lg the bar says "Townships".
-	{"/townships", "frame.nav.townships", "frame.nav.townships_short", "townships"},
+	{county.Cook.Path("/townships"), "frame.nav.townships", "frame.nav.townships_short", "townships"},
 	{"/how-it-works", "frame.nav.how", "", "how"},
 }
 
 // lakeNavLinks are Lake County's header links (LakeLayout): its check and
 // its townships. Lake has no guides of its own yet.
 var lakeNavLinks = []navLink{
-	{"/lake#check", "frame.nav.lake_check", "", "check"},
-	{"/lake/townships", "frame.nav.lake_townships", "", "lake-townships"},
+	{county.Lake.Path("#check"), "frame.nav.lake_check", "", "check"},
+	{county.Lake.Path("/townships"), "frame.nav.lake_townships", "", "lake-townships"},
 }
 
 // navCurrent is the header link's aria-current on path: "page" on the page
@@ -35,10 +36,10 @@ var lakeNavLinks = []navLink{
 func navCurrent(section, path string) string {
 	switch section {
 	case "townships":
-		if path == "/townships" {
+		if path == county.Cook.Path("/townships") {
 			return "page"
 		}
-		if strings.HasPrefix(path, "/townships/") {
+		if strings.HasPrefix(path, county.Cook.Path("/townships/")) {
 			return "true"
 		}
 	case "how":
@@ -49,10 +50,10 @@ func navCurrent(section, path string) string {
 			return "true"
 		}
 	case "lake-townships":
-		if path == "/lake/townships" {
+		if path == county.Lake.Path("/townships") {
 			return "page"
 		}
-		if strings.HasPrefix(path, "/lake/townships/") {
+		if strings.HasPrefix(path, county.Lake.Path("/townships/")) {
 			return "true"
 		}
 	}
@@ -106,7 +107,7 @@ func crumbName(ctx context.Context, name string) string {
 
 // TownshipCrumbs are the breadcrumbs of a township's page.
 func TownshipCrumbs(name, slug string) []Crumb {
-	return []Crumb{{"Home", "/"}, {"Townships", "/townships"}, {name, "/townships/" + slug}}
+	return []Crumb{{"Home", "/"}, {"Townships", county.Cook.Path("/townships")}, {name, county.Cook.Path("/townships/") + slug}}
 }
 
 // external says a link leaves the site, so it opens in a new tab (newTab).
