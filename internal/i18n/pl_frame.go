@@ -7,7 +7,7 @@ func init() {
 		// The language strip's landmark and the footer's label over the same list.
 		"frame.languages":  "Język",
 		"frame.also_in":    "Ta strona jest dostępna także po polsku",
-		"frame.translated": "Tę stronę przetłumaczono z angielskiego przy użyciu sztucznej inteligencji (AI), a tłumaczenie sprawdził drugi, niezależny system AI. Punktem odniesienia jest strona po angielsku: <link>przeczytaj tę stronę po angielsku</link>.",
+		"frame.translated": "Tę stronę przetłumaczono z angielskiego przy użyciu sztucznej inteligencji (AI), a tłumaczenie sprawdziła osobno druga AI. Punktem odniesienia jest wersja angielska: <link>ta strona w języku angielskim</link>.",
 
 		// The header's links (the desktop bar and the phone menu).
 		"frame.nav.main":      "Menu główne",

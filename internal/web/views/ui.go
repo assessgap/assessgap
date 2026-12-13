@@ -252,6 +252,10 @@ const (
 	langFooterLink    = "inline-flex min-h-11 items-center hover:text-white hover:underline sm:min-h-9"
 )
 
+// alsoInLinkClass makes a home-page "also in" link a full target: 44 px on
+// a phone, 36 px from sm up, like the language strip.
+const alsoInLinkClass = "inline-flex min-h-11 items-center sm:min-h-9"
+
 // The footer's translation note on a translated page, and its link to the
 // English page: running text on ink, so the link is underlined.
 const (
