@@ -242,6 +242,45 @@ func TestLangDeadEnds(t *testing.T) {
 	}
 }
 
+// TestFlowJSWords: what flow.js writes after a click ("Copied",
+// "Downloaded") and the breadcrumb it takes out of the details panel reach
+// it in the page's language on a translated page, by attributes flow.js
+// reads; an English page has none of them (flow.js has the English words).
+func TestFlowJSWords(t *testing.T) {
+	ts := newLangSite(t, i18n.Es, i18n.Pl)
+	js, err := staticFS.ReadFile("static/flow.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, read := range []string{"dataset.copied", "dataset.done", "dataset.again", "nav[data-breadcrumb]"} {
+		if !strings.Contains(string(js), read) {
+			t.Errorf("flow.js doesn't read %s", read)
+		}
+	}
+	pin := "13331030130000"
+	for _, c := range []struct {
+		path string
+		want []string
+	}{
+		{"/es/il/cook/check/" + pin + "/file", []string{`data-copied="Copiado"`}},
+		{"/pl/il/cook/check/" + pin + "/packet", []string{`data-again="Pobierz ponownie"`, `data-done="Pobrano"`}},
+		{"/es/il/cook/check/" + pin + "/details", []string{` data-breadcrumb `}},
+	} {
+		_, _, page := noFollow(t, ts.URL+c.path)
+		for _, w := range c.want {
+			if !strings.Contains(page, w) {
+				t.Errorf("%s lacks %s", c.path, w)
+			}
+		}
+		_, _, en := noFollow(t, ts.URL+strings.TrimPrefix(strings.TrimPrefix(c.path, "/es"), "/pl"))
+		for _, a := range []string{"data-copied", "data-done", "data-again", "data-breadcrumb"} {
+			if strings.Contains(en, a) {
+				t.Errorf("the English %s has %s", c.path, a)
+			}
+		}
+	}
+}
+
 // TestEnglishFormats: i18n's English formats are format's, so an English
 // page that switches to them doesn't change.
 func TestEnglishFormats(t *testing.T) {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
 
 	"github.com/a-h/templ"
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -110,6 +111,24 @@ func Href(ctx context.Context, p string) templ.SafeURL {
 // HrefString is Href as a string, for attributes that aren't URLs to templ
 // (hx-get, action).
 func HrefString(ctx context.Context, p string) string { return i18n.Path(lang(ctx), p) }
+
+// translated reports whether the page is in a language other than English.
+func translated(ctx context.Context) bool { return lang(ctx) != i18n.En }
+
+// jsWords is a's attributes plus, on a translated page, the words flow.js
+// shows after a click, in the page's language: pairs of an attribute and a
+// catalog key. flow.js has the English words itself, so an English page
+// carries none and its markup stays as it was.
+func jsWords(ctx context.Context, a templ.Attributes, pairs ...string) templ.Attributes {
+	if !translated(ctx) {
+		return a
+	}
+	out := maps.Clone(a)
+	for i := 0; i+1 < len(pairs); i += 2 {
+		out[pairs[i]] = T(ctx, pairs[i+1])
+	}
+	return out
+}
 
 // langItem is one of the site's languages in the language strip: its name,
 // in itself, whether the page is in it, and the same page in it.

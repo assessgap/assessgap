@@ -1992,7 +1992,7 @@ func todoLink(t Todo) templ.Component {
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = LinkButton(t.LinkURL, Primary, Regular, "", templ.Attributes{"download": true, "data-download": true}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var90), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = LinkButton(t.LinkURL, Primary, Regular, "", jsWords(ctx, templ.Attributes{"download": true, "data-download": true}, "data-done", "flow.file.downloaded", "data-again", "flow.file.download_again")).Render(templ.WithChildren(ctx, templ_7745c5c3_Var90), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -2497,7 +2497,7 @@ func FilePage(s Site, v File) templ.Component {
 									}
 									return nil
 								})
-								templ_7745c5c3_Err = Button(Secondary, Regular, "ml-2", templ.Attributes{"type": "button", "hidden": true, "data-copy": v.CopyPIN}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var118), templ_7745c5c3_Buffer)
+								templ_7745c5c3_Err = Button(Secondary, Regular, "ml-2", jsWords(ctx, templ.Attributes{"type": "button", "hidden": true, "data-copy": v.CopyPIN}, "data-copied", "flow.file.copied")).Render(templ.WithChildren(ctx, templ_7745c5c3_Var118), templ_7745c5c3_Buffer)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -2675,7 +2675,7 @@ func FilePage(s Site, v File) templ.Component {
 											}
 											return nil
 										})
-										templ_7745c5c3_Err = Button(Secondary, Regular, "", templ.Attributes{"type": "button", "hidden": true, "data-copy": strings.ReplaceAll(p, "-", "")}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var129), templ_7745c5c3_Buffer)
+										templ_7745c5c3_Err = Button(Secondary, Regular, "", jsWords(ctx, templ.Attributes{"type": "button", "hidden": true, "data-copy": strings.ReplaceAll(p, "-", "")}, "data-copied", "flow.file.copied")).Render(templ.WithChildren(ctx, templ_7745c5c3_Var129), templ_7745c5c3_Buffer)
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}

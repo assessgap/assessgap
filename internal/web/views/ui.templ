@@ -80,7 +80,13 @@ templ Breadcrumbs(cs []Crumb, structured bool) {
 	if structured {
 		@templ.Raw(breadcrumbJSON(ctx, cs))
 	}
-	<nav aria-label={ T(ctx, "frame.breadcrumb") } class="-ml-1 text-sm text-slate-600">
+	<nav
+		aria-label={ T(ctx, "frame.breadcrumb") }
+		if translated(ctx) {
+			data-breadcrumb
+		}
+		class="-ml-1 text-sm text-slate-600"
+	>
 		<ol class="flex flex-wrap items-center">
 			for i, c := range cs {
 				<li class="flex items-center">
