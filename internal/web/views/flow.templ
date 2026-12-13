@@ -301,11 +301,13 @@ templ PacketPage(s Site, v Packet) {
 // know a photo was taken, and nothing saved or waited on them (2026-12-04
 // flow-ux round 1). The one thing the site can do, the PDF, is a button.
 // Numbered cards are an <ol>: a screen reader says "list, 3 items" and the
-// position itself, so the visible numeral is hidden from it (#195).
+// position itself, so the visible numeral is hidden from it (#195). role=list
+// because WebKit drops the list role from a list without list-style, which
+// Tailwind's base removes.
 templ todoList(todos []Todo, numbered bool) {
 	if len(todos) > 0 {
 		if numbered {
-			<ol class={ "mt-3 space-y-3 lg:mt-6 lg:grid lg:gap-4 lg:space-y-0", todoCols(len(todos)) }>
+			<ol role="list" class={ "mt-3 space-y-3 lg:mt-6 lg:grid lg:gap-4 lg:space-y-0", todoCols(len(todos)) }>
 				for i, t := range todos {
 					@todoCard(t, fmt.Sprint(i+1))
 				}

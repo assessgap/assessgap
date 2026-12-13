@@ -25,19 +25,22 @@ func TestTodoListMarkup(t *testing.T) {
 	todos := []Todo{{Title: "A", Text: "a"}, {Title: "B", Text: "b"}}
 	numeral := regexp.MustCompile(`<span[^>]*>(\d)</span>`)
 	hidden := regexp.MustCompile(`<span aria-hidden="true"[^>]*>(\d)</span>`)
+	// role=list keeps an <ol> a list in WebKit, which drops the role when
+	// list-style is none (Tailwind's base).
 	tests := []struct {
 		name     string
 		numbered bool
+		open     string
 		list     string
 		numerals int // all of them aria-hidden
 	}{
-		{"numbered", true, "ol", 2},
-		{"plain", false, "ul", 0},
+		{"numbered", true, `<ol role="list" `, "ol", 2},
+		{"plain", false, "<ul ", "ul", 0},
 	}
 	for _, tt := range tests {
 		got := render(t, todoList(todos, tt.numbered))
-		if !strings.HasPrefix(got, "<"+tt.list+" ") || !strings.HasSuffix(got, "</"+tt.list+">") {
-			t.Errorf("%s: not a <%s>: %s", tt.name, tt.list, got)
+		if !strings.HasPrefix(got, tt.open) || !strings.HasSuffix(got, "</"+tt.list+">") {
+			t.Errorf("%s: doesn't open with %s: %s", tt.name, tt.open, got)
 		}
 		if n, h := len(numeral.FindAllString(got, -1)), len(hidden.FindAllString(got, -1)); n != tt.numerals || h != tt.numerals {
 			t.Errorf("%s: %d numerals, %d hidden; want %d, all hidden", tt.name, n, h, tt.numerals)
@@ -62,7 +65,7 @@ func TestStepNavNarrowDesktop(t *testing.T) {
 		t.Fatalf("no desktop bar: %s", got)
 	}
 	for _, want := range []string{`<div class="mt-4 @container"><div class="@4xl:hidden"><p class="text-sm font-medium text-slate-800">`,
-		`class="hidden items-center gap-3 @4xl:flex"`} {
+		`<ol role="list" aria-label="Progress" class="hidden items-center gap-3 @4xl:flex"`} {
 		if !strings.Contains(desktop, want) {
 			t.Errorf("desktop bar lacks %s:\n%s", want, desktop)
 		}

@@ -321,9 +321,6 @@ func newChart(lg i18n.Lang, s comps.Home, cs []comps.Comp, in []comps.Comp, medi
 		ch.MedAnchor = "end"
 	}
 	ch.MedLblX, ch.MedLblY = ch.MedianX, l.Top-l.Font*0.6
-	if gap {
-		placeGap(lg, &ch, s.BldgAVPerSF-median, pct)
-	}
 	// Stack dots that would overlap into rows so each stays visible. The
 	// home's marker (1.9 dots' radius, on the axis) covers the bottom row
 	// within about 2.6 dots' radius of it, so a dot there goes up a row (#210).
@@ -341,6 +338,10 @@ func newChart(lg i18n.Lang, s comps.Home, cs []comps.Comp, in []comps.Comp, medi
 		}
 		d.Y = rowY(row)
 		ch.Dots = append(ch.Dots, d)
+	}
+	// After the dots: the median label keeps clear of them.
+	if gap {
+		placeGap(lg, &ch, s.BldgAVPerSF-median, pct)
 	}
 	step := niceStep((hi - lo) / float64(l.Ticks))
 	for t := math.Ceil(lo/step) * step; t <= hi; t += step {
@@ -365,7 +366,7 @@ func placeGap(lg i18n.Lang, ch *views.Chart, diff, pct float64) {
 	lo, hi := math.Min(ch.MedianX, ch.SubjectX), math.Max(ch.MedianX, ch.SubjectX)
 	gw := width(ch.GapLbl)
 	ch.GapLblX = math.Min(math.Max((lo+hi)/2, l.Left+gw/2), l.Right-gw/2)
-	ch.MedLblX, ch.MedLblY, ch.MedAnchor = placeMedianLabel(l, ch.MedianX, ch.SubjectX, ch.GapLblX-gw/2, ch.GapLblX+gw/2, width(ch.MedLbl))
+	ch.MedLblX, ch.MedLblY, ch.MedAnchor = placeMedianLabel(l, ch.MedianX, ch.SubjectX, ch.GapLblX-gw/2, ch.GapLblX+gw/2, width(ch.MedLbl), ch.Dots)
 }
 
 // placeMedianLabel places the median's label, mw wide, given the median and
@@ -374,10 +375,11 @@ func placeGap(lg i18n.Lang, ch *views.Chart, diff, pct float64) {
 // preference: beside the median line on the side away from the home, at the
 // gap label's height; under the bracket between the two lines, if it fits
 // clear of the home's line; under the bracket away from the home; past the
-// home's line. A label that fits nowhere goes between the lines, as before.
-// When the gap is small, the second fails and the third keeps the home's
-// dashed line from running through the label (#210).
-func placeMedianLabel(l views.ChartLayout, medianX, subjectX, gapLo, gapHi, mw float64) (x, y float64, anchor string) {
+// home's line. Under the bracket, a spot that covers none of dots wins. A
+// label that fits nowhere goes between the lines, as before. When the gap is
+// small, the second fails and the third keeps the home's dashed line from
+// running through the label (#210).
+func placeMedianLabel(l views.ChartLayout, medianX, subjectX, gapLo, gapHi, mw float64, dots []views.Dot) (x, y float64, anchor string) {
 	pad := l.Font * 0.5
 	above, under := l.Top-l.Font*0.6, l.Top+l.Font*1.2
 	// dir is the home's side of the median: +1 right, −1 left.
@@ -406,14 +408,39 @@ func placeMedianLabel(l views.ChartLayout, medianX, subjectX, gapLo, gapHi, mw f
 		return awayX, above, away
 	}
 	betweenX := medianX + dir*pad
-	if bl, bh := span(betweenX, toward); inside(betweenX, toward) && bl >= min(medianX, subjectX)+pad && bh <= max(medianX, subjectX)-pad {
-		return betweenX, under, toward
+	bl, bh := span(betweenX, toward)
+	pastX := subjectX + dir*pad
+	type spot struct {
+		x  float64
+		a  string
+		ok bool
 	}
-	if inside(awayX, away) {
-		return awayX, under, away
+	spots := []spot{
+		{betweenX, toward, inside(betweenX, toward) && bl >= min(medianX, subjectX)+pad && bh <= max(medianX, subjectX)-pad},
+		{awayX, away, inside(awayX, away)},
+		{pastX, toward, inside(pastX, toward)},
 	}
-	if pastX := subjectX + dir*pad; inside(pastX, toward) {
-		return pastX, under, toward
+	// Under the bracket the label is among the top rows of dots on the wide
+	// layout (its text runs from about 0.75 font above the baseline to 0.25
+	// below): the first spot that covers no dot, else the first that fits.
+	coversDot := func(s spot) bool {
+		sl, sh := span(s.x, s.a)
+		for _, d := range dots {
+			if d.Y+l.DotR > under-l.Font*0.75 && d.Y-l.DotR < under+l.Font*0.25 && d.X+l.DotR > sl && d.X-l.DotR < sh {
+				return true
+			}
+		}
+		return false
+	}
+	for _, s := range spots {
+		if s.ok && !coversDot(s) {
+			return s.x, under, s.a
+		}
+	}
+	for _, s := range spots {
+		if s.ok {
+			return s.x, under, s.a
+		}
 	}
 	return betweenX, under, toward
 }

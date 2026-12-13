@@ -457,7 +457,8 @@ templ StepNav(h FlowHead) {
 				<div class="@4xl:hidden">
 					@stepLine(h, h.Progress(ctx))
 				</div>
-				<ol aria-label={ T(ctx, "flow.progress_label") } class="hidden items-center gap-3 @4xl:flex">
+				// role=list: WebKit drops the list role without list-style.
+			<ol role="list" aria-label={ T(ctx, "flow.progress_label") } class="hidden items-center gap-3 @4xl:flex">
 					for i, l := range h.Steps {
 						<li class={ "flex items-center gap-3", templ.KV("flex-1", i < len(h.Steps)-1) } { currentStep(i+1 == h.Step)... }>
 							<span
