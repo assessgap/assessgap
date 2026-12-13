@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"database/sql"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -117,43 +118,58 @@ func TestOpenAppDropsPIN(t *testing.T) {
 	}
 }
 
-// TestOpenAppAddsLang: a version 2 app.db (before signups had a language)
-// is refused by the sender until the website migrates it; then its rows read
-// as English, so their emails' links don't change.
+// TestOpenAppAddsLang: an app.db from before signups had a language (version
+// 2, or 1 with the vacuum pending) is refused by the sender until the website
+// adds the column. The version stays 2, so the previous binary still starts
+// on the migrated file after a rollback, and its INSERTs, which leave the
+// column out, store English; so do the rows that were there.
 func TestOpenAppAddsLang(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "app.db")
-	db, err := OpenApp(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, q := range []string{
-		`INSERT INTO signup (email, township, reason, nonce, created_at) VALUES ('ann@example.com', 'Worth', 'township-opens', 'n1', '2026-12-10')`,
-		`ALTER TABLE signup DROP COLUMN lang`,
-		`PRAGMA user_version = 2`,
-	} {
-		if _, err := db.Exec(q); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
-	}
-	db.Close()
-	if cur, err := OpenAppCurrent(path); !errors.Is(err, ErrAppSchema) {
-		if cur != nil {
-			cur.Close()
-		}
-		t.Fatalf("version 2: err %v, want ErrAppSchema", err)
-	}
-	db, err = OpenApp(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-	var v int
-	var lang string
-	if err := db.QueryRow(`SELECT (SELECT user_version FROM pragma_user_version), lang FROM signup WHERE nonce = 'n1'`).Scan(&v, &lang); err != nil {
-		t.Fatal(err)
-	}
-	if v != 3 || lang != "en" {
-		t.Errorf("after migrating: version %d, lang %q; want 3, \"en\"", v, lang)
+	for _, version := range []int{2, 1} {
+		t.Run(fmt.Sprint(version), func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "app.db")
+			db, err := OpenApp(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, q := range []string{
+				`INSERT INTO signup (email, township, reason, nonce, created_at) VALUES ('ann@example.com', 'Worth', 'township-opens', 'n1', '2026-12-10')`,
+				`ALTER TABLE signup DROP COLUMN lang`,
+				fmt.Sprintf(`PRAGMA user_version = %d`, version),
+			} {
+				if _, err := db.Exec(q); err != nil {
+					t.Fatalf("%s: %v", q, err)
+				}
+			}
+			db.Close()
+			if cur, err := OpenAppCurrent(path); !errors.Is(err, ErrAppSchema) {
+				if cur != nil {
+					cur.Close()
+				}
+				t.Fatalf("version %d without lang: err %v, want ErrAppSchema", version, err)
+			}
+			db, err = OpenApp(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			// The previous binary's INSERT, without lang.
+			if _, err := db.Exec(`INSERT INTO signup (email, township, reason, nonce, created_at) VALUES ('bo@example.com', 'Worth', 'township-opens', 'n2', '2026-12-13')`); err != nil {
+				t.Fatalf("an INSERT without lang: %v", err)
+			}
+			var v int
+			var langs string
+			if err := db.QueryRow(`SELECT (SELECT user_version FROM pragma_user_version), group_concat(lang, ',') FROM (SELECT lang FROM signup ORDER BY nonce)`).Scan(&v, &langs); err != nil {
+				t.Fatal(err)
+			}
+			if v != 2 || langs != "en,en" {
+				t.Errorf("after migrating: version %d, langs %q; want 2, \"en,en\"", v, langs)
+			}
+			if cur, err := OpenAppCurrent(path); err != nil {
+				t.Errorf("the sender after the website's migration: %v", err)
+			} else {
+				cur.Close()
+			}
+		})
 	}
 }
 

@@ -78,6 +78,34 @@ func TestLangsOff(t *testing.T) {
 	}
 }
 
+// TestLangsOffEmailLinks: an email sent while Spanish was on links to
+// /es/confirm and /es/unsubscribe (one-click POST included); with Spanish
+// off those answer as the English routes do, and nothing else under /es is
+// served.
+func TestLangsOffEmailLinks(t *testing.T) {
+	ts := newLangSite(t)
+	for _, route := range []string{"/unsubscribe", "/confirm"} {
+		wantCode, _, want := noFollow(t, ts.URL+route+"?t=not-a-token")
+		if wantCode != http.StatusBadRequest {
+			t.Fatalf("GET %s: %d, want 400", route, wantCode)
+		}
+		for _, lang := range []string{"/es", "/pl"} {
+			if code, _, body := noFollow(t, ts.URL+lang+route+"?t=not-a-token"); code != wantCode || body != want {
+				t.Errorf("GET %s%s: %d, want the English route's %d page\n%s", lang, route, code, wantCode, body)
+			}
+			code, body := post(t, ts.URL+lang+route+"?t=not-a-token", "application/x-www-form-urlencoded", strings.NewReader("List-Unsubscribe=One-Click"), nil)
+			if code != wantCode || body != want {
+				t.Errorf("POST %s%s: %d, want the English route's %d page\n%s", lang, route, code, wantCode, body)
+			}
+		}
+	}
+	for _, p := range []string{"/es/il/cook/townships", "/es/confirm/x", "/es/es/unsubscribe"} {
+		if code, _, _ := noFollow(t, ts.URL+p); code != http.StatusNotFound {
+			t.Errorf("%s: %d, want 404", p, code)
+		}
+	}
+}
+
 // TestLangsOn: a language's pages live under its prefix, its redirects keep
 // it, and each indexed page names its alternates and its own canonical.
 func TestLangsOn(t *testing.T) {

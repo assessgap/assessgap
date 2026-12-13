@@ -15,9 +15,12 @@ import (
 
 // AppVersion is the app database's schema version (PRAGMA user_version).
 // 0 is a database from before December 2026, whose signup table had a pin
-// column; 1 means the PINs are dropped but the file isn't yet vacuumed; 2
-// is vacuumed; 3 adds each signup's language (its email links' prefix).
-const AppVersion = 3
+// column; 1 means the PINs are dropped but the file isn't yet vacuumed.
+//
+// A change an older binary can live with (a column with a default, which its
+// INSERTs leave out) keeps the version and is checked by its column instead,
+// so rolling back a deploy still starts: signup.lang is one.
+const AppVersion = 2
 
 // ErrAppSchema means app.db's schema isn't the one this binary knows: older
 // (start "assessgap serve" first, which migrates it) or newer.
@@ -59,9 +62,10 @@ func OpenApp(path string) (*sql.DB, error) {
 }
 
 // OpenAppCurrent opens the app database read-write without migrating it, and
-// fails with ErrAppSchema unless the schema is AppVersion, or 1 with the
-// lang column (this binary's migration ran; only the vacuum is pending). A
-// 1 without it is an older binary's, which the sender's queries can't read.
+// fails with ErrAppSchema unless the schema is AppVersion, or 1 (the PINs are
+// gone; only the vacuum is pending), with signup.lang: without it this
+// binary's website hasn't migrated the file yet, and the sender's queries
+// read the column.
 func OpenAppCurrent(path string) (*sql.DB, error) {
 	db, err := openApp(path)
 	if err != nil {
@@ -72,16 +76,18 @@ func OpenAppCurrent(path string) (*sql.DB, error) {
 		db.Close()
 		return nil, err
 	}
-	ok := v == AppVersion
-	if v == 1 {
-		if ok, err = hasColumn(db, "signup", "lang"); err != nil {
-			db.Close()
-			return nil, err
-		}
-	}
-	if !ok {
+	if v != AppVersion && v != 1 {
 		db.Close()
 		return nil, fmt.Errorf("%w: version %d, want %d (start the website first; it migrates app.db)", ErrAppSchema, v, AppVersion)
+	}
+	hasLang, err := hasColumn(db, "signup", "lang")
+	if err != nil {
+		db.Close()
+		return nil, err
+	}
+	if !hasLang {
+		db.Close()
+		return nil, fmt.Errorf("%w: no signup.lang (start the website first; it migrates app.db)", ErrAppSchema)
 	}
 	return db, nil
 }
@@ -114,19 +120,14 @@ func migrateApp(db *sql.DB) error {
 			return err
 		}
 	}
-	// Before the vacuum, which can be left pending: the site signs people up
+	// At every version, checked by the column (see AppVersion), and before
+	// the vacuum, which can be left pending: the site signs people up
 	// meanwhile, and every signup stores its language.
-	if v < AppVersion {
-		if err := addLang(db); err != nil {
-			return err
-		}
+	if err := addLang(db); err != nil {
+		return err
 	}
 	if v <= 1 {
 		return vacuum(db)
-	}
-	if v == 2 {
-		_, err := db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, AppVersion))
-		return err
 	}
 	return nil
 }
