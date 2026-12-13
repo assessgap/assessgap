@@ -19,7 +19,7 @@ templ LakeLayout(s Site, title, desc string) {
 // lakeHeader is the bar on Lake's pages: the brand leads to /lake, and the
 // links are Lake's own.
 templ lakeHeader(path string) {
-	@header(county.Lake.Path(""), T(ctx, "lake.county"), lakeNav(ctx), path)
+	@header(county.Lake.Path(""), T(ctx, "lake.county"), lakeNavLinks, path)
 }
 
 templ lakeFooter(s Site) {
@@ -70,7 +70,7 @@ templ lakeFooter(s Site) {
 					</p>
 				</div>
 			</div>
-			@langNav("mt-6 text-sm", true)
+			@langFooter()
 		</div>
 	</footer>
 }

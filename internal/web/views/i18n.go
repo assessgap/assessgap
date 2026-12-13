@@ -111,26 +111,31 @@ func Href(ctx context.Context, p string) templ.SafeURL {
 // (hx-get, action).
 func HrefString(ctx context.Context, p string) string { return i18n.Path(lang(ctx), p) }
 
-// langLink is one of the page's other languages: its name, in itself, and
-// the same page in it.
-type langLink struct {
-	Lang i18n.Lang
-	URL  string
+// langItem is one of the site's languages in the language strip: its name,
+// in itself, whether the page is in it, and the same page in it.
+type langItem struct {
+	Lang    i18n.Lang
+	Current bool
+	URL     string
 }
 
-// langLinks are the page's other languages, English first; none when the
-// server enables no other language.
-func langLinks(ctx context.Context) []langLink {
+// langItems are every enabled language, English first and always in the
+// same order, the page's own marked Current; none when the server enables
+// no other language. Each leads to the share's SwitchPath (the page itself,
+// or where a handler says the switch should go) in that language.
+func langItems(ctx context.Context) []langItem {
 	sh := shareFrom(ctx)
 	if len(sh.Langs) == 0 {
 		return nil
 	}
 	cur := lang(ctx)
-	var out []langLink
+	to := sh.SwitchPath
+	if to == "" {
+		to = sh.PathQuery
+	}
+	var out []langItem
 	for _, l := range append([]i18n.Lang{i18n.En}, sh.Langs...) {
-		if l != cur {
-			out = append(out, langLink{l, i18n.Path(l, sh.PathQuery)})
-		}
+		out = append(out, langItem{l, l == cur, i18n.Path(l, to)})
 	}
 	return out
 }

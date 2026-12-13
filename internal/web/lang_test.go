@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -114,26 +115,6 @@ func TestLangsOn(t *testing.T) {
 			t.Errorf("/il/cook/townships lacks %s", want)
 		}
 	}
-	// A phone sees the other language in the header bar itself, not only
-	// behind the English "Menu", on Cook's and Lake's pages: its code, and
-	// its full name for screen readers. Lake's county label gives up its
-	// room on a phone but stays in the logo link's name.
-	for _, p := range []string{"/il/cook/townships", "/il/lake"} {
-		_, _, page := noFollow(t, o+p)
-		head, _, _ := strings.Cut(page, "<main")
-		bar, menu, _ := strings.Cut(head, "<details")
-		langNav := `<nav aria-label="Languages" class="ml-auto text-sm">`
-		code := `<span class="sm:hidden">ES</span> <span class="sr-only sm:not-sr-only">Español</span>`
-		if !strings.Contains(bar, langNav) || !strings.Contains(bar, `hreflang="es" lang="es"`) || !strings.Contains(bar, code) {
-			t.Errorf("%s: no Spanish link a phone sees in the header bar", p)
-		}
-		if strings.Contains(menu, "hreflang") {
-			t.Errorf("%s: the phone menu repeats the language links", p)
-		}
-		if p == "/il/lake" && !strings.Contains(bar, `<span class="text-sm leading-4 font-medium text-slate-600 sr-only sm:not-sr-only">Lake County</span>`) {
-			t.Error("/lake: the county label isn't kept for screen readers on a phone")
-		}
-	}
 	// A report keeps its answers in the other language's link, and isn't
 	// indexed, so it has no alternates.
 	_, _, rep := noFollow(t, o+"/il/cook/check/13331030130000/file?rec=yes")
@@ -143,6 +124,65 @@ func TestLangsOn(t *testing.T) {
 	_, _, sm := noFollow(t, o+"/sitemap.xml")
 	if !strings.Contains(sm, "<loc>"+o+"/es/il/cook/townships</loc>") || !strings.Contains(sm, "<loc>"+o+"/es</loc>") {
 		t.Error("sitemap lacks the Spanish pages")
+	}
+}
+
+// TestLangStrip: every page, Cook's and Lake's, in every language, starts
+// with one language landmark above the header that names every language in
+// the same order, the page's own as plain text marked current and the
+// others as links to the same page; the footer repeats them as a plain list,
+// not a second landmark, and the phone menu doesn't repeat them at all.
+func TestLangStrip(t *testing.T) {
+	ts := newLangSite(t, i18n.Es, i18n.Pl)
+	items := regexp.MustCompile(`<span aria-current="true"[^>]*>([^<]+)</span>|<a href="([^"]+)" hreflang="([a-z]+)" lang="([a-z]+)" rel="alternate"[^>]*>([^<]+)</a>`)
+	for _, c := range []struct {
+		path, cur string
+		want      []string // each language's item: "*Name" for the current one, else its link
+	}{
+		{"/il/cook/townships?x=1", "English", []string{"*English", "/es/il/cook/townships?x=1 es Español", "/pl/il/cook/townships?x=1 pl Polski"}},
+		{"/es/il/cook/townships", "Español", []string{"/il/cook/townships en English", "*Español", "/pl/il/cook/townships pl Polski"}},
+		{"/pl/il/lake", "Polski", []string{"/il/lake en English", "/es/il/lake es Español", "*Polski"}},
+	} {
+		_, _, page := noFollow(t, ts.URL+c.path)
+		strip, rest, ok := strings.Cut(page, "<header")
+		if !ok {
+			t.Fatalf("%s: no <header>", c.path)
+		}
+		_, strip, _ = strings.Cut(strip, "<body")
+		bar, _, _ := strings.Cut(rest, "<main")
+		_, footer, _ := strings.Cut(page, "<footer")
+		label := map[string]string{"English": "Language", "Español": "Idioma", "Polski": "Język"}[c.cur]
+		if n := strings.Count(page, `<nav aria-label="`+label+`"`); n != 1 || !strings.Contains(strip, `<nav aria-label="`+label+`"`) {
+			t.Errorf("%s: %d language landmarks named %q, want one, above the header", c.path, n, label)
+		}
+		if strings.Contains(bar, "hreflang") {
+			t.Errorf("%s: the header bar or its phone menu repeats the language links", c.path)
+		}
+		for _, part := range []struct{ name, html string }{{"strip", strip}, {"footer", footer}} {
+			var got []string
+			for _, m := range items.FindAllStringSubmatch(part.html, -1) {
+				if m[1] != "" {
+					got = append(got, "*"+m[1])
+					continue
+				}
+				if m[3] != m[4] {
+					t.Errorf("%s %s: %s link has hreflang %s but lang %s", c.path, part.name, m[5], m[3], m[4])
+				}
+				got = append(got, m[2]+" "+m[3]+" "+m[5])
+			}
+			if strings.Join(got, " | ") != strings.Join(c.want, " | ") {
+				t.Errorf("%s %s:\n got %q\nwant %q", c.path, part.name, got, c.want)
+			}
+		}
+		if strings.Contains(footer, `<nav aria-label="`) || !strings.Contains(footer, `<h2 id="footer-lang" class="font-semibold text-white">`+label+`</h2>`) {
+			t.Errorf("%s: the footer's languages aren't a plain list under %q", c.path, label)
+		}
+	}
+	// Lake's county label shows beside the logo on a phone too: the strip,
+	// not the bar, holds the languages now.
+	_, _, lake := noFollow(t, ts.URL+"/il/lake")
+	if !strings.Contains(lake, `<span class="text-sm leading-4 font-medium text-slate-600">Lake County</span>`) {
+		t.Error("/il/lake: the county label is hidden on a phone")
 	}
 }
 

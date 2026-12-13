@@ -5,7 +5,7 @@ package i18n
 func init() {
 	add(Pl, Catalog{
 		// The language links' navigation landmark, for screen readers.
-		"frame.languages": "Języki",
+		"frame.languages": "Język",
 
 		// The header's links (the desktop bar and the phone menu).
 		"frame.nav.main":      "Menu główne",

@@ -4,8 +4,10 @@ package i18n
 // own words, the link previews, the 404s and the error pages.
 func init() {
 	add(En, Catalog{
-		// The language links' navigation landmark, for screen readers.
-		"frame.languages": "Languages",
+		// The language strip's navigation landmark, for screen readers,
+		// and the footer's visible label over the same list: singular, as
+		// it names the choice of one language.
+		"frame.languages": "Language",
 
 		// The header's links (the desktop bar and the phone menu). The
 		// landmark's name, for screen readers.

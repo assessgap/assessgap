@@ -82,7 +82,7 @@ func lakeHeader(path string) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = header(county.Lake.Path(""), T(ctx, "lake.county"), lakeNav(ctx), path).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = header(county.Lake.Path(""), T(ctx, "lake.county"), lakeNavLinks, path).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -317,7 +317,7 @@ func lakeFooter(s Site) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = langNav("mt-6 text-sm", true).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = langFooter().Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
