@@ -19,7 +19,7 @@ import (
 // English figures and words are the ones the goldens hold.
 func toView(l i18n.Lang, r *comps.Report) views.ReportData {
 	v := views.ReportData{
-		PIN: r.PIN, PINFmt: format.PIN(r.PIN), Address: format.TitleCase(r.Address),
+		PIN: r.PIN, PINFmt: format.PIN(r.PIN), Address: homeAddress(l, r.Address),
 		Year: r.Year, Unsupported: phraseText(l, r.UnsupportedPhrase), IsCondo: r.Class == "299",
 		Mailed: r.AVStage != "certified", Disclaimer: disclaimer(l, r.Disclaimer), HasReport: packet.Available(r),
 		// The engine's own sentence names the type ("We can't check condos
@@ -209,7 +209,7 @@ func homeRow(l i18n.Lang, c comps.Comp, inReport bool) views.HomeRow {
 	}
 	f := h.FeaturePhrases()
 	return views.HomeRow{
-		Address: format.TitleCase(h.Address), PIN: h.PIN, PINFmt: format.PIN(h.PIN),
+		Address: homeAddress(l, h.Address), PIN: h.PIN, PINFmt: format.PIN(h.PIN),
 		Away: miles(l, c.Miles), Class: h.Class, Stories: phraseText(l, f.Stories), Construction: phraseText(l, f.Construction),
 		SqFt: i18n.Num(l, h.BldgSF), YearBuilt: yr, Beds: fmt.Sprint(h.Beds), Baths: decimalSep(l, format.Baths(h.Baths())),
 		Basement: phraseText(l, f.Basement), Air: phraseText(l, f.Air), Fireplaces: phraseText(l, f.Fireplaces),
@@ -370,7 +370,7 @@ func placeGap(lg i18n.Lang, ch *views.Chart, diff, pct float64) {
 // homes can share an address (#90), and the rate.
 func dotTitle(lg i18n.Lang, c comps.Comp) string {
 	pin, rate := i18n.A("pin", format.PIN(c.PIN)), i18n.A("rate", perSF(lg, c.BldgAVPerSF))
-	if a := format.TitleCase(c.Address); a != "" {
+	if a := homeAddress(lg, c.Address); a != "" {
 		return i18n.T(lg, "flow.chart.dot_address", i18n.A("address", a), pin, rate)
 	}
 	return i18n.T(lg, "flow.chart.dot_pin", pin, rate)

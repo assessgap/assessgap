@@ -127,7 +127,7 @@ templ Township(s Site, t TownshipData) {
 					@Heading(2, CardHead, "check-town-h", "mb-3") {
 						@Msg("township.page.check_home", i18n.A("name", t.Name))
 					}
-					@SearchBox("", false)
+					@SearchBox("")
 				}
 				@fileSteps(t)
 				@townshipFacts(t)

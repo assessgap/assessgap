@@ -179,7 +179,7 @@ func (f flow) url(screen string) string {
 // flowName is how the guided check names a home: its address, or "PIN 13-…"
 // when there's none.
 func flowName(l i18n.Lang, r *comps.Report) string {
-	if n := format.TitleCase(r.Address); n != "" {
+	if n := homeAddress(l, r.Address); n != "" {
 		return n
 	}
 	return i18n.T(l, "flow.name_pin", i18n.A("pin", format.PIN(r.PIN)))

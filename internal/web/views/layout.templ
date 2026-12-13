@@ -60,8 +60,11 @@ templ frame(s Site, title, desc string, lake bool) {
 	</html>
 }
 
-templ SearchBox(q string, autofocus bool) {
-	@searchForm(q, autofocus, ForHome, DropdownResults)
+// SearchBox is the home search on any page. It never takes focus on load: on
+// the home page that would start a keyboard or screen-reader visit below the
+// heading and its intro (#197).
+templ SearchBox(q string) {
+	@searchForm(q, false, ForHome, DropdownResults)
 }
 
 // TownshipSearch is the search on the townships page: each result leads to
@@ -93,12 +96,13 @@ templ searchForm(q string, autofocus bool, f SearchFor, target string) {
 			}
 			// Suggestions open as a panel attached under the input, over the help
 			// text and whatever follows, like any search dropdown.
-			// The panel isn't a live region: shown again on focus, it would be
-			// read row by row. site.js says its first line in the status below.
+			// Neither the panel nor /search's list is a live region: each fill
+			// would be read row by row (#194). site.js says the list's first
+			// line ("3 matching homes", or why none match) in the status below.
 			if target == DropdownResults {
 				<div id={ DropdownResults } class="absolute inset-x-0 top-full z-20 mt-1.5"></div>
-				<p role="status" class="sr-only" data-search-status></p>
 			}
+			<p role="status" class="sr-only" data-search-status></p>
 		</div>
 		@FieldHint("q-help") {
 			if f == ForTownship {
@@ -150,7 +154,8 @@ templ SearchResults(q string, ms []Match, f SearchFor, inPage, near bool) {
 		}
 	} else if miss := searchMiss(ctx, q, f, inPage); miss != "" {
 		@resultsFrame(inPage, "px-5 py-4 text-slate-600") {
-			{ miss }
+			// A paragraph, as every list's first line is: site.js says it.
+			<p>{ miss }</p>
 		}
 	}
 }
@@ -291,8 +296,10 @@ templ searchPage(s Site, q string, f SearchFor) {
 					}
 				}
 			}
-			@searchForm(q, false, f, PageResults)
-			<div id={ PageResults } aria-live="polite" class="mt-6">
+			// The box is the page's purpose when nothing was searched yet, so it
+			// takes focus then; with a query, a visit starts at the heading.
+			@searchForm(q, q == "", f, PageResults)
+			<div id={ PageResults } class="mt-6">
 				{ children... }
 			</div>
 		}
@@ -311,7 +318,7 @@ templ NotFound(s Site) {
 					@Msg("notfound.lead")
 				</p>
 			}
-			@SearchBox("", false)
+			@SearchBox("")
 			@pageLinks()
 		}
 	}

@@ -111,7 +111,7 @@ func resolve(ctx context.Context, env *Env, db *sql.DB, q string) (string, error
 // writeText prints a readable report for a terminal.
 func writeText(w io.Writer, r *comps.Report, now time.Time) error {
 	p := &printer{w: w}
-	addr := format.TitleCase(r.Address)
+	addr := format.Address(r.Address)
 	if r.City != "" {
 		addr += ", " + format.TitleCase(r.City)
 	}
@@ -280,7 +280,7 @@ func homeTable(w io.Writer, hs []comps.Comp) {
 	rows := [][]string{{"#", "PIN", "Address", "Class", "Away", "Sq ft", "Built", "Beds/baths",
 		"Building AV", "Land AV", "Total AV", "Bldg per sq ft"}}
 	for i, c := range hs {
-		rows = append(rows, []string{fmt.Sprint(i + 1), format.PIN(c.PIN), format.TitleCase(c.Address), c.Class,
+		rows = append(rows, []string{fmt.Sprint(i + 1), format.PIN(c.PIN), format.Address(c.Address), c.Class,
 			milesText(c.Miles), format.Num(c.BldgSF), yearOr(c.YearBuilt), fmt.Sprintf("%d / %s", c.Beds, format.Baths(c.Baths())),
 			format.Money(c.BldgAV), format.Money(c.LandAV), format.Money(c.AV), format.PerSF(c.BldgAVPerSF)})
 	}

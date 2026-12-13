@@ -28,6 +28,28 @@ func TestFigures(t *testing.T) {
 	}
 }
 
+// TestAddress: how a county address reads on every surface (#205).
+func TestAddress(t *testing.T) {
+	tests := []struct{ in, want string }{
+		{"5555 W BELMONT AVE", "5555 W Belmont Ave"},
+		{"5503 W CAL-SAG RD", "5503 W Cal-Sag Rd"},                 // after a hyphen
+		{"12553 PARKSIDE AVE HSE", "12553 Parkside Ave"},           // the house marker
+		{"12 168TH PL G-2", "12 168th Pl G-2"},                     // a unit stays as written
+		{"2045 N LA CROSSE AVE 1-A", "2045 N La Crosse Ave 1-A"},   // was "1-a"
+		{"12 N O'BRIEN ST", "12 N O'Brien St"},                     // was "O'brien"
+		{"12 ST JOHN'S PL", "12 St John's Pl"},                     // a possessive isn't a prefix
+		{"2100 N LOCKWOOD AVE HOUSE", "2100 N Lockwood Ave House"}, // only HSE
+		{"12 HSE", "12 Hse"},                                       // no street left without it
+		{"12 HSE RD", "12 Hse Rd"},                                 // only as the last word
+		{"100 N - ST", "100 N - St"},                               // a lone hyphen
+	}
+	for _, tt := range tests {
+		if got := Address(tt.in); got != tt.want {
+			t.Errorf("Address(%q) = %q, want %q", tt.in, got, tt.want)
+		}
+	}
+}
+
 func TestPIN(t *testing.T) {
 	tests := []struct{ in, want string }{
 		{"13281000270000", "13-28-100-027-0000"},

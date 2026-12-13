@@ -114,7 +114,7 @@ func matchView(l i18n.Lang, m search.Match, f matchFact) views.Match {
 	if unit == "" {
 		unit = f.unit
 	}
-	v := views.Match{URL: county.Cook.Path("/check/") + m.PIN, PIN: m.PIN, PINFmt: format.PIN(m.PIN), Address: format.TitleCase(street),
+	v := views.Match{URL: county.Cook.Path("/check/") + m.PIN, PIN: m.PIN, PINFmt: format.PIN(m.PIN), Address: format.Address(street),
 		City: format.TitleCase(m.City), Facts: matchFactsText(l, m.Kind(), f)}
 	if unit != "" {
 		v.Unit = i18n.T(l, "search.unit", i18n.A("unit", unit))
@@ -123,6 +123,18 @@ func matchView(l i18n.Lang, m search.Match, f matchFact) views.Match {
 		v.Township, v.TownshipURL = f.township, townshipPath(f.township)
 	}
 	return v
+}
+
+// homeAddress is a home's address as a page names it, as its search result
+// does: format.Address, then the unit the address ends in, if any ("2106 N
+// Laramie Ave, Unit 1"; a bare "1" isn't read as a unit, #205).
+func homeAddress(l i18n.Lang, addr string) string {
+	street, unit := address.Split(addr)
+	s := format.Address(street)
+	if unit != "" {
+		s += ", " + i18n.T(l, "search.unit", i18n.A("unit", unit))
+	}
+	return s
 }
 
 // matchFactsText is a result's second line before its PIN: its type, then
@@ -177,7 +189,7 @@ func (s *Server) shortPIN(ctx context.Context, pin string, f views.SearchFor) (v
 			Label: i18n.T(l, "search.short_pin.lake_township", i18n.A("township", t))}}, nil
 	}
 	label := i18n.T(l, "search.short_pin.lake_pin", i18n.A("pin", county.Lake.PIN.Format(pin)))
-	if a := format.TitleCase(addr.String); a != "" {
+	if a := homeAddress(l, addr.String); a != "" {
 		label = a
 		if c := format.TitleCase(city.String); c != "" {
 			label += ", " + c

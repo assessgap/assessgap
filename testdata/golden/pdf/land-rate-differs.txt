@@ -5,7 +5,7 @@ Prepared November 24, 2026 from public Cook County Assessor data. Figures are as
 Assessor.
 Property
 Address
-4829 W Medill Ave Hse, Chicago
+4829 W Medill Ave, Chicago
 PIN
 13-33-206-038-0000
 Property class

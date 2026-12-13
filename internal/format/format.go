@@ -95,7 +95,10 @@ func DaysLeft(n int) string {
 	return fmt.Sprintf("%d days left", n)
 }
 
-// TitleCase renders "5555 W BELMONT AVE" as "5555 W Belmont Ave".
+// TitleCase renders "5555 W BELMONT AVE" as "5555 W Belmont Ave". Each part
+// of a hyphenated word starts upper case ("Cal-Sag", a unit "1-A"), and so
+// does a name after a one-letter prefix ("O'Brien"); "St John's" keeps its
+// lower-case "s".
 func TitleCase(s string) string {
 	ws := strings.Fields(strings.ToLower(s))
 	for i, w := range ws {
@@ -103,9 +106,36 @@ func TitleCase(s string) string {
 			ws[i] = strings.ToUpper(w)
 			continue
 		}
-		ws[i] = strings.ToUpper(w[:1]) + w[1:]
+		parts := strings.Split(w, "-")
+		for j, p := range parts {
+			if len(p) > 2 && p[1] == '\'' {
+				p = p[:2] + upperFirst(p[2:])
+			}
+			parts[j] = upperFirst(p)
+		}
+		ws[i] = strings.Join(parts, "-")
 	}
 	return strings.Join(ws, " ")
+}
+
+// upperFirst upper-cases s's first byte (addresses are ASCII).
+func upperFirst(s string) string {
+	if s == "" {
+		return s
+	}
+	return strings.ToUpper(s[:1]) + s[1:]
+}
+
+// Address renders a county street address for reading: TitleCase, without
+// the Assessor's trailing "HSE", which marks the house on a lot and isn't
+// part of the address anyone writes ("12553 PARKSIDE AVE HSE" is "12553
+// Parkside Ave"). It needs a house number and a street before it.
+func Address(s string) string {
+	ws := strings.Fields(s)
+	if n := len(ws); n >= 3 && strings.EqualFold(ws[n-1], "HSE") {
+		ws = ws[:n-1]
+	}
+	return TitleCase(strings.Join(ws, " "))
 }
 
 // PIN renders a 14-digit PIN as 13-28-100-027-0000, and anything else as is.

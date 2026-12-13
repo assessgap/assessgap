@@ -75,7 +75,7 @@ func (p *pager) countySummary(generated time.Time) {
 	p.para(margin, contentW, regular, 9, fmt.Sprintf("Prepared %s from %s.", format.LongDate(generated), c.Source))
 
 	p.heading("Property")
-	addr := format.TitleCase(s.Address)
+	addr := format.Address(s.Address)
 	if r.City != "" {
 		addr += ", " + format.TitleCase(r.City)
 	}
