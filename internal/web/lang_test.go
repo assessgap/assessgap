@@ -263,8 +263,11 @@ func TestFlowJSWords(t *testing.T) {
 		want []string
 	}{
 		{"/es/il/cook/check/" + pin + "/file", []string{`data-copied="Copiado"`}},
+		{"/pl/il/cook/check/" + pin + "/file", []string{`data-copied="Skopiowano"`}},
+		{"/es/il/cook/check/" + pin + "/packet", []string{`data-again="Descargar de nuevo"`, `data-done="Descargado"`}},
 		{"/pl/il/cook/check/" + pin + "/packet", []string{`data-again="Pobierz ponownie"`, `data-done="Pobrano"`}},
 		{"/es/il/cook/check/" + pin + "/details", []string{` data-breadcrumb `}},
+		{"/pl/il/cook/check/" + pin + "/details", []string{` data-breadcrumb `}},
 	} {
 		_, _, page := noFollow(t, ts.URL+c.path)
 		for _, w := range c.want {
@@ -272,7 +275,10 @@ func TestFlowJSWords(t *testing.T) {
 				t.Errorf("%s lacks %s", c.path, w)
 			}
 		}
-		_, _, en := noFollow(t, ts.URL+strings.TrimPrefix(strings.TrimPrefix(c.path, "/es"), "/pl"))
+		code, _, en := noFollow(t, ts.URL+strings.TrimPrefix(strings.TrimPrefix(c.path, "/es"), "/pl"))
+		if code != http.StatusOK || !strings.Contains(en, "data-copy") && !strings.Contains(en, "data-download") && !strings.Contains(en, `aria-label="Breadcrumb"`) {
+			t.Errorf("the English %s: %d, or none of what the check is about", c.path, code)
+		}
 		for _, a := range []string{"data-copied", "data-done", "data-again", "data-breadcrumb"} {
 			if strings.Contains(en, a) {
 				t.Errorf("the English %s has %s", c.path, a)
