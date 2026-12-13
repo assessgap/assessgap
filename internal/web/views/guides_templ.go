@@ -528,7 +528,7 @@ func GuidePage(s Site, g Guide, d GuideData) templ.Component {
 											if templ_7745c5c3_Err != nil {
 												return templ_7745c5c3_Err
 											}
-											templ_7745c5c3_Err = Msg("guides.faq.see", i18n.A("link", guideLink(q.See)), i18n.A("section", q.SeeTitle)).Render(ctx, templ_7745c5c3_Buffer)
+											templ_7745c5c3_Err = Msg(q.SeeKey, i18n.A("link", guideLink(q.See))).Render(ctx, templ_7745c5c3_Buffer)
 											if templ_7745c5c3_Err != nil {
 												return templ_7745c5c3_Err
 											}

@@ -80,7 +80,7 @@ templ GuidePage(s Site, g Guide, d GuideData) {
 											{ q.A }
 											if q.See != "" {
 												{ " " }
-												@Msg("guides.faq.see", i18n.A("link", guideLink(q.See)), i18n.A("section", q.SeeTitle))
+												@Msg(q.SeeKey, i18n.A("link", guideLink(q.See)))
 											}
 										}
 									}

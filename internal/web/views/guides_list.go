@@ -20,8 +20,9 @@ type guideDef struct {
 	body    func() templ.Component
 	faqs    int // how many questions the guide answers
 	// faqSee are the sections the answers point to, by question (an id
-	// of the body's ProseSection; "" for none): a fact the body states
-	// is said once (docs/writing.md rule 2), and the answer links to it.
+	// of the body's ProseSection; "" for none): the answer is one line,
+	// and its faq.<n>.more links to the section with the details
+	// (docs/writing.md rule 2).
 	faqSee  []string
 	sources []string // the official pages' URLs
 	checked time.Time
@@ -182,11 +183,9 @@ func (d guideDef) in(l i18n.Lang) Guide {
 		Checked: i18n.LongDate(l, d.checked), CheckedOn: d.checked}
 	for i := 1; i <= d.faqs; i++ {
 		n := "faq." + strconv.Itoa(i)
-		q := QA{Q: t(n + ".q"), A: t(n+".a", i18n.A("days", bor.ReReviewDays))}
+		q := QA{Q: t(n + ".q"), A: t(n+".a", i18n.A("days", bor.ReReviewDays), i18n.A("ptab_days", bor.PTABDays))}
 		if i <= len(d.faqSee) && d.faqSee[i-1] != "" {
-			id := d.faqSee[i-1]
-			q.See = "#" + id
-			q.SeeTitle = i18n.T(l, "guide."+strings.ReplaceAll(d.slug, "-", "_")+"."+strings.ReplaceAll(id, "-", "_")+".title")
+			q.See, q.SeeKey = "#"+d.faqSee[i-1], k+n+".more"
 		}
 		g.FAQ = append(g.FAQ, q)
 	}

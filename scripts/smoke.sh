@@ -304,6 +304,13 @@ if expect /il/cook/data/board-of-review-townships.csv 200 text/csv; then
     bad "/il/cook/data/board-of-review-townships.csv: no caveat or wrong columns"
   fi
 fi
+if expect /il/cook/data/board-of-review-class-groups.csv 200 text/csv; then
+  if grep -q '^# .*not a prediction for any one home' "$tmp/body" && grep -q '^class_group,tax_year,filed_by,appeals,reduced,reduction_rate_pct$' "$tmp/body"; then
+    ok "/il/cook/data/board-of-review-class-groups.csv: caveat and columns"
+  else
+    bad "/il/cook/data/board-of-review-class-groups.csv: no caveat or wrong columns"
+  fi
+fi
 retry=""
 # Background loading has ended once /il/cook/data answers, so a load that failed (or
 # a missing table) shows on /healthz now: 503 with the reason.

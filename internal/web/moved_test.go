@@ -195,7 +195,7 @@ func TestNoLinkToOldURL(t *testing.T) {
 	// Downloads that name the site: the CSVs cite their page, the calendar
 	// links its township.
 	for _, p := range []string{"/il/cook/data/board-of-review-townships.csv", "/il/cook/data/board-of-review-neighborhoods.csv",
-		"/il/cook/data/board-of-review-classes.csv", "/il/cook/townships/jefferson.ics"} {
+		"/il/cook/data/board-of-review-classes.csv", "/il/cook/data/board-of-review-class-groups.csv", "/il/cook/townships/jefferson.ics"} {
 		code, _, body := noFollow(t, ts.URL+p)
 		if code != http.StatusOK {
 			t.Errorf("%s: %d", p, code)

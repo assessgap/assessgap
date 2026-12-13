@@ -84,6 +84,8 @@ func TestBoardData(t *testing.T) {
 		"\"Houses and townhomes (classes 202–210, 234, 278, 295)\",2025,self,100,60,60.0\n",
 		"\"2–6 flats (classes 211, 212)\",2025,self,30,,\n",
 		"\"Other residential classes, not condos\",2023,attorney,70,7,10.0\n",
+		// No self-filed appeals in 2025: the page shows "0", so the file has the row.
+		"\"Other residential classes, not condos\",2025,self,0,,\n",
 	} {
 		if !strings.Contains(gr, s) {
 			t.Errorf("class-group CSV lacks %q:\n%s", s, gr)

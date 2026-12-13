@@ -170,7 +170,7 @@ func buildBoardData(all []boardRow) (*boardData, error) {
 	// with the page's rows and the same floor.
 	if d.csv[csvClasses], err = boardCSV(span, []string{"class"}, sortedKeys(classes, func(c string) []string { return []string{c} }),
 		func(c string) map[boardKey]boardCount { return classes[c] }, years,
-		"The class groups on the page add up every class in them, including rows whose reductions are blank here; "+csvGroups+" has the groups' own figures."); err != nil {
+		"The class groups on the page add up every class in them, including rows whose reductions are blank here; "+csvGroups+" has the groups' own figures.", false); err != nil {
 		return nil, err
 	}
 	var present []string
@@ -180,15 +180,15 @@ func buildBoardData(all []boardRow) (*boardData, error) {
 		}
 	}
 	if d.csv[csvGroups], err = boardCSV(span, []string{"class_group"}, present,
-		func(g string) map[boardKey]boardCount { return groups[g] }, years, ""); err != nil {
+		func(g string) map[boardKey]boardCount { return groups[g] }, years, "", true); err != nil {
 		return nil, err
 	}
 	if d.csv[csvTownships], err = boardCSV(span, []string{"township"}, sortedKeys(towns, func(t string) []string { return []string{t} }),
-		func(t string) map[boardKey]boardCount { return towns[t] }, years, ""); err != nil {
+		func(t string) map[boardKey]boardCount { return towns[t] }, years, "", false); err != nil {
 		return nil, err
 	}
 	if d.csv[csvNbhds], err = boardCSV(span, []string{"township", "neighborhood"}, sortedKeys(nbhds, func(k [2]string) []string { return k[:] }),
-		func(k [2]string) map[boardKey]boardCount { return nbhds[k] }, years, ""); err != nil {
+		func(k [2]string) map[boardKey]boardCount { return nbhds[k] }, years, "", false); err != nil {
 		return nil, err
 	}
 	return d, nil
@@ -296,14 +296,15 @@ func sortedKeys[K comparable, V any](m map[K]V, cols func(K) []string) []K {
 // boardCSV writes one CSV: a commented header with the source, the scope and
 // the caveat (and note, if any), then a row per group, year and filer. Rows
 // under the floor keep their appeal count and leave the reductions and rate
-// blank.
-func boardCSV[K comparable](span string, cols []string, keys []K, counts func(K) map[boardKey]boardCount, years []int, note string) ([]byte, error) {
+// blank. A group, year and filer with no appeals has no row, unless zeros
+// asks for one, as the page's class-group table has ("0").
+func boardCSV[K comparable](span string, cols []string, keys []K, counts func(K) map[boardKey]boardCount, years []int, note string, zeros bool) ([]byte, error) {
 	var b bytes.Buffer
 	for _, l := range []string{
 		"AssessGap: Cook County Board of Review appeal results, tax years " + span + ". https://assessgap.com" + county.Cook.Path("/data"),
 		"Source: Cook County open data, Board of Review appeals (" + views.BoardDatasetURL + "), residential classes other than condos (299 and 399), for properties in the Assessor's parcel data. filed_by is attorney unless the Board recorded the taxpayer as the filer.",
 		views.PastResults + " " + views.DataCaveat,
-		fmt.Sprintf("reduced and reduction_rate_pct are blank where a row has fewer than %d appeals, too few for a rate.", dataFloor),
+		fmt.Sprintf("reduced and reduction_rate_pct are blank where a row has fewer than %d appeals: too few for a reliable rate. The floor is about reliability, not privacy; the county's open data lists every appeal.", dataFloor),
 		note,
 	} {
 		if l == "" {
@@ -327,7 +328,7 @@ func boardCSV[K comparable](span string, cols []string, keys []K, counts func(K)
 		for _, y := range years {
 			for _, proSe := range []bool{true, false} {
 				c, ok := m[boardKey{y, proSe}]
-				if !ok {
+				if !ok && !zeros {
 					continue
 				}
 				by := "attorney"
