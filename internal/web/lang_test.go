@@ -62,10 +62,13 @@ func TestLangsOff(t *testing.T) {
 			t.Errorf("%s: %d, want 404", p, code)
 		}
 	}
-	_, _, home := noFollow(t, ts.URL+"/")
-	for _, s := range []string{"hreflang", `lang="es"`, "/es/", "Español"} {
-		if strings.Contains(home, s) {
-			t.Errorf("home page has %q with every language off", s)
+	// Cook's frame, Lake's frame and a 404: no strip, no footer list.
+	for _, p := range []string{"/", "/il/cook/townships", "/il/lake", "/no-such-page"} {
+		_, _, page := noFollow(t, ts.URL+p)
+		for _, s := range []string{"hreflang", `lang="es"`, "/es/", "Español", "footer-lang", `aria-current="true"`} {
+			if strings.Contains(page, s) {
+				t.Errorf("%s has %q with every language off", p, s)
+			}
 		}
 	}
 	_, _, sm := noFollow(t, ts.URL+"/sitemap.xml")
