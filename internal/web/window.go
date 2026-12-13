@@ -106,6 +106,10 @@ func titleDate(l i18n.Lang, t time.Time) string { return i18n.ShortDate(l, t) }
 func townshipMeta(l i18n.Lang, name string, now time.Time, checked scheduleDates) (title, desc, lead string) {
 	st := bor.StatusOf(name, now)
 	title, desc, lead = boardMeta(l, name, st, longISODateIn(l, checked.bor))
+	if st.State == bor.Closed && evidenceAhead(st.Group, now) {
+		// The lead only: the description stays the window's dates (#187).
+		lead += " " + i18n.T(l, "window.meta.closed.evidence", i18n.A("date", i18n.LongDate(l, st.Group.EvidenceDue)))
+	}
 	if a := assessor.StatusOf(name, now); a.State == assessor.Open && st.State != bor.Open {
 		last := a.Window.LastFile
 		tw, dl := i18n.A("township", name), i18n.A("date", titleDate(l, last))
@@ -284,6 +288,7 @@ func townshipWindow(l i18n.Lang, township string, now time.Time) views.TownshipW
 		w.Label = i18n.T(l, "window.label.upcoming")
 	case bor.Closed:
 		w.Label = i18n.T(l, "window.label.closed", i18n.A("year", bor.SessionYear))
+		w.EvidenceAhead = evidenceAhead(st.Group, now)
 		if dec, ok := bor.DecisionOf(township); ok {
 			w.Decision, w.ReReviewClose = i18n.LongDate(l, dec.Date), i18n.LongDate(l, dec.ReReviewClose)
 		}
@@ -291,6 +296,12 @@ func townshipWindow(l i18n.Lang, township string, now time.Time) views.TownshipW
 		w.Label = i18n.T(l, "window.label.not_posted")
 	}
 	return w
+}
+
+// evidenceAhead reports whether g's evidence deadline is today or later in
+// Chicago: appeals filed before a close still upload until then.
+func evidenceAhead(g *bor.Group, now time.Time) bool {
+	return g != nil && bor.InChicago(now).Format(time.DateOnly) <= g.EvidenceDue.Format(time.DateOnly)
 }
 
 // decisionSentence is step 5's line on when the Board decides: its posted

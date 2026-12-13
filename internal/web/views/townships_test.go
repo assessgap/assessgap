@@ -30,6 +30,29 @@ func TestPortalStepFollowsState(t *testing.T) {
 	}
 }
 
+// TestEvidenceStep checks that step 3 names the evidence deadline whenever it
+// applies, including a closed township's days before it (#187): before, a
+// closed page left it out while appeals filed in time still had to upload.
+func TestEvidenceStep(t *testing.T) {
+	tests := []struct {
+		name  string
+		w     TownshipWindow
+		dated bool
+	}{
+		{"open", TownshipWindow{State: "open", EvidenceDue: "December 18, 2026"}, true},
+		{"upcoming", TownshipWindow{State: "upcoming", EvidenceDue: "December 18, 2026"}, true},
+		{"closed, evidence ahead", TownshipWindow{State: "closed", EvidenceDue: "December 18, 2026", EvidenceAhead: true}, true},
+		{"closed, evidence past", TownshipWindow{State: "closed", EvidenceDue: "December 18, 2026"}, false},
+		{"not posted", TownshipWindow{State: "unscheduled"}, false},
+	}
+	for _, tt := range tests {
+		got := evidenceStep(context.Background(), TownshipData{Name: "Hyde Park", Window: tt.w})
+		if strings.Contains(got, "December 18, 2026") != tt.dated {
+			t.Errorf("%s: %q; want the date in it: %v", tt.name, got, tt.dated)
+		}
+	}
+}
+
 // TestFileStepsMatchBor: the English catalog's filing steps say what bor's
 // shared constants say, so a change to a rule there can't leave the township
 // pages behind.

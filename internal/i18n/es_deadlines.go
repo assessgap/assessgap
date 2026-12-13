@@ -39,16 +39,18 @@ func init() {
 		"deadlines.what.evidence": "Fecha límite para la evidencia de la Board of Review, grupo {group}",
 		"deadlines.what.bor":      "Período de presentación de la Board of Review, grupo {group}",
 		// El estado de una fila, contado en días desde hoy.
-		"deadlines.status.opens_in#one":      "Abre en {n} día",
-		"deadlines.status.opens_in#other":    "Abre en {n} días",
-		"deadlines.status.past":              "Pasado",
-		"deadlines.status.due_today":         "Vence hoy",
-		"deadlines.status.due_tomorrow":      "Vence mañana",
-		"deadlines.status.due_in#one":        "Vence en {n} día",
-		"deadlines.status.due_in#other":      "Vence en {n} días",
-		"deadlines.status.last_day_today":    "Abierto · último día hoy",
-		"deadlines.status.last_day_tomorrow": "Abierto · último día mañana",
-		"deadlines.status.last_day_in#one":   "Abierto · último día en {n} día",
-		"deadlines.status.last_day_in#other": "Abierto · último día en {n} días",
+		"deadlines.status.opens_in#one":   "Abre en {n} día",
+		"deadlines.status.opens_in#other": "Abre en {n} días",
+		"deadlines.status.past":           "Pasado",
+		"deadlines.status.due_today":      "Vence hoy",
+		"deadlines.status.due_tomorrow":   "Vence mañana",
+		"deadlines.status.due_in#one":     "Vence en {n} día",
+		"deadlines.status.due_in#other":   "Vence en {n} días",
+		// Un período abierto. {days_left}: window.days_left, contando hoy:
+		// "quedan 21 días", "último día".
+		"deadlines.status.open": "Abierto · {days_left}",
+		// El enlace al archivo de calendario de un municipio: su nombre y, para
+		// lectores de pantalla, lo que descarga.
+		"deadlines.calendar_link": "{name}<sr> (archivo de calendario)</sr>",
 	})
 }

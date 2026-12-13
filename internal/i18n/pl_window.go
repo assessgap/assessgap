@@ -65,11 +65,13 @@ func init() {
 		"window.meta.upcoming.title6": "Gmina {township} – odwołania od {open} do {close}",
 
 		// …after the Board's window closed.
-		"window.meta.closed.lead":   "Gmina (township) {township}, hrabstwo Cook: okres składania odwołań do Board of Review (Komisja Odwoławcza) w roku {year} zakończył się {date}.",
-		"window.meta.closed.title1": "Gmina {township} (hrabstwo Cook) – odwołania zamknięte {date}",
-		"window.meta.closed.title2": "Gmina {township} (hr. Cook) – odwołania zamknięte {date}",
-		"window.meta.closed.title3": "Gmina {township} (hr. Cook) – odwołania zakończone {date}",
-		"window.meta.closed.title4": "Gmina {township} – odwołania zamknięte {date}",
+		"window.meta.closed.lead": "Gmina (township) {township}, hrabstwo Cook: okres składania odwołań do Board of Review (Komisja Odwoławcza) w roku {year} zakończył się {date}.",
+		// After the closed lead, while the evidence deadline is ahead.
+		"window.meta.closed.evidence": "Jeśli odwołanie zostało złożone przed zamknięciem, dowody należy przesłać do {date}.",
+		"window.meta.closed.title1":   "Gmina {township} (hrabstwo Cook) – odwołania zamknięte {date}",
+		"window.meta.closed.title2":   "Gmina {township} (hr. Cook) – odwołania zamknięte {date}",
+		"window.meta.closed.title3":   "Gmina {township} (hr. Cook) – odwołania zakończone {date}",
+		"window.meta.closed.title4":   "Gmina {township} – odwołania zamknięte {date}",
 
 		// …while the Board hasn't posted the township's dates. {checked} is
 		// the date we last checked the Board's schedule.

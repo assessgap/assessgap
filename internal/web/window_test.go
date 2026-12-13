@@ -59,6 +59,30 @@ func TestWindow(t *testing.T) {
 	}
 }
 
+// TestTownshipWindowEvidenceAhead: a closed township's page names its
+// evidence deadline through that day in Chicago, and not after (#187).
+// Hyde Park closed December 8, 2026; evidence was due December 18.
+func TestTownshipWindowEvidenceAhead(t *testing.T) {
+	chicago, err := time.LoadLocation("America/Chicago")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		now  time.Time
+		want bool
+	}{
+		{time.Date(2026, 12, 9, 9, 0, 0, 0, chicago), true},
+		{time.Date(2026, 12, 18, 23, 30, 0, 0, chicago), true}, // already the 19th in UTC
+		{time.Date(2026, 12, 19, 0, 30, 0, 0, chicago), false},
+	}
+	for _, tt := range tests {
+		w := townshipWindow(i18n.En, "Hyde Park", tt.now)
+		if w.State != "closed" || w.EvidenceAhead != tt.want || w.EvidenceDue != "December 18, 2026" {
+			t.Errorf("%s: %s, evidence %q ahead %v; want closed, December 18, 2026, %v", tt.now, w.State, w.EvidenceDue, w.EvidenceAhead, tt.want)
+		}
+	}
+}
+
 // TestAssessorSentence pins the guided check's Assessor line: said only while
 // the township's Assessor window is open, with its last day. Bloom's 2026
 // window is November 3 – December 17; Rich's closed December 4. Update with

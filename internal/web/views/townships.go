@@ -27,6 +27,9 @@ type TownshipWindow struct {
 	Open, Close string // "November 9, 2026", "" when not posted
 	EvidenceDue string
 	DaysLeft    string // "14 days left" or "last day"; only when open
+	// EvidenceAhead: closed, and its evidence deadline is today or later.
+	// Date-dependent, so out of the goldens (TestEvidenceStep).
+	EvidenceAhead bool `json:"-"`
 	// Decision and ReReviewClose are the Board's posted decision date and
 	// re-review closing date, "" when not posted; shown once the window has
 	// closed.

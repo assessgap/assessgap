@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
 
@@ -114,6 +115,17 @@ func TestNbhdPlaces(t *testing.T) {
 	// too. Chicago is one municipality, so its neighborhoods are told apart by ZIP.
 	if got := placeLabel(i18n.En, *nbhds["39020"]); got != "Chicago (ZIP 60655)" {
 		t.Errorf("a Chicago neighborhood's label %q, want %q", got, "Chicago (ZIP 60655)")
+	}
+}
+
+// TestNbhdPreregisterLink: a neighborhood page whose township has no posted
+// dates says to pre-register and links the Board's portal (#191). Jefferson
+// isn't in bor.Schedule, so this holds on any date.
+func TestNbhdPreregisterLink(t *testing.T) {
+	ts := newTestServer(t)
+	_, _, body := get(t, ts.URL+"/il/cook/townships/jefferson/71280")
+	if !strings.Contains(string(body), `href="`+bor.PortalURL+`"`) {
+		t.Errorf("Jefferson's neighborhood page doesn't link %s", bor.PortalURL)
 	}
 }
 

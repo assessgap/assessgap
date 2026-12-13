@@ -130,8 +130,10 @@ func deadlinesPage(l i18n.Lang, now time.Time, checked scheduleDates) views.Dead
 		for _, t := range d.townships {
 			r.Townships = append(r.Townships, views.TownshipLink{Name: t, Slug: townshipSlug(t)})
 		}
-		// Days are counted one way on the page: days from today, so the last
-		// day of a window and a deadline the next day never read the same.
+		// An open window's days left count today, as on the township pages,
+		// in the guided check and in the emails' timing (bor.Status.DaysLeft),
+		// so one window never shows two counts (#188). A deadline or an opening
+		// is "in" so many days from today, which its own words say.
 		left := calendarDays(today, d.end)
 		switch {
 		case state == "upcoming" && d.kind == "window":
@@ -144,12 +146,8 @@ func deadlinesPage(l i18n.Lang, now time.Time, checked scheduleDates) views.Dead
 			r.Status = i18n.T(l, "deadlines.status.due_tomorrow")
 		case d.kind == "evidence":
 			r.Status = days("deadlines.status.due_in", left)
-		case left == 0:
-			r.Status = i18n.T(l, "deadlines.status.last_day_today")
-		case left == 1:
-			r.Status = i18n.T(l, "deadlines.status.last_day_tomorrow")
 		default:
-			r.Status = days("deadlines.status.last_day_in", left)
+			r.Status = i18n.T(l, "deadlines.status.open", i18n.A("days_left", windowDaysLeft(l, left+1)))
 		}
 		return r
 	}

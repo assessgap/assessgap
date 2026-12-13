@@ -39,16 +39,18 @@ func init() {
 		"deadlines.what.evidence": "Board of Review evidence deadline, group {group}",
 		"deadlines.what.bor":      "Board of Review filing window, group {group}",
 		// A row's state, counted in days from today.
-		"deadlines.status.opens_in#one":      "Opens in {n} day",
-		"deadlines.status.opens_in#other":    "Opens in {n} days",
-		"deadlines.status.past":              "Past",
-		"deadlines.status.due_today":         "Due today",
-		"deadlines.status.due_tomorrow":      "Due tomorrow",
-		"deadlines.status.due_in#one":        "Due in {n} day",
-		"deadlines.status.due_in#other":      "Due in {n} days",
-		"deadlines.status.last_day_today":    "Open · last day today",
-		"deadlines.status.last_day_tomorrow": "Open · last day tomorrow",
-		"deadlines.status.last_day_in#one":   "Open · last day in {n} day",
-		"deadlines.status.last_day_in#other": "Open · last day in {n} days",
+		"deadlines.status.opens_in#one":   "Opens in {n} day",
+		"deadlines.status.opens_in#other": "Opens in {n} days",
+		"deadlines.status.past":           "Past",
+		"deadlines.status.due_today":      "Due today",
+		"deadlines.status.due_tomorrow":   "Due tomorrow",
+		"deadlines.status.due_in#one":     "Due in {n} day",
+		"deadlines.status.due_in#other":   "Due in {n} days",
+		// An open window. {days_left}: window.days_left, counting today, as
+		// the township pages: "21 days left", "last day".
+		"deadlines.status.open": "Open · {days_left}",
+		// A township's calendar file link: its name, and for screen readers
+		// what the link downloads.
+		"deadlines.calendar_link": "{name}<sr> calendar file</sr>",
 	})
 }

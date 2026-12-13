@@ -93,8 +93,10 @@ templ Deadlines(s Site, x DeadlinesData) {
 					<ul class="mt-3 grid grid-cols-2 gap-x-2 text-sm sm:grid-cols-4 sm:gap-x-4">
 						for _, t := range x.Calendars {
 							<li>
+								// Named as a file for screen readers: the township's name
+								// alone is also its page's link text (#188).
 								@TextLink(county.Cook.Path("/townships/")+t.Slug+".ics", "flex min-h-11 items-center sm:min-h-9", templ.Attributes{"download": true}) {
-									{ t.Name }
+									@Msg("deadlines.calendar_link", i18n.A("name", t.Name), i18n.A("sr", srText()))
 								}
 							</li>
 						}
@@ -103,6 +105,11 @@ templ Deadlines(s Site, x DeadlinesData) {
 			</div>
 		}
 	}
+}
+
+// srText is a message's <sr>…</sr>: words for screen readers only.
+templ srText() {
+	<span class="sr-only">{ children... }</span>
 }
 
 // pastSummary is the folded past list's summary line, styled as a heading

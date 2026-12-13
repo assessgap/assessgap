@@ -71,11 +71,13 @@ func init() {
 		"window.meta.upcoming.title6": "Municipio de {township}: apelaciones del {open} al {close}",
 
 		// …después de que cerró el período de la Board.
-		"window.meta.closed.lead":   "Municipio de {township}, Condado de Cook: el período de apelaciones de {year} de la Board of Review (Junta de Revisión) cerró el {date}.",
-		"window.meta.closed.title1": "Municipio de {township} (Condado de Cook): apelaciones cerradas el {date}",
-		"window.meta.closed.title2": "Municipio de {township} (Cook): apelaciones cerradas el {date}",
-		"window.meta.closed.title3": "Municipio de {township} (Cook): apelaciones terminaron el {date}",
-		"window.meta.closed.title4": "Municipio de {township}: apelaciones cerradas el {date}",
+		"window.meta.closed.lead": "Municipio de {township}, Condado de Cook: el período de apelaciones de {year} de la Board of Review (Junta de Revisión) cerró el {date}.",
+		// Después del lead de cerrado, mientras la fecha límite para la evidencia está por delante.
+		"window.meta.closed.evidence": "Si presentó la apelación antes del cierre, la evidencia vence el {date}.",
+		"window.meta.closed.title1":   "Municipio de {township} (Condado de Cook): apelaciones cerradas el {date}",
+		"window.meta.closed.title2":   "Municipio de {township} (Cook): apelaciones cerradas el {date}",
+		"window.meta.closed.title3":   "Municipio de {township} (Cook): apelaciones terminaron el {date}",
+		"window.meta.closed.title4":   "Municipio de {township}: apelaciones cerradas el {date}",
 
 		// …mientras la Board no ha publicado las fechas del municipio.
 		// {checked} es la fecha en que revisamos el calendario de la Board.

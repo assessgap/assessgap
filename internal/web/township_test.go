@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"io"
 	"net/http"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -104,5 +105,28 @@ func TestTownshipRoutes(t *testing.T) {
 				t.Errorf("%s: page is not that township's canonical page", tt.path)
 			}
 		})
+	}
+}
+
+// TestTownshipTablesNamed: a township page's two outcome tables each scroll
+// in a region a keyboard can focus, and the region and the table are named by
+// an element on the page (#196). Jefferson has both tables in the fixture.
+func TestTownshipTablesNamed(t *testing.T) {
+	ts := newTestServer(t)
+	_, _, b := get(t, ts.URL+"/il/cook/townships/jefferson")
+	body := string(b)
+	scrollers := regexp.MustCompile(`<div class="mt-2 overflow-x-auto"[^>]*>\s*<table[^>]*>`).FindAllString(body, -1)
+	if len(scrollers) != 2 {
+		t.Fatalf("%d table scrollers, want 2", len(scrollers))
+	}
+	for i, want := range []string{"bor-outcomes-h", "assessor-outcomes-h"} {
+		s := scrollers[i]
+		if !strings.Contains(s, `tabindex="0" role="region" aria-labelledby="`+want+`"`) ||
+			!strings.Contains(s, `<table class="w-full text-sm" aria-labelledby="`+want+`">`) {
+			t.Errorf("table %d isn't a focusable region named by #%s: %s", i+1, want, s)
+		}
+		if !strings.Contains(body, `id="`+want+`"`) {
+			t.Errorf("no element with id %q names table %d", want, i+1)
+		}
 	}
 }
