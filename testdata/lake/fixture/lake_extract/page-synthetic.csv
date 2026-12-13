@@ -1,0 +1,4 @@
+pin,asmt_year,card,style_desc,blue_bldg,blue_land,blue_totl,assess_bldg_assyr,assess_land_assyr,assess_total_assyr,assess_bldg_taxyr,assess_land_taxyr,assess_total_taxyr,sale_amt1,sale_date1,qual_sale1,sale_amt2,sale_date2,qual_sale2,liv_sq_ft,stories,improve_year_built
+99-00-000-001,2025,,,146000,39000,185000,146000,39000,185000,140000,37000,177000,,,,,,,,,
+99-00-000-002,2025,,,146000,39000,185000,146000,39000,185000,10000,37000,47000,,,,,,,,,
+99-00-000-003,2025,,,145000,39000,184000,145000,39000,184000,140000,37000,177000,,,,,,,,,

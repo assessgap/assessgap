@@ -11,6 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import (
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
 
@@ -268,7 +269,7 @@ func guideExemptionBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.missing_exemption.paying.p2", i18n.A("link", guideLink("/guides/board-of-review-vs-assessor")), i18n.A("link2", guideLink("/townships"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.missing_exemption.paying.p2", i18n.A("link", guideLink(county.Cook.Path("/guides/board-of-review-vs-assessor"))), i18n.A("link2", guideLink(county.Cook.Path("/townships")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -322,7 +323,7 @@ func guideExemptionBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.missing_exemption.other.p4", i18n.A("link", guideLink("/guides/appeal-on-your-own"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.missing_exemption.other.p4", i18n.A("link", guideLink(county.Cook.Path("/guides/appeal-on-your-own")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

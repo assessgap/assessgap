@@ -1,0 +1,13 @@
+# assessgap lake-check -json 9900000003
+# Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
+exit = 0
+address = "3 FIXTURE SMALL LN"
+av_stage = "assessor"
+city = "HAWTHORN WOODS"
+class = "64"
+disclaimer = "This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any home would sell for."
+nbhd = "1504250"
+pin = "9900000003"
+township = "Ela"
+unsupported = "We can't compare this home. The county's record gives it 100 sq ft of living space, under the 300 sq ft we need to compare a home. Please verify your home's details with the Township Assessor."
+year = 2026

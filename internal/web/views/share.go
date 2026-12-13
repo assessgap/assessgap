@@ -2,7 +2,7 @@ package views
 
 import (
 	"context"
-	"strings"
+	"github.com/assessgap/assessgap/internal/county"
 	"unicode/utf8"
 
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -32,6 +32,28 @@ type Share struct {
 	// Alternates are an indexed page's URLs in every language, for its
 	// hreflang links; none when no other language is on.
 	Alternates []Alternate
+	// MultiCounty: the site-wide search covers more than one county (Lake
+	// with -lake-public), so the site's frame names each (countiesKey).
+	MultiCounty bool
+}
+
+// searchKey is countiesKey for a search's words: the townships page's
+// search finds Cook's townships only, so its words name Cook alone.
+func searchKey(ctx context.Context, f SearchFor, key string) string {
+	if f == ForTownship {
+		return key
+	}
+	return countiesKey(ctx, key)
+}
+
+// countiesKey is the catalog key for the site-wide words key, worded for
+// the counties the search covers: key itself names Cook County alone, and
+// key+"_counties" Cook and Lake once Lake is public.
+func countiesKey(ctx context.Context, key string) string {
+	if shareFrom(ctx).MultiCounty {
+		return key + "_counties"
+	}
+	return key
 }
 
 // Alternate is one language's URL of a page, for <link rel="alternate">;
@@ -69,7 +91,7 @@ func headerPath(ctx context.Context) string {
 // have, the email signup, is posted in place by flow.js (and without
 // JavaScript as a plain form, which gets the full result page).
 func usesHTMX(path string) bool {
-	return path != "/check" && !strings.HasPrefix(path, "/check/")
+	return !county.IsCheckPath(path)
 }
 
 // MaxTitle is the longest page title, in characters: Bing and Google cut
@@ -132,10 +154,10 @@ const (
 // previewText is the title and description a link preview shows.
 func (sh Share) previewText(ctx context.Context, title, desc string) (string, string) {
 	if sh.Private {
-		return T(ctx, shareTitle), T(ctx, shareDesc)
+		return T(ctx, countiesKey(ctx, shareTitle)), T(ctx, countiesKey(ctx, shareDesc))
 	}
 	if desc == "" {
-		desc = T(ctx, shareDesc)
+		desc = T(ctx, countiesKey(ctx, shareDesc))
 	}
 	return title, desc
 }

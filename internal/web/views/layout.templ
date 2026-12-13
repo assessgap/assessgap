@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"context"
 
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -59,8 +60,11 @@ templ frame(s Site, title, desc string, lake bool) {
 	</html>
 }
 
-templ SearchBox(q string, autofocus bool) {
-	@searchForm(q, autofocus, ForHome, DropdownResults)
+// SearchBox is the home search on any page. It never takes focus on load: on
+// the home page that would start a keyboard or screen-reader visit below the
+// heading and its intro (#197).
+templ SearchBox(q string) {
+	@searchForm(q, false, ForHome, DropdownResults)
 }
 
 // TownshipSearch is the search on the townships page: each result leads to
@@ -92,18 +96,19 @@ templ searchForm(q string, autofocus bool, f SearchFor, target string) {
 			}
 			// Suggestions open as a panel attached under the input, over the help
 			// text and whatever follows, like any search dropdown.
-			// The panel isn't a live region: shown again on focus, it would be
-			// read row by row. site.js says its first line in the status below.
+			// Neither the panel nor /search's list is a live region: each fill
+			// would be read row by row (#194). site.js says the list's first
+			// line ("3 matching homes", or why none match) in the status below.
 			if target == DropdownResults {
 				<div id={ DropdownResults } class="absolute inset-x-0 top-full z-20 mt-1.5"></div>
-				<p role="status" class="sr-only" data-search-status></p>
 			}
+			<p role="status" class="sr-only" data-search-status></p>
 		</div>
 		@FieldHint("q-help") {
 			if f == ForTownship {
 				@Msg("search.hint.pin")
 			} else {
-				@Msg("search.hint.home", i18n.A("strong", hintStrong()))
+				@Msg(countiesKey(ctx, "search.hint.home"), i18n.A("strong", hintStrong()))
 			}
 		}
 	</form>
@@ -123,7 +128,7 @@ templ SearchResults(q string, ms []Match, f SearchFor, inPage, near bool) {
 		@resultsFrame(inPage, "") {
 			if near {
 				<p class="border-b border-stone-200 bg-stone-50 px-5 py-2 text-sm text-slate-700">
-					{ withQuery(T(ctx, "search.near", typed), q) }
+					{ withQuery(T(ctx, searchKey(ctx, f, "search.near"), typed), q) }
 				</p>
 			} else {
 				<p class="border-b border-stone-200 bg-stone-50 px-5 py-2 text-xs font-medium tracking-wide text-slate-600 uppercase">
@@ -147,9 +152,10 @@ templ SearchResults(q string, ms []Match, f SearchFor, inPage, near bool) {
 				</p>
 			}
 		}
-	} else if miss := searchMiss(ctx, q, inPage); miss != "" {
+	} else if miss := searchMiss(ctx, q, f, inPage); miss != "" {
 		@resultsFrame(inPage, "px-5 py-4 text-slate-600") {
-			{ miss }
+			// A paragraph, as every list's first line is: site.js says it.
+			<p>{ miss }</p>
 		}
 	}
 }
@@ -267,7 +273,7 @@ templ matchAddress(m Match) {
 		<span class="font-medium text-slate-900">{ m.Street() }</span>
 		<span class="sr-only">{ "," }</span>
 		{ " " }
-		<span class="text-slate-600">{ m.City }</span>
+		<span class="text-slate-600">{ matchPlace(ctx, m) }</span>
 	</span>
 }
 
@@ -279,7 +285,7 @@ templ SearchPage(s Site, q string, ms []Match, f SearchFor, near bool) {
 
 // searchPage is /search's page around its list of results.
 templ searchPage(s Site, q string, f SearchFor) {
-	@Layout(s, T(ctx, "search.page.title"), T(ctx, "search.page.desc")) {
+	@Layout(s, T(ctx, "search.page.title"), T(ctx, countiesKey(ctx, "search.page.desc"))) {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
@@ -290,8 +296,10 @@ templ searchPage(s Site, q string, f SearchFor) {
 					}
 				}
 			}
-			@searchForm(q, false, f, PageResults)
-			<div id={ PageResults } aria-live="polite" class="mt-6">
+			// The box is the page's purpose when nothing was searched yet, so it
+			// takes focus then; with a query, a visit starts at the heading.
+			@searchForm(q, q == "", f, PageResults)
+			<div id={ PageResults } class="mt-6">
 				{ children... }
 			</div>
 		}
@@ -310,7 +318,7 @@ templ NotFound(s Site) {
 					@Msg("notfound.lead")
 				</p>
 			}
-			@SearchBox("", false)
+			@SearchBox("")
 			@pageLinks()
 		}
 	}
@@ -318,20 +326,28 @@ templ NotFound(s Site) {
 
 // NoReport answers report.pdf for a home with no evidence report: the home
 // exists, so it says why there's no report and leads back to its check (#57).
-templ NoReport(s Site, name, why, check string) {
+// For a tax-exempt property (exempt) it says only why, with a plain link
+// back: no word on appealing (#192).
+templ NoReport(s Site, name, why, check string, exempt bool) {
 	@Layout(s, T(ctx, "error.no_report.title", i18n.A("home", name)), "") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
 					{ why }
 				}
-				@Measure("p", "mt-3 text-slate-700") {
-					@Msg("error.no_report.body")
+				if !exempt {
+					@Measure("p", "mt-3 text-slate-700") {
+						@Msg("error.no_report.body")
+					}
 				}
 			}
 			<p>
 				@ActionLink(check, "→", "", nil) {
-					@Msg("error.no_report.back")
+					if exempt {
+						@Msg("error.no_report.back_exempt")
+					} else {
+						@Msg("error.no_report.back")
+					}
 				}
 			</p>
 		}
@@ -343,12 +359,12 @@ templ NoReport(s Site, name, why, check string) {
 templ NotFoundTownship(s Site, all []TownshipLink) {
 	@Layout(s, T(ctx, "notfound.township.title"), "") {
 		@Page() {
-			@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}, {Name: T(ctx, "notfound.township.crumb")}}, false) {
+			@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: county.Cook.Path("/townships")}, {Name: T(ctx, "notfound.township.crumb")}}, false) {
 				@Heading(1, Title, "", "") {
 					@Msg("notfound.township.h1")
 				}
 				<p class="mt-3 text-slate-600">
-					@Msg("notfound.township.lead", i18n.A("link", TextLink("/townships", "", nil)))
+					@Msg("notfound.township.lead", i18n.A("link", TextLink(county.Cook.Path("/townships"), "", nil)))
 				</p>
 			}
 			@Card("div", Plain, "", nil) {
@@ -367,7 +383,7 @@ templ pageLinks() {
 			}
 		</li>
 		<li>
-			@ActionLink("/townships", "", "", nil) {
+			@ActionLink(county.Cook.Path("/townships"), "", "", nil) {
 				@Msg("frame.nav.townships")
 			}
 		</li>

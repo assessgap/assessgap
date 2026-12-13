@@ -106,7 +106,7 @@ func init() {
 		"township.facts.col_appeals":  "Appeals",
 		"township.facts.col_reduced":  "Got a reduction",
 		"township.facts.col_avg_cut":  "Average reduction",
-		"township.facts.row_pro_se":   "Filed on their own (pro se)",
+		"township.facts.row_pro_se":   "Filed on their own",
 		"township.facts.row_attorney": "Filed by an attorney",
 		// {years}: "2023–2025". {past_results}: the sentence frame.past_results.
 		"township.facts.source":     "Board of Review decisions from the county's open data, tax years {years}, for homes other than condos. The average reduction counts only appeals that got one, as a share of assessed value. {past_results}",
@@ -134,13 +134,15 @@ func init() {
 		"township.file.step2_upcoming": "Once the Board opens {name} on {date}, go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “Property Over-Assessed”. You can file with an account or as a guest; guests get the decision by mail only.",
 		"township.file.step2":          "Once the Board opens {name}, go to the Board's appeals portal and choose “Submit an Appeal”, then the appeal type “Property Over-Assessed”. You can file with an account or as a guest; guests get the decision by mail only.",
 		"township.file.step3_dated":    "After you submit, upload your evidence by the evidence deadline, {date}. The Board doesn't accept late evidence. Its Rule 14 asks for a brief (your written case) that includes a color photo of the front of the home taken within the last 12 months. Listing comparable homes is optional: the Board's analysts pull their own.",
-		"township.file.step3":          "After you submit, upload your evidence by the evidence deadline the Board posts with the township's dates. The Board doesn't accept late evidence. Its Rule 14 asks for a brief (your written case) that includes a color photo of the front of the home taken within the last 12 months. Listing comparable homes is optional: the Board's analysts pull their own.",
+		// Closed, with its evidence deadline still ahead: for appeals filed in time.
+		"township.file.step3_closed": "If you filed before it closed, upload your evidence by the evidence deadline, {date}. If you file in a later session, its deadline is the one the Board posts with those dates. The Board doesn't accept late evidence. Its Rule 14 asks for a brief (your written case) that includes a color photo of the front of the home taken within the last 12 months. Listing comparable homes is optional: the Board's analysts pull their own.",
+		"township.file.step3":        "After you submit, upload your evidence by the evidence deadline the Board posts with the township's dates. The Board doesn't accept late evidence. Its Rule 14 asks for a brief (your written case) that includes a color photo of the front of the home taken within the last 12 months. Listing comparable homes is optional: the Board's analysts pull their own.",
 		// {weeks}: "8–16".
 		"township.file.step4": "You can ask for a hearing when you file. Hearings for people filing on their own are by phone, and you aren't penalized for skipping one. The Board says decisions come {weeks} weeks after the township closes.",
 		// {days}: 3 (Board Rule 26). {ptab_days}: 30.
 		"township.file.step5":      "If you disagree, you can ask the Board for a re-review within {days} days of the date printed on the decision letter. Board Rule 26 doesn't say whether those are calendar or business days. Ask in writing (online, by fax or in person) with your complaint number and PIN, and name one of the grounds the rule lists. New arguments aren't allowed. Or you can appeal to the state Property Tax Appeal Board within {ptab_days} days of the Board's written decision.",
 		"township.file.link_forms": "The form, and what to send with it",
-		"township.file.link_brief": "The brief, with a template",
+		"township.file.link_brief": "Written statement",
 		"township.file.link_how":   "How it works",
 		"township.file.link_notes": "Our filing notes, with sources",
 	})

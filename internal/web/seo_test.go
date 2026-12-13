@@ -21,26 +21,26 @@ func TestSitemap(t *testing.T) {
 	}
 	for _, want := range []string{
 		"https://assessgap.com/",
-		"https://assessgap.com/townships",
-		"https://assessgap.com/townships/lake-view",
-		"https://assessgap.com/townships/new-trier",
-		"https://assessgap.com/townships/north-chicago",
-		"https://assessgap.com/townships/worth",
+		"https://assessgap.com/il/cook/townships",
+		"https://assessgap.com/il/cook/townships/lake-view",
+		"https://assessgap.com/il/cook/townships/new-trier",
+		"https://assessgap.com/il/cook/townships/north-chicago",
+		"https://assessgap.com/il/cook/townships/worth",
 	} {
 		if !locs[want] {
 			t.Errorf("sitemap lacks %s", want)
 		}
 	}
 	for l := range locs {
-		if strings.Contains(l, "/check/") {
+		if strings.Contains(l, "/il/cook/check/") {
 			t.Errorf("sitemap lists a report page: %s", l)
 		}
 	}
 	// The calendar pages carry the schedules' latest check date; others none.
 	body := rec.Body.String()
 	for _, want := range []string{
-		"<loc>https://assessgap.com/deadlines</loc><lastmod>2026-12-06</lastmod>",
-		"<loc>https://assessgap.com/townships/worth</loc><lastmod>2026-12-06</lastmod>",
+		"<loc>https://assessgap.com/il/cook/deadlines</loc><lastmod>2026-12-06</lastmod>",
+		"<loc>https://assessgap.com/il/cook/townships/worth</loc><lastmod>2026-12-06</lastmod>",
 		"<loc>https://assessgap.com/about</loc></url>",
 	} {
 		if !strings.Contains(body, want) {
@@ -61,11 +61,11 @@ func TestSharePreview(t *testing.T) {
 		canonical string   // path, or "" for none
 		ogURL     string   // path of og:url
 	}{
-		{"/check/13331030130000", []string{"13331030130000", "13-33-103-013-0000", "2329", "Lockwood"}, "", "/"},
-		{"/check/13-33-103-013-0000", []string{"13331030130000", "13-33-103-013-0000"}, "", "/"},
-		{"/townships/oak-park", nil, "/townships/oak-park", "/townships/oak-park"},
+		{"/il/cook/check/13331030130000", []string{"13331030130000", "13-33-103-013-0000", "2329", "Lockwood"}, "", "/"},
+		{"/il/cook/check/13-33-103-013-0000", []string{"13331030130000", "13-33-103-013-0000"}, "", "/"},
+		{"/il/cook/townships/oak-park", nil, "/il/cook/townships/oak-park", "/il/cook/townships/oak-park"},
 		// 404s echo the typed path, so a PIN typed there must stay out too.
-		{"/townships/13331030130000", []string{"13331030130000"}, "", "/"},
+		{"/il/cook/townships/13331030130000", []string{"13331030130000"}, "", "/"},
 		{"/CHECK/13331030130000", []string{"13331030130000"}, "", "/"},
 		{"/?utm_source=x", nil, "/", "/"},
 	}

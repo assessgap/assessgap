@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"context"
 	"fmt"
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -12,7 +13,7 @@ templ Data(s Site, p DataPage) {
 	@Layout(s, dataTabTitle(ctx, p), dataDesc(ctx, p)) {
 		@Page() {
 			<div class="space-y-8">
-				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: T(ctx, "data.crumb.data"), Path: "/data"}}, true) {
+				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: T(ctx, "data.crumb.data"), Path: county.Cook.Path("/data")}}, true) {
 					@Heading(1, Title, "", "") {
 						{ DataTitle(ctx, p) }
 					}
@@ -61,17 +62,22 @@ templ Data(s Site, p DataPage) {
 						}
 						<ul class="mt-3 space-y-2">
 							<li>
-								@ActionLink("/data/"+p.Townships, "↓", "", templ.Attributes{"download": true}) {
+								@ActionLink(county.Cook.Path("/data/")+p.Townships, "↓", "", templ.Attributes{"download": true}) {
 									@MsgN("data.file_townships", p.TownshipCount, i18n.A("years", p.Years), i18n.A("n", fmt.Sprint(p.TownshipCount)))
 								}
 							</li>
 							<li>
-								@ActionLink("/data/"+p.Nbhds, "↓", "", templ.Attributes{"download": true}) {
+								@ActionLink(county.Cook.Path("/data/")+p.Nbhds, "↓", "", templ.Attributes{"download": true}) {
 									@MsgN("data.file_nbhds", p.NbhdCount, i18n.A("years", p.Years), i18n.A("n", fmt.Sprint(p.NbhdCount)))
 								}
 							</li>
 							<li>
-								@ActionLink("/data/"+p.Classes, "↓", "", templ.Attributes{"download": true}) {
+								@ActionLink(county.Cook.Path("/data/")+p.Groups, "↓", "", templ.Attributes{"download": true}) {
+									@Msg("data.file_groups", i18n.A("years", p.Years))
+								}
+							</li>
+							<li>
+								@ActionLink(county.Cook.Path("/data/")+p.Classes, "↓", "", templ.Attributes{"download": true}) {
 									@Msg("data.file_classes", i18n.A("years", p.Years))
 								}
 							</li>

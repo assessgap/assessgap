@@ -62,8 +62,8 @@ Any pull request that changes what users see (pages, the evidence report PDF, CL
 
 1. Serve `main` and your branch, each from its own worktree, on `127.0.0.1` against the same county database (the fixture is enough for most pages), and run `scripts/screenshots.sh` against each:
    ```sh
-   SUFFIX=-before scripts/screenshots.sh http://127.0.0.1:8091 shots / /townships
-   SUFFIX=-after  scripts/screenshots.sh http://127.0.0.1:8092 shots / /townships
+   SUFFIX=-before scripts/screenshots.sh http://127.0.0.1:8091 shots / /il/cook/townships
+   SUFFIX=-after  scripts/screenshots.sh http://127.0.0.1:8092 shots / /il/cook/townships
    ```
    It writes a 1280-wide desktop and a 390-wide mobile capture of each whole page; see the script for one-screen captures, scrolling to an element, and `-redact`. For the PDF, `scripts/pdf-pages.sh report.pdf shots/report-after` renders every page. Paste CLI output as text.
 2. Look at every image before posting: nothing cut off, overlapping or unstyled, and the numbers match the goldens.

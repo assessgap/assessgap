@@ -9,7 +9,7 @@ The Cook County Board of Review opened Lake Township for appeals on December 1, 
 Filing closes: Wednesday, December 30, 2026
 Evidence due: Saturday, January 9, 2027
 
-Lake Township's dates and how to file on your own: https://assessgap.com/townships/lake
+Lake Township's dates and how to file on your own: https://assessgap.com/il/cook/townships/lake
 The Board's appeal portal: https://appeals.cookcountyboardofreview.com/
 The Board's dates and deadlines: https://www.cookcountyboardofreview.com/dates-and-deadlines
 
@@ -23,7 +23,7 @@ Questions? Reply to this email.
 <body style="margin:0;padding:16px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#1c1917"><div style="max-width:560px">
 <p>The Cook County Board of Review opened Lake Township for appeals on December 1, 2026.</p>
 <p>Filing closes: <strong>Wednesday, December 30, 2026</strong><br>Evidence due: <strong>Saturday, January 9, 2027</strong></p>
-<p><a href="https://assessgap.com/townships/lake">Lake Township's dates and how to file on your own</a><br>
+<p><a href="https://assessgap.com/il/cook/townships/lake">Lake Township's dates and how to file on your own</a><br>
 <a href="https://appeals.cookcountyboardofreview.com/">The Board's appeal portal</a><br>
 <a href="https://www.cookcountyboardofreview.com/dates-and-deadlines">The Board's dates and deadlines</a></p>
 <p>We'll send one more email for this window, 7 days before it closes.</p>

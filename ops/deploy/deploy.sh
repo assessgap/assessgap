@@ -38,7 +38,7 @@ ssh "$host" 'set -euo pipefail
   sudo -u caddy caddy validate --config /etc/caddy/Caddyfile >/dev/null
   sudo systemctl reload caddy
   # /healthz answers 503 with the reason when a table is missing or a
-  # background load fails. /data answers 503 until its tables load (up to a
+  # background load fails. /il/cook/data answers 503 until its tables load (up to a
   # couple of minutes) and for good if they fail, so wait for it, then ask again.
   health() {
     curl -sS --retry 15 --retry-connrefused --retry-delay 1 -o /tmp/healthz.out -w "%{http_code}" http://127.0.0.1:8080/healthz >/tmp/healthz.code || true
@@ -53,7 +53,7 @@ ssh "$host" 'set -euo pipefail
     sudo systemctl restart assessgap-mail.timer
   fi
   ok
-  curl -fsS --retry 36 --retry-delay 5 -o /dev/null -w "data %{http_code}\n" http://127.0.0.1:8080/data || true
+  curl -fsS --retry 36 --retry-delay 5 -o /dev/null -w "data %{http_code}\n" http://127.0.0.1:8080/il/cook/data || true
   health; ok
   if sudo test -s /etc/assessgap/mail.env; then echo "mail: configured"; else echo "mail: NOT configured (no /etc/assessgap/mail.env); nothing is sent"; fi
   if sudo test -s /etc/assessgap/lake.env; then echo "lake: on (/etc/assessgap/lake.env)"; else echo "lake: off (no /etc/assessgap/lake.env)"; fi'

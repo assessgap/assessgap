@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"io"
 	"net/http"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -75,15 +76,15 @@ func TestTownshipRoutes(t *testing.T) {
 		status     int
 		location   string
 	}{
-		{"index", "/townships", 200, ""},
-		{"canonical slug", "/townships/lake-view", 200, ""},
-		{"Lake is not Lake View", "/townships/lake", 200, ""},
-		{"no hyphen", "/townships/lakeview", 301, "/townships/lake-view"},
-		{"capitals and underscore", "/townships/Lake_View", 301, "/townships/lake-view"},
-		{"township suffix", "/townships/new-trier-township", 301, "/townships/new-trier"},
-		{"encoded space", "/townships/Hyde%20Park", 301, "/townships/hyde-park"},
-		{"unknown township", "/townships/springfield", 404, ""},
-		{"empty slug", "/townships/", 301, "/townships"},
+		{"index", "/il/cook/townships", 200, ""},
+		{"canonical slug", "/il/cook/townships/lake-view", 200, ""},
+		{"Lake is not Lake View", "/il/cook/townships/lake", 200, ""},
+		{"no hyphen", "/il/cook/townships/lakeview", 301, "/il/cook/townships/lake-view"},
+		{"capitals and underscore", "/il/cook/townships/Lake_View", 301, "/il/cook/townships/lake-view"},
+		{"township suffix", "/il/cook/townships/new-trier-township", 301, "/il/cook/townships/new-trier"},
+		{"encoded space", "/il/cook/townships/Hyde%20Park", 301, "/il/cook/townships/hyde-park"},
+		{"unknown township", "/il/cook/townships/springfield", 404, ""},
+		{"empty slug", "/il/cook/townships/", 301, "/il/cook/townships"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -100,9 +101,33 @@ func TestTownshipRoutes(t *testing.T) {
 				t.Errorf("%s: %d %q, want %d %q", tt.path, resp.StatusCode, resp.Header.Get("Location"), tt.status, tt.location)
 			}
 			// A 200 page is the township it names, not a near match ("lake" vs "lake-view").
-			if tt.status == 200 && tt.path != "/townships" && !strings.Contains(string(body), `rel="canonical" href="`+ts.URL+tt.path+`"`) {
+			if tt.status == 200 && tt.path != "/il/cook/townships" && !strings.Contains(string(body), `rel="canonical" href="`+ts.URL+tt.path+`"`) {
 				t.Errorf("%s: page is not that township's canonical page", tt.path)
 			}
 		})
+	}
+}
+
+// TestTownshipTablesNamed: a township page's two outcome tables each scroll
+// in a region a keyboard can focus, named by an element on the page (#196);
+// the region alone is named, as the details page's homes table, so a screen
+// reader doesn't say the name twice. Jefferson has both tables in the fixture.
+func TestTownshipTablesNamed(t *testing.T) {
+	ts := newTestServer(t)
+	_, _, b := get(t, ts.URL+"/il/cook/townships/jefferson")
+	body := string(b)
+	scrollers := regexp.MustCompile(`<div class="mt-2 overflow-x-auto"[^>]*>\s*<table[^>]*>`).FindAllString(body, -1)
+	if len(scrollers) != 2 {
+		t.Fatalf("%d table scrollers, want 2", len(scrollers))
+	}
+	for i, want := range []string{"bor-outcomes-h", "assessor-outcomes-h"} {
+		s := scrollers[i]
+		if !strings.Contains(s, `tabindex="0" role="region" aria-labelledby="`+want+`"`) ||
+			!strings.Contains(s, `<table class="w-full text-sm">`) {
+			t.Errorf("table %d isn't a focusable region named by #%s: %s", i+1, want, s)
+		}
+		if !strings.Contains(body, `id="`+want+`"`) {
+			t.Errorf("no element with id %q names table %d", want, i+1)
+		}
 	}
 }

@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"slices"
 
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -15,8 +16,10 @@ import (
 // keeps the address typed (email) and marks where focus goes: the address,
 // or the message when the address wasn't the problem (#182). The page's
 // script (htmx, or flow.js on the guided check) moves focus there after
-// the swap; without JavaScript the result page's autofocus does.
-templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg, email string) {
+// the swap; without JavaScript the result page's autofocus does. remind, when
+// set, is the township whose closing reminder the township list still sends,
+// named in place of its dates (#206).
+templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg, email, remind string) {
 	<form hx-post={ HrefString(ctx, "/notify") } hx-swap="outerHTML" action={ HrefString(ctx, "/notify") } method="post" class="space-y-2">
 		<input type="hidden" name="pin" value={ pin }/>
 		if township != "" {
@@ -24,7 +27,7 @@ templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg, emai
 		}
 		if len(reasons) == 1 {
 			<input type="hidden" name="reason" value={ reasons[0] }/>
-			<label for="email" class="block text-sm font-medium">{ notifyAsk(ctx, reasons[0]) }</label>
+			<label for="email" class="block text-sm font-medium">{ notifyAsk(ctx, reasons[0], remind) }</label>
 		} else {
 			<fieldset
 				if errMsg != "" && emailError(ctx, errMsg) == "" {
@@ -36,7 +39,7 @@ templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg, emai
 					for _, r := range reasons {
 						<input type="hidden" name="offer" value={ r }/>
 						@CheckOptionInherit("reason", r, chosen == nil || slices.Contains(chosen, r)) {
-							{ notifyChoice(ctx, r) }
+							{ notifyChoice(ctx, r, remind) }
 						}
 					}
 				</div>
@@ -69,20 +72,20 @@ templ NotifyFormFor(pin, township string, reasons, chosen []string, errMsg, emai
 // appears: a heading when the page doesn't already say what it's for, and
 // an intro line when there's one. wide is for a card that runs the page's
 // width: there the heading sits beside the form (Columns Sidehead), so the
-// field isn't a page wide.
-templ NotifyCard(pin, township string, reasons []string, title, intro, class string, wide bool) {
+// field isn't a page wide. remind is NotifyFormFor's.
+templ NotifyCard(pin, township string, reasons []string, remind, title, intro, class string, wide bool) {
 	@Card("section", Dark, class, notifyLabel(ctx, title)) {
 		if wide {
 			@Columns(Halves, "lg:items-center") {
 				@notifyHead(title, intro)
 				<div class={ "lg:mt-0", templ.KV("mt-3", title != "" || intro != "") }>
-					@NotifyFormFor(pin, township, reasons, nil, "", "")
+					@NotifyFormFor(pin, township, reasons, nil, "", "", remind)
 				</div>
 			}
 		} else {
 			@notifyHead(title, intro)
 			<div class={ templ.KV("mt-3", title != "" || intro != "") }>
-				@NotifyFormFor(pin, township, reasons, nil, "", "")
+				@NotifyFormFor(pin, township, reasons, nil, "", "", remind)
 			</div>
 		}
 	}
@@ -234,7 +237,7 @@ templ HowItWorks(s Site, h HowFigures) {
 					@Msg("pages.how.faq.official.a")
 				}
 				@faq(T(ctx, "pages.how.faq.when.q")) {
-					@Msg("pages.how.faq.when.a", i18n.A("link", pageLink("/townships")))
+					@Msg("pages.how.faq.when.a", i18n.A("link", pageLink(county.Cook.Path("/townships"))))
 				}
 			</div>
 		}
@@ -242,7 +245,7 @@ templ HowItWorks(s Site, h HowFigures) {
 			@ActionLink("/#check", "→", "", nil) {
 				@Msg("pages.how.check")
 			}
-			@ActionLink("/townships", "→", "", nil) {
+			@ActionLink(county.Cook.Path("/townships"), "→", "", nil) {
 				@Msg("pages.how.dates")
 			}
 		</p>

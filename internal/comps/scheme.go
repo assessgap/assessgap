@@ -31,6 +31,14 @@ type Scheme struct {
 	GroupWords func(h Home) Wording
 	ClassDiff  func(comp, subject string) Wording
 
+	// Hold is an SQL expression on assessment a, res_char r and parcel p
+	// naming why an in-scope home's record can't be compared (a code), or
+	// NULL; bldg is the stage's building AV. A held subject gets
+	// HoldReason's words instead of a comparison, and a held home is never
+	// a comparable, so its size can't move anyone's median. nil holds none.
+	Hold       func(bldg string) string
+	HoldReason func(code, township string, h Home, year int) Wording
+
 	// Stage is which assessed value a report compares.
 	Stage Stage
 
@@ -138,4 +146,13 @@ func (sc Scheme) homeColumns() string {
 	r.bldg_sf, r.land_sf, r.yrblt, r.rooms, r.beds, r.fbath, r.hbath,
 	r.type_resd, r.ext_wall, r.bsmt, r.bsmt_fin, r.air, r.frpl, r.garage, r.num_cards,
 	p.lat, p.lon`
+}
+
+// holdSQL is the scheme's Hold on its stage's building AV, or NULL.
+func (sc Scheme) holdSQL() string {
+	if sc.Hold == nil {
+		return "NULL"
+	}
+	l, e := "a."+sc.Stage.Use, "a."+sc.Stage.Else
+	return "(" + sc.Hold("CASE WHEN "+l+" IS NOT NULL THEN "+l+"_bldg ELSE "+e+"_bldg END") + ")"
 }

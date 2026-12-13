@@ -166,7 +166,7 @@ var Townships = []string{
 	"South Chicago", "Stickney", "Thornton", "West Chicago", "Wheeling", "Worth",
 }
 
-// Slug is a township's URL path segment on the site ("/townships/lake-view"),
+// Slug is a township's URL path segment on the site ("/il/cook/townships/lake-view"),
 // used by the pages and the emails that link to them.
 func Slug(township string) string {
 	return strings.ReplaceAll(strings.ToLower(township), " ", "-")
@@ -227,6 +227,12 @@ type Status struct {
 func calendarDays(a, b time.Time) int {
 	day := func(t time.Time) time.Time { return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC) }
 	return int(day(b).Sub(day(a)).Hours() / 24)
+}
+
+// EvidenceAhead reports whether g's evidence deadline is today or later in
+// Chicago: appeals filed before a close still upload until then.
+func EvidenceAhead(g *Group, now time.Time) bool {
+	return g != nil && now.In(chicago).Format(time.DateOnly) <= g.EvidenceDue.Format(time.DateOnly)
 }
 
 // StatusOf reports where township t's window stands at now.

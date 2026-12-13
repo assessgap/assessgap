@@ -50,7 +50,7 @@ func init() {
 		"pages.how.faq.official.a":       "No. AssessGap is independent. We use the county's public open data, and you file with the Board of Review yourself.",
 		"pages.how.faq.when.q":           "When can I appeal?",
 		// <link>: to the township list.
-		"pages.how.faq.when.a": "The Board of Review opens each township for about 30 days, on its own schedule. See <link>appeal dates by township</link>, or leave your email on your township's page and we'll send you its dates.",
+		"pages.how.faq.when.a": "The Board of Review opens each township for at least 30 days, on its own schedule. See <link>appeal dates by township</link>, or leave your email on your township's page and we'll send you its dates.",
 		"pages.how.check":      "Check my home",
 		"pages.how.dates":      "Appeal dates by township",
 

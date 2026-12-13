@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/a-h/templ"
+	"github.com/assessgap/assessgap/internal/county"
 )
 
 // Guide is one guide page (/guides/<slug>): a real question homeowners
@@ -60,20 +61,23 @@ type CityRow struct {
 	Name, Slug, Homes, Appeals string
 }
 
-// QA is one question and its plain-text answer.
-type QA struct{ Q, A string }
+// QA is one question and its plain-text answer. See, when set, is the
+// fragment of the section on the page that has the details ("#both"), and
+// SeeKey the catalog key of the line that links to it after the answer.
+// FAQPage data gets the answer alone.
+type QA struct{ Q, A, See, SeeKey string }
 
 // Source is an official page a guide's facts come from.
 type Source struct{ Name, URL string }
 
 // GuideCrumbs are a guide's breadcrumbs.
 func GuideCrumbs(ctx context.Context, g Guide) []Crumb {
-	return append(guidesCrumbs(ctx), Crumb{g.Crumb, "/guides/" + g.Slug})
+	return append(guidesCrumbs(ctx), Crumb{g.Crumb, county.Cook.Path("/guides/") + g.Slug})
 }
 
 // guidesCrumbs are the guide index's breadcrumbs.
 func guidesCrumbs(ctx context.Context) []Crumb {
-	return []Crumb{{"Home", "/"}, {T(ctx, "guides.crumb.guides"), "/guides"}}
+	return []Crumb{{"Home", "/"}, {T(ctx, "guides.crumb.guides"), county.Cook.Path("/guides")}}
 }
 
 // faqJSON is schema.org FAQPage JSON-LD with the same questions and answers

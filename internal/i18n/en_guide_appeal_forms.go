@@ -30,7 +30,7 @@ func init() {
 		"guide.appeal_forms.complaint_form.form6":     "Short Form Affidavit",
 		"guide.appeal_forms.complaint_form.form7":     "Surviving Spouse Abatement",
 		"guide.appeal_forms.complaint_form.form8":     "Board of Review Reason Codes",
-		"guide.appeal_forms.complaint_form.no_sample": "There's no sample brief or letter on it. For what to write, see <link>the written statement</link>.",
+		"guide.appeal_forms.complaint_form.no_sample": "There's no sample brief or letter on it. For what to write, see the <link>written statement</link> guide.",
 
 		"guide.appeal_forms.online.p1": "You can file on the Board's <ext>appeals portal</ext> . Your township has to be open. Its dates are on <link>appeal dates by township</link>.",
 		// Numbered steps on the Board's portal.
@@ -51,14 +51,14 @@ func init() {
 		"guide.appeal_forms.paper.p1": "You can also deliver or mail an original <ext>Complaint Form</ext> . The Board doesn't accept faxed complaints (Rule 5).",
 		// A fold's summary.
 		"guide.appeal_forms.paper.fold": "Where to get the form and where to send it",
-		"guide.appeal_forms.paper.li1":  "Get it: download it, pick one up at any Board of Review office, or call 312-603-5542 to have one mailed.",
+		"guide.appeal_forms.paper.li1":  "Get it: download it, pick one up at any Board of Review office, or call (312) 603-5542 to have one mailed.",
 		"guide.appeal_forms.paper.li2":  "In person: Room 601, 118 N. Clark St., Chicago.",
 		"guide.appeal_forms.paper.li3":  "By mail: the USPS postmark counts as the filing date (Rule 8).",
 		"guide.appeal_forms.paper.li4":  "The Board's outreach seminars also take filings.",
 		"guide.appeal_forms.paper.li5":  "No complaint is accepted after your township's filing period closes (Rule 7).",
 
 		"guide.appeal_forms.evidence.p1":  "The form starts the appeal. Your evidence goes in after you submit, by the evidence deadline the Board posts with your township's dates, about 10 days after it closes. The Board doesn't accept late evidence, and a hearing doesn't extend the deadline.",
-		"guide.appeal_forms.evidence.li1": "A brief: your written statement. Rule 14(A) requires one, with a color photo of the front of the home taken within the last 12 months. See <link>the written statement</link>.",
+		"guide.appeal_forms.evidence.li1": "A brief: your written statement. Rule 14(A) requires one, with a color photo of the front of the home taken within the last 12 months. See the <link>written statement</link> guide.",
 		"guide.appeal_forms.evidence.li2": "Comparable homes are optional. The Board's analysts pull their own.",
 		"guide.appeal_forms.evidence.li3": "If you bought the home within 3 years of the lien date, Rule 18 requires you to disclose it, with the sales documents.",
 		// <link>: the check on this page; <link2>: the evidence guide.

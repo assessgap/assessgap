@@ -30,6 +30,48 @@ func TestPortalStepFollowsState(t *testing.T) {
 	}
 }
 
+// TestEvidenceStep checks that step 3 names the evidence deadline whenever it
+// applies, including a closed township's days before it (#187): before, a
+// closed page left it out while appeals filed in time still had to upload.
+func TestEvidenceStep(t *testing.T) {
+	tests := []struct {
+		name  string
+		w     TownshipWindow
+		dated bool
+	}{
+		{"open", TownshipWindow{State: "open", EvidenceDue: "December 18, 2026"}, true},
+		{"upcoming", TownshipWindow{State: "upcoming", EvidenceDue: "December 18, 2026"}, true},
+		{"closed, evidence ahead", TownshipWindow{State: "closed", EvidenceDue: "December 18, 2026", EvidenceAhead: true}, true},
+		{"closed, evidence past", TownshipWindow{State: "closed", EvidenceDue: "December 18, 2026"}, false},
+		{"not posted", TownshipWindow{State: "unscheduled"}, false},
+	}
+	for _, tt := range tests {
+		got := evidenceStep(context.Background(), TownshipData{Name: "Hyde Park", Window: tt.w})
+		if strings.Contains(got, "December 18, 2026") != tt.dated {
+			t.Errorf("%s: %q; want the date in it: %v", tt.name, got, tt.dated)
+		}
+	}
+}
+
+// TestNbhdClosedEvidence: a neighborhood page's closed sentence adds the
+// evidence deadline while it's ahead, and only then (#187).
+func TestNbhdClosedEvidence(t *testing.T) {
+	closed := "Hyde Park Township's 2026 Board of Review window closed on December 8, 2026. The Board opens it again next session."
+	tests := []struct {
+		ahead bool
+		want  string
+	}{
+		{true, closed + " If you filed before it closed, evidence is due by December 18, 2026."},
+		{false, closed},
+	}
+	for _, tt := range tests {
+		w := TownshipWindow{State: "closed", Close: "December 8, 2026", EvidenceDue: "December 18, 2026", EvidenceAhead: tt.ahead}
+		if got := nbhdWindowSentence(context.Background(), NbhdData{Township: "Hyde Park", Window: w}); got != tt.want {
+			t.Errorf("ahead %v: %q\nwant %q", tt.ahead, got, tt.want)
+		}
+	}
+}
+
 // TestFileStepsMatchBor: the English catalog's filing steps say what bor's
 // shared constants say, so a change to a rule there can't leave the township
 // pages behind.

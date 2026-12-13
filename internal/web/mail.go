@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/a-h/templ"
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -17,7 +18,7 @@ import (
 
 // SetMail turns on the email routes' tokens and, with a job, the prompt
 // confirmation after a signup. Without keys, signups are still stored, and
-// confirm and unsubscribe links get the "doesn't work" page.
+// confirm and unsubscribe links get their "doesn't work" page.
 func (s *Server) SetMail(keys *mail.Keys, job *mail.Job) {
 	s.mailKeys, s.mailJob = keys, job
 }
@@ -78,11 +79,25 @@ func (s *Server) token(r *http.Request, purpose string) (string, bool) {
 
 func selfURL(path, token string) string { return path + "?t=" + url.QueryEscape(token) }
 
+// linkFailed answers an email link that doesn't work, with its page and a
+// 4xx (#193): 400 when the t parameter is missing or can't be verified as a
+// token signed for this route (the route exists, so not 404). That includes
+// a server running without mail keys, where no token verifies; production
+// always has them, and a 503 would read as an outage with this same page.
+// 404 when a confirm token is ours but the signups it names are gone
+// (deleted unconfirmed after 30 days, or unsubscribed). Either way nothing
+// changed. These routes stay out of the request log at any status.
+func (s *Server) linkFailed(w http.ResponseWriter, r *http.Request, status int, page templ.Component) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	s.render(w, r, page)
+}
+
 func (s *Server) handleConfirmAsk(w http.ResponseWriter, r *http.Request) {
 	mailHeaders(w)
 	batch, ok := s.token(r, mail.PurposeConfirm)
 	if !ok {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusBadRequest, views.MailLinkInvalid(s.site))
 		return
 	}
 	items, err := signup.BatchItems(r.Context(), s.App, batch)
@@ -91,7 +106,7 @@ func (s *Server) handleConfirmAsk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(items) == 0 {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusNotFound, views.MailLinkInvalid(s.site))
 		return
 	}
 	l := i18n.From(r.Context())
@@ -106,7 +121,7 @@ func (s *Server) handleConfirm(w http.ResponseWriter, r *http.Request) {
 	mailHeaders(w)
 	batch, ok := s.token(r, mail.PurposeConfirm)
 	if !ok {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusBadRequest, views.MailLinkInvalid(s.site))
 		return
 	}
 	now := time.Now()
@@ -116,7 +131,7 @@ func (s *Server) handleConfirm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(items) == 0 {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusNotFound, views.MailLinkInvalid(s.site))
 		return
 	}
 	l := i18n.From(r.Context())
@@ -130,7 +145,7 @@ func (s *Server) handleConfirm(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleUnsubscribeAsk(w http.ResponseWriter, r *http.Request) {
 	mailHeaders(w)
 	if _, ok := s.token(r, mail.PurposeUnsub); !ok {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusBadRequest, views.UnsubscribeLinkInvalid(s.site))
 		return
 	}
 	s.render(w, r, views.UnsubscribeAsk(s.site, i18n.Path(i18n.From(r.Context()), selfURL("/unsubscribe", r.URL.Query().Get("t")))))
@@ -144,7 +159,7 @@ func (s *Server) handleUnsubscribe(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
 	nonce, ok := s.token(r, mail.PurposeUnsub)
 	if !ok {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusBadRequest, views.UnsubscribeLinkInvalid(s.site))
 		return
 	}
 	if _, err := signup.Unsubscribe(r.Context(), s.App, nonce, s.mailKeys.AddressKey, time.Now()); err != nil {
@@ -176,7 +191,7 @@ func itemLine(l i18n.Lang, it signup.Item, now time.Time) string {
 	}
 	st := bor.StatusOf(it.Township, now)
 	switch {
-	case st.State == bor.Open && st.Group != nil && st.DaysLeft > mail.Last7Days:
+	case st.State == bor.Open && st.Group != nil && mail.Reminds(st):
 		return i18n.T(l, "mail.item.open", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
 	case st.State == bor.Open && st.Group != nil:
 		return i18n.T(l, "mail.item.open_last_week", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
@@ -197,10 +212,10 @@ func next(l i18n.Lang, it signup.Item, now time.Time) string {
 	switch {
 	case st.State == bor.Open && st.Group != nil && st.DaysLeft == 1 && evening:
 		return i18n.T(l, "mail.next.closes_tonight", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
-	case st.State == bor.Open && st.Group != nil && st.DaysLeft <= mail.Last7Days:
-		return i18n.T(l, "mail.next.open_last_week", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
-	case st.State == bor.Open && st.Group != nil:
+	case st.State == bor.Open && st.Group != nil && mail.Reminds(st):
 		return i18n.T(l, "mail.next.open", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
+	case st.State == bor.Open && st.Group != nil:
+		return i18n.T(l, "mail.next.open_last_week", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
 	case st.State == bor.Upcoming && st.Group != nil:
 		return i18n.T(l, "mail.next.upcoming", tw, i18n.A("date", i18n.LongDate(l, st.Group.Open)))
 	}

@@ -20,7 +20,7 @@ func init() {
 		"guide.evidence.photo.li1": "Taken within the last 12 months.",
 		"guide.evidence.photo.li2": "Showing the home's condition as of the lien date.",
 		"guide.evidence.photo.li3": "Marked with the date it was taken (the Board's FAQ says on the back of a print).",
-		"guide.evidence.photo.p2":  `The photo can go in the body of the brief or be attached as an exhibit. The FAQ calls photos of comparable homes "strongly encouraged". For the rest of the brief, see <link>the written statement guide</link>.`,
+		"guide.evidence.photo.p2":  `The photo can go in the body of the brief or be attached as an exhibit. The FAQ calls photos of comparable homes "strongly encouraged". For the rest of the brief, see the <link>written statement</link> guide.`,
 
 		"guide.evidence.similar_homes.p1": "When you file online, listing comparable homes is optional. The Board's analysts pull their own either way. If you bring them, the Board's uniformity page suggests 3 to 5 and lays out how to pick them.",
 		// Numbered steps for picking similar homes. "2-03" is a class code.

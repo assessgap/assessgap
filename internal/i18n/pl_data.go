@@ -45,14 +45,15 @@ func init() {
 		"data.file_nbhds#one":      "Według rejonów wyznaczonych przez Assessora, {years} (CSV, {n} rejon)",
 		"data.file_nbhds#few":      "Według rejonów wyznaczonych przez Assessora, {years} (CSV, {n} rejony)",
 		"data.file_nbhds#many":     "Według rejonów wyznaczonych przez Assessora, {years} (CSV, {n} rejonów)",
+		"data.file_groups":         "Według grupy klas, {years} (CSV)",
 		"data.file_classes":        "Według klasy, {years} (CSV)",
-		"data.files_help":          "Jeden wiersz na grupę, rok podatkowy i składającego, z liczbą odwołań, liczbą odwołań, w których Board of Review obniżyła wartość szacunkową, oraz odsetkiem. Każdy plik zaczyna się od wierszy rozpoczynających się znakiem #, które podają źródło i to zastrzeżenie. Pliki są w języku angielskim.",
+		"data.files_help":          "Jeden wiersz na grupę, rok podatkowy i składającego, z liczbą odwołań, liczbą odwołań, w których Board of Review obniżyła wartość szacunkową, oraz odsetkiem. W wierszu z mniej niż 50 odwołaniami liczba obniżeń i odsetek są puste. Tabelę według klasy powyżej odtwarza plik według grupy klas: z powodu tych pustych pól wiersze pliku według klasy nie sumują się do niej. Każdy plik zaczyna się od wierszy rozpoczynających się znakiem #, które podają źródło i to zastrzeżenie. Pliki są w języku angielskim.",
 		"data.method":              "Skąd pochodzą liczby",
 		// "Decrease" is the Board's own word in the data. <link>: the county's dataset, in a new tab.
 		"data.method_body": "Każda decyzja Board of Review dotycząca nieruchomości mieszkalnej innej niż mieszkanie typu condo (klasy 299 i 399), lata podatkowe {years}, z <link>otwartych danych hrabstwa Cook</link>, dla nieruchomości ujętych w danych działek Assessora, które podają gminę i rejon. Obniżenie to decyzja Board of Review o treści „Decrease”, w dowolnej wysokości. „Złożone samodzielnie” oznacza, że Board of Review zapisała odwołanie jako złożone przez podatnika; pozostałe, w tym kilka bez zapisanego składającego, liczą się jako złożone przez prawnika. Grupa z mniej niż 50 odwołaniami ma podaną liczbę, ale bez odsetka. To te same odwołania, na których opiera się liczba na stronie głównej oraz strony każdej gminy i rejonu.",
 		"data.cite":        "Jak cytować",
 		// {title}: data.title_years.
-		"data.cite_body": "AssessGap, „{title}”, https://assessgap.com/data, na podstawie otwartych danych hrabstwa Cook (odwołania do Board of Review). Prosimy podać datę pobrania.",
+		"data.cite_body": "AssessGap, „{title}”, https://assessgap.com/il/cook/data, na podstawie otwartych danych hrabstwa Cook (odwołania do Board of Review). Prosimy podać datę pobrania.",
 		"data.outcome":   "W roku podatkowym {year} obniżenie uzyskało {rate} z {appeals} odwołań do Board of Review, które właściciele z hrabstwa Cook złożyli samodzielnie w sprawie domów innych niż mieszkania (condo).",
 	})
 }

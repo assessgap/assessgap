@@ -84,5 +84,7 @@ func init() {
 		"error.no_report.title": "Evidence report · {home}",
 		"error.no_report.body":  "The evidence report compares a home with similar homes nearby, so there's none for this one. You can still appeal: the Board's analysts pull their own similar homes for every appeal.",
 		"error.no_report.back":  "See what you can do for this home",
+		// The link back for a tax-exempt property, which has no steps.
+		"error.no_report.back_exempt": "Back to this property",
 	})
 }

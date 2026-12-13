@@ -17,7 +17,7 @@ templ shortPINResult(sp ShortPIN, inPage bool) {
 			<p>
 				<span class="font-medium text-slate-900">
 					@Msg("search.short_pin.not_full")
-				</span>{ " " + T(ctx, notCookPIN) }
+				</span>{ " " + T(ctx, countiesKey(ctx, notCookPIN)) }
 			</p>
 		}
 	}
@@ -44,7 +44,7 @@ templ CheckShortPIN(s Site, sp ShortPIN) {
 					@Msg("search.short_pin.h1")
 				}
 				if sp.Lake == nil {
-					<p class="mt-3 text-slate-600">{ T(ctx, notCookPIN) }</p>
+					<p class="mt-3 text-slate-600">{ T(ctx, countiesKey(ctx, notCookPIN)) }</p>
 				}
 			}
 			if sp.Lake != nil {
@@ -52,7 +52,7 @@ templ CheckShortPIN(s Site, sp ShortPIN) {
 					@shortPINResult(sp, true)
 				</div>
 			}
-			@SearchBox("", false)
+			@SearchBox("")
 		}
 	}
 }

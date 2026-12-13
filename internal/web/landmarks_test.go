@@ -12,12 +12,12 @@ import (
 // every <nav> holds a link.
 func TestLandmarks(t *testing.T) {
 	ts := newTestServer(t)
-	pages := []string{"/", "/townships", "/townships/hyde-park", "/townships/jefferson", "/townships/jefferson/71280",
-		"/how-it-works", "/methodology", "/guides",
-		"/guides/written-statement", "/guides/appeal-on-your-own", "/data", "/deadlines", "/about", "/no-such-page"}
+	pages := []string{"/", "/il/cook/townships", "/il/cook/townships/hyde-park", "/il/cook/townships/jefferson", "/il/cook/townships/jefferson/71280",
+		"/how-it-works", "/methodology", "/il/cook/guides",
+		"/il/cook/guides/written-statement", "/il/cook/guides/appeal-on-your-own", "/il/cook/data", "/il/cook/deadlines", "/about", "/no-such-page"}
 	for _, pin := range []string{"13331030130000", "13331020180000", "13331120411001", "24294030030000"} {
 		for _, s := range []string{"", "/checks", "/packet", "/file", "/after", "/details"} {
-			pages = append(pages, "/check/"+pin+s)
+			pages = append(pages, "/il/cook/check/"+pin+s)
 		}
 	}
 	section := regexp.MustCompile(`<section\b[^>]*>`)

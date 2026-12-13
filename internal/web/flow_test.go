@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"html"
+	"net/http"
 	"net/url"
 	"regexp"
 	"slices"
@@ -51,11 +52,11 @@ func TestFlow(t *testing.T) {
 	}{
 		{"above, open: file by the close, evidence by its date", above("Hyde Park"), at(time.November, 24),
 			[]string{"", "checks", "packet", "file", "after"},
-			[]string{"until December 8", "by December 18, 2026", "/check/1/report.pdf", bor.PortalURL, bor.AppealType},
+			[]string{"until December 8", "by December 18, 2026", "/il/cook/check/1/report.pdf", bor.PortalURL, bor.AppealType},
 			[]string{"pre-register"}, []string{"township-opens"}},
 		{"above, upcoming: both dates", above("Hyde Park"), at(time.November, 8),
 			[]string{"", "checks", "packet", "file", "after"},
-			[]string{"November 9", "December 8", "by December 18, 2026", "/check/1/report.pdf"}, nil, []string{"township-opens"}},
+			[]string{"November 9", "December 8", "by December 18, 2026", "/il/cook/check/1/report.pdf"}, nil, []string{"township-opens"}},
 		{"above, just closed: evidence still due for appeals filed in time", above("Hyde Park"), at(time.December, 9),
 			[]string{"", "checks", "packet", "file", "after"},
 			[]string{"closed on December 8", "If you filed before it closed, evidence is due by December 18, 2026."},
@@ -66,13 +67,13 @@ func TestFlow(t *testing.T) {
 			[]string{"December 18"}, []string{"township-opens"}},
 		{"above, not posted: pre-register", above("Jefferson"), at(time.November, 24),
 			[]string{"", "checks", "packet", "file", "after"},
-			[]string{"Pre-registering is optional", bor.PortalURL, "/check/1/report.pdf"}, nil, []string{"township-opens"}},
+			[]string{"Pre-registering is optional", bor.PortalURL, "/il/cook/check/1/report.pdf"}, nil, []string{"township-opens"}},
 		{"below, open: the PDF offered, filing off the path", below, at(time.November, 24),
 			[]string{"", "checks", "packet"},
-			[]string{"/check/1/file", "until December 8", "/check/1/report.pdf"}, nil, []string{"township-opens"}},
+			[]string{"/il/cook/check/1/file", "until December 8", "/il/cook/check/1/report.pdf"}, nil, []string{"township-opens"}},
 		{"too few: no PDF", tooFew, at(time.November, 24),
 			[]string{"", "checks", "packet"},
-			[]string{"/check/1/file"}, []string{"report.pdf"}, []string{"township-opens"}},
+			[]string{"/il/cook/check/1/file"}, []string{"report.pdf"}, []string{"township-opens"}},
 		{"condo: no checks without a question, no PDF", condo, at(time.November, 24),
 			[]string{"", "packet"},
 			[]string{"in your own name"}, []string{"report.pdf"}, []string{"township-opens", "condo-support"}},
@@ -115,6 +116,143 @@ func TestFlow(t *testing.T) {
 				t.Errorf("file or after screen off the path has no progress line")
 			}
 		})
+	}
+}
+
+// TestFileRemind: while the township is open with its "7 days left" email
+// still to come (mail.Reminds), File it's email form names the reminder,
+// whose dates are already on the page; otherwise the usual words (#206).
+// Hyde Park's 2026 window closes December 8, so December 1 is 8 days left
+// counting today (mail.Last7Days): that email is due then, not still to come.
+func TestFileRemind(t *testing.T) {
+	chicago, err := time.LoadLocation("America/Chicago")
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := func(m time.Month, d int) time.Time { return time.Date(2026, m, d, 15, 0, 0, 0, chicago) }
+	home := &comps.Home{PIN: "1", BldgSF: 1080}
+	above := func(town string) *comps.Report {
+		return &comps.Report{PIN: "1", Township: town, Verdict: comps.Strong, Subject: home,
+			Stats: &comps.Stats{NumComps: 30, PctAboveMedian: 0.2}}
+	}
+	condo := &comps.Report{PIN: "2", Township: "Hyde Park", Class: "299", Unsupported: "We can't check condos yet."}
+	for _, tt := range []struct {
+		name string
+		r    *comps.Report
+		now  time.Time
+		want string
+	}{
+		{"open, 9 days left: the reminder", above("Hyde Park"), at(time.November, 30), "Hyde Park"},
+		{"open, 8 days left: the reminder is due now, so the dates", above("Hyde Park"), at(time.December, 1), ""},
+		{"upcoming: the dates", above("Hyde Park"), at(time.November, 8), ""},
+		{"closed: the dates", above("Hyde Park"), at(time.December, 9), ""},
+		{"not posted: the dates", above("Jefferson"), at(time.November, 24), ""},
+		{"a condo's two lists, open: the reminder", condo, at(time.November, 24), "Hyde Park"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := newFlow(i18n.En, tt.r, tt.now, answers{}).file().NotifyRemind; got != tt.want {
+				t.Errorf("NotifyRemind = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+// TestFileRemindShown: File it's email form, as served, for the fixture's
+// Worth home. Worth's 2026 window is December 1–30, so on December 12 its
+// "7 days left" email (December 23, 8 days left counting the day) is still
+// to come, and on December 23 it isn't. The form shown again after a bad
+// address keeps the same label (#206). Update with bor.Schedule.
+func TestFileRemindShown(t *testing.T) {
+	chicago, err := time.LoadLocation("America/Chicago")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const pin = "24294030030000"
+	for _, tt := range []struct {
+		day   int
+		label string
+	}{
+		{12, "Email me a reminder before Worth Township closes"},
+		{23, "Email me my township's appeal dates"},
+	} {
+		t.Run(fmt.Sprint("December ", tt.day), func(t *testing.T) {
+			site, ts := newSite(t, true)
+			site.now = func() time.Time { return time.Date(2026, time.December, tt.day, 12, 0, 0, 0, chicago) }
+			want := ">" + tt.label + "</label>"
+			_, _, body := get(t, ts.URL+"/il/cook/check/"+pin+"/file?rec=yes")
+			if !strings.Contains(html.UnescapeString(string(body)), want) {
+				t.Errorf("File it: no label %q", tt.label)
+			}
+			code, again := postNotify(t, ts, url.Values{"pin": {pin}, "reason": {"township-opens"}, "email": {"not-an-address"}}, nil)
+			if code != 200 || !strings.Contains(html.UnescapeString(again), want) {
+				t.Errorf("the form shown again: %d, no label %q", code, tt.label)
+			}
+		})
+	}
+}
+
+// TestDetailsLinkEveryScreen: every screen of the guided check links its
+// details page, Quick checks included (#190), with from= that screen.
+func TestDetailsLinkEveryScreen(t *testing.T) {
+	ts := newTestServer(t)
+	const pin = "13331030130000" // above: all five screens
+	for _, screen := range []string{"", "/checks", "/packet", "/file", "/after"} {
+		p := "/il/cook/check/" + pin + screen
+		status, _, body := get(t, ts.URL+p)
+		want := `href="/il/cook/check/` + pin + `/details?from=` + url.QueryEscape(p) + `"`
+		if status != 200 || !strings.Contains(string(body), want) {
+			t.Errorf("%s: status %d; want a link %s", p, status, want)
+		}
+	}
+}
+
+// TestExemptStepOneOnly: a property the county lists as tax-exempt (the
+// fixture's 13331000020000, class EX) gets step 1 alone, with one way on and
+// no link to filing or an email form; every other screen sends it back to
+// step 1 (#192).
+func TestExemptStepOneOnly(t *testing.T) {
+	ts := newTestServer(t)
+	const p = "/il/cook/check/13331000020000"
+	status, _, body := get(t, ts.URL+p)
+	if status != 200 {
+		t.Fatalf("%s: status %d", p, status)
+	}
+	for _, bad := range []string{`href="` + p + `/checks`, `href="` + p + `/packet`, `href="` + p + `/file`, `/notify"`, `name="reason"`} {
+		if strings.Contains(string(body), bad) {
+			t.Errorf("%s has %s", p, bad)
+		}
+	}
+	if !strings.Contains(string(body), `href="`+p+`/details?from=`) {
+		t.Errorf("%s: no details link", p)
+	}
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	for screen, want := range map[string]string{"/checks": p, "/packet": p, "/file?rec=no": p + "?rec=no", "/after": p} {
+		resp, err := client.Get(ts.URL + p + screen)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != want {
+			t.Errorf("%s%s: %d to %q, want 303 to %s", p, screen, resp.StatusCode, resp.Header.Get("Location"), want)
+		}
+	}
+	// The details page: no "yet" heading and no card leading to filing
+	// steps; its Back link still goes to step 1.
+	_, _, body = get(t, ts.URL+p+"/details?from="+url.QueryEscape(p))
+	details := html.UnescapeString(string(body))
+	for _, bad := range []string{"We can't check this property yet", `id="next-h"`, "filing steps"} {
+		if strings.Contains(details, bad) {
+			t.Errorf("details has %q", bad)
+		}
+	}
+	if !strings.Contains(details, "data-flow-back") || !strings.Contains(details, `href="`+p+`"`) {
+		t.Errorf("details: no Back link to %s", p)
+	}
+	// The PDF's 404 page says why, with a plain link back, nothing on appealing.
+	status, _, body = get(t, ts.URL+p+"/report.pdf")
+	pdf := html.UnescapeString(string(body))
+	if status != http.StatusNotFound || strings.Contains(pdf, "You can still appeal") || !strings.Contains(pdf, `href="`+p+`"`) {
+		t.Errorf("report.pdf: status %d, mentions appealing or lacks the link back to %s", status, p)
 	}
 }
 
@@ -183,7 +321,7 @@ func TestPurchaseRule(t *testing.T) {
 // (#183 review). The sale's date is the marker.
 func TestPurchaseRuleCantCheck(t *testing.T) {
 	ts := newTestServer(t)
-	_, _, body := get(t, ts.URL+"/check/16171310251001/file")
+	_, _, body := get(t, ts.URL+"/il/cook/check/16171310251001/file")
 	if got := strings.Count(string(body), "June 11, 2024"); got != 1 {
 		t.Errorf("condo's File it shows its sale date %d times, want 1", got)
 	}
@@ -217,7 +355,7 @@ func TestFlowAnswers(t *testing.T) {
 		links = append(links, td.LinkURL)
 	}
 	// The photo has no link; the statement links its guide (#81).
-	want := []string{"/check/1/report.pdf?home=yes&rec=no&wrong=sqft&wrong=baths", "", "/guides/written-statement",
+	want := []string{"/il/cook/check/1/report.pdf?home=yes&rec=no&wrong=sqft&wrong=baths", "", "/il/cook/guides/written-statement",
 		bor.CorrectionRoutes[0].URL, "https://coe"}
 	if !slices.Equal(links, want) {
 		t.Errorf("checklist links = %q, want %q", links, want)
@@ -231,7 +369,7 @@ func TestFlowAnswers(t *testing.T) {
 		t.Errorf("an answer is preselected: %+v", c)
 	}
 	// Back on each screen keeps the answers.
-	if got := f.file().Back; got != "/check/1/packet?home=yes&rec=no&wrong=sqft&wrong=baths" {
+	if got := f.file().Back; got != "/il/cook/check/1/packet?home=yes&rec=no&wrong=sqft&wrong=baths" {
 		t.Errorf("file screen's Back = %q", got)
 	}
 }
@@ -252,7 +390,7 @@ func TestPacketCantCheck(t *testing.T) {
 	// show no exemption): neither says the checks found nothing.
 	for _, pin := range []string{"13331120411001", "13332280060000"} {
 		for _, q := range []string{"", "?home=no", "?rec=yes&home=no"} {
-			_, _, body := get(t, ts.URL+"/check/"+pin+"/packet"+q)
+			_, _, body := get(t, ts.URL+"/il/cook/check/"+pin+"/packet"+q)
 			for _, bad := range []string{"Nothing to fix", "Every tax bill we have"} {
 				if strings.Contains(string(body), bad) {
 					t.Errorf("%s packet%s says %q", pin, q, bad)
@@ -262,7 +400,7 @@ func TestPacketCantCheck(t *testing.T) {
 	}
 	// A home we can compare says it once every question is answered, not before.
 	for q, want := range map[string]bool{"": false, "?rec=yes": true} {
-		_, _, body := get(t, ts.URL+"/check/13331110210000/packet"+q)
+		_, _, body := get(t, ts.URL+"/il/cook/check/13331110210000/packet"+q)
 		if got := strings.Contains(string(body), "Nothing to fix"); got != want {
 			t.Errorf("in-line packet%s: 'Nothing to fix' = %v, want %v", q, got, want)
 		}
@@ -272,11 +410,11 @@ func TestPacketCantCheck(t *testing.T) {
 func TestPacketNothingToTick(t *testing.T) {
 	ts := newTestServer(t)
 	for _, tc := range []struct{ pin, next string }{
-		{"24294030030000", "/check/24294030030000/file?"}, // above, a bill without the exemption
-		{"13331020180000", `href="/"`},                    // below
-		{"13331120411001", `href="/"`},                    // condo
+		{"24294030030000", "/il/cook/check/24294030030000/file?"}, // above, a bill without the exemption
+		{"13331020180000", `href="/"`},                            // below
+		{"13331120411001", `href="/"`},                            // condo
 	} {
-		status, _, body := get(t, ts.URL+"/check/"+tc.pin+"/packet?rec=no&wrong=sqft&home=yes")
+		status, _, body := get(t, ts.URL+"/il/cook/check/"+tc.pin+"/packet?rec=no&wrong=sqft&home=yes")
 		page := string(body)
 		if status != 200 {
 			t.Fatalf("%s: status %d", tc.pin, status)
@@ -303,15 +441,15 @@ func TestFilingFacts(t *testing.T) {
 		_, _, body := get(t, ts.URL+path)
 		return html.UnescapeString(string(body))
 	}
-	after := page("/check/13331030130000/after")
+	after := page("/il/cook/check/13331030130000/after")
 	for _, want := range []string{bor.ReReview, bor.ReReviewDatesURL} {
 		if !strings.Contains(after, want) {
 			t.Errorf("after you file lacks %q", want)
 		}
 	}
 	for pin, condo := range map[string]bool{"13331120411001": true, "13331030130000": false} {
-		file := page("/check/" + pin + "/file")
-		if !strings.Contains(file, `href="/guides/written-statement"`) {
+		file := page("/il/cook/check/" + pin + "/file")
+		if !strings.Contains(file, `href="/il/cook/guides/written-statement"`) {
 			t.Errorf("%s: the file screen doesn't link the written-statement guide", pin)
 		}
 		if got := strings.Contains(file, bor.CondoPhoto); got != condo {

@@ -79,8 +79,12 @@ func windowStep(township string, now time.Time) string {
 		return fmt.Sprintf("%s Township opens for Board of Review appeals on %s and closes on %s. Evidence is due by %s.",
 			township, day(st.Group.Open), day(st.Group.Close), day(st.Group.EvidenceDue))
 	case bor.Closed:
-		return fmt.Sprintf("%s Township's %d Board of Review window closed on %s. Check %s for next year's dates.",
-			township, bor.SessionYear, day(st.Group.Close), bor.DatesURL)
+		s := fmt.Sprintf("%s Township's %d Board of Review window closed on %s.", township, bor.SessionYear, day(st.Group.Close))
+		if bor.EvidenceAhead(st.Group, now) {
+			// Appeals filed in time still upload until then (#187).
+			s += fmt.Sprintf(" If you filed before it closed, evidence is due by %s.", day(st.Group.EvidenceDue))
+		}
+		return s + fmt.Sprintf(" Check %s for next year's dates.", bor.DatesURL)
 	default:
 		return fmt.Sprintf("Check when %s Township opens. The Board hasn't posted its dates yet; each township is open "+
 			"at least 30 days. Pre-registering on the Board's portal before it opens is optional. Dates: %s", township, bor.DatesURL)

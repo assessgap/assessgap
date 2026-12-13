@@ -2,6 +2,7 @@ package web
 
 import (
 	"fmt"
+	"github.com/assessgap/assessgap/internal/county"
 	"net/http"
 	"slices"
 	"strings"
@@ -29,7 +30,7 @@ func handleIndexNowKey(w http.ResponseWriter, _ *http.Request) {
 // indexedPaths are the pages listed in the sitemap. Report pages (/check/{pin})
 // stay out: there are over a million, generated on demand, and near-identical.
 var indexedPaths = func() []string {
-	ps := []string{"/", "/how-it-works", "/methodology", "/about", "/terms", "/privacy", "/townships", "/deadlines", "/data"}
+	ps := []string{"/", "/how-it-works", "/methodology", "/about", "/terms", "/privacy", county.Cook.Path("/townships"), county.Cook.Path("/deadlines"), county.Cook.Path("/data")}
 	for _, t := range bor.Townships {
 		ps = append(ps, townshipPath(t))
 	}
@@ -42,7 +43,8 @@ var indexedPaths = func() []string {
 // the home page, so no address or PIN ends up in a third party's preview cache.
 func (s *Server) share(r *http.Request) views.Share {
 	o := origin(r)
-	sh := views.Share{Origin: o, URL: o + "/", Image: o + s.ogImage, Private: true, Path: r.URL.Path}
+	sh := views.Share{Origin: o, URL: o + "/", Image: o + s.ogImage, Private: true, Path: r.URL.Path,
+		MultiCounty: len(s.searched()) > 1}
 	indexed := slices.Contains(indexedPaths, r.URL.Path) || s.isNbhdPage(r.URL.Path)
 	if indexed {
 		sh.URL, sh.Private = o+r.URL.Path, false
@@ -80,7 +82,7 @@ func (s *Server) handleRobots(w http.ResponseWriter, r *http.Request) {
 // and the township and neighborhood pages), so its sitemap entry gets their
 // check date as lastmod.
 func datedPage(p string) bool {
-	return p == "/deadlines" || p == "/townships" || strings.HasPrefix(p, "/townships/")
+	return p == county.Cook.Path("/deadlines") || p == county.Cook.Path("/townships") || strings.HasPrefix(p, county.Cook.Path("/townships/"))
 }
 
 // scheduleLastmod is the latest day the Assessor's or the Board's dates were

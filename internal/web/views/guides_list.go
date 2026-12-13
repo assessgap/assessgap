@@ -18,7 +18,12 @@ type guideDef struct {
 	slug    string
 	outcome bool
 	body    func() templ.Component
-	faqs    int      // how many questions the guide answers
+	faqs    int // how many questions the guide answers
+	// faqSee are the sections the answers point to, by question (an id
+	// of the body's ProseSection; "" for none): the answer is one line,
+	// and its faq.<n>.more links to the section with the details
+	// (docs/writing.md rule 2).
+	faqSee  []string
 	sources []string // the official pages' URLs
 	checked time.Time
 }
@@ -96,6 +101,7 @@ var guideDefs = []guideDef{
 		outcome: true,
 		body:    guideBORvsAssessorBody,
 		faqs:    4,
+		faqSee:  []string{"both", "both", "past-years", "order"},
 		sources: []string{
 			"https://www.cookcountyboardofreview.com/about/frequently-asked-questions",
 			"https://www.cookcountyboardofreview.com/dates-and-deadlines",
@@ -124,9 +130,10 @@ var guideDefs = []guideDef{
 		checked: time.Date(2026, time.December, 8, 0, 0, 0, 0, time.UTC),
 	},
 	{
-		slug: "after-you-file",
-		body: guideAfterBody,
-		faqs: 4,
+		slug:   "after-you-file",
+		body:   guideAfterBody,
+		faqs:   4,
+		faqSee: []string{"timeline"},
 		sources: []string{
 			"https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2026-01/How%20to%20File%20an%20Appeal%2060db.pdf",
 			"https://www.cookcountyboardofreview.com/residential-hearings",
@@ -176,7 +183,11 @@ func (d guideDef) in(l i18n.Lang) Guide {
 		Checked: i18n.LongDate(l, d.checked), CheckedOn: d.checked}
 	for i := 1; i <= d.faqs; i++ {
 		n := "faq." + strconv.Itoa(i)
-		g.FAQ = append(g.FAQ, QA{t(n + ".q"), t(n+".a", i18n.A("days", bor.ReReviewDays))})
+		q := QA{Q: t(n + ".q"), A: t(n+".a", i18n.A("days", bor.ReReviewDays), i18n.A("ptab_days", bor.PTABDays))}
+		if i <= len(d.faqSee) && d.faqSee[i-1] != "" {
+			q.See, q.SeeKey = "#"+d.faqSee[i-1], k+n+".more"
+		}
+		g.FAQ = append(g.FAQ, q)
 	}
 	for i, u := range d.sources {
 		g.Sources = append(g.Sources, Source{t("source." + strconv.Itoa(i+1)), u})

@@ -66,7 +66,7 @@ func propertyRows(r *comps.Report) [][2]string {
 	if r.AVStage != "certified" {
 		stage = "Mailed: the Assessor's initial value; not yet certified, and it may change"
 	}
-	addr := format.TitleCase(s.Address)
+	addr := format.Address(s.Address)
 	if r.City != "" {
 		addr += ", " + format.TitleCase(r.City)
 	}

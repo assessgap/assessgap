@@ -2,7 +2,7 @@
 # Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
 Address = "2325 N Lorel Ave"
 BackTo = ""
-Badge = "0 of 30 similar homes are assessed lower per sq ft"
+Badge = "None of the 30 similar homes is assessed lower per sq ft"
 Chart = {}
 ChartLabels.Median = "Median $13.99/sq ft"
 ChartLabels.Subject = "Your home $9.86/sq ft"

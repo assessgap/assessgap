@@ -87,7 +87,7 @@ func TestJobLakeDates(t *testing.T) {
 					t.Errorf("the email lacks %q:\n%s", want, m.Text)
 				}
 			}
-			for _, want := range []string{"https://assessgap.com/lake/townships/ela", county.LakeSmartfileURL} {
+			for _, want := range []string{"https://assessgap.com/il/lake/townships/ela", county.LakeSmartfileURL} {
 				if !strings.Contains(m.Text, want) || !strings.Contains(m.HTML, want) {
 					t.Errorf("the email lacks the link %s", want)
 				}

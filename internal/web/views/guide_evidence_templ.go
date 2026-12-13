@@ -11,6 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import (
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
 
@@ -81,7 +82,7 @@ func guideEvidenceBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.evidence.photo.p2", i18n.A("link", guideLink("/guides/written-statement"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.evidence.photo.p2", i18n.A("link", guideLink(county.Cook.Path("/guides/written-statement")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -463,7 +464,7 @@ func guideEvidenceBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.evidence.deadline.p2", i18n.A("link", guideLink("/townships")), i18n.A("ext", guideExt(bor.DatesURL))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.evidence.deadline.p2", i18n.A("link", guideLink(county.Cook.Path("/townships"))), i18n.A("ext", guideExt(bor.DatesURL))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -513,7 +514,7 @@ func guideEvidenceBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.evidence.deadline.next", i18n.A("link", guideLink("/guides/after-you-file"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.evidence.deadline.next", i18n.A("link", guideLink(county.Cook.Path("/guides/after-you-file")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

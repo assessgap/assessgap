@@ -20,13 +20,13 @@ func TestHeaderNav(t *testing.T) {
 		current map[string]string // header link → aria-current; others have none
 	}{
 		{"/", 200, nil}, // Check my home is an action, never current (#69)
-		{"/townships", 200, map[string]string{"/townships": "page"}},
-		{"/townships/jefferson", 200, map[string]string{"/townships": "true"}},
+		{"/il/cook/townships", 200, map[string]string{"/il/cook/townships": "page"}},
+		{"/il/cook/townships/jefferson", 200, map[string]string{"/il/cook/townships": "true"}},
 		{"/how-it-works", 200, map[string]string{"/how-it-works": "page"}},
 		{"/methodology", 200, map[string]string{"/how-it-works": "true"}},
-		{"/check/13331030130000", 200, nil},
-		{"/check/99999999999999", 404, nil},
-		{"/townships/springfield", 404, nil},
+		{"/il/cook/check/13331030130000", 200, nil},
+		{"/il/cook/check/99999999999999", 404, nil},
+		{"/il/cook/townships/springfield", 404, nil},
 		{"/terms", 200, nil},
 		{"/no-such-page", 404, nil},
 	}
@@ -41,7 +41,7 @@ func TestHeaderNav(t *testing.T) {
 			t.Errorf("%s: no site header", tt.path)
 			continue
 		}
-		for _, link := range []string{"/#check", "/townships", "/how-it-works"} {
+		for _, link := range []string{"/#check", "/il/cook/townships", "/how-it-works"} {
 			tags := regexp.MustCompile(`<a href="`+regexp.QuoteMeta(link)+`"[^>]*>`).FindAllString(h, -1)
 			if len(tags) != 2 {
 				t.Errorf("%s: header links %s %d times, want 2 (wide nav and phone menu)", tt.path, link, len(tags))
@@ -73,9 +73,9 @@ func TestBreadcrumbs(t *testing.T) {
 		hrefs      []string // of every crumb but the last
 		structured bool
 	}{
-		{"/townships", []string{"Home", "Townships"}, []string{"/"}, true},
-		{"/townships/hyde-park", []string{"Home", "Townships", "Hyde Park"}, []string{"/", "/townships"}, true},
-		{"/check/13331030130000/details", []string{"Home", "2329 N Lockwood Ave", "All the details"}, []string{"/", "/check/13331030130000"}, false},
+		{"/il/cook/townships", []string{"Home", "Townships"}, []string{"/"}, true},
+		{"/il/cook/townships/hyde-park", []string{"Home", "Townships", "Hyde Park"}, []string{"/", "/il/cook/townships"}, true},
+		{"/il/cook/check/13331030130000/details", []string{"Home", "2329 N Lockwood Ave", "All the details"}, []string{"/", "/il/cook/check/13331030130000"}, false},
 	}
 	for _, tt := range tests {
 		_, _, body := get(t, ts.URL+tt.path)
@@ -136,11 +136,11 @@ func TestInPageAnchors(t *testing.T) {
 		path  string
 		wants []string // anchors that must be linked from this page
 	}{
-		{"/check/13331030130000/details", nil},
+		{"/il/cook/check/13331030130000/details", nil},
 		{"/how-it-works", []string{"compare", "tested", "dont", "faq"}},
 		{"/methodology", []string{"compare", "similar", "accuracy", "checks", "limits", "reproduce"}},
-		{"/townships", nil},
-		{"/townships/jefferson", nil},
+		{"/il/cook/townships", nil},
+		{"/il/cook/townships/jefferson", nil},
 	} {
 		_, _, body := get(t, ts.URL+tt.path)
 		page := string(body)
@@ -148,7 +148,7 @@ func TestInPageAnchors(t *testing.T) {
 		for _, m := range href.FindAllStringSubmatch(page, -1) {
 			target := page
 			if m[1] != "" && m[1] != tt.path {
-				if !strings.HasPrefix(m[1], "/townships/") {
+				if !strings.HasPrefix(m[1], "/il/cook/townships/") {
 					continue // /#check is the home page's; checked by its own page
 				}
 				_, _, other := get(t, ts.URL+m[1])
@@ -175,19 +175,19 @@ func TestTownshipWayfinding(t *testing.T) {
 	ts := newTestServer(t)
 	links := func(body []byte) map[string]int {
 		n := map[string]int{}
-		for _, m := range regexp.MustCompile(`href="(/townships/[a-z-]+)"`).FindAllStringSubmatch(string(body), -1) {
+		for _, m := range regexp.MustCompile(`href="(/il/cook/townships/[a-z-]+)"`).FindAllStringSubmatch(string(body), -1) {
 			n[m[1]]++
 		}
 		return n
 	}
-	_, _, index := get(t, ts.URL+"/townships")
+	_, _, index := get(t, ts.URL+"/il/cook/townships")
 	if n := len(links(index)); n != 38 {
-		t.Errorf("/townships links %d distinct townships, want 38", n)
+		t.Errorf("/il/cook/townships links %d distinct townships, want 38", n)
 	}
 	for _, tt := range []struct{ path, prev, next string }{
-		{"/townships/hyde-park", "/townships/hanover", "/townships/jefferson"},
-		{"/townships/barrington", "/townships/worth", "/townships/berwyn"},
-		{"/townships/worth", "/townships/wheeling", "/townships/barrington"},
+		{"/il/cook/townships/hyde-park", "/il/cook/townships/hanover", "/il/cook/townships/jefferson"},
+		{"/il/cook/townships/barrington", "/il/cook/townships/worth", "/il/cook/townships/berwyn"},
+		{"/il/cook/townships/worth", "/il/cook/townships/wheeling", "/il/cook/townships/barrington"},
 	} {
 		_, _, body := get(t, ts.URL+tt.path)
 		for rel, want := range map[string]string{"prev": tt.prev, "next": tt.next} {
@@ -196,12 +196,12 @@ func TestTownshipWayfinding(t *testing.T) {
 			}
 		}
 	}
-	status, _, body := get(t, ts.URL+"/townships/springfield")
+	status, _, body := get(t, ts.URL+"/il/cook/townships/springfield")
 	if status != 404 {
 		t.Errorf("unknown township: status %d", status)
 	}
-	if !strings.Contains(string(body), `<a href="/townships" class="text-ink`) || len(links(body)) != 38 {
-		t.Errorf("township 404 should link /townships and all 38 townships (links %d)", len(links(body)))
+	if !strings.Contains(string(body), `<a href="/il/cook/townships" class="text-ink`) || len(links(body)) != 38 {
+		t.Errorf("township 404 should link /il/cook/townships and all 38 townships (links %d)", len(links(body)))
 	}
 	status, _, body = get(t, ts.URL+"/no-such-page")
 	if status != 404 || !strings.Contains(string(body), `action="/search"`) ||

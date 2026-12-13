@@ -98,13 +98,17 @@
     // screen and lose the reader's place.
     main.querySelectorAll("[data-flow-back], nav[aria-label='Breadcrumb']").forEach((e) => e.remove());
     // The panel's own h2 names it; the page's h1 would be a second h1 on
-    // the screen, so it becomes the panel's second-level heading.
-    main.querySelectorAll("h1").forEach((h) => {
-      const h2 = document.createElement("h2");
-      h2.className = h.className;
-      h2.replaceChildren(...h.childNodes);
-      h.replaceWith(h2);
-    });
+    // the screen, so it becomes the panel's second-level heading. The page's
+    // <header> was inside <main>; in the dialog it would be a second banner
+    // landmark, so it becomes a plain <div> (#212).
+    const retag = (e, tag) => {
+      const n = document.createElement(tag);
+      n.className = e.className;
+      n.replaceChildren(...e.childNodes);
+      e.replaceWith(n);
+    };
+    main.querySelectorAll("h1").forEach((h) => retag(h, "h2"));
+    main.querySelectorAll("header").forEach((h) => retag(h, "div"));
     body.replaceChildren(...main.childNodes);
     panelTitle = doc.title;
     loaded = href;
@@ -147,11 +151,14 @@
     if (e.state && e.state.panel) open(e.state.panel, false);
     else if (dlg.open) dlg.close();
   });
-  // In-page links inside the report ("On this page") scroll the panel.
+  // In-page links inside the report ("On this page") scroll the panel:
+  // smoothly, unless the reader asked for reduced motion, as the panel's
+  // slide-in does.
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   body.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a) return;
     const t = body.querySelector(a.getAttribute("href"));
-    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" }); }
   });
 })();

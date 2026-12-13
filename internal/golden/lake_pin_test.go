@@ -47,7 +47,7 @@ func fetch(t *testing.T, u, htmx string) (int, string, string) {
 // check (from the townships search, its township's page); any other 10
 // digits get the Cook message. A 14-digit PIN still goes to its Cook home.
 func TestShortPINNeverCook(t *testing.T) {
-	const cookHome = "/check/13331030130000"
+	const cookHome = "/il/cook/check/13331030130000"
 	for _, on := range []bool{false, true} {
 		ts := lakeSite(t, on)
 		search := func(q string, extra url.Values) string {
@@ -60,14 +60,14 @@ func TestShortPINNeverCook(t *testing.T) {
 		for _, q := range []string{"1333103013", "13-33-103-013", "13 33 103 013", "0207401105", "02-07-401-105"} {
 			for _, htmx := range []string{"", "search-results", "page-results"} {
 				code, loc, body := fetch(t, search(q, nil), htmx)
-				if code != http.StatusOK || loc != "" || strings.Contains(body, cookHome) || strings.Contains(body, "/check/02074011050000") {
+				if code != http.StatusOK || loc != "" || strings.Contains(body, cookHome) || strings.Contains(body, "/il/cook/check/02074011050000") {
 					t.Errorf("Lake %v, htmx %q: /search?q=%s answers %d %q, or links a Cook home", on, htmx, q, code, loc)
 				}
 				lake := on && strings.HasPrefix(q, "02")
-				if got := strings.Contains(body, "That looks like a Lake County PIN") && strings.Contains(body, `href="/lake/check/0207401105"`); got != lake {
+				if got := strings.Contains(body, "That looks like a Lake County PIN") && strings.Contains(body, `href="/il/lake/check/0207401105"`); got != lake {
 					t.Errorf("Lake %v, htmx %q: /search?q=%s offers the Lake check: %v, want %v", on, htmx, q, got, lake)
 				}
-				if !lake && (!strings.Contains(body, "That isn't a full Cook County PIN.") || strings.Contains(body, "/lake")) {
+				if !lake && (!strings.Contains(body, "That isn't a full Cook County PIN.") || strings.Contains(body, "/il/lake")) {
 					t.Errorf("Lake %v, htmx %q: /search?q=%s lacks the Cook message, or mentions Lake", on, htmx, q)
 				}
 			}
@@ -75,7 +75,7 @@ func TestShortPINNeverCook(t *testing.T) {
 		// From the townships search, a Lake home's township page; the start
 		// of a Cook PIN goes to no Cook township either.
 		_, _, body := fetch(t, search("0207401105", url.Values{"find": {"township"}}), "")
-		if want := `href="/lake/townships/antioch"`; strings.Contains(body, want) != on {
+		if want := `href="/il/lake/townships/antioch"`; strings.Contains(body, want) != on {
 			t.Errorf("Lake %v: the townships search for a Lake PIN links its Lake township: %v", on, !on)
 		}
 		code, loc, body := fetch(t, search("1333103013", url.Values{"find": {"township"}}), "")
@@ -83,15 +83,15 @@ func TestShortPINNeverCook(t *testing.T) {
 			t.Errorf("Lake %v: the townships search for 1333103013 answers %d %q without the Cook message", on, code, loc)
 		}
 		// An address search is Cook's alone and never links to Lake.
-		if _, _, body := fetch(t, search("2329 N Lockwood", nil), "page-results"); !strings.Contains(body, "/check/13331030130000") || strings.Contains(body, "/lake") {
+		if _, _, body := fetch(t, search("2329 N Lockwood", nil), "page-results"); !strings.Contains(body, "/il/cook/check/13331030130000") || strings.Contains(body, "/il/lake") {
 			t.Errorf("Lake %v: the address search changed or links to Lake", on)
 		}
-		for _, p := range []string{"/check/1333103013", "/check/13-33-103-013", "/check/0207401105", "/check/1333103013/file"} {
+		for _, p := range []string{"/il/cook/check/1333103013", "/il/cook/check/13-33-103-013", "/il/cook/check/0207401105", "/il/cook/check/1333103013/file"} {
 			code, _, body := fetch(t, ts.URL+p, "")
 			if code != http.StatusNotFound || !strings.Contains(body, "That isn't a full Cook County PIN") {
 				t.Errorf("Lake %v: %s answers %d without the Cook message", on, p, code)
 			}
-			if lake := on && strings.Contains(p, "0207401105"); strings.Contains(body, `href="/lake/check/0207401105"`) != lake {
+			if lake := on && strings.Contains(p, "0207401105"); strings.Contains(body, `href="/il/lake/check/0207401105"`) != lake {
 				t.Errorf("Lake %v: %s links the Lake check: %v, want %v", on, p, !lake, lake)
 			}
 		}

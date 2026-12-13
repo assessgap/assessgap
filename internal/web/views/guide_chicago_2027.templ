@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/assessor"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
@@ -39,7 +40,7 @@ templ guideChicagoBody() {
 			}
 			@GuideStep("3") {
 				<p>
-					@Msg("guide.chicago_2027.order.step3", i18n.A("link", guideLink("/guides/appeal-on-your-own")), i18n.A("link2", guideLink("/guides/board-of-review-vs-assessor")))
+					@Msg("guide.chicago_2027.order.step3", i18n.A("link", guideLink(county.Cook.Path("/guides/appeal-on-your-own"))), i18n.A("link2", guideLink(county.Cook.Path("/guides/board-of-review-vs-assessor"))))
 				</p>
 			}
 		}
@@ -59,7 +60,7 @@ templ guideChicagoBody() {
 // guideTownship is a link to a City township's page; its name is data and
 // stays in English.
 templ guideTownship(slug, name string) {
-	<a href={ Href(ctx, "/townships/"+slug) }>{ name }</a>
+	<a href={ Href(ctx, county.Cook.Path("/townships/")+slug) }>{ name }</a>
 }
 
 // CityNumbers is the calculated part of the Chicago guide: homes the check
@@ -86,7 +87,7 @@ templ CityNumbers(c *CityFacts) {
 				<tbody>
 					for _, r := range c.Rows {
 						<tr>
-							<th scope="row" class="px-2 py-2 text-left font-medium"><a href={ Href(ctx, "/townships/"+r.Slug) }>{ r.Name }</a></th>
+							<th scope="row" class="px-2 py-2 text-left font-medium"><a href={ Href(ctx, county.Cook.Path("/townships/")+r.Slug) }>{ r.Name }</a></th>
 							<td class="px-2 py-2 text-right tabular-nums">{ r.Homes }</td>
 							if c.HasAppeals {
 								<td class="px-2 py-2 text-right tabular-nums">{ r.Appeals }</td>

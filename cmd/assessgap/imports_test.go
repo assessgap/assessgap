@@ -52,7 +52,7 @@ var allowedImports = map[string][]string{
 	// Presentation (the read side).
 	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
 	"internal/mail":      {"internal/bor", "internal/county", "internal/format", "internal/signup"}, // the emails and their sender; Lake's dates from its profile
-	"internal/web/views": {"internal/assessor", "internal/bor", "internal/i18n"},
+	"internal/web/views": {"internal/assessor", "internal/bor", "internal/county", "internal/i18n"}, // county: its pages' URLs (Profile.Path)
 	"internal/web": {"internal/address", "internal/assessor", "internal/bor", "internal/comps", "internal/county", "internal/format", "internal/i18n", "internal/illinois",
 		"internal/packet", "internal/search", "internal/mail", "internal/signup", "internal/web/views"},
 

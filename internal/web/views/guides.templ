@@ -1,5 +1,7 @@
 package views
 
+import "github.com/assessgap/assessgap/internal/county"
+
 import "github.com/assessgap/assessgap/internal/i18n"
 
 // GuidesIndex lists every guide.
@@ -18,7 +20,7 @@ templ GuidesIndex(s Site, gs []Guide) {
 				@Card("ul", Flush, "divide-y divide-stone-100", nil) {
 					for _, g := range gs {
 						<li>
-							<a href={ Href(ctx, "/guides/"+g.Slug) } class={ listRowClass, "flex-col gap-y-0.5" }>
+							<a href={ Href(ctx, county.Cook.Path("/guides/")+g.Slug) } class={ listRowClass, "flex-col gap-y-0.5" }>
 								<span class="font-medium text-slate-900">{ g.Crumb }</span>
 								<span class="text-sm text-slate-600">{ g.Short }</span>
 							</a>
@@ -26,7 +28,7 @@ templ GuidesIndex(s Site, gs []Guide) {
 					}
 				}
 				<p class="text-slate-600">
-					@Msg("guides.index.township_dates", i18n.A("link", TextLink("/townships", "", nil)))
+					@Msg("guides.index.township_dates", i18n.A("link", TextLink(county.Cook.Path("/townships"), "", nil)))
 				</p>
 				@checkYourHome()
 			</div>
@@ -66,7 +68,7 @@ templ GuidePage(s Site, g Guide, d GuideData) {
 							@ProseSection("results", T(ctx, "guides.results.title")) {
 								<p>
 									@Msg("guides.results.line", i18n.A("outcome", d.Outcome), i18n.A("past_results", T(ctx, "frame.past_results")),
-										i18n.A("link", siteLink("/data")))
+										i18n.A("link", siteLink(county.Cook.Path("/data"))))
 								</p>
 							}
 						}
@@ -76,6 +78,10 @@ templ GuidePage(s Site, g Guide, d GuideData) {
 									for _, q := range g.FAQ {
 										@faq(q.Q) {
 											{ q.A }
+											if q.See != "" {
+												{ " " }
+												@Msg(q.SeeKey, i18n.A("link", guideLink(q.See)))
+											}
 										}
 									}
 								</div>
@@ -86,10 +92,10 @@ templ GuidePage(s Site, g Guide, d GuideData) {
 				@guideSources(g)
 				@checkYourHome()
 				<nav aria-label={ T(ctx, "guides.nav.label") } class="flex flex-wrap gap-x-6 border-t border-stone-200 pt-4 text-sm">
-					@ActionLink("/guides", "", "", nil) {
+					@ActionLink(county.Cook.Path("/guides"), "", "", nil) {
 						@Msg("guides.nav.all")
 					}
-					@ActionLink("/townships", "", "", nil) {
+					@ActionLink(county.Cook.Path("/townships"), "", "", nil) {
 						@Msg("guides.nav.township_dates")
 					}
 				</nav>
@@ -136,7 +142,7 @@ templ checkYourHome() {
 		<p class="mt-1 mb-4 text-slate-600">
 			@Msg("guides.check.lead")
 		</p>
-		@SearchBox("", false)
+		@SearchBox("")
 	}
 }
 

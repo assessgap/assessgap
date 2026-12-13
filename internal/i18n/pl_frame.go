@@ -79,6 +79,8 @@ func init() {
 		"error.no_report.title": "Raport z dowodami · {home}",
 		"error.no_report.body":  "Raport z dowodami (w języku angielskim) porównuje dom z podobnymi domami w okolicy, więc dla tego domu go nie ma. Mimo to można złożyć odwołanie: analitycy Board of Review (Komisja Odwoławcza) sami dobierają podobne domy do każdego odwołania.",
 		"error.no_report.back":  "Zobacz, co można zrobić w sprawie tego domu",
-		"frame.past_results":    "Wcześniejsze wyniki osób, które zdecydowały się złożyć odwołanie; nie jest to prognoza dla żadnego konkretnego domu.",
+		// The link back for a tax-exempt property, which has no steps.
+		"error.no_report.back_exempt": "Wróć do tej nieruchomości",
+		"frame.past_results":          "Wcześniejsze wyniki osób, które zdecydowały się złożyć odwołanie; nie jest to prognoza dla żadnego konkretnego domu.",
 	})
 }

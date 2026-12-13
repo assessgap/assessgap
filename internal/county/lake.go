@@ -20,8 +20,9 @@ const (
 	// LakeSmartfileURL is the Board's e-filing portal, as the Rules name it
 	// (pp. 3-4): lakecountyil.gov/smartfile.
 	LakeSmartfileURL = "https://www.lakecountyil.gov/smartfile"
-	// LakeDatesURL is the Board's "Filing Deadlines and Decision Mailed
-	// Dates" page: each township's publication date and filing deadline.
+	// LakeDatesURL is the county's "Filing Deadlines and Decision Mailed
+	// Dates" page: each township's publication date and filing deadline. The
+	// county, not the Board, posts the schedule (Rules II.F).
 	LakeDatesURL = "https://www.lakecountyil.gov/527/Filing-Deadlines-and-Decision-Mailed-Dat"
 	// LakeAppealURL is the Board's Appeal Process page, which states the
 	// one-third level of assessment ("1/3rd of the subject property's market
@@ -43,8 +44,9 @@ var LakeTownships = []string{
 // LakeNonReporting are the six townships whose assessors stopped reporting
 // characteristics to the county in 2019. The Rules (p. 3) say appeals there
 // "rely on preparing a comparable property grid found at the respective
-// township assessor website".
-var LakeNonReporting = []string{"Cuba", "Ela", "Grant", "Libertyville", "Shields", "Vernon"}
+// township assessor website". The engine holds the list (comps.Lake's
+// rebuilt-home rule reads it).
+var LakeNonReporting = comps.LakeNonReporting
 
 // NonReporting reports whether township t is one of LakeNonReporting.
 func NonReporting(t string) bool {
@@ -67,7 +69,7 @@ func LakeTownship(s string) (string, bool) {
 	return "", false
 }
 
-// Slug is a Lake township's URL path segment ("/lake/townships/west-deerfield").
+// Slug is a Lake township's URL path segment ("/il/lake/townships/west-deerfield").
 func Slug(township string) string {
 	return strings.ReplaceAll(strings.ToLower(township), " ", "-")
 }
@@ -76,7 +78,8 @@ func Slug(township string) string {
 var Lake = Profile{
 	ID:     "lake",
 	Name:   "Lake County",
-	Prefix: "/lake",
+	State:  "il",
+	Prefix: "/il/lake",
 	PIN:    PINFormat{Groups: []int{2, 2, 3, 3}},
 	Scheme: comps.Lake,
 	Stages: []Stage{

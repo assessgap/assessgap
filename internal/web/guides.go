@@ -2,6 +2,7 @@ package web
 
 import (
 	"fmt"
+	"github.com/assessgap/assessgap/internal/county"
 	"net/http"
 
 	"github.com/assessgap/assessgap/internal/assessor"
@@ -13,9 +14,9 @@ import (
 
 // guidePaths are the guides' URLs, for the sitemap.
 func guidePaths() []string {
-	ps := []string{"/guides"}
+	ps := []string{county.Cook.Path("/guides")}
 	for _, g := range views.Guides {
-		ps = append(ps, "/guides/"+g.Slug)
+		ps = append(ps, county.Cook.Path("/guides/")+g.Slug)
 	}
 	return ps
 }

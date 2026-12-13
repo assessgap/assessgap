@@ -1,0 +1,13 @@
+# assessgap lake-check -json 9900000002
+# Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
+exit = 0
+address = "2 FIXTURE REBUILT LN"
+av_stage = "assessor"
+city = "HAWTHORN WOODS"
+class = "64"
+disclaimer = "This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any home would sell for."
+nbhd = "1504250"
+pin = "9900000002"
+township = "Ela"
+unsupported = "We can't compare this home. Its building value in 2024 was under a fifth of its 2026 value. Ela Township's assessor stopped sending home records to the county in 2019, so the size on record may be out of date."
+year = 2026

@@ -3,6 +3,7 @@ package web
 import (
 	"bytes"
 	"context"
+	"html"
 	"io"
 	"log/slog"
 	"mime/multipart"
@@ -13,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/mail"
 )
 
@@ -108,11 +110,23 @@ func TestMailFlow(t *testing.T) {
 		t.Error("the button didn't confirm")
 	}
 
-	// A confirm token can't unsubscribe, and nonsense gets the same page.
+	// A confirm token can't unsubscribe, and nonsense or no token gets the
+	// unsubscribe link's own page with a 400 (#193), by GET or POST.
 	for _, bad := range []string{confirm, "x", ""} {
-		_, body := post(t, ts.URL+"/unsubscribe?t="+bad, "application/x-www-form-urlencoded", strings.NewReader("List-Unsubscribe=One-Click"), nil)
-		if !strings.Contains(body, "This link doesn") {
-			t.Errorf("POST /unsubscribe?t=%q:\n%s", bad, body)
+		code, body := post(t, ts.URL+"/unsubscribe?t="+bad, "application/x-www-form-urlencoded", strings.NewReader("List-Unsubscribe=One-Click"), nil)
+		if code != http.StatusBadRequest || !isPage(body, "mail.unsub_invalid.title") {
+			t.Errorf("POST /unsubscribe?t=%q: %d\n%s", bad, code, body)
+		}
+	}
+	for _, p := range []string{"/unsubscribe", "/unsubscribe?t=x", "/unsubscribe?t=" + confirm} {
+		if code, _, body := get(t, ts.URL+p); code != http.StatusBadRequest || !isPage(string(body), "mail.unsub_invalid.title") {
+			t.Errorf("GET %s: %d\n%s", p, code, body)
+		}
+	}
+	// And a confirm link with no token, or another's, gets the confirm page's.
+	for _, p := range []string{"/confirm", "/confirm?t=x", "/confirm?t=" + unsub} {
+		if code, _, body := get(t, ts.URL+p); code != http.StatusBadRequest || !isPage(string(body), "mail.invalid.title") {
+			t.Errorf("GET %s: %d\n%s", p, code, body)
 		}
 	}
 	if _, _, body := get(t, ts.URL+"/unsubscribe?t="+unsub); !strings.Contains(string(body), "Unsubscribe") {
@@ -138,6 +152,10 @@ func TestMailFlow(t *testing.T) {
 	var left int
 	if err := site.App.QueryRow(`SELECT COUNT(*) FROM signup WHERE email IS NOT NULL`).Scan(&left); err != nil || left != 0 {
 		t.Errorf("%d addresses after unsubscribing (%v)", left, err)
+	}
+	// The confirm token is still ours, but its signups are gone: 404.
+	if code, _, body := get(t, ts.URL+"/confirm?t="+confirm); code != http.StatusNotFound || !isPage(string(body), "mail.invalid.title") {
+		t.Errorf("GET /confirm after unsubscribing: %d\n%s", code, body)
 	}
 	// The form doesn't store an unsubscribed address again (any spelling),
 	// and answers as it always does.
@@ -165,10 +183,15 @@ func TestMailNotConfigured(t *testing.T) {
 	if err := site.App.QueryRow(`SELECT COUNT(*) FROM signup`).Scan(&n); err != nil || n != 1 {
 		t.Errorf("%d signups (%v), want 1", n, err)
 	}
-	for _, p := range []string{"/confirm?t=abc", "/unsubscribe?t=abc"} {
-		if code, _, body := get(t, ts.URL+p); code != 200 || !strings.Contains(string(body), "This link doesn") {
+	for p, title := range map[string]string{"/confirm?t=abc": "mail.invalid.title", "/unsubscribe?t=abc": "mail.unsub_invalid.title"} {
+		if code, _, body := get(t, ts.URL+p); code != http.StatusBadRequest || !isPage(string(body), title) {
 			t.Errorf("%s: %d\n%s", p, code, body)
 		}
 	}
+}
 
+// isPage: body is the mail page whose heading is the catalog's key, in
+// English. The key, not the words, tells the pages apart.
+func isPage(body, key string) bool {
+	return strings.Contains(html.UnescapeString(body), ">"+i18n.T(i18n.En, key)+"</h1>")
 }

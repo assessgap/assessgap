@@ -3,6 +3,7 @@ package views
 import (
 	"context"
 	"encoding/json"
+	"github.com/assessgap/assessgap/internal/county"
 
 	"github.com/assessgap/assessgap/internal/i18n"
 )
@@ -18,7 +19,7 @@ type DataPage struct {
 	ByClass                  []DataYear // latest year first
 	TownshipCount, NbhdCount int
 	// The CSVs' file names under /data/.
-	Classes, Townships, Nbhds string
+	Classes, Groups, Townships, Nbhds string
 }
 
 // DataYear is one tax year's rows by class group.
@@ -73,14 +74,15 @@ func datasetJSON(ctx context.Context, p DataPage) string {
 		Keywords    []string   `json:"keywords"`
 		Files       []download `json:"distribution"`
 	}{
-		"https://schema.org", "Dataset", DataTitle(ctx, p), p.Lead + " " + T(ctx, "frame.past_results") + " " + T(ctx, "data.caveat"), o + HrefString(ctx, "/data"),
+		"https://schema.org", "Dataset", DataTitle(ctx, p), p.Lead + " " + T(ctx, "frame.past_results") + " " + T(ctx, "data.caveat"), o + HrefString(ctx, county.Cook.Path("/data")),
 		org{"Organization", "AssessGap LLC", o + "/"}, p.First + "/" + p.Last, place{"Place", "Cook County, Illinois"},
 		BoardDatasetURL, true,
 		[]string{"Cook County", "Board of Review", "property tax appeals", "assessment appeals"},
 		[]download{
-			{"DataDownload", "text/csv", o + "/data/" + p.Classes, "By class"},
-			{"DataDownload", "text/csv", o + "/data/" + p.Townships, "By township"},
-			{"DataDownload", "text/csv", o + "/data/" + p.Nbhds, "By neighborhood"},
+			{"DataDownload", "text/csv", o + county.Cook.Path("/data/") + p.Groups, "By class group"},
+			{"DataDownload", "text/csv", o + county.Cook.Path("/data/") + p.Classes, "By class"},
+			{"DataDownload", "text/csv", o + county.Cook.Path("/data/") + p.Townships, "By township"},
+			{"DataDownload", "text/csv", o + county.Cook.Path("/data/") + p.Nbhds, "By neighborhood"},
 		},
 	})
 	if err != nil {

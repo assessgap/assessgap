@@ -56,7 +56,7 @@ for c in $counties; do
 done
 
 # The site answers /healthz 503 with the reason when a table is missing (Lake's
-# too, when it is on) or a background load fails; /data answers 503 until its
+# too, when it is on) or a background load fails; /il/cook/data answers 503 until its
 # tables load (up to a couple of minutes) and for good if they fail, so wait
 # for it, then ask again.
 # shellcheck disable=SC2029 # $counties expands here, on purpose
@@ -74,5 +74,5 @@ ssh "$host" "counties='$counties'"'
     [ "$(cat /tmp/healthz.code)" = 200 ] || { cat /tmp/healthz.out; exit 1; }
   }
   sleep 1; health
-  curl -fsS --retry 36 --retry-delay 5 -o /dev/null -w "data %{http_code}\n" http://127.0.0.1:8080/data || true
+  curl -fsS --retry 36 --retry-delay 5 -o /dev/null -w "data %{http_code}\n" http://127.0.0.1:8080/il/cook/data || true
   health'

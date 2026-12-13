@@ -146,14 +146,21 @@ func init() {
 		"engine.unsupported.lake_x":          "We check single-family homes. In the county's records, most homes of this house type are condos, townhouses or buildings with more than one home, so we can't compare it yet.",
 		"engine.unsupported.lake_not_home":   "This isn't a home, so we can't compare it with homes. We check single-family homes.",
 		"engine.unsupported.lake_no_type":    "The county has no house type on record for this PIN, so there's nothing to compare it with.",
-		"engine.unsupported.no_chars":        "No building characteristics on record for this PIN.",
-		"engine.unsupported.multi_card":      "This property has more than one building on record. We can't check those yet.",
-		"engine.unsupported.no_sqft":         "No building square footage on record for this PIN. Please verify your home's details with the {valuer}.",
-		"engine.unsupported.no_av":           "No assessed value on record for tax year {year}.",
-		"engine.unsupported.no_split":        "The {valuer}'s tax year {year} record for this PIN doesn't split the assessed value into building and land, so the building can't be compared with similar homes.",
-		"engine.unsupported.no_nbhd":         "No {valuer} neighborhood on record for this PIN.",
-		"engine.valuer.assessor":             "Assessor",
-		"engine.valuer.township_assessor":    "Township Assessor",
+		// Lake homes held from the comparison (comps.lakeHold): a township
+		// whose size records are out of date, a size too small to be one, and
+		// a home rebuilt since the county's size records stopped.
+		"engine.unsupported.lake_cuba":         "We can't compare homes in {township} Township yet. We compare homes by their size in Lake County's GIS parcel records, and the county's size records for {township} haven't been updated since the township assessor stopped reporting to the county in 2019. When we checked 20 {township} homes against the township assessor's own records in December 2026, the county's size was smaller for 4.",
+		"engine.unsupported.lake_small_sqft":   "We can't compare this home. The county's record gives it {sf} sq ft of living space, under the {min} sq ft we need to compare a home. Please verify your home's details with the {valuer}.",
+		"engine.unsupported.lake_rebuilt_none": "We can't compare this home. The county has no building value on record for it in {since}, and has one in {year}. {township} Township's assessor stopped sending home records to the county in 2019, so the size on record may be out of date.",
+		"engine.unsupported.lake_rebuilt_low":  "We can't compare this home. Its building value in {since} was under a fifth of its {year} value. {township} Township's assessor stopped sending home records to the county in 2019, so the size on record may be out of date.",
+		"engine.unsupported.no_chars":          "No building characteristics on record for this PIN.",
+		"engine.unsupported.multi_card":        "This property has more than one building on record. We can't check those yet.",
+		"engine.unsupported.no_sqft":           "No building square footage on record for this PIN. Please verify your home's details with the {valuer}.",
+		"engine.unsupported.no_av":             "No assessed value on record for tax year {year}.",
+		"engine.unsupported.no_split":          "The {valuer}'s tax year {year} record for this PIN doesn't split the assessed value into building and land, so the building can't be compared with similar homes.",
+		"engine.unsupported.no_nbhd":           "No {valuer} neighborhood on record for this PIN.",
+		"engine.valuer.assessor":               "Assessor",
+		"engine.valuer.township_assessor":      "Township Assessor",
 
 		// ---- The homeowner exemption on one year's tax bill. {eav} is dollars
 		// of equalized assessed value; {rate} is a percent with up to three

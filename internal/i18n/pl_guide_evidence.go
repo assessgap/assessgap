@@ -20,7 +20,7 @@ func init() {
 		"guide.evidence.photo.li1": "Zrobione w ciągu ostatnich 12 miesięcy.",
 		"guide.evidence.photo.li2": "Pokazujące stan domu na dzień 1 stycznia (lien date).",
 		"guide.evidence.photo.li3": "Opisane datą wykonania (według FAQ Board of Review na odwrocie odbitki).",
-		"guide.evidence.photo.p2":  "Zdjęcie można umieścić w treści briefu lub dołączyć jako załącznik. FAQ określa zdjęcia porównywalnych domów jako „zdecydowanie zalecane”. O pozostałej części briefu mówi <link>poradnik o pisemnym stanowisku</link>.",
+		"guide.evidence.photo.p2":  "Zdjęcie można umieścić w treści briefu lub dołączyć jako załącznik. FAQ określa zdjęcia porównywalnych domów jako „zdecydowanie zalecane”. O pozostałej części briefu mówi poradnik <link>pisemne stanowisko</link>.",
 
 		"guide.evidence.similar_homes.p1": "Przy składaniu odwołania online wskazanie porównywalnych domów nie jest obowiązkowe. Analitycy Board of Review i tak dobierają własne. Jeśli wskazuje się porównywalne domy, strona Board of Review o braku jednolitości sugeruje od 3 do 5 i opisuje, jak je wybrać.",
 		// Numbered steps for picking similar homes. "2-03" is a class code.

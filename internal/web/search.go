@@ -6,12 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/assessgap/assessgap/internal/address"
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -105,23 +107,80 @@ func loadSearchData(ctx context.Context, db *sql.DB) (searchData, error) {
 }
 
 // matchView is a search result as the list shows it: the street and its
-// unit, from the property address ("... AVE 203") or else the unit the build
-// found in the owner's mailing address, and the facts that tell it from its
-// neighbors.
+// unit (homeStreet), and the facts that tell it from its neighbors.
 func matchView(l i18n.Lang, m search.Match, f matchFact) views.Match {
-	street, unit := address.Split(m.Address)
-	if unit == "" {
-		unit = f.unit
-	}
-	v := views.Match{URL: "/check/" + m.PIN, PIN: m.PIN, PINFmt: format.PIN(m.PIN), Address: format.TitleCase(street),
-		City: format.TitleCase(m.City), Facts: matchFactsText(l, m.Kind(), f)}
-	if unit != "" {
-		v.Unit = i18n.T(l, "search.unit", i18n.A("unit", unit))
-	}
+	street, unit := homeStreet(l, m.Address, cookUnits(m.Class), f.unit)
+	v := views.Match{URL: county.Cook.Path("/check/") + m.PIN, PIN: m.PIN, PINFmt: format.PIN(m.PIN), Address: street,
+		City: format.TitleCase(m.City), Facts: matchFactsText(l, m.Kind(), f), Unit: unit}
 	if f.township != "" {
 		v.Township, v.TownshipURL = f.township, townshipPath(f.township)
 	}
 	return v
+}
+
+// homeStreet is a home's street address as the site shows it (format.Address)
+// and, for a home that is one of several in its building (units), its unit
+// worded ("Unit 1"): the one its address ends in ("... AVE 1"), or else
+// stored, the unit the build found in the owner's mailing address
+// (parcel.unit). Any other home's address reads as the county writes it: a
+// house's trailing "1" may mark a building on the lot, not a unit (#205).
+func homeStreet(l i18n.Lang, addr string, units bool, stored string) (street, unit string) {
+	if !units {
+		return format.Address(addr), ""
+	}
+	s, u := address.Split(addr)
+	if u == "" {
+		u = stored
+	}
+	if u != "" {
+		unit = i18n.T(l, "search.unit", i18n.A("unit", u))
+	}
+	return format.Address(s), unit
+}
+
+// homeAddress is homeStreet in one line, as a page names a home ("2106 N
+// Laramie Ave, Unit 1"), the same as its search result.
+func homeAddress(l i18n.Lang, addr string, units bool, stored string) string {
+	street, unit := homeStreet(l, addr, units, stored)
+	if unit != "" && street != "" {
+		return street + ", " + unit
+	}
+	return street
+}
+
+// cookUnits reports whether a Cook home of class c is one of several in its
+// building, by the Assessor's class definitions (search.ClassKind): a condo,
+// a co-op, a 2-6 flat, a shop with apartments or an apartment building.
+func cookUnits(c string) bool {
+	switch search.ClassKind(c) {
+	case search.KindCondo, search.KindCoop, search.KindFlat, search.KindMixedUse, search.KindApartments:
+		return true
+	}
+	return false
+}
+
+// lakeUnits is cookUnits for Lake's house types: the ones comps.Lake can't
+// check because the building holds more than one home.
+func lakeUnits(c string) bool {
+	return c == "CONDO" || c == "DUPLEX" || strings.Contains(c, "UNIT") || c == "MULTI DWELLINGS"
+}
+
+// storedUnit is the unit the build stored for a Cook home of a class with
+// units (parcel.unit), "" when there is none or the database predates the
+// column.
+func (s *Server) storedUnit(ctx context.Context, r *comps.Report) (string, error) {
+	if !s.search.parcelUnit || !cookUnits(r.Class) {
+		return "", nil
+	}
+	var u sql.NullString
+	err := s.Cook.QueryRowContext(ctx, `SELECT unit FROM parcel WHERE pin = ?`, r.PIN).Scan(&u)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("stored unit: %w", err)
+	}
+	return u.String, nil
 }
 
 // matchFactsText is a result's second line before its PIN: its type, then
@@ -162,8 +221,8 @@ func (s *Server) shortPIN(ctx context.Context, pin string, f views.SearchFor) (v
 	if s.lake == nil {
 		return views.ShortPIN{}, nil
 	}
-	var addr, city, town sql.NullString
-	err := s.lake.db.QueryRowContext(ctx, `SELECT address, city, township_name FROM parcel WHERE pin = ?`, pin).Scan(&addr, &city, &town)
+	var addr, city, town, class sql.NullString
+	err := s.lake.db.QueryRowContext(ctx, `SELECT address, city, township_name, class FROM parcel WHERE pin = ?`, pin).Scan(&addr, &city, &town, &class)
 	if errors.Is(err, sql.ErrNoRows) {
 		return views.ShortPIN{}, nil
 	}
@@ -172,17 +231,17 @@ func (s *Server) shortPIN(ctx context.Context, pin string, f views.SearchFor) (v
 	}
 	l := i18n.From(ctx)
 	if t, ok := county.LakeTownship(town.String); ok && f == views.ForTownship {
-		return views.ShortPIN{Lake: &views.ShortPINLake{URL: "/lake/townships/" + county.Slug(t),
+		return views.ShortPIN{Lake: &views.ShortPINLake{URL: county.Lake.Path("/townships/") + county.Slug(t),
 			Label: i18n.T(l, "search.short_pin.lake_township", i18n.A("township", t))}}, nil
 	}
 	label := i18n.T(l, "search.short_pin.lake_pin", i18n.A("pin", county.Lake.PIN.Format(pin)))
-	if a := format.TitleCase(addr.String); a != "" {
+	if a := homeAddress(l, addr.String, lakeUnits(class.String), ""); a != "" {
 		label = a
 		if c := format.TitleCase(city.String); c != "" {
 			label += ", " + c
 		}
 	}
-	return views.ShortPIN{Lake: &views.ShortPINLake{URL: "/lake/check/" + pin,
+	return views.ShortPIN{Lake: &views.ShortPINLake{URL: county.Lake.Path("/check/") + pin,
 		Label: i18n.T(l, "search.short_pin.lake_home", i18n.A("home", label))}}, nil
 }
 
@@ -213,6 +272,79 @@ func kindLabel(l i18n.Lang, kind string) string {
 	return kind
 }
 
+// homeMatches are the results as the list shows them: Cook's, then with
+// Lake public (multi) Lake's, merged into one list ranked the way Find and
+// Near rank one county's (rank below). Each county gives at most
+// search.MaxMatches, so the same address in both (Barrington and Palatine
+// straddle the line) is a row in each. With more than one county each row
+// names its county after its city.
+func (s *Server) homeMatches(ctx context.Context, q string, cook, lake []search.Match, multi bool) ([]views.Match, error) {
+	pins := make([]string, len(cook))
+	for i, m := range cook {
+		pins[i] = m.PIN
+	}
+	facts, err := s.matchFacts(ctx, pins)
+	if err != nil {
+		return nil, err
+	}
+	l := i18n.From(ctx)
+	// rank orders the merged list: what was typed before the rest, closer
+	// spellings (Near's guesses) before farther ones, then homes before
+	// other property. Each county says what a home is: Cook by its
+	// Assessor class (search.IsHome), Lake by whether its scheme compares
+	// the class, as Lake's classes aren't Cook's.
+	type row struct {
+		v    views.Match
+		rank [3]int
+	}
+	rank := func(m search.Match, home bool) [3]int {
+		r := [3]int{1, m.Edits, 1}
+		if search.Typed(q, m) {
+			r[0] = 0
+		}
+		if home {
+			r[2] = 0
+		}
+		return r
+	}
+	rows := make([]row, 0, len(cook)+len(lake))
+	for _, m := range cook {
+		rows = append(rows, row{matchView(l, m, facts[m.PIN]), rank(m, search.IsHome(m.Kind()))})
+	}
+	if len(lake) > 0 {
+		vs, err := s.lakeMatches(ctx, lake)
+		if err != nil {
+			return nil, err
+		}
+		for i, m := range lake {
+			rows = append(rows, row{vs[i], rank(m, county.Lake.Scheme.InScope(m.Class))})
+		}
+	}
+	if multi {
+		// Stable: each county's own order, and Cook's before Lake's,
+		// among rows ranked the same.
+		slices.SortStableFunc(rows, func(a, b row) int { return slices.Compare(a.rank[:], b.rank[:]) })
+	}
+	out := make([]views.Match, len(rows))
+	for i, r := range rows {
+		out[i] = r.v
+		if multi {
+			out[i].County = i18n.T(l, "search.county."+countyOf(r.v.URL))
+		}
+	}
+	return out, nil
+}
+
+// countyOf is the ID of the county whose page url is.
+func countyOf(url string) string {
+	for _, c := range county.Counties {
+		if strings.HasPrefix(url, c.Path("/")) {
+			return c.ID
+		}
+	}
+	return ""
+}
+
 func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	q := truncate(strings.TrimSpace(r.URL.Query().Get("q")), maxQueryBytes)
 	f := views.ForHome
@@ -223,7 +355,18 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	// A 10-digit PIN is never looked up as Cook's "…0000": it may be a Lake
 	// County owner's PIN, and a stranger's Cook home could end in 0000.
-	if pin, ok := county.Lake.PIN.Parse(q); ok {
+	// With Lake public, the home search looks the 10 digits up in Lake.
+	lake := f == views.ForHome && len(s.searched()) > 1
+	pin, short := county.Lake.PIN.Parse(q)
+	var lakeMs []search.Match
+	if short && lake {
+		var err error
+		if lakeMs, err = s.lakeFind(ctx, q); err != nil {
+			s.fail(w, r, err)
+			return
+		}
+	}
+	if short && len(lakeMs) == 0 {
 		sp, err := s.shortPIN(ctx, pin, f)
 		if err != nil {
 			s.fail(w, r, err)
@@ -236,34 +379,41 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		s.render(w, r, views.ShortPINPage(s.site, q, sp, f))
 		return
 	}
-	ms, err := search.Find(ctx, s.Cook, q)
-	if err != nil {
-		s.fail(w, r, err)
-		return
+	var ms []search.Match
+	if !short {
+		var err error
+		if ms, err = search.Find(ctx, s.Cook, q); err != nil {
+			s.fail(w, r, err)
+			return
+		}
+		if lake {
+			if lakeMs, err = s.lakeFind(ctx, q); err != nil {
+				s.fail(w, r, err)
+				return
+			}
+		}
 	}
 	// No address starts with q: offer the closest spellings, as a list to
 	// pick from (#179). They are guesses, so even one is never opened.
 	near := false
-	if len(ms) == 0 {
+	if len(ms)+len(lakeMs) == 0 {
+		var err error
 		if ms, err = search.Near(ctx, s.Cook, q); err != nil {
 			s.fail(w, r, err)
 			return
 		}
-		near = len(ms) > 0
+		if lake {
+			if lakeMs, err = search.Near(ctx, s.lake.db, q); err != nil {
+				s.fail(w, r, err)
+				return
+			}
+		}
+		near = len(ms)+len(lakeMs) > 0
 	}
-	pins := make([]string, len(ms))
-	for i, m := range ms {
-		pins[i] = m.PIN
-	}
-	facts, err := s.matchFacts(ctx, pins)
+	results, err := s.homeMatches(ctx, q, ms, lakeMs, lake)
 	if err != nil {
 		s.fail(w, r, err)
 		return
-	}
-	l := i18n.From(r.Context())
-	results := make([]views.Match, len(ms))
-	for i, m := range ms {
-		results[i] = matchView(l, m, facts[m.PIN])
 	}
 	if r.Header.Get("HX-Request") == "true" {
 		// htmx names the element it fills: /search's own list, or a dropdown.
@@ -272,10 +422,10 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 	// A full-page submit of an exact match goes straight to the report, or
 	// from the townships page to the home's township.
-	if len(ms) == 1 && !near {
+	if len(results) == 1 && !near {
 		switch {
 		case f == views.ForHome:
-			http.Redirect(w, r, "/check/"+ms[0].PIN, http.StatusSeeOther)
+			http.Redirect(w, r, results[0].URL, http.StatusSeeOther)
 			return
 		case results[0].TownshipURL != "":
 			http.Redirect(w, r, results[0].TownshipURL, http.StatusSeeOther)

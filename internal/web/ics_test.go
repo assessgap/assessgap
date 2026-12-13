@@ -107,13 +107,13 @@ func TestFoldICS(t *testing.T) {
 // TestTownshipICSRoute serves the file and redirects a variant spelling.
 func TestTownshipICSRoute(t *testing.T) {
 	ts := newTestServer(t)
-	for _, path := range []string{"/townships/bloom.ics", "/townships/Lake_View.ics"} {
+	for _, path := range []string{"/il/cook/townships/bloom.ics", "/il/cook/townships/Lake_View.ics"} {
 		status, h, body := get(t, ts.URL+path)
 		if status != 200 || !strings.HasPrefix(h.Get("Content-Type"), "text/calendar") || !strings.HasPrefix(string(body), "BEGIN:VCALENDAR") {
 			t.Errorf("%s: %d %s", path, status, h.Get("Content-Type"))
 		}
 	}
-	if status, _, _ := get(t, ts.URL+"/townships/springfield.ics"); status != 404 {
+	if status, _, _ := get(t, ts.URL+"/il/cook/townships/springfield.ics"); status != 404 {
 		t.Errorf("unknown township: %d, want 404", status)
 	}
 }

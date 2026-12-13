@@ -229,7 +229,7 @@ func (j *Job) notices(ctx context.Context, c *Counts) error {
 				continue
 			}
 			for {
-				claim, err := signup.ClaimNotice(ctx, j.DB, kind, win, t, st.DaysLeft <= Last7Days,
+				claim, err := signup.ClaimNotice(ctx, j.DB, kind, win, t, !Reminds(st),
 					func(nonce string) string { return j.Keys.Idem(kind, nonce, win) }, j.Limits, j.Now())
 				if errors.Is(err, signup.ErrLimit) {
 					c.Deferred++
@@ -318,6 +318,16 @@ func (j *Job) lakeNotices(ctx context.Context, c *Counts) error {
 func dated(st bor.Status) bool {
 	return st.State == bor.Open && st.Group != nil && !st.Group.Open.IsZero() && !st.Group.Close.IsZero() && !st.Group.EvidenceDue.IsZero()
 }
+
+// Reminds reports whether township status st's window still has its "7 days
+// left" email to come: it is open with every date posted, and more than
+// Last7Days days are left. Otherwise an opening email is the window's only
+// one (Window.Only). It describes the window today, not one signup: an
+// address confirmed late (or a signup with 9 days left after 8 p.m., whose
+// opening email waits for the morning) can still get only the opening email,
+// on day 8. The sender, the confirm pages and the signup form's label all
+// use it.
+func Reminds(st bor.Status) bool { return dated(st) && st.DaysLeft > Last7Days }
 
 // ConfirmAddress sends email's confirmation now if one is due, as the
 // website does right after a signup. Throttling and the limits apply as in
@@ -436,7 +446,7 @@ func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 			return rendered{}, false, nil
 		}
 		m, err := RenderLakeDates(cl.Email, LakeDates{Township: cl.Township, Session: county.LakeSession,
-			Published: w.Published, Deadline: w.Deadline, TownshipURL: j.Base + "/lake/townships/" + county.Slug(cl.Township), Unsubscribe: unsub})
+			Published: w.Published, Deadline: w.Deadline, TownshipURL: j.Base + county.Lake.Path("/townships/") + county.Slug(cl.Township), Unsubscribe: unsub})
 		return rendered{Message: m}, err == nil, err
 	}
 	st := bor.StatusOf(cl.Township, j.Now())
@@ -444,7 +454,7 @@ func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 		return rendered{}, false, nil
 	}
 	w := Window{Township: cl.Township, Opened: st.Group.Open, Closes: st.Group.Close, EvidenceDue: st.Group.EvidenceDue,
-		TownshipURL: j.Base + "/townships/" + bor.Slug(cl.Township), Unsubscribe: unsub, Only: st.DaysLeft <= Last7Days}
+		TownshipURL: j.Base + county.Cook.Path("/townships/") + bor.Slug(cl.Township), Unsubscribe: unsub, Only: !Reminds(st)}
 	var m Message
 	var err error
 	if cl.Kind == signup.KindOpen {

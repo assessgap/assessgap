@@ -17,14 +17,15 @@ import (
 
 // toView formats a comps.Report for the report page in language l. The
 // English figures and words are the ones the goldens hold.
-func toView(l i18n.Lang, r *comps.Report) views.ReportData {
+func toView(l i18n.Lang, r *comps.Report, unit string) views.ReportData {
 	v := views.ReportData{
-		PIN: r.PIN, PINFmt: format.PIN(r.PIN), Address: format.TitleCase(r.Address),
+		PIN: r.PIN, PINFmt: format.PIN(r.PIN), Address: homeAddress(l, r.Address, cookUnits(r.Class), unit),
 		Year: r.Year, Unsupported: phraseText(l, r.UnsupportedPhrase), IsCondo: r.Class == "299",
 		Mailed: r.AVStage != "certified", Disclaimer: disclaimer(l, r.Disclaimer), HasReport: packet.Available(r),
 		// The engine's own sentence names the type ("We can't check condos
 		// yet"), so it can be the heading (#108).
 		UnsupportedNamesType: strings.HasPrefix(r.Unsupported, "We can't check "),
+		TaxExempt:            taxExempt(r),
 	}
 	v.Location = location(l, r)
 	v.Window = window(l, r.Township, time.Now())
@@ -209,7 +210,7 @@ func homeRow(l i18n.Lang, c comps.Comp, inReport bool) views.HomeRow {
 	}
 	f := h.FeaturePhrases()
 	return views.HomeRow{
-		Address: format.TitleCase(h.Address), PIN: h.PIN, PINFmt: format.PIN(h.PIN),
+		Address: homeAddress(l, h.Address, cookUnits(h.Class), ""), PIN: h.PIN, PINFmt: format.PIN(h.PIN),
 		Away: miles(l, c.Miles), Class: h.Class, Stories: phraseText(l, f.Stories), Construction: phraseText(l, f.Construction),
 		SqFt: i18n.Num(l, h.BldgSF), YearBuilt: yr, Beds: fmt.Sprint(h.Beds), Baths: decimalSep(l, format.Baths(h.Baths())),
 		Basement: phraseText(l, f.Basement), Air: phraseText(l, f.Air), Fireplaces: phraseText(l, f.Fireplaces),
@@ -237,13 +238,22 @@ func headline(l i18n.Lang, r *comps.Report) (string, string) {
 	return pre + gap + post, gap
 }
 
+// taxExempt: the county lists the property as tax-exempt (class EX), so no
+// surface offers it filing steps or a signup for its type (#192).
+func taxExempt(r *comps.Report) bool { return r.Unsupported != "" && r.Class == "EX" }
+
 // badge is the short fact shown above the headline, in l.
 func badge(l i18n.Lang, r *comps.Report) string {
 	if r.Stats == nil || r.Stats.TooFewToCompare() {
 		return i18n.T(l, "report.badge.too_few")
 	}
-	return i18n.TN(l, "flow.badge.lower", r.Stats.NumComps,
-		i18n.A("below", comps.CountBelow(*r.Subject, r.Comps)))
+	below := comps.CountBelow(*r.Subject, r.Comps)
+	if below == 0 {
+		// "0 of 30 … are assessed lower" reads as a puzzle; say none outright,
+		// as closestLower does (#204).
+		return i18n.T(l, "flow.badge.lower_none", i18n.A("n", r.Stats.NumComps))
+	}
+	return i18n.TN(l, "flow.badge.lower", r.Stats.NumComps, i18n.A("below", below))
 }
 
 func location(l i18n.Lang, r *comps.Report) string {
@@ -311,14 +321,16 @@ func newChart(lg i18n.Lang, s comps.Home, cs []comps.Comp, in []comps.Comp, medi
 		ch.MedAnchor = "end"
 	}
 	ch.MedLblX, ch.MedLblY = ch.MedianX, l.Top-l.Font*0.6
-	if gap {
-		placeGap(lg, &ch, s.BldgAVPerSF-median, pct)
-	}
-	// Stack dots that would overlap into rows so each stays visible.
+	// Stack dots that would overlap into rows so each stays visible. The
+	// home's marker (1.9 dots' radius, on the axis) covers the bottom row
+	// within about 2.6 dots' radius of it, so a dot there goes up a row (#210).
 	minDX := l.DotR * 2.3
 	for _, c := range cs {
 		d := views.Dot{X: x(c.BldgAVPerSF), InReport: isIn[c.PIN], Title: dotTitle(lg, c)}
 		row := 0
+		if math.Abs(d.X-ch.SubjectX) < l.DotR*2.6 {
+			row = 1
+		}
 		for ; row < chartRows-1; row++ {
 			if !occupied(ch.Dots, d.X, rowY(row), minDX) {
 				break
@@ -326,6 +338,10 @@ func newChart(lg i18n.Lang, s comps.Home, cs []comps.Comp, in []comps.Comp, medi
 		}
 		d.Y = rowY(row)
 		ch.Dots = append(ch.Dots, d)
+	}
+	// After the dots: the median label keeps clear of them.
+	if gap {
+		placeGap(lg, &ch, s.BldgAVPerSF-median, pct)
 	}
 	step := niceStep((hi - lo) / float64(l.Ticks))
 	for t := math.Ceil(lo/step) * step; t <= hi; t += step {
@@ -335,9 +351,8 @@ func newChart(lg i18n.Lang, s comps.Home, cs []comps.Comp, in []comps.Comp, medi
 }
 
 // placeGap adds the bracket and its label above the plot, and moves the
-// median label beside the median line on the side away from the home, or under
-// the bracket when there's no room there. Label widths are estimated from the
-// font size, which is close enough for these short labels.
+// median label clear of them (placeMedianLabel). Label widths are estimated
+// from the font size, which is close enough for these short labels.
 func placeGap(lg i18n.Lang, ch *views.Chart, diff, pct float64) {
 	l := ch.L
 	sign := "+"
@@ -351,26 +366,90 @@ func placeGap(lg i18n.Lang, ch *views.Chart, diff, pct float64) {
 	lo, hi := math.Min(ch.MedianX, ch.SubjectX), math.Max(ch.MedianX, ch.SubjectX)
 	gw := width(ch.GapLbl)
 	ch.GapLblX = math.Min(math.Max((lo+hi)/2, l.Left+gw/2), l.Right-gw/2)
+	ch.MedLblX, ch.MedLblY, ch.MedAnchor = placeMedianLabel(l, ch.MedianX, ch.SubjectX, ch.GapLblX-gw/2, ch.GapLblX+gw/2, width(ch.MedLbl), ch.Dots)
+}
+
+// placeMedianLabel places the median's label, mw wide, given the median and
+// home lines' x and the gap label's span (gapLo to gapHi) above the bracket.
+// It returns the label's x, baseline y and text-anchor. In order of
+// preference: beside the median line on the side away from the home, at the
+// gap label's height; under the bracket between the two lines, if it fits
+// clear of the home's line; under the bracket away from the home; past the
+// home's line. Under the bracket, a spot that covers none of dots wins. A
+// label that fits nowhere goes between the lines, as before. When the gap is
+// small, the second fails and the third keeps the home's dashed line from
+// running through the label (#210).
+func placeMedianLabel(l views.ChartLayout, medianX, subjectX, gapLo, gapHi, mw float64, dots []views.Dot) (x, y float64, anchor string) {
 	pad := l.Font * 0.5
-	mw := width(ch.MedLbl)
-	if ch.SubjectX >= ch.MedianX { // label to the left of the median line
-		ch.MedLblX, ch.MedAnchor = ch.MedianX-pad, "end"
-		if ch.MedLblX-mw < 0 || ch.MedLblX > ch.GapLblX-gw/2-pad {
-			ch.MedLblX, ch.MedLblY, ch.MedAnchor = ch.MedianX+pad, l.Top+l.Font*1.2, "start"
+	above, under := l.Top-l.Font*0.6, l.Top+l.Font*1.2
+	// dir is the home's side of the median: +1 right, −1 left.
+	dir, toward, away := 1.0, "start", "end"
+	if subjectX < medianX {
+		dir, toward, away = -1, "end", "start"
+	}
+	// span is the left and right edges of the label at x with anchor a.
+	span := func(x float64, a string) (float64, float64) {
+		if a == "end" {
+			return x - mw, x
 		}
-	} else {
-		ch.MedLblX, ch.MedAnchor = ch.MedianX+pad, "start"
-		if ch.MedLblX+mw > l.W || ch.MedLblX < ch.GapLblX+gw/2+pad {
-			ch.MedLblX, ch.MedLblY, ch.MedAnchor = ch.MedianX-pad, l.Top+l.Font*1.2, "end"
+		return x, x + mw
+	}
+	inside := func(x float64, a string) bool {
+		lo, hi := span(x, a)
+		return lo >= 0 && hi <= l.W
+	}
+	awayX := medianX - dir*pad
+	lo, hi := span(awayX, away)
+	clearOfGap := hi <= gapLo-pad
+	if dir < 0 {
+		clearOfGap = lo >= gapHi+pad
+	}
+	if inside(awayX, away) && clearOfGap {
+		return awayX, above, away
+	}
+	betweenX := medianX + dir*pad
+	bl, bh := span(betweenX, toward)
+	pastX := subjectX + dir*pad
+	type spot struct {
+		x  float64
+		a  string
+		ok bool
+	}
+	spots := []spot{
+		{betweenX, toward, inside(betweenX, toward) && bl >= min(medianX, subjectX)+pad && bh <= max(medianX, subjectX)-pad},
+		{awayX, away, inside(awayX, away)},
+		{pastX, toward, inside(pastX, toward)},
+	}
+	// Under the bracket the label is among the top rows of dots on the wide
+	// layout (its text runs from about 0.75 font above the baseline to 0.25
+	// below): the first spot that covers no dot, else the first that fits.
+	coversDot := func(s spot) bool {
+		sl, sh := span(s.x, s.a)
+		for _, d := range dots {
+			if d.Y+l.DotR > under-l.Font*0.75 && d.Y-l.DotR < under+l.Font*0.25 && d.X+l.DotR > sl && d.X-l.DotR < sh {
+				return true
+			}
+		}
+		return false
+	}
+	for _, s := range spots {
+		if s.ok && !coversDot(s) {
+			return s.x, under, s.a
 		}
 	}
+	for _, s := range spots {
+		if s.ok {
+			return s.x, under, s.a
+		}
+	}
+	return betweenX, under, toward
 }
 
 // dotTitle is a chart dot's tooltip: the address and the PIN, since two
 // homes can share an address (#90), and the rate.
 func dotTitle(lg i18n.Lang, c comps.Comp) string {
 	pin, rate := i18n.A("pin", format.PIN(c.PIN)), i18n.A("rate", perSF(lg, c.BldgAVPerSF))
-	if a := format.TitleCase(c.Address); a != "" {
+	if a := homeAddress(lg, c.Address, cookUnits(c.Class), ""); a != "" {
 		return i18n.T(lg, "flow.chart.dot_address", i18n.A("address", a), pin, rate)
 	}
 	return i18n.T(lg, "flow.chart.dot_pin", pin, rate)

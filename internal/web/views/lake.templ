@@ -1,5 +1,7 @@
 package views
 
+import "github.com/assessgap/assessgap/internal/county"
+
 import "github.com/assessgap/assessgap/internal/i18n"
 
 // Lake County, Illinois's pages: built with the shared components, hidden
@@ -18,8 +20,9 @@ templ lakeFlowPage(s Site, h FlowHead, title string) {
 	}
 }
 
-// LakeHome is /lake: the Lake search and the townships.
-templ LakeHome(s Site, towns []TownshipLink) {
+// LakeHome is /lake: the Lake search and the townships. dates says whether
+// the county has posted the coming session's dates (lakeDatesLine).
+templ LakeHome(s Site, towns []TownshipLink, dates string) {
 	@LakeLayout(s, T(ctx, "lake.home.title"), T(ctx, "lake.home.desc")) {
 		@Page() {
 			@PageHeader(nil, false) {
@@ -35,6 +38,10 @@ templ LakeHome(s Site, towns []TownshipLink) {
 			</section>
 			@Measure("p", "mt-6 text-slate-700") {
 				@Msg("lake.home.appeals")
+				{ " " + dates }
+			}
+			@Heading(2, Section, "", "mt-10") {
+				@Msg("lake.townships")
 			}
 			@lakeTownshipList(towns)
 		}
@@ -44,7 +51,7 @@ templ LakeHome(s Site, towns []TownshipLink) {
 templ lakeSearchForm(q string) {
 	// Half the frame on a desktop, the whole width on a phone.
 	@Columns(Halves, "") {
-		<form action={ HrefString(ctx, "/lake/search") } method="get" role="search">
+		<form action={ HrefString(ctx, county.Lake.Path("/search")) } method="get" role="search">
 			<label for="q" class="mb-2 block text-sm font-medium text-slate-700">
 				@Msg("lake.search.label")
 			</label>
@@ -61,14 +68,13 @@ templ lakeSearchForm(q string) {
 	}
 }
 
+// lakeTownshipList is the townships' links, under the heading the page gives
+// them.
 templ lakeTownshipList(towns []TownshipLink) {
-	@Heading(2, Section, "", "mt-10") {
-		@Msg("lake.townships")
-	}
 	<ul class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-3">
 		for _, t := range towns {
 			<li>
-				@TextLink("/lake/townships/"+t.Slug, "", nil) {
+				@TextLink(county.Lake.Path("/townships/")+t.Slug, "", nil) {
 					{ t.Name }
 				}
 			</li>
@@ -80,7 +86,7 @@ templ lakeTownshipList(towns []TownshipLink) {
 templ LakeSearch(s Site, q string, ms []Match, cook string) {
 	@LakeLayout(s, T(ctx, "lake.search.title"), "") {
 		@Page() {
-			@PageHeader([]Crumb{{T(ctx, "lake.county"), "/lake"}}, false) {
+			@PageHeader([]Crumb{{T(ctx, "lake.county"), county.Lake.Path("")}}, false) {
 				@Heading(1, Title, "", "") {
 					@Msg("lake.search.title")
 				}
@@ -205,20 +211,24 @@ templ LakeFilePage(s Site, v LakeFile) {
 			</ul>
 		}
 		@StepActions(v.Back, "") {
-			@StepMain("/lake", Secondary) {
+			@StepMain(county.Lake.Path(""), Secondary) {
 				@Msg("lake.check.another")
 			}
 		}
 	}
 }
 
-// LakeTownships lists Lake's 18 townships.
-templ LakeTownships(s Site, towns []TownshipLink) {
+// LakeTownships lists Lake's 18 townships under its one heading, after
+// whether the coming session's dates are posted (dates, lakeDatesLine).
+templ LakeTownships(s Site, towns []TownshipLink, dates string) {
 	@LakeLayout(s, T(ctx, "lake.townships.title"), "") {
 		@Page() {
-			@PageHeader([]Crumb{{T(ctx, "lake.county"), "/lake"}}, false) {
+			@PageHeader(lakeTownshipsCrumbs(ctx), false) {
 				@Heading(1, Title, "", "") {
 					@Msg("lake.townships.title")
+				}
+				@Measure("p", "mt-3 text-slate-700 lg:text-lg") {
+					{ dates }
 				}
 			}
 			@lakeTownshipList(towns)
@@ -231,7 +241,7 @@ templ LakeTownships(s Site, towns []TownshipLink) {
 templ LakeTownshipPage(s Site, t LakeTownship) {
 	@LakeLayout(s, T(ctx, "lake.township.title", i18n.A("name", t.Name)), "") {
 		@Page() {
-			@PageHeader([]Crumb{{T(ctx, "lake.county"), "/lake"}, {T(ctx, "lake.townships"), "/lake/townships"}}, false) {
+			@PageHeader(append(lakeTownshipsCrumbs(ctx), Crumb{t.Name, county.Lake.Path("/townships/") + t.Slug}), false) {
 				@Heading(1, Title, "", "") {
 					@Msg("lake.township.title", i18n.A("name", t.Name))
 				}
@@ -257,12 +267,17 @@ templ LakeTownshipPage(s Site, t LakeTownship) {
 							@Msg("lake.nonreporting", i18n.A("township", t.Name))
 						}
 					}
+					if t.NotCompared {
+						@Measure("p", "mt-3 text-slate-700") {
+							@Msg("lake.township.not_compared", i18n.A("township", t.Name))
+						}
+					}
 					@Measure("p", "mt-3 text-sm text-slate-600") {
 						@Msg("lake.township.rules", i18n.A("link", TextLink(t.RulesURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"})))
 					}
 				</div>
 				<div id="notify">
-					@NotifyCard("", t.Slug, []string{reasonLake}, T(ctx, "lake.township.notify"), "", "", false)
+					@NotifyCard("", t.Slug, []string{reasonLake}, "", T(ctx, "lake.township.notify"), "", "", false)
 				</div>
 			}
 		}
@@ -270,13 +285,19 @@ templ LakeTownshipPage(s Site, t LakeTownship) {
 }
 
 // LakeNotFound is the 404 for a /lake path that isn't a page or a known PIN,
-// in Lake's frame, with Lake's search.
-templ LakeNotFound(s Site) {
+// in Lake's frame, with Lake's search. cook, when set, is the Cook check for
+// a Cook PIN in a Lake check's URL: offered as Lake's search offers it.
+templ LakeNotFound(s Site, cook string) {
 	@LakeLayout(s, T(ctx, "lake.notfound.title"), "") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
 					@Msg("lake.notfound.heading")
+				}
+				if cook != "" {
+					<p class="mt-3 text-slate-700">
+						@Msg("lake.search.cook", i18n.A("link", TextLink(cook, "", nil)))
+					</p>
 				}
 				<p class="mt-3 text-slate-600">
 					@Msg("lake.notfound.text")

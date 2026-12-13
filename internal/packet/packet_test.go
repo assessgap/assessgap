@@ -250,6 +250,9 @@ func TestWindowStep(t *testing.T) {
 	}{
 		{"open", at(time.November, 24), []string{"File by December 8, 2026.", "Evidence is due by December 18, 2026."}},
 		{"upcoming", at(time.November, 8), []string{"on November 9, 2026 and closes on December 8, 2026.", "Evidence is due by December 18, 2026."}},
+		// Closed: evidence for appeals filed in time, through its day (#187).
+		{"closed, evidence due", at(time.December, 18), []string{"window closed on December 8, 2026. If you filed before it closed, evidence is due by December 18, 2026. Check "}},
+		{"closed, evidence past", at(time.December, 19), []string{"window closed on December 8, 2026. Check "}},
 	}
 	for _, tt := range tests {
 		got := windowStep("Hyde Park", tt.now)

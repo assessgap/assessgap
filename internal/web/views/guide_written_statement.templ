@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
@@ -46,7 +47,7 @@ templ guideStatementBody() {
 				@Msg("guide.written_statement.template.sources_similar", i18n.A("ext", guideExt("https://www.cookcountyboardofreview.com/how-present-case-based-lack-uniformity")), i18n.A("link", guideLink("#check")))
 			</li>
 		</ul>
-		<p>@Msg("guide.written_statement.template.more", i18n.A("link", guideLink("/guides/evidence")))</p>
+		<p>@Msg("guide.written_statement.template.more", i18n.A("link", guideLink(county.Cook.Path("/guides/evidence"))))</p>
 	}
 	@ProseSection("what-the-board-asks", T(ctx, "guide.written_statement.asks.title")) {
 		<p>@Msg("guide.written_statement.asks.p1")</p>
@@ -75,7 +76,7 @@ templ guideStatementBody() {
 		@GuideSteps() {
 			@GuideStep("1") {
 				<p>
-					@Msg("guide.written_statement.hand_in.step1", i18n.A("ext", guideExt(bor.PortalURL)), i18n.A("appeal_type", bor.AppealType), i18n.A("link", guideLink("/townships")))
+					@Msg("guide.written_statement.hand_in.step1", i18n.A("ext", guideExt(bor.PortalURL)), i18n.A("appeal_type", bor.AppealType), i18n.A("link", guideLink(county.Cook.Path("/townships"))))
 				</p>
 			}
 			@GuideStep("2") {
@@ -87,6 +88,6 @@ templ guideStatementBody() {
 				</p>
 			}
 		}
-		<p>@Msg("guide.written_statement.hand_in.next", i18n.A("link", guideLink("/guides/after-you-file")))</p>
+		<p>@Msg("guide.written_statement.hand_in.next", i18n.A("link", guideLink(county.Cook.Path("/guides/after-you-file"))))</p>
 	}
 }

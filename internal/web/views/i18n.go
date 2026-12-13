@@ -100,8 +100,8 @@ func TN(ctx context.Context, key string, n int, args ...i18n.Arg) string {
 	return i18n.TN(lang(ctx), key, n, args...)
 }
 
-// Href is the site path p in the page's language ("/townships" on a
-// Spanish page is "/es/townships"). External links, fragments and files
+// Href is the site path p in the page's language ("/il/cook/townships" on a
+// Spanish page is "/es/il/cook/townships"). External links, fragments and files
 // that are the same in every language come back unchanged.
 func Href(ctx context.Context, p string) templ.SafeURL {
 	return templ.SafeURL(i18n.Path(lang(ctx), p))

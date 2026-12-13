@@ -218,6 +218,10 @@ templ ChecksPage(s Site, v Checks) {
 				}
 			}
 		</form>
+		// After the form, as on every other screen: the record this step asks
+		// about is on the details page (#190). (Checks.Details are the record's
+		// checkboxes; the page's link is the FlowHead's.)
+		@detailsLink(v.FlowHead.Details)
 	}
 }
 
@@ -296,27 +300,44 @@ templ PacketPage(s Site, v Packet) {
 // numbered when they're the parts of one packet. No tick boxes: the site can't
 // know a photo was taken, and nothing saved or waited on them (2026-12-04
 // flow-ux round 1). The one thing the site can do, the PDF, is a button.
+// Numbered cards are an <ol>: a screen reader says "list, 3 items" and the
+// position itself, so the visible numeral is hidden from it (#195). role=list
+// because WebKit drops the list role from a list without list-style, which
+// Tailwind's base removes.
 templ todoList(todos []Todo, numbered bool) {
 	if len(todos) > 0 {
-		<ul class={ "mt-3 space-y-3 lg:mt-6 lg:grid lg:gap-4 lg:space-y-0", todoCols(len(todos)) }>
-			for i, t := range todos {
-				@Card("li", Plain, "flex gap-3", nil) {
-					if numbered {
-						<span class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-600"><span class="sr-only">{ T(ctx, "flow.todo.item") }{ " " }</span>{ fmt.Sprint(i + 1) }</span>
-					}
-					<div class="min-w-0">
-						<p class="font-semibold text-slate-900">{ t.Title }</p>
-						<p class="mt-1 text-sm text-slate-700">{ t.Text }</p>
-						for _, n := range t.Notes {
-							<p class="mt-1 text-sm text-slate-600">{ n }</p>
-						}
-						if t.LinkText != "" {
-							@todoLink(t)
-						}
-					</div>
+		if numbered {
+			<ol role="list" class={ "mt-3 space-y-3 lg:mt-6 lg:grid lg:gap-4 lg:space-y-0", todoCols(len(todos)) }>
+				for i, t := range todos {
+					@todoCard(t, fmt.Sprint(i+1))
 				}
+			</ol>
+		} else {
+			<ul class={ "mt-3 space-y-3 lg:mt-6 lg:grid lg:gap-4 lg:space-y-0", todoCols(len(todos)) }>
+				for _, t := range todos {
+					@todoCard(t, "")
+				}
+			</ul>
+		}
+	}
+}
+
+// todoCard is one card of a todoList, with its number n when it has one.
+templ todoCard(t Todo, n string) {
+	@Card("li", Plain, "flex gap-3", nil) {
+		if n != "" {
+			<span aria-hidden="true" class="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-600">{ n }</span>
+		}
+		<div class="min-w-0">
+			<p class="font-semibold text-slate-900">{ t.Title }</p>
+			<p class="mt-1 text-sm text-slate-700">{ t.Text }</p>
+			for _, note := range t.Notes {
+				<p class="mt-1 text-sm text-slate-600">{ note }</p>
 			}
-		</ul>
+			if t.LinkText != "" {
+				@todoLink(t)
+			}
+		</div>
 	}
 }
 
@@ -376,7 +397,7 @@ templ FilePage(s Site, v File) {
 					</p>
 				}
 				if len(v.NotifyReasons) > 0 {
-					@NotifyCard(v.PIN, "", v.NotifyReasons, "", "", "mt-3", false)
+					@NotifyCard(v.PIN, "", v.NotifyReasons, v.NotifyRemind, "", "", "mt-3", false)
 				}
 				if v.Assessor != "" {
 					// The Assessor stage, stated beside the Board's (docs/assessor-filing-facts.md §5).

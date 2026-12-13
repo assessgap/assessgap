@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"context"
 	"fmt"
 	"github.com/assessgap/assessgap/internal/assessor"
@@ -14,7 +15,7 @@ templ Deadlines(s Site, x DeadlinesData) {
 	@Layout(s, T(ctx, "deadlines.title"), T(ctx, "deadlines.desc", i18n.A("year", x.NextAssessorYear))) {
 		@Page() {
 			<div class="space-y-8">
-				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: T(ctx, "deadlines.crumb.deadlines"), Path: "/deadlines"}}, true) {
+				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: T(ctx, "deadlines.crumb.deadlines"), Path: county.Cook.Path("/deadlines")}}, true) {
 					@Heading(1, Title, "", "") {
 						@Msg("deadlines.h1")
 					}
@@ -22,10 +23,10 @@ templ Deadlines(s Site, x DeadlinesData) {
 						@Msg("deadlines.intro")
 					}
 					@Measure("p", "mt-2 text-slate-600") {
-						@Msg("deadlines.order", i18n.A("link", TextLink("/guides/board-of-review-vs-assessor", "", nil)))
+						@Msg("deadlines.order", i18n.A("link", TextLink(county.Cook.Path("/guides/board-of-review-vs-assessor"), "", nil)))
 					}
 					<p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-						@ActionLink("/townships#find", "→", "", nil) {
+						@ActionLink(county.Cook.Path("/townships#find"), "→", "", nil) {
 							@Msg("deadlines.find_township")
 						}
 						@ActionLink("#calendars", "↓", "", nil) {
@@ -92,8 +93,10 @@ templ Deadlines(s Site, x DeadlinesData) {
 					<ul class="mt-3 grid grid-cols-2 gap-x-2 text-sm sm:grid-cols-4 sm:gap-x-4">
 						for _, t := range x.Calendars {
 							<li>
-								@TextLink("/townships/"+t.Slug+".ics", "flex min-h-11 items-center sm:min-h-9", templ.Attributes{"download": true}) {
-									{ t.Name }
+								// Named as a file for screen readers: the township's name
+								// alone is also its page's link text (#188).
+								@TextLink(county.Cook.Path("/townships/")+t.Slug+".ics", "flex min-h-11 items-center sm:min-h-9", templ.Attributes{"download": true}) {
+									@Msg("deadlines.calendar_link", i18n.A("name", t.Name), i18n.A("sr", srText()))
 								}
 							</li>
 						}
@@ -143,7 +146,7 @@ templ deadlineList(rows []DeadlineRow, class string) {
 							if i > 0 {
 								{ ", " }
 							}
-							@TextLink("/townships/"+t.Slug, "", nil) {
+							@TextLink(county.Cook.Path("/townships/")+t.Slug, "", nil) {
 								{ t.Name }
 							}
 						}

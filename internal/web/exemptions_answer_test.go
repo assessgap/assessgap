@@ -16,8 +16,8 @@ func TestDetailsFollowMainHomeAnswer(t *testing.T) {
 	const pin = "13331120411001" // the condo golden: bills without the exemption, and years with none
 	details := func(answers string) string {
 		t.Helper()
-		from := "/check/" + pin + "/packet" + answers
-		_, _, b := get(t, ts.URL+"/check/"+pin+"/details?from="+url.QueryEscape(from))
+		from := "/il/cook/check/" + pin + "/packet" + answers
+		_, _, b := get(t, ts.URL+"/il/cook/check/"+pin+"/details?from="+url.QueryEscape(from))
 		return string(b)
 	}
 	no, yes, plain := details("?home=no"), details("?home=yes"), details("")

@@ -18,9 +18,8 @@ Value stage
 Township assessor's roll as published, before any Board of Review change
 Building
 1,381 sq ft above ground, built 1994
-This home sold for $350,000 on January 17, 2025, a sale the county's records mark as qualified. The Board
-of Review considers an arm's-length sale within 12 months of January 1, 2026, as possible evidence of a
-home's value.
+This home sold for $350,000 on January 17, 2025, a sale the county's records mark as qualified. This sale
+was more than 12 months before January 1, 2027, the date the Board's rule uses for the 2027 appeal.
 Comparison with similar homes
 The property's building is assessed at $69.05 per square foot of above-ground living area (building AV
 $95,359 ÷ 1,381 sq ft). The median of 8 similar homes in the same assessment neighborhood is $64.52 per
@@ -289,7 +288,7 @@ hearing, and rebuttal 48 hours before.
 4.
 Build the Lake County Comparable Property Grid in Smartfile with at least 3 comparable homes (the
 grid takes 5). Type each home's PIN and the grid fills in its details from the county's records. Page 2
-lists your home's most similar homes, lower and higher alike.
+lists your home's most similar homes, whether assessed lower or higher.
 5.
 Case documents are published on the county's Public Access website, so remove personal details
 (email addresses, phone numbers) before you upload.

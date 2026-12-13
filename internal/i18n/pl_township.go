@@ -106,7 +106,7 @@ func init() {
 		"township.facts.col_appeals":  "Odwołania",
 		"township.facts.col_reduced":  "Z obniżeniem",
 		"township.facts.col_avg_cut":  "Średnie obniżenie",
-		"township.facts.row_pro_se":   "Złożone samodzielnie (pro se)",
+		"township.facts.row_pro_se":   "Złożone samodzielnie",
 		"township.facts.row_attorney": "Złożone przez prawnika",
 		// {years}: "2023–2025". {past_results}: the sentence data.past_results.
 		"township.facts.source":     "Decyzje Board of Review z otwartych danych hrabstwa Cook, lata podatkowe {years}, dla domów innych niż mieszkania (condo). Średnie obniżenie uwzględnia tylko odwołania zakończone obniżeniem, jako odsetek wartości szacunkowej. {past_results}",
@@ -134,13 +134,15 @@ func init() {
 		"township.file.step2_upcoming": "Gdy Board of Review otworzy gminę {name} {date}, należy wejść na portal odwołań Board of Review, wybrać „Submit an Appeal” (złóż odwołanie), a potem typ odwołania „Property Over-Assessed”. Odwołanie można złożyć z kontem lub jako gość; gość otrzymuje decyzję wyłącznie pocztą.",
 		"township.file.step2":          "Gdy Board of Review otworzy gminę {name}, należy wejść na portal odwołań Board of Review, wybrać „Submit an Appeal” (złóż odwołanie), a potem typ odwołania „Property Over-Assessed”. Odwołanie można złożyć z kontem lub jako gość; gość otrzymuje decyzję wyłącznie pocztą.",
 		"township.file.step3_dated":    "Po złożeniu odwołania należy przesłać dowody w terminie na przesłanie dowodów, czyli do {date}. Board of Review nie przyjmuje dowodów po terminie. Jej Rule 14 wymaga briefu (pisemnego stanowiska) z kolorowym zdjęciem frontu domu wykonanym w ciągu ostatnich 12 miesięcy. Wymienienie porównywalnych domów nie jest obowiązkowe: analitycy Board of Review sami je wyszukują.",
-		"township.file.step3":          "Po złożeniu odwołania należy przesłać dowody w terminie na przesłanie dowodów, który Board of Review publikuje razem z terminami gminy. Board of Review nie przyjmuje dowodów po terminie. Jej Rule 14 wymaga briefu (pisemnego stanowiska) z kolorowym zdjęciem frontu domu wykonanym w ciągu ostatnich 12 miesięcy. Wymienienie porównywalnych domów nie jest obowiązkowe: analitycy Board of Review sami je wyszukują.",
+		// Closed, with its evidence deadline still ahead.
+		"township.file.step3_closed": "Jeśli odwołanie zostało złożone przed zamknięciem, dowody należy przesłać w terminie na przesłanie dowodów, czyli do {date}. Przy odwołaniu złożonym w kolejnej sesji obowiązuje termin, który Board of Review opublikuje razem z terminami tej sesji. Board of Review nie przyjmuje dowodów po terminie. Jej Rule 14 wymaga briefu (pisemnego stanowiska) z kolorowym zdjęciem frontu domu wykonanym w ciągu ostatnich 12 miesięcy. Wymienienie porównywalnych domów nie jest obowiązkowe: analitycy Board of Review sami je wyszukują.",
+		"township.file.step3":        "Po złożeniu odwołania należy przesłać dowody w terminie na przesłanie dowodów, który Board of Review publikuje razem z terminami gminy. Board of Review nie przyjmuje dowodów po terminie. Jej Rule 14 wymaga briefu (pisemnego stanowiska) z kolorowym zdjęciem frontu domu wykonanym w ciągu ostatnich 12 miesięcy. Wymienienie porównywalnych domów nie jest obowiązkowe: analitycy Board of Review sami je wyszukują.",
 		// {weeks}: "8–16".
 		"township.file.step4": "Przy składaniu odwołania można poprosić o rozprawę (hearing). Rozprawy dla osób składających odwołanie samodzielnie odbywają się telefonicznie, a rezygnacja z rozprawy nie wiąże się z żadną karą. Według Board of Review decyzje zapadają {weeks} tygodni po zamknięciu okresu składania odwołań w gminie.",
 		// {days}: 3 (Board Rule 26). {ptab_days}: 30.
 		"township.file.step5":      "Jeśli decyzja budzi zastrzeżenia, można poprosić Board of Review o ponowne rozpatrzenie (re-review) w ciągu {days} dni od daty wydrukowanej na piśmie z decyzją. Rule 26 nie określa, czy chodzi o dni kalendarzowe, czy robocze. Wniosek składa się na piśmie (online, faksem lub osobiście), z numerem skargi (complaint number) i numerem PIN, i należy wskazać jedną z podstaw wymienionych w tej zasadzie. Nowe argumenty nie są dopuszczalne. Można też odwołać się do stanowej Property Tax Appeal Board (PTAB) w ciągu {ptab_days} dni od pisemnej decyzji Board of Review.",
 		"township.file.link_forms": "Formularz i co do niego dołączyć",
-		"township.file.link_brief": "Brief, z szablonem",
+		"township.file.link_brief": "Pisemne stanowisko",
 		"township.file.link_how":   "Jak to działa",
 		"township.file.link_notes": "Nasze notatki o składaniu odwołań, ze źródłami",
 	})

@@ -16,19 +16,19 @@ func TestPathAndSplit(t *testing.T) {
 	}{
 		{Es, "/", "/es"},
 		{Es, "/#check", "/es#check"},
-		{Es, "/townships/worth", "/es/townships/worth"},
-		{Pl, "/check/13331030130000/file?home=yes", "/pl/check/13331030130000/file?home=yes"},
-		{Es, "/lake/check/0207401105", "/es/lake/check/0207401105"},
-		{En, "/townships", "/townships"},
+		{Es, "/il/cook/townships/worth", "/es/il/cook/townships/worth"},
+		{Pl, "/il/cook/check/13331030130000/file?home=yes", "/pl/il/cook/check/13331030130000/file?home=yes"},
+		{Es, "/il/lake/check/0207401105", "/es/il/lake/check/0207401105"},
+		{En, "/il/cook/townships", "/il/cook/townships"},
 		// The same file in every language: never prefixed.
-		{Es, "/check/13331030130000/report.pdf?home=yes", "/check/13331030130000/report.pdf?home=yes"},
+		{Es, "/il/cook/check/13331030130000/report.pdf?home=yes", "/il/cook/check/13331030130000/report.pdf?home=yes"},
 		{Es, "/static/app.css?v=1", "/static/app.css?v=1"},
-		{Es, "/data/board-appeals.csv", "/data/board-appeals.csv"},
-		{Es, "/townships/bloom.ics", "/townships/bloom.ics"},
+		{Es, "/il/cook/data/board-appeals.csv", "/il/cook/data/board-appeals.csv"},
+		{Es, "/il/cook/townships/bloom.ics", "/il/cook/townships/bloom.ics"},
 		{Es, "/sitemap.xml", "/sitemap.xml"},
-		{Es, "/guides/notes.txt", "/es/guides/notes.txt"},
+		{Es, "/il/cook/guides/notes.txt", "/es/il/cook/guides/notes.txt"},
 		// Already in a language: unchanged, never "/es/es/…".
-		{Es, "/es/townships", "/es/townships"},
+		{Es, "/es/il/cook/townships", "/es/il/cook/townships"},
 		{Pl, "/es", "/es"},
 		// Not a site path.
 		{Es, "https://www.cookcountyboardofreview.com/", "https://www.cookcountyboardofreview.com/"},
@@ -47,13 +47,13 @@ func TestPathAndSplit(t *testing.T) {
 		path string
 	}{
 		{"/es", on, Es, "/"},
-		{"/es/townships", on, Es, "/townships"},
-		{"/pl/check/1/file", on, Pl, "/check/1/file"},
+		{"/es/il/cook/townships", on, Es, "/il/cook/townships"},
+		{"/pl/il/cook/check/1/file", on, Pl, "/il/cook/check/1/file"},
 		{"/espanol", on, En, "/espanol"},
-		{"/townships", on, En, "/townships"},
+		{"/il/cook/townships", on, En, "/il/cook/townships"},
 		// Off: the prefix stays, so the mux answers 404.
-		{"/es/townships", nil, En, "/es/townships"},
-		{"/pl/townships", []Lang{Es}, En, "/pl/townships"},
+		{"/es/il/cook/townships", nil, En, "/es/il/cook/townships"},
+		{"/pl/il/cook/townships", []Lang{Es}, En, "/pl/il/cook/townships"},
 	} {
 		l, p := Split(c.url, c.on)
 		if l != c.lang || p != c.path {

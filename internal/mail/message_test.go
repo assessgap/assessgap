@@ -20,7 +20,7 @@ func sampleEmails() map[string]Message {
 	unsub := base + "/unsubscribe?t=" + k.Token(PurposeUnsub, "00112233445566778899aabbccddeeff")
 	g := bor.StatusOf("Lake", bor.Schedule[4].Open).Group
 	w := Window{Township: "Lake", Opened: g.Open, Closes: g.Close, EvidenceDue: g.EvidenceDue,
-		TownshipURL: base + "/townships/" + bor.Slug("Lake"), Unsubscribe: unsub}
+		TownshipURL: base + "/il/cook/townships/" + bor.Slug("Lake"), Unsubscribe: unsub}
 	confirm, _ := RenderConfirm("delivered@resend.dev", Confirm{
 		Items: []signup.Item{{Township: "Lake", Reason: signup.TownshipOpens}, {Township: "Lake View", Reason: signup.TownshipOpens},
 			{Township: "Lake", Reason: signup.CondoSupport}, {Township: "Lake", Reason: signup.Unsupported}},
@@ -35,7 +35,7 @@ func sampleEmails() map[string]Message {
 	// Lake's "dates posted" email, on made-up 2027 dates: none are posted yet.
 	lake, _ := RenderLakeDates("delivered@resend.dev", LakeDates{Township: "Ela", Session: 2027,
 		Published: fakeLakeWindow.Published, Deadline: fakeLakeWindow.Deadline,
-		TownshipURL: base + "/lake/townships/ela", Unsubscribe: unsub})
+		TownshipURL: base + "/il/lake/townships/ela", Unsubscribe: unsub})
 	return map[string]Message{"confirm": confirm, "open": open, "open-only": only, "last7": last7, "lake-dates": lake}
 }
 

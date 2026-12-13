@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"context"
 	"fmt"
 	"github.com/assessgap/assessgap/internal/assessor"
@@ -12,7 +13,7 @@ templ Townships(s Site, x TownshipIndex) {
 	@Layout(s, T(ctx, "township.index.title"), x.Desc) {
 		@Page() {
 			<div class="space-y-8">
-				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: "/townships"}}, true) {
+				@PageHeader([]Crumb{{Name: "Home", Path: "/"}, {Name: "Townships", Path: county.Cook.Path("/townships")}}, true) {
 					@Heading(1, Title, "", "") {
 						@Msg("township.index.h1")
 					}
@@ -61,7 +62,7 @@ templ Townships(s Site, x TownshipIndex) {
 								@Card("ul", Flush, "mt-3 divide-y divide-stone-100 lg:grid lg:grid-cols-2 lg:divide-y-0", nil) {
 									for _, t := range g.Townships {
 										<li class="lg:border-b lg:border-stone-100 lg:odd:border-r">
-											<a href={ Href(ctx, "/townships/"+t.Slug) } class={ listRowClass, "flex-col gap-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-x-5" }>
+											<a href={ Href(ctx, county.Cook.Path("/townships/")+t.Slug) } class={ listRowClass, "flex-col gap-y-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-x-5" }>
 												<span class="font-medium text-slate-900">{ t.Name }</span>
 												<span class="text-sm text-slate-600">{ t.Dates }</span>
 											</a>
@@ -95,7 +96,7 @@ templ townshipAZ(all []TownshipLink) {
 	<ul class="grid grid-cols-3 gap-x-2 text-sm sm:grid-cols-5 sm:gap-x-4">
 		for _, t := range all {
 			<li>
-				@TextLink("/townships/"+t.Slug, "flex min-h-11 items-center sm:min-h-9", nil) {
+				@TextLink(county.Cook.Path("/townships/")+t.Slug, "flex min-h-11 items-center sm:min-h-9", nil) {
 					{ t.Name }
 				}
 			</li>
@@ -117,7 +118,7 @@ templ Township(s Site, t TownshipData) {
 					<p class="mt-3 text-slate-600">
 						@Msg("township.page.intro", i18n.A("name", t.Name))
 						{ " " }
-						@Msg("township.page.not_this", i18n.A("name", t.Name), i18n.A("link", TextLink("/townships", "whitespace-nowrap", nil)))
+						@Msg("township.page.not_this", i18n.A("name", t.Name), i18n.A("link", TextLink(county.Cook.Path("/townships"), "whitespace-nowrap", nil)))
 					</p>
 				}
 				@townshipWindow(t)
@@ -126,22 +127,22 @@ templ Township(s Site, t TownshipData) {
 					@Heading(2, CardHead, "check-town-h", "mb-3") {
 						@Msg("township.page.check_home", i18n.A("name", t.Name))
 					}
-					@SearchBox("", false)
+					@SearchBox("")
 				}
 				@fileSteps(t)
 				@townshipFacts(t)
 				@townshipNbhds(t)
-				@NotifyCard("", t.Slug, []string{reasonTownship}, notifyTitle(ctx, t), notifyIntro(ctx, t), "", true)
+				@NotifyCard("", t.Slug, []string{reasonTownship}, "", notifyTitle(ctx, t), notifyIntro(ctx, t), "", true)
 				// Three equal columns, so "All townships" sits at the frame's centre
 				// whatever the neighbours' names.
 				<nav aria-label={ T(ctx, "township.page.other_nav") } class="grid grid-cols-3 items-center gap-x-4 border-t border-stone-200 pt-4 text-sm">
-					@BackLink("/townships/"+t.Prev.Slug, "justify-self-start", templ.Attributes{"rel": "prev"}) {
+					@BackLink(county.Cook.Path("/townships/")+t.Prev.Slug, "justify-self-start", templ.Attributes{"rel": "prev"}) {
 						{ t.Prev.Name }
 					}
-					@ActionLink("/townships", "", "justify-self-center text-center", nil) {
+					@ActionLink(county.Cook.Path("/townships"), "", "justify-self-center text-center", nil) {
 						@Msg("township.page.all_dates")
 					}
-					@ActionLink("/townships/"+t.Next.Slug, "→", "justify-self-end text-right", templ.Attributes{"rel": "next"}) {
+					@ActionLink(county.Cook.Path("/townships/")+t.Next.Slug, "→", "justify-self-end text-right", templ.Attributes{"rel": "next"}) {
 						{ t.Next.Name }
 					}
 				</nav>
@@ -348,19 +349,19 @@ templ townshipAssessor(t TownshipData) {
 			@ActionLink(assessor.CalendarURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
 				@Msg("township.assessor.calendar")
 			}
-			@ActionLink("/guides/board-of-review-vs-assessor", "→", "", nil) {
+			@ActionLink(county.Cook.Path("/guides/board-of-review-vs-assessor"), "→", "", nil) {
 				@Msg("township.assessor.differ")
 			}
 		</p>
 		<p class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-			@ActionLink("/townships/"+t.Slug+".ics", "↓", "", templ.Attributes{"download": true}) {
+			@ActionLink(county.Cook.Path("/townships/")+t.Slug+".ics", "↓", "", templ.Attributes{"download": true}) {
 				if t.CalendarAhead {
 					@Msg("township.assessor.ics_ahead", i18n.A("name", t.Name))
 				} else {
 					@Msg("township.assessor.ics_past", i18n.A("name", t.Name))
 				}
 			}
-			@ActionLink("/deadlines", "→", "", nil) {
+			@ActionLink(county.Cook.Path("/deadlines"), "→", "", nil) {
 				@Msg("township.assessor.all_deadlines")
 			}
 		</p>
@@ -381,10 +382,12 @@ templ townshipFacts(t TownshipData) {
 					<p class="mt-3 text-slate-700">@Msg("township.facts.homes", i18n.A("homes", t.Homes), i18n.A("strong", placesStrong()))</p>
 				}
 				if t.ProSe != nil || t.Attorney != nil {
-					@Heading(3, Minor, "", "mt-6") {
+					@Heading(3, Minor, "bor-outcomes-h", "mt-6") {
 						@Msg("township.facts.outcomes")
 					}
-					<div class="mt-2 overflow-x-auto">
+					// A region that takes focus, so a keyboard can scroll it where
+					// it overflows on a phone (#196), as the details page's homes.
+					<div class="mt-2 overflow-x-auto" tabindex="0" role="region" aria-labelledby="bor-outcomes-h">
 						<table class="w-full text-sm">
 							<thead class="bg-stone-50 text-left text-slate-600">
 								<tr>
@@ -415,8 +418,8 @@ templ townshipFacts(t TownshipData) {
 // assessorOutcomes is past Assessor appeal outcomes by year, folded: group
 // rates with small counts suppressed, never who filed.
 templ assessorOutcomes(o *AssessorOutcomes) {
-	@Fold(FoldTile, Text(T(ctx, "township.outcomes.summary")), "mt-6", nil) {
-		<div class="mt-2 overflow-x-auto">
+	@Fold(FoldTile, outcomesSummary(), "mt-6", nil) {
+		<div class="mt-2 overflow-x-auto" tabindex="0" role="region" aria-labelledby="assessor-outcomes-h">
 			<table class="w-full text-sm">
 				<thead class="bg-stone-50 text-left text-slate-600">
 					<tr>
@@ -455,6 +458,12 @@ templ assessorOutcomes(o *AssessorOutcomes) {
 		</div>
 		<p class="mt-3 text-sm text-slate-600">@Msg("township.outcomes.source", i18n.A("past_results", T(ctx, "frame.past_results")))</p>
 	}
+}
+
+// outcomesSummary is the Assessor fold's summary, with the id that names its
+// table's region.
+templ outcomesSummary() {
+	<span id="assessor-outcomes-h">@Msg("township.outcomes.summary")</span>
 }
 
 templ appealsRow(label string, a *TownshipAppeals) {
@@ -497,10 +506,10 @@ templ fileSteps(t TownshipData) {
 					@fileStep("5", T(ctx, "township.file.step5", i18n.A("days", bor.ReReviewDays), i18n.A("ptab_days", bor.PTABDays)))
 				</ol>
 				<p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-					@ActionLink("/guides/appeal-forms", "", "", nil) {
+					@ActionLink(county.Cook.Path("/guides/appeal-forms"), "", "", nil) {
 						@Msg("township.file.link_forms")
 					}
-					@ActionLink("/guides/written-statement", "", "", nil) {
+					@ActionLink(county.Cook.Path("/guides/written-statement"), "", "", nil) {
 						@Msg("township.file.link_brief")
 					}
 					@ActionLink("/how-it-works", "", "", nil) {
@@ -532,9 +541,16 @@ func portalStep(ctx context.Context, t TownshipData) string {
 	return T(ctx, "township.file.step2", name)
 }
 
+// evidenceStep is step 3: the evidence deadline while it applies, including
+// the days after a close when appeals filed in time still upload (#187).
 func evidenceStep(ctx context.Context, t TownshipData) string {
-	if t.Window.EvidenceDue != "" && t.Window.State != "closed" {
-		return T(ctx, "township.file.step3_dated", i18n.A("date", t.Window.EvidenceDue))
+	w := t.Window
+	switch {
+	case w.EvidenceDue == "":
+	case w.State == "closed" && w.EvidenceAhead:
+		return T(ctx, "township.file.step3_closed", i18n.A("date", w.EvidenceDue))
+	case w.State != "closed":
+		return T(ctx, "township.file.step3_dated", i18n.A("date", w.EvidenceDue))
 	}
 	return T(ctx, "township.file.step3")
 }

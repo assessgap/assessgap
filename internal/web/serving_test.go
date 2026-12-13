@@ -151,18 +151,18 @@ func TestServingDB(t *testing.T) {
 	}
 	const pin = "13331030130000" // testdata/golden/web/well-above-mailed.txt
 	for _, p := range []string{"", "/checks", "/packet", "/file", "/after", "/details", "/report.pdf"} {
-		visit("/check/" + pin + p)
+		visit("/il/cook/check/" + pin + p)
 	}
 	visit("/search?q=2329+N+Lockwood")
 	visit("/search?q=232")
-	csvs := regexp.MustCompile(`href="(/data/[a-z-]+\.csv)"`).FindAllSubmatch(visit("/data"), -1)
+	csvs := regexp.MustCompile(`href="(/il/cook/data/[a-z-]+\.csv)"`).FindAllSubmatch(visit("/il/cook/data"), -1)
 	if len(csvs) == 0 {
-		t.Error("/data links no CSV")
+		t.Error("/il/cook/data links no CSV")
 	}
 	for _, m := range csvs {
 		visit(string(m[1]))
 	}
-	visit("/townships/jefferson.ics")
+	visit("/il/cook/townships/jefferson.ics")
 	// The signup form looks up the home's township in the county data.
 	resp, err := http.PostForm(ts.URL+"/notify", url.Values{"pin": {pin}, "email": {"someone@example.com"}, "reason": {"township-opens"}})
 	if err != nil {

@@ -45,15 +45,16 @@ func init() {
 		"data.file_townships#other": "Por municipio, {years} (CSV, {n} municipios)",
 		"data.file_nbhds#one":       "Por vecindario del Assessor, {years} (CSV, {n} vecindario)",
 		"data.file_nbhds#other":     "Por vecindario del Assessor, {years} (CSV, {n} vecindarios)",
+		"data.file_groups":          "Por grupo de clases, {years} (CSV)",
 		"data.file_classes":         "Por clase, {years} (CSV)",
-		"data.files_help":           "Una fila por grupo, año fiscal y tipo de apelante, con el número de apelaciones, cuántas redujo la Board y el porcentaje. Cada archivo empieza con líneas que comienzan con # y que indican la fuente y esta advertencia.",
+		"data.files_help":           "Una fila por grupo, año fiscal y tipo de apelante, con el número de apelaciones, cuántas redujo la Board y el porcentaje. En una fila con menos de 50 apelaciones, las reducciones y el porcentaje quedan en blanco. Para la tabla por clase de arriba, use el archivo por grupo de clases: por esos espacios en blanco, las filas del archivo por clase no suman lo mismo. Cada archivo empieza con líneas que comienzan con # y que indican la fuente y esta advertencia.",
 		"data.method":               "De dónde salen las cifras",
 		// "Decrease" es la palabra de la Board en los datos. <link>: el conjunto
 		// de datos del condado, en una pestaña nueva.
 		"data.method_body": "Cada decisión de la Board of Review sobre una propiedad residencial que no es un condominio (clases 299 y 399), años fiscales {years}, de los <link>datos abiertos del Condado de Cook</link>, para propiedades que están en los datos de parcelas del Assessor, que indican el municipio y el vecindario. Una reducción es una decisión de la Board de \"Decrease\" (reducción), de cualquier tamaño. \"Presentada por el propietario\" significa que la Board registró que el contribuyente presentó la apelación; las demás, incluidas algunas sin apelante registrado, cuentan como presentadas por un abogado. Un grupo con menos de 50 apelaciones muestra su número pero no una tasa. Son las mismas apelaciones que hay detrás de la cifra de la página de inicio y de la página de cada municipio y vecindario.",
 		"data.cite":        "Cómo citar",
 		// {title}: data.title_years.
-		"data.cite_body": "AssessGap, \"{title},\" https://assessgap.com/data, a partir de los datos abiertos del Condado de Cook (apelaciones ante la Board of Review). Indique la fecha en que los descargó.",
+		"data.cite_body": "AssessGap, \"{title},\" https://assessgap.com/il/cook/data, a partir de los datos abiertos del Condado de Cook (apelaciones ante la Board of Review). Indique la fecha en que los descargó.",
 		"data.outcome":   "En el año fiscal {year}, {rate} de las {appeals} apelaciones ante la Board of Review que propietarios del Condado de Cook presentaron por su cuenta, para viviendas que no son condominios, obtuvieron una reducción.",
 	})
 }

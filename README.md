@@ -13,7 +13,7 @@ Filing an appeal with the Cook County Board of Review is free, and you don't nee
 > AssessGap is not affiliated with the Cook County Assessor, the Board of Review, or any government office. It is not a law firm and does not give legal advice, and it is not an appraisal. You file, sign and present your own appeal.
 
 ## Status
-Early. The website, the `assessgap` command (which can check a home straight from the county's open data API, no big download) and the free evidence report PDF work today. Planned next: configurable comparisons ([data inventory](docs/data-inventory.md)) and condos. Each township page has its Assessor and Board of Review dates, and [/deadlines](https://assessgap.com/deadlines) lists them all.
+Early. The website, the `assessgap` command (which can check a home straight from the county's open data API, no big download) and the free evidence report PDF work today. Planned next: configurable comparisons ([data inventory](docs/data-inventory.md)) and condos. Each township page has its Assessor and Board of Review dates, and [/il/cook/deadlines](https://assessgap.com/il/cook/deadlines) lists them all.
 
 ## Install the command
 

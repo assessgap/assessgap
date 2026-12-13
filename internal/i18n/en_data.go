@@ -44,13 +44,14 @@ func init() {
 		"data.file_townships#other": "By township, {years} (CSV, {n} townships)",
 		"data.file_nbhds#one":       "By Assessor neighborhood, {years} (CSV, {n} neighborhoods)",
 		"data.file_nbhds#other":     "By Assessor neighborhood, {years} (CSV, {n} neighborhoods)",
+		"data.file_groups":          "By class group, {years} (CSV)",
 		"data.file_classes":         "By class, {years} (CSV)",
-		"data.files_help":           "One row per group, tax year and filer, with the number of appeals, how many the Board reduced, and the share. Each file starts with lines beginning with # that give the source and this caveat.",
+		"data.files_help":           "One row per group, tax year and filer, with the number of appeals, how many the Board reduced, and the share. A row with fewer than 50 appeals has its reductions and share left blank. For the table by class above, use the class-group file: because of those blanks, the class file's rows don't add up to it. Each file starts with lines beginning with # that give the source and this caveat.",
 		"data.method":               "Where the numbers come from",
 		// "Decrease" is the Board's own word in the data. <link>: the county's dataset, in a new tab.
 		"data.method_body": "Every Board of Review decision on a residential property other than a condo (classes 299 and 399), tax years {years}, from <link>Cook County's open data</link>, for properties in the Assessor's parcel data, which gives the township and neighborhood. A reduction is a Board decision of \"Decrease\", of any size. Filed on their own means the Board recorded the appeal as filed by the taxpayer; the rest, including a few with no filer recorded, count as filed by an attorney. A group with fewer than 50 appeals shows its count but no rate. These are the same appeals behind the home page's figure and each township's and neighborhood's page.",
 		"data.cite":        "How to cite",
 		// {title}: data.title_years.
-		"data.cite_body": "AssessGap, \"{title},\" https://assessgap.com/data, from Cook County's open data (Board of Review appeals). Please give the date you downloaded it.",
+		"data.cite_body": "AssessGap, \"{title},\" https://assessgap.com/il/cook/data, from Cook County's open data (Board of Review appeals). Please give the date you downloaded it.",
 	})
 }

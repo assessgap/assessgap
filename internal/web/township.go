@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"github.com/assessgap/assessgap/internal/county"
 	"net/http"
 	"net/url"
 	"strings"
@@ -18,7 +19,7 @@ import (
 // townshipSlug is a township's URL path segment: "Lake View" → "lake-view".
 func townshipSlug(name string) string { return bor.Slug(name) }
 
-func townshipPath(name string) string { return "/townships/" + townshipSlug(name) }
+func townshipPath(name string) string { return county.Cook.Path("/townships/") + townshipSlug(name) }
 
 // resolveTownship maps a path segment to a township. canonical is false when
 // the segment is a variant ("lakeview", "Lake_View", "lake-view-township")

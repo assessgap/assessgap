@@ -11,6 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import (
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
 
@@ -244,7 +245,7 @@ func guideStatementBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.written_statement.template.more", i18n.A("link", guideLink("/guides/evidence"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.written_statement.template.more", i18n.A("link", guideLink(county.Cook.Path("/guides/evidence")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -446,7 +447,7 @@ func guideStatementBody() templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = Msg("guide.written_statement.hand_in.step1", i18n.A("ext", guideExt(bor.PortalURL)), i18n.A("appeal_type", bor.AppealType), i18n.A("link", guideLink("/townships"))).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = Msg("guide.written_statement.hand_in.step1", i18n.A("ext", guideExt(bor.PortalURL)), i18n.A("appeal_type", bor.AppealType), i18n.A("link", guideLink(county.Cook.Path("/townships")))).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -530,7 +531,7 @@ func guideStatementBody() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Msg("guide.written_statement.hand_in.next", i18n.A("link", guideLink("/guides/after-you-file"))).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Msg("guide.written_statement.hand_in.next", i18n.A("link", guideLink(county.Cook.Path("/guides/after-you-file")))).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

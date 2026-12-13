@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
 
@@ -64,18 +65,18 @@ func TestNbhdMinimumSample(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := &Server{nbhds: nbhds}
-	if got, want := s.nbhdPaths(), []string{"/townships/worth/39010"}; !slices.Equal(got, want) {
+	if got, want := s.nbhdPaths(), []string{"/il/cook/townships/worth/39010"}; !slices.Equal(got, want) {
 		t.Errorf("neighborhood pages %q, want %q", got, want)
 	}
 	rec := httptest.NewRecorder()
 	s.handleSitemap(rec, httptest.NewRequest("GET", "https://assessgap.com/sitemap.xml", nil))
 	sm := rec.Body.String()
-	if !strings.Contains(sm, "<loc>https://assessgap.com/townships/worth/39010</loc>") || strings.Contains(sm, "39020") || strings.Contains(sm, "39030") {
+	if !strings.Contains(sm, "<loc>https://assessgap.com/il/cook/townships/worth/39010</loc>") || strings.Contains(sm, "39020") || strings.Contains(sm, "39030") {
 		t.Errorf("sitemap neighborhoods wrong:\n%s", sm)
 	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /townships/{slug}/{nbhd}", s.handleNbhd)
-	for path, want := range map[string]int{"/townships/worth/39010": 200, "/townships/worth/39020": 404, "/townships/worth/39030": 404} {
+	mux.HandleFunc("GET /il/cook/townships/{slug}/{nbhd}", s.handleNbhd)
+	for path, want := range map[string]int{"/il/cook/townships/worth/39010": 200, "/il/cook/townships/worth/39020": 404, "/il/cook/townships/worth/39030": 404} {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest("GET", path, nil))
 		if rec.Code != want {
@@ -117,6 +118,17 @@ func TestNbhdPlaces(t *testing.T) {
 	}
 }
 
+// TestNbhdPreregisterLink: a neighborhood page whose township has no posted
+// dates says to pre-register and links the Board's portal (#191). Jefferson
+// isn't in bor.Schedule, so this holds on any date.
+func TestNbhdPreregisterLink(t *testing.T) {
+	ts := newTestServer(t)
+	_, _, body := get(t, ts.URL+"/il/cook/townships/jefferson/71280")
+	if !strings.Contains(string(body), `href="`+bor.PortalURL+`"`) {
+		t.Errorf("Jefferson's neighborhood page doesn't link %s", bor.PortalURL)
+	}
+}
+
 // TestNbhdRoutes checks the fixture's neighborhood pages: one canonical URL
 // under the neighborhood's own township, the title written for the place, and
 // the township page linking it.
@@ -128,13 +140,13 @@ func TestNbhdRoutes(t *testing.T) {
 		status   int
 		location string
 	}{
-		{"/townships/worth/39082", 200, ""},
-		{"/townships/oak-park/27080", 200, ""},
-		{"/townships/jefferson/71280", 200, ""},
-		{"/townships/oak-park/39082", 301, "/townships/worth/39082"},
-		{"/townships/Worth/39082", 301, "/townships/worth/39082"},
-		{"/townships/worth/39999", 404, ""},
-		{"/townships/springfield/39082", 404, ""},
+		{"/il/cook/townships/worth/39082", 200, ""},
+		{"/il/cook/townships/oak-park/27080", 200, ""},
+		{"/il/cook/townships/jefferson/71280", 200, ""},
+		{"/il/cook/townships/oak-park/39082", 301, "/il/cook/townships/worth/39082"},
+		{"/il/cook/townships/Worth/39082", 301, "/il/cook/townships/worth/39082"},
+		{"/il/cook/townships/worth/39999", 404, ""},
+		{"/il/cook/townships/springfield/39082", 404, ""},
 	}
 	for _, tt := range tests {
 		resp, err := client.Get(ts.URL + tt.path)
@@ -146,16 +158,16 @@ func TestNbhdRoutes(t *testing.T) {
 			t.Errorf("%s: %d %q, want %d %q", tt.path, resp.StatusCode, resp.Header.Get("Location"), tt.status, tt.location)
 		}
 	}
-	_, _, body := get(t, ts.URL+"/townships/worth/39082")
+	_, _, body := get(t, ts.URL+"/il/cook/townships/worth/39082")
 	title := regexp.MustCompile(`<title>([^<]*)</title>`).FindStringSubmatch(string(body))
 	if want := "Alsip property tax appeals, neighborhood 39082 · AssessGap"; len(title) < 2 || title[1] != want {
 		t.Errorf("title %q, want %q", title, want)
 	}
-	if !strings.Contains(string(body), `rel="canonical" href="`+ts.URL+`/townships/worth/39082"`) {
+	if !strings.Contains(string(body), `rel="canonical" href="`+ts.URL+`/il/cook/townships/worth/39082"`) {
 		t.Error("neighborhood page has no canonical URL")
 	}
-	_, _, body = get(t, ts.URL+"/townships/worth")
-	if !strings.Contains(string(body), `href="/townships/worth/39082"`) {
+	_, _, body = get(t, ts.URL+"/il/cook/townships/worth")
+	if !strings.Contains(string(body), `href="/il/cook/townships/worth/39082"`) {
 		t.Error("the township page doesn't link its neighborhood page")
 	}
 	resp, err := http.Get(ts.URL + "/sitemap.xml")
@@ -164,7 +176,7 @@ func TestNbhdRoutes(t *testing.T) {
 	}
 	sm, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	for _, p := range []string{"/townships/worth/39082", "/townships/oak-park/27080", "/townships/jefferson/71280"} {
+	for _, p := range []string{"/il/cook/townships/worth/39082", "/il/cook/townships/oak-park/27080", "/il/cook/townships/jefferson/71280"} {
 		if !strings.Contains(string(sm), "<loc>"+ts.URL+p+"</loc>") {
 			t.Errorf("sitemap lacks %s", p)
 		}

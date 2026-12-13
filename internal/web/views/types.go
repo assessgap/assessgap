@@ -36,23 +36,29 @@ const (
 	reasonLake     = "lake-township-opens"
 )
 
-// notifyAsk is a one-list form's label.
-func notifyAsk(ctx context.Context, reason string) string {
-	switch reason {
-	case reasonTownship:
+// notifyAsk is a one-list form's label. remind is the township whose
+// closing reminder the township list still sends, or "".
+func notifyAsk(ctx context.Context, reason, remind string) string {
+	switch {
+	case reason == reasonTownship && remind != "":
+		return T(ctx, "notify.ask.township_remind", i18n.A("township", remind))
+	case reason == reasonTownship:
 		return T(ctx, "notify.ask.township")
-	case reasonLake:
+	case reason == reasonLake:
 		return T(ctx, "notify.ask.lake")
 	}
 	return T(ctx, "notify.ask.other")
 }
 
-// notifyChoice is one list's checkbox in a form that offers two.
-func notifyChoice(ctx context.Context, reason string) string {
-	switch reason {
-	case reasonTownship:
+// notifyChoice is one list's checkbox in a form that offers two; remind as
+// for notifyAsk.
+func notifyChoice(ctx context.Context, reason, remind string) string {
+	switch {
+	case reason == reasonTownship && remind != "":
+		return T(ctx, "notify.choice.township_remind", i18n.A("township", remind))
+	case reason == reasonTownship:
 		return T(ctx, "notify.choice.township")
-	case reasonCondo:
+	case reason == reasonCondo:
 		return T(ctx, "notify.choice.condo")
 	}
 	return T(ctx, "notify.choice.other")
@@ -152,20 +158,20 @@ const (
 	PageResults     = "page-results"
 )
 
-// searchMiss is what a search with no match says: a hint under 3
+// searchMiss is what a search for f with no match says: a hint under 3
 // characters, empty included (on /search only; the dropdown stays shut), a
 // PIN's words for digits, else the address's.
-func searchMiss(ctx context.Context, q string, inPage bool) string {
+func searchMiss(ctx context.Context, q string, f SearchFor, inPage bool) string {
 	if utf8.RuneCountInString(q) < 3 {
 		if inPage {
-			return T(ctx, "search.miss.short")
+			return T(ctx, searchKey(ctx, f, "search.miss.short"))
 		}
 		return ""
 	}
 	// Every address starts with its house number, so a query that doesn't
 	// is told to (#179).
 	if t := strings.TrimLeft(q, " -#"); t == "" || t[0] < '0' || t[0] > '9' {
-		return withQuery(T(ctx, "search.miss.no_number", typed), q)
+		return withQuery(T(ctx, searchKey(ctx, f, "search.miss.no_number"), typed), q)
 	}
 	digits := 0
 	for _, r := range q {
@@ -174,14 +180,14 @@ func searchMiss(ctx context.Context, q string, inPage bool) string {
 			digits++
 		case r == '-' || r == ' ':
 		default:
-			return withQuery(T(ctx, "search.miss.address", typed), q)
+			return withQuery(T(ctx, searchKey(ctx, f, "search.miss.address"), typed), q)
 		}
 	}
 	switch digits {
 	case 14: // 10 digits never get here: /search answers them first (ShortPIN)
 		return withQuery(T(ctx, "search.miss.pin", typed), q)
 	}
-	return withQuery(TN(ctx, "search.miss.digits", digits, typed), q)
+	return withQuery(TN(ctx, searchKey(ctx, f, "search.miss.digits"), digits, typed), q)
 }
 
 // typed holds the {q} slot of a search miss for withQuery: T decodes
@@ -218,11 +224,26 @@ func searchFieldAttrs(ctx context.Context, q string, autofocus bool, f SearchFor
 
 // Match is a search result.
 type Match struct {
-	URL                        string // the home's check: /check/{pin}, or Lake's /lake/check/{pin}
+	URL                        string // the home's check: /il/cook/check/{pin}, /il/lake/check/{pin}
 	PIN, PINFmt, Address, City string
+	County                     string   // "Lake County", when the search covers more than one county; else ""
 	Unit                       string   // "Unit 203" in the reader's language; "" when not known
 	Facts                      []string // its type, then size and bedrooms or year built ("Condo", "850 sq ft", "2 bedrooms")
 	Township, TownshipURL      string   // "" when the parcel's township isn't known
+}
+
+// matchPlace is a result's city, and its county when the search covers
+// more than one: "Barrington, Lake County". The same street address can be
+// in two counties, so the county is what tells those rows apart, for
+// everyone: it is in the row's text, so in the option's accessible name.
+func matchPlace(ctx context.Context, m Match) string {
+	switch {
+	case m.County == "":
+		return m.City
+	case m.City == "":
+		return m.County
+	}
+	return T(ctx, "search.in_county", i18n.A("city", m.City), i18n.A("county", m.County))
 }
 
 // Street is the result's street with its unit: "424 S Austin Blvd, Unit 1N".
@@ -243,8 +264,12 @@ type ReportData struct {
 	// UnsupportedNamesType: Unsupported names the property's type ("We
 	// can't check condos yet"), so it is the card's heading (#108).
 	UnsupportedNamesType bool `json:"-"`
-	IsCondo              bool
-	HasReport            bool // an evidence report is offered (packet.Available)
+	// TaxExempt: the county lists the property as tax-exempt (class EX).
+	// Its card heads with the engine's sentence and says the steps are for
+	// taxable homes, with no "yet" and no way to filing steps (#192).
+	TaxExempt bool `json:"-"`
+	IsCondo   bool
+	HasReport bool // an evidence report is offered (packet.Available)
 
 	Verdict  string // strong | possible | weak
 	Window   Window

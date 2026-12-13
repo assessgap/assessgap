@@ -20,7 +20,7 @@ func init() {
 		"guide.evidence.photo.li1": "Tomada en los últimos 12 meses.",
 		"guide.evidence.photo.li2": "Que muestre el estado de la vivienda en la fecha de gravamen (lien date).",
 		"guide.evidence.photo.li3": "Marcada con la fecha en que se tomó (las preguntas frecuentes (FAQ) de la Board dicen que en el reverso de una foto impresa).",
-		"guide.evidence.photo.p2":  `La foto puede ir en el cuerpo del brief o adjuntarse como anexo. Las FAQ dicen que las fotos de viviendas comparables son "strongly encouraged" (muy recomendadas). Para el resto del brief, vea <link>la guía de la declaración escrita</link>.`,
+		"guide.evidence.photo.p2":  `La foto puede ir en el cuerpo del brief o adjuntarse como anexo. Las FAQ dicen que las fotos de viviendas comparables son "strongly encouraged" (muy recomendadas). Para el resto del brief, vea la guía <link>Declaración escrita</link>.`,
 
 		"guide.evidence.similar_homes.p1": "Cuando presenta en línea, incluir viviendas comparables es opcional. Los analistas de la Board buscan las suyas de todos modos. Si usted las incluye, la página de uniformidad de la Board sugiere de 3 a 5 y explica cómo elegirlas.",
 		// Numbered steps for picking similar homes. "2-03" is a class code.

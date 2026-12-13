@@ -30,7 +30,7 @@ func init() {
 		"guide.appeal_forms.complaint_form.form6":     "Short Form Affidavit (declaración jurada abreviada)",
 		"guide.appeal_forms.complaint_form.form7":     "Surviving Spouse Abatement (reducción para cónyuge sobreviviente)",
 		"guide.appeal_forms.complaint_form.form8":     "Board of Review Reason Codes (códigos de motivo de la Board of Review)",
-		"guide.appeal_forms.complaint_form.no_sample": "No incluye un modelo de brief (escrito) ni de carta. Para saber qué escribir, vea <link>la declaración escrita</link>.",
+		"guide.appeal_forms.complaint_form.no_sample": "No incluye un modelo de brief (escrito) ni de carta. Para saber qué escribir, vea la guía <link>Declaración escrita</link>.",
 
 		"guide.appeal_forms.online.p1": "Puede presentar en el <ext>portal de apelaciones</ext>  de la Board. Su municipio tiene que estar abierto. Sus fechas están en <link>fechas de apelación por municipio</link>.",
 		// Numbered steps on the Board's portal.
@@ -51,14 +51,14 @@ func init() {
 		"guide.appeal_forms.paper.p1": "También puede entregar o enviar por correo un <ext>Complaint Form</ext>  original. La Board no acepta reclamos por fax (Regla 5).",
 		// A fold's summary.
 		"guide.appeal_forms.paper.fold": "Dónde conseguir el formulario y adónde enviarlo",
-		"guide.appeal_forms.paper.li1":  "Cómo conseguirlo: descárguelo, recójalo en cualquier oficina de la Board of Review o llame al 312-603-5542 para que se lo envíen por correo.",
+		"guide.appeal_forms.paper.li1":  "Cómo conseguirlo: descárguelo, recójalo en cualquier oficina de la Board of Review o llame al (312) 603-5542 para que se lo envíen por correo.",
 		"guide.appeal_forms.paper.li2":  "En persona: Room 601, 118 N. Clark St., Chicago.",
 		"guide.appeal_forms.paper.li3":  "Por correo: la fecha del matasellos del USPS cuenta como fecha de presentación (Regla 8).",
 		"guide.appeal_forms.paper.li4":  "Los seminarios informativos de la Board también reciben presentaciones.",
 		"guide.appeal_forms.paper.li5":  "No se acepta ningún reclamo después de que cierra el período de presentación de su municipio (Regla 7).",
 
 		"guide.appeal_forms.evidence.p1":  "El formulario inicia la apelación. Su evidencia se sube después de enviarlo, antes de la fecha límite para la evidencia que la Board publica con las fechas de su municipio, unos 10 días después del cierre. La Board no acepta evidencia tardía, y una audiencia no extiende la fecha límite.",
-		"guide.appeal_forms.evidence.li1": "Un brief (escrito): su declaración escrita. La Regla 14(A) lo exige, con una foto a color del frente de la vivienda tomada en los últimos 12 meses. Vea <link>la declaración escrita</link>.",
+		"guide.appeal_forms.evidence.li1": "Un brief (escrito): su declaración escrita. La Regla 14(A) lo exige, con una foto a color del frente de la vivienda tomada en los últimos 12 meses. Vea la guía <link>Declaración escrita</link>.",
 		"guide.appeal_forms.evidence.li2": "Las viviendas comparables son opcionales. Los analistas de la Board buscan las suyas.",
 		"guide.appeal_forms.evidence.li3": "Si compró la vivienda dentro de los 3 años de la fecha de gravamen (lien date), la Regla 18 le exige declararlo, con los documentos de la venta.",
 		// <link>: the check on this page; <link2>: the evidence guide.

@@ -10,6 +10,10 @@ func init() {
 		"notify.ask.township": "Enviarme por correo las fechas de apelación de mi municipio",
 		"notify.ask.lake":     "Avisarme por correo cuando se publiquen las fechas de este municipio",
 		"notify.ask.other":    "Avisarme por correo cuando se pueda revisar este tipo de propiedad",
+		// File it while the township is open and its "7 days left" email is
+		// still to come. {township}: a township's name.
+		"notify.ask.township_remind":    "Enviarme por correo un recordatorio antes de que cierre el municipio de {township}",
+		"notify.choice.township_remind": "Un recordatorio antes de que cierre el municipio de {township}",
 		// A form offering two lists: a heading, then one checkbox each.
 		"notify.choose":          "Enviarme por correo:",
 		"notify.choice.township": "Las fechas de apelación de mi municipio",
@@ -59,7 +63,12 @@ func init() {
 		"mail.unsubscribed.body":  "Borramos su dirección de nuestra lista. No recibirá más correos de nosotros.",
 		// {email}: the support address.
 		"mail.unsubscribed.again": "Para volver a recibir correos antes de que pase un año, escriba a {email}.",
-		// A confirm or unsubscribe link we can't read.
+		// An unsubscribe link we can't read: how to stop the emails first.
+		// {email}: the support address.
+		"mail.unsub_invalid.title": "Este enlace para cancelar la suscripción no funciona",
+		"mail.unsub_invalid.stop":  "Para dejar de recibir nuestros correos, use el enlace para cancelar la suscripción de cualquier correo nuestro, o escriba a {email}.",
+		"mail.unsub_invalid.why":   "Puede que el enlace esté cortado.",
+		// A confirm link we can't read.
 		"mail.invalid.title": "Este enlace no funciona",
 		"mail.invalid.body":  "Puede que esté cortado. Un enlace para confirmar también deja de funcionar después de 30 días, cuando borramos las inscripciones que no se confirmaron.",
 		// {email}: the support address.

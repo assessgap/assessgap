@@ -69,28 +69,28 @@ func TestServe(t *testing.T) {
 		{"about", "/about", 200, html, ""},
 		{"terms", "/terms", 200, html, ""},
 		{"privacy", "/privacy", 200, html, ""},
-		{"townships index", "/townships", 200, html, ""},
-		{"townships index, trailing slash", "/townships/", 301, "", "/townships"},
-		{"township", "/townships/jefferson", 200, html, ""},
-		{"township, two words", "/townships/lake-view", 200, html, ""},
-		{"township variant redirects to its slug", "/townships/lakeview", 301, "", "/townships/lake-view"},
-		{"township, capitalized", "/townships/Oak_Park", 301, "", "/townships/oak-park"},
-		{"unknown township", "/townships/atlantis", 404, html, ""},
-		{"search by PIN goes to the report", "/search?q=13331030130000", 303, "", "/check/13331030130000"},
-		{"search by dashed PIN", "/search?q=13-33-103-013-0000", 303, "", "/check/13331030130000"},
-		{"search by address prefix lists homes", "/search?q=2329+N+Lockwood", 303, "", "/check/13331030130000"},
+		{"townships index", "/il/cook/townships", 200, html, ""},
+		{"townships index, trailing slash", "/il/cook/townships/", 301, "", "/il/cook/townships"},
+		{"township", "/il/cook/townships/jefferson", 200, html, ""},
+		{"township, two words", "/il/cook/townships/lake-view", 200, html, ""},
+		{"township variant redirects to its slug", "/il/cook/townships/lakeview", 301, "", "/il/cook/townships/lake-view"},
+		{"township, capitalized", "/il/cook/townships/Oak_Park", 301, "", "/il/cook/townships/oak-park"},
+		{"unknown township", "/il/cook/townships/atlantis", 404, html, ""},
+		{"search by PIN goes to the report", "/search?q=13331030130000", 303, "", "/il/cook/check/13331030130000"},
+		{"search by dashed PIN", "/search?q=13-33-103-013-0000", 303, "", "/il/cook/check/13331030130000"},
+		{"search by address prefix lists homes", "/search?q=2329+N+Lockwood", 303, "", "/il/cook/check/13331030130000"},
 		{"search with several matches", "/search?q=232", 200, html, ""},
 		{"search with no match", "/search?q=1+Nowhere+St", 200, html, ""},
 		{"empty search", "/search?q=", 200, html, ""},
-		{"report", "/check/13331030130000", 200, html, ""},
-		{"report, dashed PIN redirects to the digits (#73)", "/check/13-33-103-013-0000", 301, "", "/check/13331030130000"},
-		{"report, trailing slash redirects (#73)", "/check/13331030130000/", 301, "", "/check/13331030130000"},
-		{"report, condo (unsupported) still has a page", "/check/13331120411001", 200, html, ""},
-		{"report, malformed PIN", "/check/123", 404, html, ""},
-		{"report, unknown PIN", "/check/99999999999999", 404, html, ""},
-		{"evidence report PDF", "/check/13331030130000/report.pdf", 200, pdf, ""},
-		{"PDF for a malformed PIN", "/check/123/report.pdf", 404, html, ""},
-		{"PDF for an unsupported condo", "/check/13331120411001/report.pdf", 404, html, ""},
+		{"report", "/il/cook/check/13331030130000", 200, html, ""},
+		{"report, dashed PIN redirects to the digits (#73)", "/il/cook/check/13-33-103-013-0000", 301, "", "/il/cook/check/13331030130000"},
+		{"report, trailing slash redirects (#73)", "/il/cook/check/13331030130000/", 301, "", "/il/cook/check/13331030130000"},
+		{"report, condo (unsupported) still has a page", "/il/cook/check/13331120411001", 200, html, ""},
+		{"report, malformed PIN", "/il/cook/check/123", 404, html, ""},
+		{"report, unknown PIN", "/il/cook/check/99999999999999", 404, html, ""},
+		{"evidence report PDF", "/il/cook/check/13331030130000/report.pdf", 200, pdf, ""},
+		{"PDF for a malformed PIN", "/il/cook/check/123/report.pdf", 404, html, ""},
+		{"PDF for an unsupported condo", "/il/cook/check/13331120411001/report.pdf", 404, html, ""},
 		{"robots.txt", "/robots.txt", 200, text, ""},
 		{"sitemap", "/sitemap.xml", 200, xmlType, ""},
 		{"healthz", "/healthz", 200, text, ""},
@@ -124,7 +124,7 @@ func TestServe(t *testing.T) {
 				t.Errorf("GET %s: no X-Content-Type-Options: nosniff", rt.path)
 			}
 			want := ""
-			if strings.HasPrefix(rt.path, "/check/") {
+			if strings.HasPrefix(rt.path, "/il/cook/check/") {
 				want = "noindex"
 			}
 			if xr := r.header.Get("X-Robots-Tag"); xr != want {
@@ -134,7 +134,7 @@ func TestServe(t *testing.T) {
 	}
 
 	t.Run("PDF is a whole download", func(t *testing.T) {
-		r := fetch(t, "GET", s.base+"/check/13331030130000/report.pdf", nil, nil)
+		r := fetch(t, "GET", s.base+"/il/cook/check/13331030130000/report.pdf", nil, nil)
 		if cd := r.header.Get("Content-Disposition"); cd != `attachment; filename="assessgap-13331030130000.pdf"` {
 			t.Errorf("Content-Disposition %q", cd)
 		}
@@ -157,7 +157,7 @@ func TestServe(t *testing.T) {
 
 	t.Run("search, htmx fragment", func(t *testing.T) {
 		r := fetch(t, "GET", s.base+"/search?q=13331030130000", nil, map[string]string{"HX-Request": "true"})
-		if r.status != 200 || !strings.Contains(string(r.body), `href="/check/13331030130000"`) {
+		if r.status != 200 || !strings.Contains(string(r.body), `href="/il/cook/check/13331030130000"`) {
 			t.Errorf("htmx search: %d, no link to the report\n%s", r.status, r.body)
 		}
 		if strings.Contains(string(r.body), "<html") {

@@ -143,8 +143,9 @@
       adopt();
       show();
       // Say only the list's first line (how many match, or why none do),
-      // not every row, each time it fills.
-      if (popup && said && !list.hidden) {
+      // not every row, each time it fills: neither list is a live region
+      // (#194).
+      if (said && !list.hidden) {
         const first = list.querySelector("p");
         said.textContent = first ? first.textContent.trim() : "";
       }

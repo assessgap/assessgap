@@ -47,7 +47,7 @@ func TestBusy(t *testing.T) {
 				b.slots <- struct{}{}
 			}
 			rec := httptest.NewRecorder()
-			b.limit(ok)(rec, httptest.NewRequest("GET", "/check/1", nil))
+			b.limit(ok)(rec, httptest.NewRequest("GET", "/il/cook/check/1", nil))
 			if rec.Code != tt.status || rec.Header().Get("Retry-After") != tt.retryAfter {
 				t.Errorf("status %d, Retry-After %q; want %d, %q", rec.Code, rec.Header().Get("Retry-After"), tt.status, tt.retryAfter)
 			}

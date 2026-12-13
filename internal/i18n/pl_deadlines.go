@@ -40,19 +40,20 @@ func init() {
 		"deadlines.what.evidence": "Termin na przesłanie dowodów do Board of Review, grupa {group}",
 		"deadlines.what.bor":      "Okres składania odwołań do Board of Review, grupa {group}",
 		// A row's state, counted in days from today.
-		"deadlines.status.opens_in#one":      "Otwarcie za {n} dzień",
-		"deadlines.status.opens_in#few":      "Otwarcie za {n} dni",
-		"deadlines.status.opens_in#many":     "Otwarcie za {n} dni",
-		"deadlines.status.past":              "Minął",
-		"deadlines.status.due_today":         "Termin dziś",
-		"deadlines.status.due_tomorrow":      "Termin jutro",
-		"deadlines.status.due_in#one":        "Termin za {n} dzień",
-		"deadlines.status.due_in#few":        "Termin za {n} dni",
-		"deadlines.status.due_in#many":       "Termin za {n} dni",
-		"deadlines.status.last_day_today":    "Otwarte · ostatni dzień dziś",
-		"deadlines.status.last_day_tomorrow": "Otwarte · ostatni dzień jutro",
-		"deadlines.status.last_day_in#one":   "Otwarte · ostatni dzień za {n} dzień",
-		"deadlines.status.last_day_in#few":   "Otwarte · ostatni dzień za {n} dni",
-		"deadlines.status.last_day_in#many":  "Otwarte · ostatni dzień za {n} dni",
+		"deadlines.status.opens_in#one":  "Otwarcie za {n} dzień",
+		"deadlines.status.opens_in#few":  "Otwarcie za {n} dni",
+		"deadlines.status.opens_in#many": "Otwarcie za {n} dni",
+		"deadlines.status.past":          "Minął",
+		"deadlines.status.due_today":     "Termin dziś",
+		"deadlines.status.due_tomorrow":  "Termin jutro",
+		"deadlines.status.due_in#one":    "Termin za {n} dzień",
+		"deadlines.status.due_in#few":    "Termin za {n} dni",
+		"deadlines.status.due_in#many":   "Termin za {n} dni",
+		// An open window. {days_left}: window.days_left, counting today:
+		// "zostało 21 dni", "ostatni dzień".
+		"deadlines.status.open": "Otwarte · {days_left}",
+		// A township's calendar file link: its name and, for screen readers,
+		// what the link downloads.
+		"deadlines.calendar_link": "{name}<sr> (plik kalendarza)</sr>",
 	})
 }

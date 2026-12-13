@@ -1,6 +1,6 @@
 # Report page data (web.toView) for PIN 13331120411001
 # Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
-Address = "2106 N Laramie Ave 1"
+Address = "2106 N Laramie Ave, Unit 1"
 BackTo = ""
 Badge = ""
 Chart = {}

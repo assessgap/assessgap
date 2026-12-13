@@ -34,8 +34,10 @@ func TestWindow(t *testing.T) {
 			[]string{"December 8", "15 days left"}, []string{"December 18"}, bor.PortalURL},
 		{"upcoming: opening and closing days", "Hyde Park", at(time.November, 8), "upcoming",
 			[]string{"November 9", "December 8"}, nil, bor.DatesURL},
-		{"closed: the day it closed", "Hyde Park", at(time.December, 9), "closed",
-			[]string{"December 8"}, []string{"November 9"}, bor.DatesURL},
+		{"closed: the day it closed, and evidence still due (#187)", "Hyde Park", at(time.December, 9), "closed",
+			[]string{"December 8", "evidence is due by December 18, 2026."}, []string{"November 9"}, bor.DatesURL},
+		{"closed: evidence past", "Hyde Park", at(time.December, 19), "closed",
+			[]string{"December 8"}, []string{"December 18"}, bor.DatesURL},
 		{"dates not posted", "Jefferson", at(time.November, 24), "unscheduled",
 			nil, nil, bor.PortalURL},
 	}
@@ -56,6 +58,30 @@ func TestWindow(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestTownshipWindowEvidenceAhead: a closed township's page names its
+// evidence deadline through that day in Chicago, and not after (#187).
+// Hyde Park closed December 8, 2026; evidence was due December 18.
+func TestTownshipWindowEvidenceAhead(t *testing.T) {
+	chicago, err := time.LoadLocation("America/Chicago")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		now  time.Time
+		want bool
+	}{
+		{time.Date(2026, 12, 9, 9, 0, 0, 0, chicago), true},
+		{time.Date(2026, 12, 18, 23, 30, 0, 0, chicago), true}, // already the 19th in UTC
+		{time.Date(2026, 12, 19, 0, 30, 0, 0, chicago), false},
+	}
+	for _, tt := range tests {
+		w := townshipWindow(i18n.En, "Hyde Park", tt.now)
+		if w.State != "closed" || w.EvidenceAhead != tt.want || w.EvidenceDue != "December 18, 2026" {
+			t.Errorf("%s: %s, evidence %q ahead %v; want closed, December 18, 2026, %v", tt.now, w.State, w.EvidenceDue, w.EvidenceAhead, tt.want)
+		}
 	}
 }
 

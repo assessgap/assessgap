@@ -33,12 +33,26 @@ func window(l i18n.Lang, township string, now time.Time) views.Window {
 		w.LinkText, w.LinkURL = i18n.T(l, "window.banner.dates_link"), bor.DatesURL
 	case bor.Closed:
 		w.Text = i18n.T(l, "window.banner.closed", tw, i18n.A("year", bor.SessionYear), i18n.A("date", day(st.Group.Close)))
+		if s := closedEvidence(l, st, now); s != "" {
+			w.Text += " " + s
+		}
 		w.LinkText, w.LinkURL = i18n.T(l, "window.banner.dates_link"), bor.DatesURL
 	default:
 		w.Text = i18n.T(l, "window.banner.not_posted", tw)
 		w.LinkText, w.LinkURL = i18n.T(l, "window.banner.preregister_link"), bor.PortalURL
 	}
 	return w
+}
+
+// closedEvidence is the evidence deadline after a close, while it's ahead:
+// "If you filed before it closed, evidence is due by December 18, 2026."
+// (#187), or "".
+func closedEvidence(l i18n.Lang, st bor.Status, now time.Time) string {
+	if st.State != bor.Closed || !bor.EvidenceAhead(st.Group, now) {
+		return ""
+	}
+	by := i18n.T(l, "flow.file.evidence_by", i18n.A("date", i18n.LongDate(l, st.Group.EvidenceDue)))
+	return i18n.T(l, "flow.file.due_closed", i18n.A("evidence", by))
 }
 
 // windowDaysLeft is format.DaysLeft in l: "last day", "12 days left".
@@ -106,6 +120,10 @@ func titleDate(l i18n.Lang, t time.Time) string { return i18n.ShortDate(l, t) }
 func townshipMeta(l i18n.Lang, name string, now time.Time, checked scheduleDates) (title, desc, lead string) {
 	st := bor.StatusOf(name, now)
 	title, desc, lead = boardMeta(l, name, st, longISODateIn(l, checked.bor))
+	if s := closedEvidence(l, st, now); s != "" {
+		// The lead only: the description stays the window's dates (#187).
+		lead += " " + s
+	}
 	if a := assessor.StatusOf(name, now); a.State == assessor.Open && st.State != bor.Open {
 		last := a.Window.LastFile
 		tw, dl := i18n.A("township", name), i18n.A("date", titleDate(l, last))
@@ -284,6 +302,7 @@ func townshipWindow(l i18n.Lang, township string, now time.Time) views.TownshipW
 		w.Label = i18n.T(l, "window.label.upcoming")
 	case bor.Closed:
 		w.Label = i18n.T(l, "window.label.closed", i18n.A("year", bor.SessionYear))
+		w.EvidenceAhead = bor.EvidenceAhead(st.Group, now)
 		if dec, ok := bor.DecisionOf(township); ok {
 			w.Decision, w.ReReviewClose = i18n.LongDate(l, dec.Date), i18n.LongDate(l, dec.ReReviewClose)
 		}

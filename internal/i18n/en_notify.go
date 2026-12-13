@@ -10,6 +10,11 @@ func init() {
 		"notify.ask.township": "Email me my township's appeal dates",
 		"notify.ask.lake":     "Email me when this township's dates are posted",
 		"notify.ask.other":    "Email me when this property type is supported",
+		// File it while the township is open and its "7 days left" email is
+		// still to come: its dates are on the page already. {township}: a
+		// township's name.
+		"notify.ask.township_remind":    "Email me a reminder before {township} Township closes",
+		"notify.choice.township_remind": "A reminder before {township} Township closes",
 		// A form offering two lists: a heading, then one checkbox each.
 		"notify.choose":          "Email me:",
 		"notify.choice.township": "My township's appeal dates",
@@ -59,7 +64,12 @@ func init() {
 		"mail.unsubscribed.body":  "We deleted your address from our list. You won't get any more emails from us.",
 		// {email}: the support address.
 		"mail.unsubscribed.again": "To get emails again within a year, write to {email}.",
-		// A confirm or unsubscribe link we can't read.
+		// An unsubscribe link we can't read: how to stop the emails first (#193).
+		// {email}: the support address.
+		"mail.unsub_invalid.title": "This unsubscribe link doesn't work",
+		"mail.unsub_invalid.stop":  "To stop our emails, use the unsubscribe link in any email from us, or write to {email}.",
+		"mail.unsub_invalid.why":   "The link may be cut off.",
+		// A confirm link we can't read.
 		"mail.invalid.title": "This link doesn't work",
 		"mail.invalid.body":  "It may be cut off. A confirm link also stops working after 30 days, when we delete signups that weren't confirmed.",
 		// {email}: the support address.

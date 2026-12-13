@@ -565,13 +565,13 @@ func TestComplianceWebsite(t *testing.T) {
 	// Every indexed page (the sitemap: the static pages, /townships and each
 	// township's page), plus the report page for every case.
 	// A redirect (followed to the page), both 404 pages and the search page.
-	paths := []string{"/townships/lakeview", "/townships/springfield", "/no-such-page", "/search?q=2329+n+lock"}
+	paths := []string{"/il/cook/townships/lakeview", "/il/cook/townships/springfield", "/no-such-page", "/search?q=2329+n+lock"}
 	for _, l := range i18n.Ready {
 		for _, p := range paths[:4] {
 			paths = append(paths, i18n.Path(l, p))
 		}
 	}
-	notFound := map[string]bool{"/townships/springfield": true, "/no-such-page": true}
+	notFound := map[string]bool{"/il/cook/townships/springfield": true, "/no-such-page": true}
 	resp, err := http.Get(ts.URL + "/sitemap.xml")
 	if err != nil {
 		t.Fatal(err)
@@ -590,7 +590,7 @@ func TestComplianceWebsite(t *testing.T) {
 	for _, c := range golden.Cases {
 		// The guided check's screens, with the answers that add the most text,
 		// and the full report.
-		base := "/check/" + c.Args[0]
+		base := "/il/cook/check/" + c.Args[0]
 		const no = "?rec=no&wrong=sqft&wrong=year&home=yes"
 		for _, l := range append([]i18n.Lang{i18n.En}, i18n.Ready...) {
 			b := i18n.Path(l, base)
@@ -614,7 +614,7 @@ func TestComplianceWebsite(t *testing.T) {
 		// Every case's page exists (unknown PINs get the 404 page, which is scanned too).
 		wantStatus := 200
 		l, plain := i18n.Split(p, i18n.Ready)
-		if strings.HasPrefix(plain, "/check/99999") || notFound[plain] {
+		if strings.HasPrefix(plain, "/il/cook/check/99999") || notFound[plain] {
 			wantStatus = 404
 		}
 		if resp.StatusCode != wantStatus {
@@ -623,7 +623,7 @@ func TestComplianceWebsite(t *testing.T) {
 		text := tags.ReplaceAllString(string(body), " ")
 		for _, m := range attrs.FindAllStringSubmatch(string(body), -1) {
 			if strings.HasPrefix(m[1], "https://") || strings.HasPrefix(m[1], "http://") {
-				continue // og:url and og:image are URLs, not prose ("/townships/worth")
+				continue // og:url and og:image are URLs, not prose ("/il/cook/townships/worth")
 			}
 			text += " " + m[1]
 		}
@@ -639,7 +639,7 @@ func TestComplianceWebsite(t *testing.T) {
 // day it runs, so this renders each one, plus the signup result page a
 // browser without JavaScript gets.
 func TestComplianceTownshipStates(t *testing.T) {
-	ctx := views.WithShare(context.Background(), views.Share{Origin: "https://assessgap.com", URL: "https://assessgap.com/townships/x"})
+	ctx := views.WithShare(context.Background(), views.Share{Origin: "https://assessgap.com", URL: "https://assessgap.com/il/cook/townships/x"})
 	appeals := &views.TownshipAppeals{Appeals: "1,000", Reduced: "60%", AvgCut: "8%", Years: "2023–2025"}
 	var pages []templ.Component
 	for _, st := range []string{"open", "upcoming", "closed", "unscheduled"} {
@@ -670,15 +670,18 @@ func TestComplianceTownshipStates(t *testing.T) {
 			{State: "unscheduled", Heading: "Dates not posted yet", Townships: links}, {State: "closed", Heading: "Closed", Townships: links},
 		}}),
 		views.NotifyPage(views.Site{}, views.NotifyThanks()),
-		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "worth", []string{"township-opens"}, nil, "That email address doesn't look right.", "")),
-		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "", []string{"condo-support"}, nil, "", "")),
-		views.NotifyPage(views.Site{}, views.NotifyFormFor("1", "", []string{"township-opens", "unsupported"}, []string{"unsupported"}, "Choose at least one of the emails.", "")),
-		views.NoReport(views.Site{}, "PIN 13-33-112-041-1001", "We can't check condos yet.", "/check/13331120411001"),
+		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "worth", []string{"township-opens"}, nil, "That email address doesn't look right.", "", "")),
+		views.NotifyPage(views.Site{}, views.NotifyFormFor("1", "", []string{"township-opens"}, nil, "", "", "Worth")),
+		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "", []string{"condo-support"}, nil, "", "", "")),
+		views.NotifyPage(views.Site{}, views.NotifyFormFor("1", "", []string{"township-opens", "unsupported"}, []string{"unsupported"}, "Choose at least one of the emails.", "", "Worth")),
+		views.NoReport(views.Site{}, "PIN 13-33-112-041-1001", "We can't check condos yet.", "/il/cook/check/13331120411001", false),
+		views.NoReport(views.Site{}, "5411 W Fullerton Ave", "This property is tax-exempt, so there's nothing to compare.", "/il/cook/check/13331000020000", true),
 		views.ConfirmAsk(views.Site{}, []string{"Worth Township: an email when the Board of Review opens it for appeals, and one 7 days before it closes."}, "/confirm?t=x"),
 		views.Confirmed(views.Site{}, []string{"Worth Township opens for appeals on December 1, 2026. We'll email you that day and 7 days before it closes."}),
 		views.UnsubscribeAsk(views.Site{}, "/unsubscribe?t=x"),
 		views.Unsubscribed(views.Site{}),
 		views.MailLinkInvalid(views.Site{}),
+		views.UnsubscribeLinkInvalid(views.Site{}),
 	)
 	tags := regexp.MustCompile(`(?s)<script.*?</script>|<style.*?</style>|<[^>]*>`)
 	for _, l := range append([]i18n.Lang{i18n.En}, i18n.Ready...) {

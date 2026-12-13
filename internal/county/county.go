@@ -15,10 +15,12 @@ import (
 type Profile struct {
 	// ID names the county in code, data paths and URLs: "cook", "lake".
 	ID string
+	// State is its state's postal code in URLs: "il".
+	State string
 	// Name is how pages name it: "Cook County".
 	Name string
-	// Prefix is its pages' URL prefix: "" for Cook, whose URLs predate a
-	// second county, "/lake" for Lake.
+	// Prefix is its pages' URL prefix, the state then the county: "/il/cook".
+	// Every county's pages live under one, the same way (docs/dev/county-urls.md).
 	Prefix string
 	PIN    PINFormat
 	Scheme comps.Scheme
@@ -53,6 +55,28 @@ type PINFormat struct {
 	// CLI reads it so: the website answers 10 digits as "not a full Cook
 	// County PIN" (they may be Lake County's), web.Server.shortPIN.
 	ShortSuffix string
+}
+
+// Path is the site path of the county's page p, which starts with "/" or
+// "#", or is "" for the county's own landing page: Cook's Path("/townships")
+// is "/il/cook/townships". Every URL of a county page is built with it.
+func (p *Profile) Path(page string) string { return p.Prefix + page }
+
+// Counties are the counties the site knows, in the order pages list them.
+// Which of them a server serves, and to whom, is the server's to decide
+// (web's registry).
+var Counties = []*Profile{&Cook, &Lake}
+
+// IsCheckPath reports whether path is a home's check in any county:
+// "/il/cook/check/…", "/il/lake/check/…". Those pages name a home, so the
+// site keeps them out of search engines and out of htmx's history.
+func IsCheckPath(path string) bool {
+	for _, c := range Counties {
+		if path == c.Path("/check") || strings.HasPrefix(path, c.Path("/check/")) {
+			return true
+		}
+	}
+	return false
 }
 
 // Digits is how many digits a full PIN has.
@@ -112,7 +136,9 @@ func (f PINFormat) Format(p string) string {
 // Cook is Cook County as the site has always served it.
 var Cook = Profile{
 	ID:     "cook",
+	State:  "il",
 	Name:   "Cook County",
+	Prefix: "/il/cook",
 	PIN:    PINFormat{Groups: []int{2, 2, 3, 3, 4}, ShortSuffix: "0000"},
 	Scheme: comps.Cook,
 	Stages: []Stage{

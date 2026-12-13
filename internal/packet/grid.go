@@ -32,7 +32,7 @@ type gridRow struct {
 // landscape page's 732 pt content width.
 var columns = []column{
 	{"PIN", 69, false, func(c gridRow) string { return c.pin }},
-	{"Address", 50, false, func(c gridRow) string { return format.TitleCase(c.Address) }},
+	{"Address", 50, false, func(c gridRow) string { return format.Address(c.Address) }},
 	{"Away", 30, true, func(c gridRow) string { return milesText(c.Miles) }},
 	{"Nbhd", 26, false, func(c gridRow) string { return c.nbhd }},
 	{"Class", 21, false, func(c gridRow) string { return c.Class }},
@@ -159,7 +159,7 @@ func (p *pager) grid() {
 func (p *pager) differences(m, cw float64, closest []comps.Comp) {
 	r := p.r
 	for i, c := range closest {
-		addr := format.TitleCase(c.Address)
+		addr := format.Address(c.Address)
 		if addr == "" {
 			addr = "PIN " + p.pin(c.PIN)
 		}
@@ -170,7 +170,7 @@ func (p *pager) differences(m, cw float64, closest []comps.Comp) {
 		if diff == "" {
 			diff = "none in the features compared"
 		}
-		if format.TitleCase(c.Address) != "" {
+		if format.Address(c.Address) != "" {
 			addr += " (" + p.pin(c.PIN) + ")" // two homes can share an address (#90)
 		}
 		p.numbered(m, cw, fmt.Sprintf("%d.", i+1), addr+": "+diff)

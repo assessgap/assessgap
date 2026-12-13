@@ -1,6 +1,7 @@
 package views
 
 import (
+	"github.com/assessgap/assessgap/internal/county"
 	"context"
 	"fmt"
 	"github.com/assessgap/assessgap/internal/bor"
@@ -53,13 +54,20 @@ templ Neighborhood(s Site, n NbhdData) {
 								{ nbhdWindowSentence(ctx, n) }
 							}
 							<p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-								@ActionLink("/townships/"+n.TownshipSlug, "→", "", nil) {
+								// The sentence says to pre-register: link the portal, as the
+								// township page does (#191).
+								if n.Window.State == "unscheduled" {
+									@ActionLink(bor.PortalURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
+										@Msg("township.window.preregister")
+									}
+								}
+								@ActionLink(county.Cook.Path("/townships/")+n.TownshipSlug, "→", "", nil) {
 									@Msg("nbhd.when.township", i18n.A("township", n.Township))
 								}
-								@ActionLink("/guides/appeal-on-your-own", "→", "", nil) {
+								@ActionLink(county.Cook.Path("/guides/appeal-on-your-own"), "→", "", nil) {
 									@Msg("nbhd.when.guide_own")
 								}
-								@ActionLink("/guides/written-statement", "→", "", nil) {
+								@ActionLink(county.Cook.Path("/guides/written-statement"), "→", "", nil) {
 									@Msg("nbhd.when.guide_statement")
 								}
 							</p>
@@ -70,7 +78,7 @@ templ Neighborhood(s Site, n NbhdData) {
 					@Heading(2, CardHead, "check-h", "mb-3") {
 						@Msg("nbhd.check")
 					}
-					@SearchBox("", false)
+					@SearchBox("")
 				}
 				@Fold(FoldCard, nbhdFoldSummary(), "", nil) {
 					<div class="space-y-6 px-5 pb-6 sm:px-6">
@@ -121,10 +129,10 @@ templ Neighborhood(s Site, n NbhdData) {
 					</div>
 				}
 				<nav aria-label={ T(ctx, "nbhd.more_nav") } class="flex flex-wrap gap-x-6 border-t border-stone-200 pt-4 text-sm">
-					@BackLink("/townships/"+n.TownshipSlug+"#neighborhoods", "", nil) {
+					@BackLink(county.Cook.Path("/townships/")+n.TownshipSlug+"#neighborhoods", "", nil) {
 						@Msg("nbhd.back", i18n.A("township", n.Township))
 					}
-					@ActionLink("/guides", "", "", nil) {
+					@ActionLink(county.Cook.Path("/guides"), "", "", nil) {
 						@Msg("nbhd.guides")
 					}
 				</nav>
@@ -156,7 +164,12 @@ func nbhdWindowSentence(ctx context.Context, n NbhdData) string {
 	case "upcoming":
 		return T(ctx, "nbhd.window.upcoming", t, i18n.A("open", w.Open), i18n.A("close", w.Close))
 	case "closed":
-		return T(ctx, "nbhd.window.closed", t, i18n.A("year", bor.SessionYear), i18n.A("date", w.Close))
+		s := T(ctx, "nbhd.window.closed", t, i18n.A("year", bor.SessionYear), i18n.A("date", w.Close))
+		if w.EvidenceAhead {
+			// Appeals filed in time still upload until then (#187).
+			s += " " + T(ctx, "flow.file.due_closed", i18n.A("evidence", T(ctx, "flow.file.evidence_by", i18n.A("date", w.EvidenceDue))))
+		}
+		return s
 	}
 	return T(ctx, "nbhd.window.unscheduled", t)
 }

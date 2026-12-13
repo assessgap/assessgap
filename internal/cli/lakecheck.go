@@ -70,7 +70,7 @@ func runLakeCheck(ctx context.Context, env *Env, args []string) error {
 // engine's sentences and the homes to cite, nothing Cook-only.
 func writeLakeText(w io.Writer, r *comps.Report) error {
 	p := &printer{w: w}
-	p.line("%s, %s", format.TitleCase(r.Address), format.TitleCase(r.City))
+	p.line("%s, %s", format.Address(r.Address), format.TitleCase(r.City))
 	p.line("PIN %s · %s Township · %d assessment (%s)", county.Lake.PIN.Format(r.PIN), r.Township, r.Year, r.AVStage)
 	if r.Unsupported != "" {
 		p.line(r.Unsupported)
@@ -84,7 +84,7 @@ func writeLakeText(w io.Writer, r *comps.Report) error {
 		p.line("")
 		p.line("Similar homes assessed lower per sq ft:")
 		for _, c := range r.Evidence {
-			p.line("  %s  %s  %s/sq ft  %s", county.Lake.PIN.Format(c.PIN), format.TitleCase(c.Address), format.PerSF(c.BldgAVPerSF), c.Differences)
+			p.line("  %s  %s  %s/sq ft  %s", county.Lake.PIN.Format(c.PIN), format.Address(c.Address), format.PerSF(c.BldgAVPerSF), c.Differences)
 		}
 	}
 	if s := r.RecentSale; s != nil {

@@ -6,8 +6,15 @@
 #   scripts/smoke.sh [base-url]        # default https://assessgap.com
 #   scripts/smoke.sh http://127.0.0.1:8121
 #
-# About 39 sequential GETs (50 with SMOKE_LAKE=1), nothing else (no POSTs, no load). Exits 0 when
+# About 50 sequential GETs (62 with SMOKE_LAKE=1), nothing else (no POSTs, no load). Exits 0 when
 # every check passes, 1 otherwise, printing one line per check.
+#
+# Every county's pages are under /il/<county>/ (docs/dev/county-urls.md);
+# a handful of pre-move URLs must answer one 301 to their new home. With
+# SMOKE_OLD_URLS=1 it also walks every URL of production's pre-move sitemap
+# (internal/web/testdata/premove-sitemap-prod.txt: 691 URLs, up to 2 GETs
+# each):
+# run that against https://assessgap.com once, after the deploy.
 #
 # Guided check: for PIN 13331030130000 (public in testdata/golden) it walks
 # the five steps by the links and the form each page gives, answering "the
@@ -161,7 +168,7 @@ whole_pdf() {
 # site; STEP1-HEADING (the kind of result the fixture gives) is checked like
 # the figures: exact on the fixture, a warning elsewhere.
 walk() {
-  local p=/check/$1 path n total next i
+  local p=/il/cook/check/$1 path n total next i
   path=$p
   for i in 1 2 3 4 5; do
     get "$path"
@@ -248,41 +255,64 @@ if expect / 200 text/html; then
   fi
 fi
 
-expect /townships 200 text/html || true
-expect /townships/jefferson 200 text/html || true
+expect /il/cook/townships 200 text/html || true
+expect /il/cook/townships/jefferson 200 text/html || true
 # A neighborhood page (71280 is in the fixture, and has well over the 50
 # self-filed appeals a page needs on the full data too) and the guides.
-expect /townships/jefferson/71280 200 text/html || true
-expect /guides 200 text/html || true
-expect /guides/written-statement 200 text/html || true
+expect /il/cook/townships/jefferson/71280 200 text/html || true
+expect /il/cook/guides 200 text/html || true
+expect /il/cook/guides/written-statement 200 text/html || true
 # Every posted deadline, and one township's calendar file.
-if expect /deadlines 200 text/html; then
-  has /deadlines "<h1[^>]*>Cook County property tax appeal deadlines" && ok "/deadlines: heading"
+if expect /il/cook/deadlines 200 text/html; then
+  has /il/cook/deadlines "<h1[^>]*>Cook County property tax appeal deadlines" && ok "/il/cook/deadlines: heading"
 fi
-if expect /townships/jefferson.ics 200 text/calendar; then
+if expect /il/cook/townships/jefferson.ics 200 text/calendar; then
   if [ "$(head -c 15 "$tmp/body")" = "BEGIN:VCALENDAR" ] && grep -q 'UID:20[0-9][0-9]-assessor-' "$tmp/body"; then
-    ok "/townships/jefferson.ics: a calendar with the Assessor's dates"
+    ok "/il/cook/townships/jefferson.ics: a calendar with the Assessor's dates"
   else
-    bad "/townships/jefferson.ics: not a calendar with Assessor events"
+    bad "/il/cook/townships/jefferson.ics: not a calendar with Assessor events"
   fi
 fi
-expect_redirect /townships/ 301 /townships
+expect_redirect /il/cook/townships/ 301 /il/cook/townships
+# Pre-move URLs (sent emails, shared reports, search engines): one 301 each,
+# a dashed PIN and a trailing slash fixed in the same hop, query kept.
+expect_redirect /townships/jefferson 301 /il/cook/townships/jefferson
+expect_redirect "/check/13-33-103-013-0000/file/?rec=no" 301 "/il/cook/check/$pin/file?rec=no"
+expect_redirect /check/$pin/report.pdf 301 /il/cook/check/$pin/report.pdf
+expect_redirect /townships/jefferson.ics 301 /il/cook/townships/jefferson.ics
+expect_redirect /guides/written-statement 301 /il/cook/guides/written-statement
+expect_redirect /deadlines 301 /il/cook/deadlines
+expect_redirect /data/board-of-review-townships.csv 301 /il/cook/data/board-of-review-townships.csv
+expect_redirect /il/cook 302 /
+# With Spanish on (-langs es), its pre-move URLs too.
+get /es
+if [ "$status" = 200 ]; then
+  expect_redirect /es/townships/jefferson 301 /es/il/cook/townships/jefferson
+  expect /es/il/cook/townships/jefferson 200 text/html || true
+fi
 # /data and one of its CSVs. Their tables load a few seconds after the server
 # starts (up to a couple of minutes on the 1-vCPU droplet), answering 503 until
 # then, so curl retries those for up to 2 minutes.
 retry="--retry 24 --retry-delay 5"
-if expect /data 200 text/html; then
-  has /data '"@type":"Dataset"' && has /data "not a prediction for any one home" && ok "/data: dataset and caveat"
+if expect /il/cook/data 200 text/html; then
+  has /il/cook/data '"@type":"Dataset"' && has /il/cook/data "not a prediction for any one home" && ok "/il/cook/data: dataset and caveat"
 fi
-if expect /data/board-of-review-townships.csv 200 text/csv; then
+if expect /il/cook/data/board-of-review-townships.csv 200 text/csv; then
   if grep -q '^# .*not a prediction for any one home' "$tmp/body" && grep -q '^township,tax_year,filed_by,appeals,reduced,reduction_rate_pct$' "$tmp/body"; then
-    ok "/data/board-of-review-townships.csv: caveat and columns"
+    ok "/il/cook/data/board-of-review-townships.csv: caveat and columns"
   else
-    bad "/data/board-of-review-townships.csv: no caveat or wrong columns"
+    bad "/il/cook/data/board-of-review-townships.csv: no caveat or wrong columns"
+  fi
+fi
+if expect /il/cook/data/board-of-review-class-groups.csv 200 text/csv; then
+  if grep -q '^# .*not a prediction for any one home' "$tmp/body" && grep -q '^class_group,tax_year,filed_by,appeals,reduced,reduction_rate_pct$' "$tmp/body"; then
+    ok "/il/cook/data/board-of-review-class-groups.csv: caveat and columns"
+  else
+    bad "/il/cook/data/board-of-review-class-groups.csv: no caveat or wrong columns"
   fi
 fi
 retry=""
-# Background loading has ended once /data answers, so a load that failed (or
+# Background loading has ended once /il/cook/data answers, so a load that failed (or
 # a missing table) shows on /healthz now: 503 with the reason.
 get /healthz
 if [ "$status" = 200 ] && [ "$(cat "$tmp/body")" = ok ]; then
@@ -290,7 +320,7 @@ if [ "$status" = 200 ] && [ "$(cat "$tmp/body")" = ok ]; then
 else
   bad "/healthz after loading: $status $(head -c 300 "$tmp/body" | tr '\n' ';')"
 fi
-expect_redirect "/search?q=$pin" 303 "/check/$pin"
+expect_redirect "/search?q=$pin" 303 "/il/cook/check/$pin"
 
 if expect /robots.txt 200 text/plain; then
   grep -q '^Sitemap: ' "$tmp/body" || bad "/robots.txt: no Sitemap line (dev mode disallows everything)"
@@ -305,7 +335,7 @@ if expect /sitemap.xml 200 application/xml; then
 fi
 
 # The guided check for the golden home, by the links each screen gives.
-p=/check/$pin
+p=/il/cook/check/$pin
 checks= packet= file= after= pdf= details= flowjs=
 get "$p"
 [ "$status" != 200 ] || figures "$p"
@@ -318,8 +348,8 @@ if step "$p" 1 "Where you stand" ""; then
   fi
   d=$(href "$p/details")
   case "$d" in
-    "$p/details?from=%2Fcheck%2F$pin") ok "$p: details link $d" ;;
-    *) bad "$p: details link \"$d\", want $p/details?from=%2Fcheck%2F$pin" ;;
+    "$p/details?from=%2Fil%2Fcook%2Fcheck%2F$pin") ok "$p: details link $d" ;;
+    *) bad "$p: details link \"$d\", want $p/details?from=%2Fil%2Fcook%2Fcheck%2F$pin" ;;
   esac
   flowjs=$(grep -Eo 'src="/static/flow\.js[^"]*"' "$tmp/body" | head -1 | sed -e 's/^src="//' -e 's/"$//' || true)
   [ -n "$flowjs" ] || bad "$p: no /static/flow.js script"
@@ -442,7 +472,9 @@ expect /no-such-page 404 text/html || true
 
 # Lake County (docs/design/multi-county.md) is built hidden. With SMOKE_LAKE=1,
 # against a server started with -lake on the Lake fixture, its pages must
-# work and stay noindex and unlinked; otherwise /lake must be the site's 404.
+# work and stay noindex and unlinked; otherwise /il/lake (and the old /lake)
+# must be the site's 404. With SMOKE_LAKE_PUBLIC=1 as well (a server started
+# with -lake-public), the site-wide search must find Lake's homes.
 lakepin=0207401105 # testdata/golden/lake/check/lake-above.txt
 # soft PATH ERE WHAT: a Lake golden home's live figures, like Cook's: a
 # failure against the frozen fixture (strict), a warning against a live site,
@@ -460,38 +492,50 @@ soft() {
 # stranger's Cook home ending in 0000): Cook's search answers, no redirect.
 short=${pin:0:10}
 if expect "/search?q=$short" 200 text/html; then
-  if grep -q "href=\"/check/$pin\"" "$tmp/body"; then
+  if grep -q "href=\"/il/cook/check/$pin\"" "$tmp/body"; then
     bad "/search?q=$short: links the Cook home $pin"
   else
     ok "/search?q=$short: no Cook home for 10 digits"
   fi
 fi
 if [ "${SMOKE_LAKE:-0}" = 1 ]; then
-  if expect /lake 200 text/html; then
+  if expect /il/lake 200 text/html; then
     case "$(header X-Robots-Tag)" in
-      *noindex*) ok "/lake: noindex" ;;
-      *) bad "/lake: X-Robots-Tag \"$(header X-Robots-Tag)\", want noindex" ;;
+      *noindex*) ok "/il/lake: noindex" ;;
+      *) bad "/il/lake: X-Robots-Tag \"$(header X-Robots-Tag)\", want noindex" ;;
     esac
     # Lake's frame (its brand, menu and footer) and its PIN search.
     if grep -q "Cook County Assessor" "$tmp/body"; then
-      bad "/lake: shows Cook's frame"
+      bad "/il/lake: shows Cook's frame"
     else
-      has /lake 'href="/lake" class=' && has /lake 'href="/lake/townships"' &&
-        has /lake "affiliated with Lake County, its Board of Review" && has /lake 'action="/lake/search"' &&
-        ok "/lake: Lake's frame and PIN search"
+      has /il/lake 'href="/il/lake" class=' && has /il/lake 'href="/il/lake/townships"' &&
+        has /il/lake "affiliated with Lake County, its Board of Review" && has /il/lake 'action="/il/lake/search"' &&
+        ok "/il/lake: Lake's frame and PIN search"
     fi
   fi
-  # PIN routing: a Lake PIN on Cook's search and /check/ points to Lake; a
+  # PIN routing: a Lake PIN on the search and Cook's check points to Lake; a
   # dashed one on Lake's search goes to its check; a Cook PIN there, to Cook.
-  expect "/search?q=$lakepin" 200 text/html && has "/search?q=$lakepin" "That looks like a Lake County PIN" &&
-    has "/search?q=$lakepin" "href=\"/lake/check/$lakepin\"" && ok "/search?q=$lakepin: offers the Lake check"
-  expect "/check/$lakepin" 404 text/html && has "/check/$lakepin" "href=\"/lake/check/$lakepin\"" && ok "/check/$lakepin: points to Lake"
-  expect_redirect "/lake/search?q=${lakepin:0:2}-${lakepin:2:2}-${lakepin:4:3}-${lakepin:7:3}" 303 "/lake/check/$lakepin"
-  expect "/lake/search?q=$pin" 200 text/html && has "/lake/search?q=$pin" "href=\"/check/$pin\"" && ok "/lake/search?q=$pin: a Cook PIN goes to Cook"
-  expect /lake/nope 404 text/html && has /lake/nope 'href="/lake" class=' && ok "/lake/nope: Lake's 404"
-  expect /lake/townships/antioch 200 text/html && has /lake/townships/antioch "hasn&#39;t posted Antioch Township" && ok "/lake/townships/antioch: dates not posted"
-  expect_redirect "/lake/search?q=$lakepin" 303 "/lake/check/$lakepin"
-  lp=/lake/check/$lakepin
+  if [ "${SMOKE_LAKE_PUBLIC:-0}" = 1 ]; then
+    # Lake public (-lake-public): the site-wide search opens a Lake home,
+    # and names each row's county.
+    expect_redirect "/search?q=$lakepin" 303 "/il/lake/check/$lakepin"
+    expect "/search?q=599" 200 text/html && soft "/search?q=599" "Antioch, Lake County" "a Lake row names its county"
+    expect / 200 text/html && has / "Cook and Lake counties" && ok "/: names both counties"
+  else
+    expect "/search?q=$lakepin" 200 text/html && has "/search?q=$lakepin" "That looks like a Lake County PIN" &&
+      has "/search?q=$lakepin" "href=\"/il/lake/check/$lakepin\"" && ok "/search?q=$lakepin: offers the Lake check"
+  fi
+  expect "/il/cook/check/$lakepin" 404 text/html && has "/il/cook/check/$lakepin" "href=\"/il/lake/check/$lakepin\"" && ok "/il/cook/check/$lakepin: points to Lake"
+  expect_redirect "/il/lake/search?q=${lakepin:0:2}-${lakepin:2:2}-${lakepin:4:3}-${lakepin:7:3}" 303 "/il/lake/check/$lakepin"
+  expect "/il/lake/search?q=$pin" 200 text/html && has "/il/lake/search?q=$pin" "href=\"/il/cook/check/$pin\"" && ok "/il/lake/search?q=$pin: a Cook PIN goes to Cook"
+  expect "/il/lake/check/$pin" 404 text/html && has "/il/lake/check/$pin" "href=\"/il/cook/check/$pin\"" && ok "/il/lake/check/$pin: Lake's 404 points to Cook"
+  expect /il/lake/nope 404 text/html && has /il/lake/nope 'href="/il/lake" class=' && ok "/il/lake/nope: Lake's 404"
+  expect /il/lake/townships/antioch 200 text/html && has /il/lake/townships/antioch "hasn&#39;t posted Antioch Township" && ok "/il/lake/townships/antioch: dates not posted"
+  expect_redirect "/il/lake/search?q=$lakepin" 303 "/il/lake/check/$lakepin"
+  # Lake's pre-move URLs, while Lake is on.
+  expect_redirect /lake/townships/antioch 301 /il/lake/townships/antioch
+  expect_redirect "/lake/check/${lakepin:0:2}-${lakepin:2:2}-${lakepin:4:3}-${lakepin:7:3}/file" 301 "/il/lake/check/$lakepin/file"
+  lp=/il/lake/check/$lakepin
   get "$lp"
   if step "$lp" 1 "Where you stand" "Your home is assessed"; then
     soft "$lp" "sold for \\\$350,000 on January 17, 2025" "the recent qualified sale"
@@ -506,25 +550,50 @@ if [ "${SMOKE_LAKE:-0}" = 1 ]; then
   fi
   expect "$lp/report.pdf" 200 application/pdf && whole_pdf "$lp/report.pdf"
   get /sitemap.xml
-  if grep -q "<loc>[^<]*//[^/<]*/lake" "$tmp/body"; then
+  if grep -Eq "<loc>[^<]*//[^/<]*(/es|/pl)?/(il/)?lake" "$tmp/body"; then
     bad "/sitemap.xml: lists a Lake page"
   else
     ok "/sitemap.xml: no Lake page"
   fi
 else
+  expect /il/lake 404 text/html || true
   expect /lake 404 text/html || true
 fi
 
-# Email links with a token that isn't ours: the friendly page, never a
-# change, and no caching or Referer for a token.
+# Email links with a token that isn't ours: a 400 with each link's own
+# friendly page (#193), never a change, and no caching or Referer for a token.
 for p in /confirm /unsubscribe; do
-  if expect "$p?t=not-a-token" 200 text/html; then
-    has "$p" "This link doesn" &&
+  case $p in
+    /confirm) words="This link doesn" ;;
+    *) words="This unsubscribe link doesn" ;;
+  esac
+  if expect "$p?t=not-a-token" 400 text/html; then
+    has "$p" "$words" &&
       [ "$(header Cache-Control)" = no-store ] && [ "$(header Referrer-Policy)" = no-referrer ] &&
       ok "$p?t=not-a-token: friendly page, no-store, no-referrer" ||
       bad "$p?t=not-a-token: headers Cache-Control \"$(header Cache-Control)\", Referrer-Policy \"$(header Referrer-Policy)\""
   fi
 done
+
+# Every URL production's sitemap listed before the move: a page that
+# moved answers one 301 to a 200; one that didn't, a 200.
+if [ "${SMOKE_OLD_URLS:-0}" = 1 ]; then
+  n=0 walked=0
+  while IFS= read -r old; do
+    case "$old" in "" | "#"*) continue ;; esac
+    n=$((n + 1))
+    get "$old"
+    case "$status" in
+      200) continue ;;
+      301) ;;
+      *) bad "$old: status $status, want 301 or 200"; walked=1; continue ;;
+    esac
+    to=$location
+    get "$to"
+    [ "$status" = 200 ] || { bad "$old -> $to: status $status, want 200 (one hop)"; walked=1; }
+  done <internal/web/testdata/premove-sitemap-prod.txt
+  [ "$walked" = 1 ] || ok "pre-move sitemap: all $n URLs answer"
+fi
 
 if [ "$failed" -ne 0 ]; then
   echo "smoke: FAILED ($gets GETs)"

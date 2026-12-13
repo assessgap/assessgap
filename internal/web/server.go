@@ -77,6 +77,9 @@ type Server struct {
 	// lake is Lake County's half, nil unless EnableLake turned it on: then
 	// every /lake path is the site's 404 (docs/design/multi-county.md).
 	lake *lakeSite
+	// lakePublic puts Lake in the site-wide search (PublishLake); off by
+	// default, and then the search is Cook's alone, as before.
+	lakePublic bool
 
 	// checked is the schedules' re-check file (WatchScheduleChecked); nil
 	// shows the compiled dates.
@@ -85,6 +88,10 @@ type Server struct {
 	// problems are what /healthz reports (unhealthy, health).
 	healthMu sync.Mutex
 	problems []string
+
+	// now is the clock the guided check and the signup form read the
+	// township's window by: time.Now, or a fixed day in tests.
+	now func() time.Time
 }
 
 // New prepares a server. It reads a few site-wide numbers once at startup.
@@ -94,7 +101,7 @@ type Server struct {
 // reads that fail on it are reported the same way instead of stopping the
 // server, so the deploy's health check says which table to ship.
 func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
-	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.NewFor(cook, county.Cook.Scheme), mailSem: make(chan struct{}, 2)}
+	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.NewFor(cook, county.Cook.Scheme), mailSem: make(chan struct{}, 2), now: time.Now}
 	s.site = views.Site{Dev: dev, CSS: "/static/app.css?v=" + fileHash("static/app.css"),
 		Favicon: "/static/favicon.svg?v=" + fileHash("static/favicon.svg")}
 	missing, err := MissingTables(context.Background(), cook)
@@ -199,15 +206,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
 	mux.HandleFunc("GET "+IndexNowKeyPath, handleIndexNowKey)
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
-	mux.HandleFunc("GET /townships", s.handleTownships)
-	mux.HandleFunc("GET /deadlines", s.handleDeadlines)
-	mux.HandleFunc("GET /townships/{slug}", s.handleTownship)
-	mux.HandleFunc("GET /townships/{slug}/{nbhd}", s.handleNbhd)
-	mux.HandleFunc("GET /data", s.handleData)
-	mux.HandleFunc("GET /data/{file}", s.handleDataCSV)
-	mux.HandleFunc("GET /guides", s.handleGuides)
-	mux.HandleFunc("GET /guides/{slug}", s.handleGuide)
-
 	mux.HandleFunc("GET /{$}", s.page(func(r *http.Request) templ.Component { return views.Home(s.site) }))
 	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.how) }))
 	mux.HandleFunc("GET /methodology", s.page(func(r *http.Request) templ.Component {
@@ -218,15 +216,12 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /privacy", s.page(func(r *http.Request) templ.Component { return views.Privacy(s.site) }))
 	heavy := newBusy(4)
 	mux.HandleFunc("GET /search", heavy.limit(s.handleSearch))
-	// The guided check, one screen per step, then the full report.
-	mux.HandleFunc("GET /check/{pin}", heavy.limit(s.handleStand))
-	mux.HandleFunc("GET /check/{pin}/checks", heavy.limit(s.handleChecks))
-	mux.HandleFunc("GET /check/{pin}/packet", heavy.limit(s.handlePacket))
-	mux.HandleFunc("GET /check/{pin}/file", heavy.limit(s.handleFile))
-	mux.HandleFunc("GET /check/{pin}/after", heavy.limit(s.handleAfter))
-	mux.HandleFunc("GET /check/{pin}/details", heavy.limit(s.handleDetails))
-	mux.HandleFunc("GET /check/{pin}/report.pdf", heavy.limit(s.handleReportPDF))
-	s.lakeRoutes(mux, heavy)
+	// Each county's pages under its prefix (docs/dev/county-urls.md). The
+	// counties share the heavy limiter, so together they run at most its
+	// count at once.
+	for _, c := range s.counties() {
+		c.routes(mux, heavy)
+	}
 	// Ten signups per client in 10 minutes, 30 a day.
 	mux.HandleFunc("POST /notify", newPerIP(30, 24*time.Hour).limit(newPerIP(10, 10*time.Minute).limit(s.handleNotify)))
 	mux.HandleFunc("GET /confirm", s.handleConfirmAsk)
@@ -241,7 +236,7 @@ func (s *Server) Handler() http.Handler {
 	// to repeat.
 	cop.AddInsecureBypassPattern("POST /unsubscribe")
 	h := cop.Handler(mux)
-	h = canonical(h) // trailing slashes and dashed PINs, as every /x/ was (#73)
+	h = s.canonical(h) // moved pages, trailing slashes and dashed PINs (#73)
 	h = s.headers(h)
 	h = s.language(h) // "/es/…": the language into the context, the plain path on
 	h = s.logRequests(h)
@@ -269,9 +264,24 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	s.render(w, r, views.Error(s.site))
 }
 
-// loadReport validates the {pin} path value and builds its report. On failure
-// it writes the response (404 for a malformed or unknown PIN) and returns nil.
-func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) *comps.Report {
+// loadReport validates the {pin} path value and builds its report, with the
+// unit the build stored for it (storedUnit), which names the home on its
+// pages as in its search result. On failure it writes the response (404 for
+// a malformed or unknown PIN) and returns nil.
+func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) (*comps.Report, string) {
+	rep := s.buildReport(w, r)
+	if rep == nil {
+		return nil, ""
+	}
+	unit, err := s.storedUnit(r.Context(), rep)
+	if err != nil {
+		s.fail(w, r, err)
+		return nil, ""
+	}
+	return rep, unit
+}
+
+func (s *Server) buildReport(w http.ResponseWriter, r *http.Request) *comps.Report {
 	pin := strings.ReplaceAll(r.PathValue("pin"), "-", "")
 	// 10 digits are never a Cook parcel: say so, and with Lake on, offer
 	// the Lake home it names.
@@ -308,7 +318,7 @@ func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
 	// Under /lake, with Lake on, the 404 is Lake's; with Lake off, nothing
 	// about Lake shows, so it is the site's own.
 	if s.lake != nil && lakeHidden(r.URL.Path) {
-		s.renderNotFound(w, r, views.LakeNotFound(s.site))
+		s.renderNotFound(w, r, views.LakeNotFound(s.site, ""))
 		return
 	}
 	s.renderNotFound(w, r, views.NotFound(s.site))
@@ -328,9 +338,9 @@ func (s *Server) renderNotFound(w http.ResponseWriter, r *http.Request, c templ.
 // handleDetails is the full report: every figure, the chart, the record, the
 // exemptions, past appeals and every similar home, for the few who want it.
 func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
-	if rep := s.loadReport(w, r); rep != nil {
+	if rep, unit := s.loadReport(w, r); rep != nil {
 		l := i18n.From(r.Context())
-		v := toView(l, rep)
+		v := toView(l, rep, unit)
 		if t, ok := bor.LookupTownship(rep.Township); ok {
 			v.Window.TownshipName, v.Window.TownshipURL = t, townshipPath(t)
 		}
@@ -349,7 +359,7 @@ func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
 // with no report (packet.Available: unsupported, or too few similar homes)
 // gets a page saying so, with a link to its check, not "PIN not found" (#57).
 func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
-	rep := s.loadReport(w, r)
+	rep, unit := s.loadReport(w, r)
 	if rep == nil {
 		return
 	}
@@ -360,7 +370,7 @@ func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
 	err := packet.RenderFor(&buf, rep, now, o)
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
-		s.render(w, r, views.NoReport(s.site, flowName(i18n.From(r.Context()), rep), noReportWhy(i18n.From(r.Context()), rep), "/check/"+rep.PIN))
+		s.render(w, r, views.NoReport(s.site, flowName(i18n.From(r.Context()), rep, unit), noReportWhy(i18n.From(r.Context()), rep), county.Cook.Path("/check/")+rep.PIN, taxExempt(rep)))
 		return
 	}
 	if err != nil {
@@ -419,13 +429,27 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// A report's form sends its PIN only to find the township here. The PIN
+	// is never stored with the address.
+	remind := ""
+	if pin != "" {
+		err := s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			// Logged without the PIN or the address: this route is never logged.
+			s.Log.Error("notify: the home's township", "err", err)
+		}
+		// File it's form, shown again, names what it named (#206).
+		if t, ok := bor.LookupTownship(township); ok {
+			remind = notifyRemind(bor.StatusOf(t, s.now()))
+		}
+	}
 	// The form again, with the address as typed: it goes back only to the
 	// browser that sent it, and is never logged or stored, nor kept by the
 	// browser for Back on a shared computer.
 	w.Header().Set("Cache-Control", "no-store")
 	again := func(msg string) {
 		typed := truncate(strings.TrimSpace(r.PostForm.Get("email")), maxEmailBytes)
-		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, offered, chosen, msg, typed)))
+		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, offered, chosen, msg, typed, remind)))
 	}
 	if len(chosen) == 0 {
 		chosen = []string{} // not nil: the form shows the boxes as they were, unticked
@@ -436,15 +460,6 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		again(i18n.T(i18n.From(r.Context()), "notify.error.address"))
 		return
-	}
-	// A report's form sends its PIN only to find the township here. The PIN
-	// is never stored with the address.
-	if pin != "" {
-		err := s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			// Logged without the PIN or the address: this route is never logged.
-			s.Log.Error("notify: the home's township", "err", err)
-		}
 	}
 	if slices.Contains(chosen, signup.TownshipOpens) && !slices.Contains(chosen, signup.LakeTownshipOpens) {
 		if _, ok := bor.LookupTownship(township); !ok {
@@ -513,7 +528,7 @@ func (s *Server) headers(next http.Handler) http.Handler {
 		case lakeHidden(r.URL.Path):
 			// Lake is built hidden until launch.
 			h.Set("X-Robots-Tag", "noindex, nofollow")
-		case strings.HasPrefix(r.URL.Path, "/check/"):
+		case county.IsCheckPath(r.URL.Path):
 			// A report names its address and about 30 neighbors'. Keep shared
 			// links out of search results. This is a header, not a robots.txt
 			// Disallow, because a crawler that may not fetch the page never
@@ -557,21 +572,19 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 	})
 }
 
-// pinInPath is a PIN in a /check/ path, dashed or not; lakePINInPath is the
-// whole segment after /lake/check/, however the PIN was written.
-var (
-	pinInPath     = regexp.MustCompile(`^/check/[0-9-]+`)
-	lakePINInPath = regexp.MustCompile(`^/lake/check/[^/]+`)
-)
+// pinInPath is the whole segment after a check's /check/, however the PIN
+// was written: under any state and county prefix ("/il/cook/check/…"), and
+// at the old paths that now redirect ("/check/…", "/lake/check/…"), which
+// are logged too.
+var pinInPath = regexp.MustCompile(`^(/[a-z]{2}/[a-z-]+|/lake)?/check/[^/]+`)
 
 // maskPIN keeps PINs out of the server's log: a log line with a PIN, an IP's
 // time and a signup's hour could be lined up. Behind a language prefix
-// ("/es/check/…", even a repeated one) the PIN is masked the same way and
-// the prefix is kept as typed.
+// ("/es/il/cook/check/…", even a repeated one) the PIN is masked the same
+// way and the prefix is kept as typed.
 func maskPIN(path string) string {
 	pre, p := langPrefix(path)
-	p = lakePINInPath.ReplaceAllString(p, "/lake/check/{pin}")
-	return pre + pinInPath.ReplaceAllString(p, "/check/{pin}")
+	return pre + pinInPath.ReplaceAllString(p, "${1}/check/{pin}")
 }
 
 // langPrefix splits every leading language prefix off path, whether or not
@@ -599,10 +612,14 @@ func unlogged(path string) bool {
 
 // backTo is where the details page's "Back" goes: the guided-check screen the
 // reader came from (carried in ?from=, with their answers), or the check's
-// first screen. Only this home's own /check/ paths are accepted, so the
+// first screen. Only this home's own check paths are accepted, so the
 // parameter can't send anyone off the site.
 func backTo(pin, from string) (string, bool) {
-	start := "/check/" + pin
+	start := county.Cook.Path("/check/") + pin
+	// A details link from before the move carries the old path.
+	if rest, ok := strings.CutPrefix(from, "/check/"); ok {
+		from = county.Cook.Path("/check/") + rest
+	}
 	if from == start || strings.HasPrefix(from, start+"/") || strings.HasPrefix(from, start+"?") {
 		if !strings.ContainsAny(from, "\\\r\n") && !strings.Contains(from, "//") && !strings.HasPrefix(from, start+"/details") {
 			return from, true

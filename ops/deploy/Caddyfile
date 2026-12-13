@@ -22,14 +22,18 @@ assessgap.com {
 			roll_keep_for 720h
 			roll_keep 60
 		}
-		# PINs out of the log, in the path and in the Referer of the next
-		# page: "/check/0" still counts as a report view in ops/stats.py.
-		# Lake County's hidden pages are /lake/check/<PIN> (written as typed,
-		# so the whole path segment goes); a language prefix (/es, /pl;
-		# docs/design/i18n.md) may come first.
+		# PINs out of the log: in the path, in a details link's ?from= (the
+		# step's path, URL-encoded), in the Referer of the next page, and in
+		# the Location of a redirect (every pre-move /check/<PIN> and
+		# /lake/check/<PIN> answers a 301 naming it). Every county's check is
+		# /<state>/<county>/check/<PIN> (docs/dev/county-urls.md), behind an
+		# optional language prefix; the whole segment after /check/ goes,
+		# however the PIN was typed. "/il/cook/check/0" still counts as a
+		# report view in ops/stats.py.
 		format filter {
-			request>uri regexp ^((?:/es|/pl)*)(/lake)?/check/[^/?]+ ${1}${2}/check/0
-			request>headers>Referer regexp /check/[^/?#]+ /check/0
+			request>uri regexp (/check/)[^/?#]+|(%2[Ff]check%2[Ff])[0-9-]+ ${1}${2}0
+			request>headers>Referer regexp (/check/)[^/?#]+|(%2[Ff]check%2[Ff])[0-9-]+ ${1}${2}0
+			resp_headers>Location regexp (/check/)[^/?#]+|(%2[Ff]check%2[Ff])[0-9-]+ ${1}${2}0
 		}
 	}
 }

@@ -3,6 +3,8 @@ package views
 import (
 	"context"
 	"slices"
+
+	"github.com/assessgap/assessgap/internal/county"
 )
 
 // Lake County, Illinois's pages (internal/web/lake.go): hidden until launch.
@@ -19,6 +21,12 @@ func lakeNav(ctx context.Context) []navLink {
 		}
 	}
 	return out
+}
+
+// lakeTownshipsCrumbs are /il/lake/townships' breadcrumbs: Lake County, then
+// the list (current). A township's page adds itself after them (#202).
+func lakeTownshipsCrumbs(ctx context.Context) []Crumb {
+	return []Crumb{{T(ctx, "lake.county"), county.Lake.Path("")}, {T(ctx, "lake.townships"), county.Lake.Path("/townships")}}
 }
 
 // LakeStand is the Lake check's first screen: where the home stands.
@@ -42,8 +50,8 @@ type LakeFile struct {
 	Window FlowStatus
 	Intro  string // for a home not above similar homes: what the comparison shows
 	Steps  []Todo
-	// Homes are the evidence report's most similar homes, lower and higher
-	// alike, most similar first (City holds the rate and the comparison).
+	// Homes are the evidence report's most similar homes, whether lower or
+	// higher, most similar first (City holds the rate and the comparison).
 	Homes  []LakeMatch
 	Report Todo // the evidence report; zero when the home has none
 }
@@ -60,5 +68,6 @@ type LakeTownship struct {
 	Window             FlowStatus
 	Session            int
 	NonReporting       bool
+	NotCompared        bool // the engine compares no home here (comps.LakeStaleTownship)
 	DatesURL, RulesURL string
 }

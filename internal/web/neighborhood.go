@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"github.com/assessgap/assessgap/internal/county"
 	"net/http"
 	"net/url"
 	"slices"
@@ -278,7 +279,7 @@ func (s *Server) nbhdLinks(l i18n.Lang, township string) []views.NbhdLink {
 
 // isNbhdPage reports whether path is a neighborhood page, for its canonical URL.
 func (s *Server) isNbhdPage(path string) bool {
-	rest, ok := strings.CutPrefix(path, "/townships/")
+	rest, ok := strings.CutPrefix(path, county.Cook.Path("/townships/"))
 	if !ok {
 		return false
 	}
