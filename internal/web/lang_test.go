@@ -295,7 +295,7 @@ func TestEnglishLinks(t *testing.T) {
 	external := regexp.MustCompile(`<a [^>]*href="https://[^"]*"[^>]*>`)
 	for _, c := range []struct{ path, pdf, words string }{
 		{"/es/il/cook/check/13331030130000/packet", "Descargar el informe (PDF, en inglés)", "(en inglés)"},
-		{"/pl/il/lake/check/0207401105/file", "Pobierz raport (PDF, po angielsku)", "(po angielsku)"},
+		{"/pl/il/lake/check/0207401105/file", "Pobierz raport (PDF w języku angielskim)", "(w języku angielskim)"},
 	} {
 		_, _, page := noFollow(t, ts.URL+c.path)
 		if !strings.Contains(page, c.pdf) || !regexp.MustCompile(`<a href="[^"]*/report\.pdf[^"]*" [^>]*hreflang="en" [^>]*type="application/pdf"`).MatchString(page) {

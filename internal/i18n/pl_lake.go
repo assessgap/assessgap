@@ -104,7 +104,7 @@ func init() {
 		"lake.file.report":      "Raport z dowodami",
 		// {closest} is "3 most similar homes"; {lower} is "2 of 3 assessed lower per sq ft than yours".
 		"lake.file.report_text": "Plik PDF (w języku angielskim) zestawiający ten dom z {closest} ({lower}), z opisanymi tu krokami.",
-		"lake.file.download":    "Pobierz raport (PDF, po angielsku)",
+		"lake.file.download":    "Pobierz raport (PDF w języku angielskim)",
 
 		// The Board's published steps (from its 2026 rules). {township} is
 		// "Ela Township".

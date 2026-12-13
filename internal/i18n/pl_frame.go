@@ -36,7 +36,7 @@ func init() {
 		"frame.footer.disclaimer": "AssessGap to bezpłatne, niezależne narzędzie firmy AssessGap LLC. Nie jesteśmy powiązani z <en>Cook County Assessor</en> (urząd szacujący nieruchomości hrabstwa Cook), <en>Board of Review</en> (Komisja Odwoławcza) ani żadnym urzędem. Nie jesteśmy kancelarią prawną, nie udzielamy porad prawnych, a nic na tej stronie nie jest wyceną.",
 		// Read by screen readers after every link to another site.
 		"frame.new_tab":    "(otwiera się w nowej karcie)",
-		"frame.in_english": "po angielsku",
+		"frame.in_english": "w języku angielskim",
 		// The breadcrumbs' landmark, and the two crumbs many pages share.
 		"frame.breadcrumb":      "Ścieżka nawigacji",
 		"frame.crumb.home":      "Strona główna",

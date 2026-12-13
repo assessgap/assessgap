@@ -175,7 +175,7 @@ func init() {
 		"flow.report.title":       "Raport z dowodami",
 		"flow.report.text":        "PDF (w języku angielskim) zestawiający Państwa dom z {closest} ({lower}), wraz z krokami składania odwołania do <en>Board of Review</en>.",
 		"flow.report.answers":     "Uwzględnia udzielone nam odpowiedzi.",
-		"flow.report.link":        "Pobierz raport (PDF, po angielsku)",
+		"flow.report.link":        "Pobierz raport (PDF w języku angielskim)",
 		"flow.closest#one":        "najbardziej podobnym domem",
 		"flow.closest#few":        "{n} najbardziej podobnymi domami",
 		"flow.closest#many":       "{n} najbardziej podobnymi domami",
