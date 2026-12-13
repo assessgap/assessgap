@@ -43,7 +43,8 @@ var indexedPaths = func() []string {
 // the home page, so no address or PIN ends up in a third party's preview cache.
 func (s *Server) share(r *http.Request) views.Share {
 	o := origin(r)
-	sh := views.Share{Origin: o, URL: o + "/", Image: o + s.ogImage, Private: true, Path: r.URL.Path}
+	sh := views.Share{Origin: o, URL: o + "/", Image: o + s.ogImage, Private: true, Path: r.URL.Path,
+		MultiCounty: len(s.searched()) > 1}
 	indexed := slices.Contains(indexedPaths, r.URL.Path) || s.isNbhdPage(r.URL.Path)
 	if indexed {
 		sh.URL, sh.Private = o+r.URL.Path, false

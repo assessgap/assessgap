@@ -92,23 +92,10 @@ func (s *Server) handleLakeSearch(w http.ResponseWriter, r *http.Request) {
 	if len(q) > 200 {
 		q = q[:200]
 	}
-	var ms []search.Match
-	if pin, ok := county.Lake.PIN.Parse(q); ok {
-		var addr, city, class sql.NullString
-		err := s.lake.db.QueryRowContext(r.Context(), `SELECT address, city, class FROM parcel WHERE pin = ?`, pin).Scan(&addr, &city, &class)
-		switch {
-		case err == nil:
-			ms = []search.Match{{PIN: pin, Address: addr.String, City: city.String, Class: class.String}}
-		case !errors.Is(err, sql.ErrNoRows):
-			s.fail(w, r, err)
-			return
-		}
-	} else if q != "" {
-		var err error
-		if ms, err = search.Find(r.Context(), s.lake.db, q); err != nil {
-			s.fail(w, r, err)
-			return
-		}
+	ms, err := s.lakeFind(r.Context(), q)
+	if err != nil {
+		s.fail(w, r, err)
+		return
 	}
 	if len(ms) == 1 {
 		http.Redirect(w, r, county.Lake.Path("/check/")+ms[0].PIN, http.StatusSeeOther)
@@ -126,6 +113,26 @@ func (s *Server) handleLakeSearch(w http.ResponseWriter, r *http.Request) {
 		cook = county.Cook.Path("/check/") + p
 	}
 	s.render(w, r, views.LakeSearch(s.site, q, out, cook))
+}
+
+// lakeFind finds Lake homes by a 10-digit PIN or by address. A 14-digit
+// (Cook) PIN finds none.
+func (s *Server) lakeFind(ctx context.Context, q string) ([]search.Match, error) {
+	if pin, ok := county.Lake.PIN.Parse(q); ok {
+		var addr, city, class sql.NullString
+		err := s.lake.db.QueryRowContext(ctx, `SELECT address, city, class FROM parcel WHERE pin = ?`, pin).Scan(&addr, &city, &class)
+		switch {
+		case err == nil:
+			return []search.Match{{PIN: pin, Address: addr.String, City: city.String, Class: class.String}}, nil
+		case errors.Is(err, sql.ErrNoRows):
+			return nil, nil
+		}
+		return nil, err
+	}
+	if _, ok := search.ParsePIN(q); ok || q == "" {
+		return nil, nil
+	}
+	return search.Find(ctx, s.lake.db, q)
 }
 
 // lakeMatches are Lake search results as the list shows them: the street

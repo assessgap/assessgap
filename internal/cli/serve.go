@@ -27,7 +27,9 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 	appPath := fl.String("app", "data/app.db", "app database (email signups), created if missing")
 	dev := fl.Bool("dev", true, "dev mode (noindex)")
 	// The one switch for Lake County's hidden pages (docs/design/multi-county.md).
-	lakePath := fl.String("lake", env.Getenv("ASSESSGAP_LAKE_DB"), "Lake County database: turns on the hidden /lake pages (default $ASSESSGAP_LAKE_DB; empty, off)")
+	lakePath := fl.String("lake", env.Getenv("ASSESSGAP_LAKE_DB"), "Lake County database: turns on the hidden /il/lake pages (default $ASSESSGAP_LAKE_DB; empty, off)")
+	// Lake in the site-wide search, beside Cook (docs/dev/county-urls.md).
+	lakePublic := fl.Bool("lake-public", env.Getenv("ASSESSGAP_LAKE_PUBLIC") == "1", "with -lake, put Lake County homes in the site-wide search (default $ASSESSGAP_LAKE_PUBLIC=1; off)")
 	// The switch for the translated pages under /es and /pl (docs/design/i18n.md).
 	langList := fl.String("langs", env.Getenv("ASSESSGAP_LANGS"), "languages besides English to serve, e.g. es,pl (default $ASSESSGAP_LANGS; empty, none)")
 	if _, err := parseArgs(fl, args); err != nil {
@@ -78,6 +80,14 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 			site.LakeUnavailable(err.Error())
 		} else {
 			log.Warn("Lake County pages are on (hidden: noindex, unlinked)", "db", *lakePath)
+		}
+	}
+	if *lakePublic {
+		// Without Lake on, the switch does nothing: the search stays Cook's.
+		if err := site.PublishLake(); err != nil {
+			log.Warn("Lake County stays out of the search", "err", err)
+		} else {
+			log.Warn("Lake County homes are in the site-wide search (pages still noindex)")
 		}
 	}
 	// Email: links need the signing secret; prompt confirmations need the

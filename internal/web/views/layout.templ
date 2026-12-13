@@ -104,7 +104,7 @@ templ searchForm(q string, autofocus bool, f SearchFor, target string) {
 			if f == ForTownship {
 				@Msg("search.hint.pin")
 			} else {
-				@Msg("search.hint.home", i18n.A("strong", hintStrong()))
+				@Msg(countiesKey(ctx, "search.hint.home"), i18n.A("strong", hintStrong()))
 			}
 		}
 	</form>
@@ -124,7 +124,7 @@ templ SearchResults(q string, ms []Match, f SearchFor, inPage, near bool) {
 		@resultsFrame(inPage, "") {
 			if near {
 				<p class="border-b border-stone-200 bg-stone-50 px-5 py-2 text-sm text-slate-700">
-					{ withQuery(T(ctx, "search.near", typed), q) }
+					{ withQuery(T(ctx, searchKey(ctx, f, "search.near"), typed), q) }
 				</p>
 			} else {
 				<p class="border-b border-stone-200 bg-stone-50 px-5 py-2 text-xs font-medium tracking-wide text-slate-600 uppercase">
@@ -148,7 +148,7 @@ templ SearchResults(q string, ms []Match, f SearchFor, inPage, near bool) {
 				</p>
 			}
 		}
-	} else if miss := searchMiss(ctx, q, inPage); miss != "" {
+	} else if miss := searchMiss(ctx, q, f, inPage); miss != "" {
 		@resultsFrame(inPage, "px-5 py-4 text-slate-600") {
 			{ miss }
 		}
@@ -268,7 +268,7 @@ templ matchAddress(m Match) {
 		<span class="font-medium text-slate-900">{ m.Street() }</span>
 		<span class="sr-only">{ "," }</span>
 		{ " " }
-		<span class="text-slate-600">{ m.City }</span>
+		<span class="text-slate-600">{ matchPlace(ctx, m) }</span>
 	</span>
 }
 
@@ -280,7 +280,7 @@ templ SearchPage(s Site, q string, ms []Match, f SearchFor, near bool) {
 
 // searchPage is /search's page around its list of results.
 templ searchPage(s Site, q string, f SearchFor) {
-	@Layout(s, T(ctx, "search.page.title"), T(ctx, "search.page.desc")) {
+	@Layout(s, T(ctx, "search.page.title"), T(ctx, countiesKey(ctx, "search.page.desc"))) {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {

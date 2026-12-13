@@ -5,7 +5,7 @@ import "github.com/assessgap/assessgap/internal/county"
 import "github.com/assessgap/assessgap/internal/i18n"
 
 templ Home(s Site) {
-	@Layout(s, T(ctx, "home.title"), T(ctx, "home.desc")) {
+	@Layout(s, T(ctx, countiesKey(ctx, "home.title")), T(ctx, countiesKey(ctx, "home.desc"))) {
 		@templ.Raw(siteJSON(ctx))
 		<section id="check" class="relative overflow-visible border-b border-stone-200 bg-white" aria-labelledby="check-h">
 			<div class="bg-blueprint absolute inset-0" aria-hidden="true"></div>
@@ -48,7 +48,7 @@ templ Home(s Site) {
 						@Msg("home.township.h2")
 					}
 					<p class="mt-1 text-stone-300">
-						@Msg("home.township.body")
+						@Msg(countiesKey(ctx, "home.township.body"))
 					</p>
 				</div>
 				@LinkButton(county.Cook.Path("/townships"), OnDark, Regular, "", nil) {

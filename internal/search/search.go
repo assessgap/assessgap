@@ -19,6 +19,9 @@ type Match struct {
 	Address string
 	City    string
 	Class   string
+	// Edits is how many letters Near changed in the street name typed to
+	// find this guess; 0 for Find's matches.
+	Edits int
 }
 
 // Kind is a short, human label for the parcel's class.
@@ -174,12 +177,22 @@ func homesFirst(q string, ms []Match) {
 	ps := spellings(q)
 	rank := func(m Match) int {
 		r := homeRank(m)
-		if street, _ := address.Split(m.Address); !slices.Contains(ps, m.Address) && !slices.Contains(ps, street) {
+		if !typed(ps, m) {
 			r += 2
 		}
 		return r
 	}
 	slices.SortStableFunc(ms, func(a, b Match) int { return rank(a) - rank(b) })
+}
+
+// Typed reports whether m's address, or its street with the unit aside, is
+// what q spells: the closest kind of match. A search across several
+// counties puts those first, as Find does in one.
+func Typed(q string, m Match) bool { return typed(spellings(q), m) }
+
+func typed(spellings []string, m Match) bool {
+	street, _ := address.Split(m.Address)
+	return slices.Contains(spellings, m.Address) || slices.Contains(spellings, street)
 }
 
 // homeRank sorts homes (0) before other property (1).
@@ -375,6 +388,7 @@ func Near(ctx context.Context, db *sql.DB, q string) ([]Match, error) {
 	})
 	var out []Match
 	for _, n := range found[:min(len(found), MaxMatches)] {
+		n.m.Edits = n.dist
 		out = append(out, n.m)
 	}
 	return out, nil

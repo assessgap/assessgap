@@ -466,7 +466,8 @@ expect /no-such-page 404 text/html || true
 # Lake County (docs/design/multi-county.md) is built hidden. With SMOKE_LAKE=1,
 # against a server started with -lake on the Lake fixture, its pages must
 # work and stay noindex and unlinked; otherwise /il/lake (and the old /lake)
-# must be the site's 404.
+# must be the site's 404. With SMOKE_LAKE_PUBLIC=1 as well (a server started
+# with -lake-public), the site-wide search must find Lake's homes.
 lakepin=0207401105 # testdata/golden/lake/check/lake-above.txt
 # soft PATH ERE WHAT: a Lake golden home's live figures, like Cook's: a
 # failure against the frozen fixture (strict), a warning against a live site,
@@ -507,8 +508,16 @@ if [ "${SMOKE_LAKE:-0}" = 1 ]; then
   fi
   # PIN routing: a Lake PIN on the search and Cook's check points to Lake; a
   # dashed one on Lake's search goes to its check; a Cook PIN there, to Cook.
-  expect "/search?q=$lakepin" 200 text/html && has "/search?q=$lakepin" "That looks like a Lake County PIN" &&
-    has "/search?q=$lakepin" "href=\"/il/lake/check/$lakepin\"" && ok "/search?q=$lakepin: offers the Lake check"
+  if [ "${SMOKE_LAKE_PUBLIC:-0}" = 1 ]; then
+    # Lake public (-lake-public): the site-wide search opens a Lake home,
+    # and names each row's county.
+    expect_redirect "/search?q=$lakepin" 303 "/il/lake/check/$lakepin"
+    expect "/search?q=599" 200 text/html && soft "/search?q=599" "Antioch, Lake County" "a Lake row names its county"
+    expect / 200 text/html && has / "Cook and Lake counties" && ok "/: names both counties"
+  else
+    expect "/search?q=$lakepin" 200 text/html && has "/search?q=$lakepin" "That looks like a Lake County PIN" &&
+      has "/search?q=$lakepin" "href=\"/il/lake/check/$lakepin\"" && ok "/search?q=$lakepin: offers the Lake check"
+  fi
   expect "/il/cook/check/$lakepin" 404 text/html && has "/il/cook/check/$lakepin" "href=\"/il/lake/check/$lakepin\"" && ok "/il/cook/check/$lakepin: points to Lake"
   expect_redirect "/il/lake/search?q=${lakepin:0:2}-${lakepin:2:2}-${lakepin:4:3}-${lakepin:7:3}" 303 "/il/lake/check/$lakepin"
   expect "/il/lake/search?q=$pin" 200 text/html && has "/il/lake/search?q=$pin" "href=\"/il/cook/check/$pin\"" && ok "/il/lake/search?q=$pin: a Cook PIN goes to Cook"

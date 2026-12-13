@@ -1,28 +1,59 @@
 package web
 
 import (
+	"database/sql"
+	"errors"
 	"net/http"
 
 	"github.com/assessgap/assessgap/internal/county"
 )
 
 // servedCounty is one county this server serves: its profile (name, PIN
-// format, URL prefix) and its adapter's routes, which it adds under its
-// prefix. Every county's pages are routed the same way
-// (docs/dev/county-urls.md); what pages each county has is its adapter's.
+// format, URL prefix), its read-only database, its adapter's routes, which
+// it adds under its prefix, and whether the public sees it. Every county's
+// pages are routed the same way (docs/dev/county-urls.md); what pages each
+// county has is its adapter's.
 type servedCounty struct {
 	*county.Profile
+	db     *sql.DB
 	routes func(mux *http.ServeMux, heavy *busy)
+	// public: the site-wide search covers it. Cook always; Lake only once
+	// PublishLake (-lake-public) says so. A county that isn't public still
+	// serves its pages to whoever has their URLs.
+	public bool
 }
 
 // counties are the counties this server serves, in county.Counties' order:
 // Cook always, Lake once EnableLake has its database.
 func (s *Server) counties() []servedCounty {
-	out := []servedCounty{{Profile: &county.Cook, routes: s.cookRoutes}}
+	out := []servedCounty{{Profile: &county.Cook, db: s.Cook, routes: s.cookRoutes, public: true}}
 	if s.lake != nil {
-		out = append(out, servedCounty{Profile: &county.Lake, routes: s.lakeRoutes})
+		out = append(out, servedCounty{Profile: &county.Lake, db: s.lake.db, routes: s.lakeRoutes, public: s.lakePublic})
 	}
 	return out
+}
+
+// searched are the counties the site-wide search covers: the public ones.
+func (s *Server) searched() []servedCounty {
+	var out []servedCounty
+	for _, c := range s.counties() {
+		if c.public {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// PublishLake puts Lake County in the site-wide search, beside Cook (the
+// -lake-public switch). Call it after EnableLake and before Handler. Lake's
+// pages stay noindex and out of the sitemap: indexing is its launch's
+// separate step (docs/dev/lake-launch-checklist.md).
+func (s *Server) PublishLake() error {
+	if s.lake == nil {
+		return errors.New("-lake-public needs -lake: Lake County isn't on")
+	}
+	s.lakePublic = true
+	return nil
 }
 
 // cookRoutes are Cook County's pages: the guided check and its report and

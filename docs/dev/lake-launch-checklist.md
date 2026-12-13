@@ -87,6 +87,17 @@ var LakeWindows = map[int]map[string]LakeWindow{
 
 `go test ./internal/county` checks every entry (a Lake township, both dates, at most 31 days apart). Deploy. Pages show the window, and on the next daytime run each confirmed signup for that township gets one "dates posted" email. A date corrected later sends nothing more: the email links to the township page and the county's own dates page.
 
+## 5b. Put Lake in the site-wide search (when the owner decides)
+
+`-lake-public` (`ASSESSGAP_LAKE_PUBLIC=1`, default off; docs/dev/county-urls.md) puts Lake's homes in the home page's and `/search`'s one search box beside Cook's: a Lake address or 10-digit PIN opens its Lake check, each result names its county ("Antioch, Lake County"), and the home page's title, the search hint and the footer name both counties. Lake's pages stay `noindex` and out of the sitemap; that is the launch below. It needs Lake on (step 3); without it the switch only logs a warning.
+
+```sh
+ssh assessgap-web 'echo ASSESSGAP_LAKE_PUBLIC=1 | sudo tee -a /etc/assessgap/lake.env >/dev/null && sudo systemctl restart assessgap'
+SMOKE_LAKE=1 SMOKE_LAKE_PUBLIC=1 scripts/smoke.sh https://assessgap.com
+```
+
+To take Lake back out of the search, remove that line from `lake.env` and restart.
+
 ## 6. Roll back
 
 - **Turn Lake off:** `ssh assessgap-web 'sudo rm /etc/assessgap/lake.env && sudo systemctl restart assessgap'`. Every `/il/lake` path is a 404 again and the mail job sends no Lake email. Signups stay in `app.db`.

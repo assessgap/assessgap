@@ -77,6 +77,9 @@ type Server struct {
 	// lake is Lake County's half, nil unless EnableLake turned it on: then
 	// every /lake path is the site's 404 (docs/design/multi-county.md).
 	lake *lakeSite
+	// lakePublic puts Lake in the site-wide search (PublishLake); off by
+	// default, and then the search is Cook's alone, as before.
+	lakePublic bool
 
 	// checked is the schedules' re-check file (WatchScheduleChecked); nil
 	// shows the compiled dates.
