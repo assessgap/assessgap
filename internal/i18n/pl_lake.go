@@ -123,7 +123,8 @@ func init() {
 		"lake.steps.after_text": "Można poprosić o decyzję wyłącznie na podstawie dowodów albo o rozprawę (hearing) telefoniczną, wideo lub osobistą. Board of Review może utrzymać, obniżyć lub podwyższyć wartość szacunkową. Rozstrzyga na rozprawie, a pisemną decyzję wysyła po zakończeniu rozpraw w gminie. W razie niezgody z decyzją można odwołać się do Property Tax Appeal Board (stanowa Komisja Odwoławcza ds. Podatku od Nieruchomości, PTAB) w ciągu {days} dni od tej pisemnej decyzji.",
 		"lake.steps.rules":      "Regulamin Board of Review na 2026 (PDF)",
 		// On a township's page; {township} is "Ela".
-		"lake.nonreporting": "Według regulaminu Board of Review {township} należy do sześciu gmin, w których odwołania opierają się na tabeli porównywalnych nieruchomości ze strony internetowej gminnego urzędu szacunkowego.",
+		"lake.nonreporting":          "Według regulaminu Board of Review {township} należy do sześciu gmin, w których odwołania opierają się na tabeli porównywalnych nieruchomości ze strony internetowej gminnego urzędu szacunkowego.",
+		"lake.township.not_compared": "Nie porównujemy jeszcze domów w {township}: rejestry hrabstwa dotyczące powierzchni domów są tam dla części domów nieaktualne. Terminy i kroki składania odwołania nadal obowiązują.",
 
 		// /il/lake/townships and each township's page. {name} is the township's name.
 		"lake.townships.title": "Gminy hrabstwa Lake",

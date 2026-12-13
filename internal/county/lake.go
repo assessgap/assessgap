@@ -44,8 +44,9 @@ var LakeTownships = []string{
 // LakeNonReporting are the six townships whose assessors stopped reporting
 // characteristics to the county in 2019. The Rules (p. 3) say appeals there
 // "rely on preparing a comparable property grid found at the respective
-// township assessor website".
-var LakeNonReporting = []string{"Cuba", "Ela", "Grant", "Libertyville", "Shields", "Vernon"}
+// township assessor website". The engine holds the list (comps.Lake's
+// rebuilt-home rule reads it).
+var LakeNonReporting = comps.LakeNonReporting
 
 // NonReporting reports whether township t is one of LakeNonReporting.
 func NonReporting(t string) bool {

@@ -79,6 +79,14 @@ go test ./internal/golden -run Lake -update
 | `lake-near` | 02-07-401-098 | at the neighborhood median; two stories. Against its 16 similar homes: 5% above |
 | `lake-below` | 02-07-401-022 | 17% below the neighborhood median; one story. Against its 20 similar homes: 29% below |
 | `lake-ela-appealed` | 14-04-104-011 | Ela's 1504250: a township whose characteristics come from GIS only; a 2023 Board of Review complaint on record. Against its 18 similar homes: 13% below |
+| `lake-cuba` | 99-00-000-001 | synthetic: a Cuba Township home, which the engine doesn't compare. It sits in Ela's 1504250 (no real neighborhood spans townships) so the tests can show it is no one's similar home |
+| `lake-rebuilt` | 99-00-000-002 | synthetic: an Ela home whose 2024 building value (the fixture's earliest year) is under a fifth of 2026's, so held as rebuilt |
+| `lake-rebuilt-none` | 99-00-000-004 | synthetic: an Ela home with no value for 2024, held as rebuilt |
+| `lake-small-sqft` | 99-00-000-003 | synthetic: an Ela home with a 100 sq ft record, under the 300 sq ft floor |
+
+All four synthetic homes are near twins of `lake-ela-appealed` in 1504250, so each would be one of its similar homes if it weren't held.
+
+**Synthetic rows.** `page-synthetic.csv` in `lake_gis/` and `lake_extract/` holds four made-up homes for the cases the engine holds out (`comps.Lake`'s hold), which a real slice small enough to commit doesn't contain. Their PINs start with 99, which no Lake parcel does, and their streets are named `FIXTURE`. `tools/lakefixture` rewrites only `page-0000.csv`, so a rebuild keeps them.
 
 ## `golden/`: expected outputs
 

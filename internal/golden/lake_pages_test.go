@@ -2,6 +2,7 @@ package golden_test
 
 import (
 	"context"
+	"errors"
 	"html"
 	"io"
 	"log/slog"
@@ -263,6 +264,14 @@ func TestGoldenLakePacket(t *testing.T) {
 				t.Fatal(err)
 			}
 			txt, err := packet.TextCounty(r, generated, web.LakePacket(r))
+			if r.Unsupported != "" {
+				// A home the engine can't compare (one comps.Lake holds) never
+				// gets an evidence report.
+				if !errors.Is(err, packet.ErrUnsupported) {
+					t.Fatalf("an evidence report for a home we can't compare: err %v", err)
+				}
+				return
+			}
 			if err != nil {
 				t.Fatal(err)
 			}

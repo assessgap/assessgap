@@ -267,6 +267,11 @@ templ LakeTownshipPage(s Site, t LakeTownship) {
 							@Msg("lake.nonreporting", i18n.A("township", t.Name))
 						}
 					}
+					if t.NotCompared {
+						@Measure("p", "mt-3 text-slate-700") {
+							@Msg("lake.township.not_compared", i18n.A("township", t.Name))
+						}
+					}
 					@Measure("p", "mt-3 text-sm text-slate-600") {
 						@Msg("lake.township.rules", i18n.A("link", TextLink(t.RulesURL, "", templ.Attributes{"target": "_blank", "rel": "noopener"})))
 					}

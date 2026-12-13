@@ -135,6 +135,8 @@ func (sc Scheme) unsupported(s subjectRow, year int) Wording {
 	switch {
 	case !sc.InScope(s.Class):
 		return sc.Unsupported(s.Class)
+	case s.Hold != "" && sc.HoldReason != nil:
+		return sc.HoldReason(s.Hold, s.Township, s.Home, year)
 	case !s.HasChars:
 		return wording("No building characteristics on record for this PIN.", ph("engine.unsupported.no_chars"))
 	case s.NumCards > 1:

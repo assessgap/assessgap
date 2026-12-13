@@ -1,0 +1,43 @@
+Lake County Board of Review, tax year 2024: 6962 single-PIN residential complaints, 5751 scored.
+Characteristics are the 2024 Data Extract's records (today's GIS record where it has none).
+2341 of the 5751 scored homes are in the six townships the extract has no records for, so they are compared on today's GIS records.
+"Reduced" is a lower AV after the Board; "no change" also covers withdrawals and no-shows.
+  skipped 55: no pre-Board value for the year (import that year's Data Extract, or -reconstruct)
+  skipped 154: not compared: The county has no house type on record for this PIN, so there's nothing to compare it with.
+  skipped 88: not compared: This property has more than one building on record. We can't check those yet.
+  skipped 44: not compared: We can't check condos yet.
+  skipped 62: not compared: We can't check townhouses yet.
+  skipped 122: not compared: We can't check two-flats and other buildings with more than one home yet.
+  skipped 349: not compared: We can't compare homes in Cuba Township yet. We compare homes by their size in Lake County's GIS parcel records, and the county's size records for Cuba haven't been updated since the township assessor stopped reporting to the county in 2019. When we checked 20 Cuba homes against the township assessor's own records in December 2026, the county's size was smaller for 4.
+  skipped 2: not compared: We can't compare this home. The county has no building value on record for it in 2023, and has one in 2024. Grant Township's assessor stopped sending home records to the county in 2019, so the size on record may be out of date.
+  skipped 2: not compared: We can't compare this home. The county has no building value on record for it in 2023, and has one in 2024. Libertyville Township's assessor stopped sending home records to the county in 2019, so the size on record may be out of date.
+  skipped 264: not compared: We check single-family homes. In the county's records, most homes of this house type are condos, townhouses or buildings with more than one home, so we can't compare it yet.
+  skipped 69: too few similar homes
+
+                       group   all  reduced  self-filed  reduced
+                 tier strong  1186    33.4%         275    31.3%
+               tier possible  2157    22.7%         540    23.5%
+                   tier weak  2408    23.0%         854    19.0%
+           20% or more above   546    38.6%         128    38.3%
+                10-20% above   704    30.8%         167    27.5%
+                 5-10% above   898    25.4%         220    24.1%
+                  1-5% above  1207    19.6%         303    21.5%
+                   within 1%   645    18.8%         227    16.3%
+          more than 1% below  1751    24.4%         624    20.0%
+                         all  5751    25.0%        1669    22.5%
+                                                                
+                 top tier if   all  reduced  self-filed  reduced
+              gap 5% or more  2066    29.9%         490    28.2%
+                    the rest  3685    22.3%        1179    20.1%
+             gap 10% or more  1186    33.4%         275    31.3%
+                    the rest  4565    22.9%        1394    20.7%
+             gap 15% or more   765    35.7%         178    34.3%
+                    the rest  4986    23.4%        1491    21.1%
+             gap 20% or more   504    37.5%         115    36.5%
+                    the rest  5247    23.8%        1554    21.4%
+  gap 10% or more, above 3/4  1097    33.5%         264    32.2%
+                    the rest  4654    23.0%        1405    20.6%
+
+* fewer than 50 complaints: too few to read as evidence.
+
+AUC, reduced vs not: gap 0.548 (self-filed 0.562); Cook's rank score 0.534 (self-filed 0.565)

@@ -1,0 +1,42 @@
+Lake County Board of Review, tax year 2023: 8529 single-PIN residential complaints, 7033 scored.
+Characteristics are the 2024 Data Extract's records (today's GIS record where it has none).
+Pre-Board roll reconstructed: the 2023 final values, with 11230 homes on the docket set back to the value the Board heard (land as final); 33 docket homes couldn't be rebuilt and are left out.
+2803 of the 7033 scored homes are in the six townships the extract has no records for, so they are compared on today's GIS records.
+"Reduced" is a lower AV after the Board; "no change" also covers withdrawals and no-shows.
+  skipped 35: no pre-Board value for the year (import that year's Data Extract, or -reconstruct)
+  skipped 162: not compared: The county has no house type on record for this PIN, so there's nothing to compare it with.
+  skipped 86: not compared: This property has more than one building on record. We can't check those yet.
+  skipped 78: not compared: We can't check condos yet.
+  skipped 74: not compared: We can't check townhouses yet.
+  skipped 215: not compared: We can't check two-flats and other buildings with more than one home yet.
+  skipped 512: not compared: We can't compare homes in Cuba Township yet. We compare homes by their size in Lake County's GIS parcel records, and the county's size records for Cuba haven't been updated since the township assessor stopped reporting to the county in 2019. When we checked 20 Cuba homes against the township assessor's own records in December 2026, the county's size was smaller for 4.
+  skipped 214: not compared: We check single-family homes. In the county's records, most homes of this house type are condos, townhouses or buildings with more than one home, so we can't compare it yet.
+  skipped 120: too few similar homes
+
+                       group   all  reduced  self-filed  reduced
+                 tier strong  1445    32.2%         342    33.3%
+               tier possible  2641    19.5%         695    22.0%
+                   tier weak  2947    20.8%         984    20.7%
+           20% or more above   647    36.2%         131    42.0%
+                10-20% above   876    29.2%         231    29.9%
+                 5-10% above  1064    22.0%         279    23.7%
+                  1-5% above  1514    17.2%         399    19.8%
+                   within 1%   828    18.2%         289    18.3%
+          more than 1% below  2104    21.7%         692    21.5%
+                         all  7033    22.6%        2021    23.3%
+                                                                
+                 top tier if   all  reduced  self-filed  reduced
+              gap 5% or more  2491    27.8%         616    28.9%
+                    the rest  4542    19.8%        1405    20.9%
+             gap 10% or more  1445    32.2%         342    33.3%
+                    the rest  5588    20.2%        1679    21.3%
+             gap 15% or more   935    35.3%         221    37.1%
+                    the rest  6098    20.7%        1800    21.6%
+             gap 20% or more   605    37.0%         120    41.7%
+                    the rest  6428    21.3%        1901    22.1%
+  gap 10% or more, above 3/4  1338    33.0%         321    34.9%
+                    the rest  5695    20.2%        1700    21.1%
+
+* fewer than 50 complaints: too few to read as evidence.
+
+AUC, reduced vs not: gap 0.555 (self-filed 0.557); Cook's rank score 0.545 (self-filed 0.547)

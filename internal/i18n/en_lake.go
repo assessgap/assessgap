@@ -127,6 +127,9 @@ func init() {
 		"lake.steps.rules":      "The Board's 2026 rules (PDF)",
 		// On a township's page; {township} is "Ela".
 		"lake.nonreporting": "{township} is one of six townships whose appeals rely on a comparable property grid from the township assessor's website, the Board's rules say.",
+		// The one township whose homes the engine doesn't compare
+		// (comps.LakeStaleTownship).
+		"lake.township.not_compared": "We can't compare homes in {township} yet: the county's records of home sizes there are out of date for some homes. The filing dates and steps still apply.",
 
 		// /il/lake/townships and each township's page. {name} is the township's name.
 		"lake.townships.title": "Lake County townships",

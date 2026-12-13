@@ -68,5 +68,6 @@ type LakeTownship struct {
 	Window             FlowStatus
 	Session            int
 	NonReporting       bool
+	NotCompared        bool // the engine compares no home here (comps.LakeStaleTownship)
 	DatesURL, RulesURL string
 }

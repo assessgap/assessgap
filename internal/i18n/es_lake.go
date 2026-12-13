@@ -123,7 +123,8 @@ func init() {
 		"lake.steps.after_text": "Puede pedir una decisión basada solo en la evidencia, o una audiencia por teléfono, por video o en persona. La Board puede confirmar, bajar o subir un valor tasado. Decide en la audiencia y envía su decisión escrita cuando terminan las audiencias del municipio. Si no está de acuerdo, puede apelar ante la Property Tax Appeal Board (Junta de Apelaciones de Impuestos a la Propiedad, del estado de Illinois) dentro de los {days} días siguientes a esa decisión escrita.",
 		"lake.steps.rules":      "Las reglas de 2026 de la Board (PDF)",
 		// On a township's page; {township} is "Ela".
-		"lake.nonreporting": "Según las reglas de la Board, {township} es uno de seis municipios cuyas apelaciones usan un cuadro de propiedades comparables del sitio web del tasador del municipio.",
+		"lake.nonreporting":          "Según las reglas de la Board, {township} es uno de seis municipios cuyas apelaciones usan un cuadro de propiedades comparables del sitio web del tasador del municipio.",
+		"lake.township.not_compared": "Todavía no podemos comparar viviendas en {township}: los registros del condado sobre el tamaño de las viviendas allí están desactualizados para algunas viviendas. Las fechas y los pasos para presentar la apelación siguen vigentes.",
 
 		// /il/lake/townships and each township's page. {name} is the township's name.
 		"lake.townships.title": "Municipios del Condado de Lake",

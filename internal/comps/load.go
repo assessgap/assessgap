@@ -25,13 +25,15 @@ type queries struct{ subject, pool, latestYear string }
 func (sc Scheme) queries() queries {
 	cols := sc.homeColumns()
 	l, e := sc.Stage.Use, sc.Stage.Else
+	hold := sc.holdSQL()
 	return queries{
 		subject: `
 SELECT` + cols + `,
 	a.nbhd,
 	COALESCE(p.city, ''),
 	COALESCE(p.township_name, ''),
-	a.` + l + ` IS NOT NULL
+	a.` + l + ` IS NOT NULL,
+	` + hold + `
 FROM assessment a
 LEFT JOIN res_char r ON r.pin = a.pin
 LEFT JOIN parcel   p ON p.pin = a.pin
@@ -43,7 +45,8 @@ JOIN res_char      r ON r.pin = a.pin
 LEFT JOIN parcel   p ON p.pin = a.pin
 WHERE a.year = ?
   AND a.nbhd = ?
-  AND ` + sc.ScopeSQL,
+  AND ` + sc.ScopeSQL + `
+  AND ` + hold + ` IS NULL`,
 		latestYear: `
 SELECT MAX(year) FROM assessment
 WHERE pin = ? AND COALESCE(` + l + `, ` + e + `) IS NOT NULL`,
@@ -68,6 +71,7 @@ type subjectRow struct {
 	Nbhd, City, Township string
 	First                bool // the AV is from the stage the scheme uses first
 	HasChars             bool
+	Hold                 string // the scheme's Hold code, "" when none
 }
 
 type scanner interface{ Scan(...any) error }
@@ -123,13 +127,13 @@ func (e *Engine) latestYear(ctx context.Context, pin string) (int, error) {
 
 func (e *Engine) loadSubject(ctx context.Context, pin string, year int) (subjectRow, error) {
 	var s subjectRow
-	var nbhd sql.NullString
+	var nbhd, hold sql.NullString
 	h, ok, err := scanHome(e.db.QueryRowContext(ctx, e.sql.subject, pin, year),
-		&nbhd, &s.City, &s.Township, &s.First)
+		&nbhd, &s.City, &s.Township, &s.First, &hold)
 	if errors.Is(err, sql.ErrNoRows) {
 		return s, ErrNotFound
 	}
-	s.Home, s.HasChars, s.Nbhd = h, ok, nbhd.String
+	s.Home, s.HasChars, s.Nbhd, s.Hold = h, ok, nbhd.String, hold.String
 	return s, err
 }
 

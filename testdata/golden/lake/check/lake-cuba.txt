@@ -1,0 +1,13 @@
+# assessgap lake-check -json 9900000001
+# Regenerate deliberately: go test ./internal/golden ./internal/web -run Golden -update
+exit = 0
+address = "1 FIXTURE CUBA LN"
+av_stage = "assessor"
+city = "HAWTHORN WOODS"
+class = "64"
+disclaimer = "This compares assessed values (AV) from public Lake County data. It isn't an appraisal, and it doesn't estimate what any home would sell for."
+nbhd = "1504250"
+pin = "9900000001"
+township = "Cuba"
+unsupported = "We can't compare homes in Cuba Township yet. We compare homes by their size in Lake County's GIS parcel records, and the county's size records for Cuba haven't been updated since the township assessor stopped reporting to the county in 2019. When we checked 20 Cuba homes against the township assessor's own records in December 2026, the county's size was smaller for 4."
+year = 2026

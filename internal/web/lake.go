@@ -247,7 +247,13 @@ func lakeStandView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeStan
 	v.Township, v.TownshipURL = i18n.T(l, "lake.check.township_page", i18n.A("township", rep.Township)), county.Lake.Path("/townships/")+county.Slug(rep.Township)
 	switch {
 	case rep.Unsupported != "":
+		// The first sentence is the heading ("We can't compare this home.");
+		// the reason after it, which can run to three sentences, is the
+		// paragraph under it.
 		v.Pre = phraseText(l, rep.UnsupportedPhrase)
+		if i := strings.Index(v.Pre, ". "); i > 0 {
+			v.Pre, v.Detail = v.Pre[:i+1], v.Pre[i+2:]
+		}
 		v.NextText = i18n.T(l, "lake.check.see_how")
 		return v
 	case rep.Stats.TooFewToCompare():
@@ -465,7 +471,8 @@ func (s *Server) handleLakeTownship(w http.ResponseWriter, r *http.Request) {
 		// The level is stated here, where the page explains how Lake assesses,
 		// and never beside a sale (docs/design/multi-county.md).
 		Level: i18n.T(l, "lake.township.level"), LevelURL: county.LakeAppealURL,
-		NonReporting: county.NonReporting(t), DatesURL: county.LakeDatesURL, RulesURL: county.LakeRulesURL,
+		NonReporting: county.NonReporting(t), NotCompared: t == comps.LakeStaleTownship,
+		DatesURL: county.LakeDatesURL, RulesURL: county.LakeRulesURL,
 	}))
 }
 

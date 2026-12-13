@@ -81,4 +81,15 @@ var LakeCases = []Case{
 	// Ela Township (characteristics from GIS only; the Board's rules point to
 	// the township assessor's grid there), with a 2023 Board of Review line.
 	{"lake-ela-appealed", []string{"1404104011"}},
+	// Synthetic homes (testdata/lake/fixture/*/page-synthetic.csv, PINs 99…,
+	// no real parcel) for the homes comps.Lake holds, all in Ela's 1504250
+	// and near twins of lake-ela-appealed, so each would be one of its
+	// similar homes if it weren't held: a Cuba home (synthetic: no real
+	// neighborhood spans townships); an Ela home whose 2024 building value
+	// (the fixture's earliest year) is under a fifth of today's; one with no
+	// 2024 value at all; and one with a 100 sq ft record.
+	{"lake-cuba", []string{"9900000001"}},
+	{"lake-rebuilt", []string{"9900000002"}},
+	{"lake-rebuilt-none", []string{"9900000004"}},
+	{"lake-small-sqft", []string{"9900000003"}},
 }
