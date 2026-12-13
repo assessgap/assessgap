@@ -425,13 +425,27 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// A report's form sends its PIN only to find the township here. The PIN
+	// is never stored with the address.
+	remind := ""
+	if pin != "" {
+		err := s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			// Logged without the PIN or the address: this route is never logged.
+			s.Log.Error("notify: the home's township", "err", err)
+		}
+		// File it's form, shown again, names what it named (#206).
+		if t, ok := bor.LookupTownship(township); ok {
+			remind = notifyRemind(bor.StatusOf(t, time.Now()))
+		}
+	}
 	// The form again, with the address as typed: it goes back only to the
 	// browser that sent it, and is never logged or stored, nor kept by the
 	// browser for Back on a shared computer.
 	w.Header().Set("Cache-Control", "no-store")
 	again := func(msg string) {
 		typed := truncate(strings.TrimSpace(r.PostForm.Get("email")), maxEmailBytes)
-		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, offered, chosen, msg, typed)))
+		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, offered, chosen, msg, typed, remind)))
 	}
 	if len(chosen) == 0 {
 		chosen = []string{} // not nil: the form shows the boxes as they were, unticked
@@ -442,15 +456,6 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		again(i18n.T(i18n.From(r.Context()), "notify.error.address"))
 		return
-	}
-	// A report's form sends its PIN only to find the township here. The PIN
-	// is never stored with the address.
-	if pin != "" {
-		err := s.Cook.QueryRowContext(r.Context(), `SELECT COALESCE(township_name,'') FROM parcel WHERE pin = ?`, pin).Scan(&township)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			// Logged without the PIN or the address: this route is never logged.
-			s.Log.Error("notify: the home's township", "err", err)
-		}
 	}
 	if slices.Contains(chosen, signup.TownshipOpens) && !slices.Contains(chosen, signup.LakeTownshipOpens) {
 		if _, ok := bor.LookupTownship(township); !ok {

@@ -1720,7 +1720,7 @@ func LakeTownshipPage(s Site, t LakeTownship) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = NotifyCard("", t.Slug, []string{reasonLake}, T(ctx, "lake.township.notify"), "", "", false).Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = NotifyCard("", t.Slug, []string{reasonLake}, "", T(ctx, "lake.township.notify"), "", "", false).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

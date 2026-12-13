@@ -552,11 +552,15 @@ else
   expect /lake 404 text/html || true
 fi
 
-# Email links with a token that isn't ours: the friendly page, never a
-# change, and no caching or Referer for a token.
+# Email links with a token that isn't ours: a 400 with each link's own
+# friendly page (#193), never a change, and no caching or Referer for a token.
 for p in /confirm /unsubscribe; do
-  if expect "$p?t=not-a-token" 200 text/html; then
-    has "$p" "This link doesn" &&
+  case $p in
+    /confirm) words="This link doesn" ;;
+    *) words="This unsubscribe link doesn" ;;
+  esac
+  if expect "$p?t=not-a-token" 400 text/html; then
+    has "$p" "$words" &&
       [ "$(header Cache-Control)" = no-store ] && [ "$(header Referrer-Policy)" = no-referrer ] &&
       ok "$p?t=not-a-token: friendly page, no-store, no-referrer" ||
       bad "$p?t=not-a-token: headers Cache-Control \"$(header Cache-Control)\", Referrer-Policy \"$(header Referrer-Policy)\""

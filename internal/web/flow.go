@@ -13,6 +13,7 @@ import (
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/i18n"
+	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/signup"
 	"github.com/assessgap/assessgap/internal/web/views"
@@ -111,6 +112,10 @@ type flow struct {
 	// evidenceDue: the township's evidence deadline is posted and hasn't
 	// passed, so the screens can state it, even a few days after it closed.
 	evidenceDue bool
+	// exempt: the county lists the property as tax-exempt (class EX). Its
+	// check is step 1 alone: no filing steps, no signup for a property type
+	// we'll never check (#192).
+	exempt bool
 }
 
 func newFlow(l i18n.Lang, r *comps.Report, now time.Time, a answers) flow {
@@ -128,6 +133,7 @@ func newFlow(l i18n.Lang, r *comps.Report, now time.Time, a answers) flow {
 	switch {
 	case r.Unsupported != "" || r.Subject == nil || r.Stats == nil:
 		f.path = pathUnsupported
+		f.exempt = r.Class == "EX"
 	case r.Verdict != comps.Weak && !r.Stats.TooFewToCompare():
 		f.path = pathAbove
 	default:
@@ -149,6 +155,8 @@ func (f flow) tn(key string, n int, args ...i18n.Arg) string {
 // from "If you decide to appeal".
 func (f flow) screens() []string {
 	switch {
+	case f.exempt:
+		return []string{screenStand}
 	case f.path == pathAbove:
 		return []string{screenStand, screenChecks, screenPacket, screenFile, screenAfter}
 	case f.hasChecks():
@@ -207,6 +215,9 @@ func (f flow) head(screen, back string) views.FlowHead {
 	h := views.FlowHead{PIN: f.r.PIN, Name: flowName(f.l, f.r, f.unit), Back: back,
 		Details: county.Cook.Path("/check/") + f.r.PIN + "/details?from=" + url.QueryEscape(f.url(screen)), Label: f.label(screen)}
 	ss := f.screens()
+	if len(ss) == 1 {
+		return h // one screen: no "Step 1 of 1" and no step bar
+	}
 	if i := slices.Index(ss, screen); i >= 0 {
 		h.Step, h.Total = i+1, len(ss)
 	} else if screen == screenFile || screen == screenAfter {
@@ -252,8 +263,18 @@ func (f flow) stand() views.Stand {
 	v.BackText = f.t("flow.stand.back") // its Back leaves the check (#63)
 	v.Next = f.next(screenStand)
 	v.NextText = f.t("flow.stand.next")
-	switch f.path {
-	case pathUnsupported:
+	switch {
+	case f.exempt:
+		// Facts only: what the county lists, and that the steps here are for
+		// taxable homes. No filing path, no window or signup, no word on
+		// exemptions themselves (#192). One way onward, so no Back beside it.
+		v.Pre = phraseText(f.l, r.UnsupportedPhrase)
+		v.Detail = f.t("flow.stand.exempt_detail")
+		v.Status, v.Assessor = views.FlowStatus{}, ""
+		v.Back, v.BackText = "", ""
+		v.Next, v.NextText = "/", f.t("flow.another")
+		return v
+	case f.path == pathUnsupported:
 		v.Pre = phraseText(f.l, r.UnsupportedPhrase)
 		// Only promises we keep (launch gate 2): no word on when condos come,
 		// and what the check does for them today.
@@ -690,6 +711,9 @@ func (f flow) file() views.File {
 	// and for a property we can't check yet, when we can.
 	if dates {
 		v.NotifyReasons = append(v.NotifyReasons, signup.TownshipOpens)
+		// Its dates are on this screen already: while the "7 days left" email
+		// is still to come, the form names that instead (#206).
+		v.NotifyRemind = notifyRemind(st)
 	}
 	if f.path == pathUnsupported {
 		v.NotifyReasons = append(v.NotifyReasons, propertyReason(f.r.Class))
@@ -738,6 +762,15 @@ func (f flow) file() views.File {
 		up.DatesText, up.DatesURL = f.t("flow.file.step.dates_link"), bor.DatesURL
 	}
 	return v
+}
+
+// notifyRemind is the township whose closing reminder a signup made now
+// would still get (mail.Reminds), for the form's label; "" otherwise.
+func notifyRemind(st bor.Status) string {
+	if mail.Reminds(st) {
+		return st.Township
+	}
+	return ""
 }
 
 // propertyReason is the signup reason for hearing when a property type we
@@ -793,24 +826,29 @@ func (f flow) after() views.After {
 
 // loadFlow builds the guided check for the request's PIN and answers, in the
 // request's language. On failure it has written the response.
-func (s *Server) loadFlow(w http.ResponseWriter, r *http.Request) (flow, bool) {
+func (s *Server) loadFlow(w http.ResponseWriter, r *http.Request, screen string) (flow, bool) {
 	rep, unit := s.loadReport(w, r)
 	if rep == nil {
 		return flow{}, false
 	}
 	f := newFlow(i18n.From(r.Context()), rep, time.Now(), parseAnswers(r.URL.Query()))
 	f.unit = unit
+	if f.exempt && screen != screenStand {
+		// A tax-exempt property has step 1 alone (#192).
+		http.Redirect(w, r, f.url(screenStand), http.StatusSeeOther)
+		return flow{}, false
+	}
 	return f, true
 }
 
 func (s *Server) handleStand(w http.ResponseWriter, r *http.Request) {
-	if f, ok := s.loadFlow(w, r); ok {
+	if f, ok := s.loadFlow(w, r, screenStand); ok {
 		s.render(w, r, views.StandPage(s.site, f.stand()))
 	}
 }
 
 func (s *Server) handleChecks(w http.ResponseWriter, r *http.Request) {
-	f, ok := s.loadFlow(w, r)
+	f, ok := s.loadFlow(w, r, screenChecks)
 	if !ok {
 		return
 	}
@@ -822,19 +860,19 @@ func (s *Server) handleChecks(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handlePacket(w http.ResponseWriter, r *http.Request) {
-	if f, ok := s.loadFlow(w, r); ok {
+	if f, ok := s.loadFlow(w, r, screenPacket); ok {
 		s.render(w, r, views.PacketPage(s.site, f.packet()))
 	}
 }
 
 func (s *Server) handleFile(w http.ResponseWriter, r *http.Request) {
-	if f, ok := s.loadFlow(w, r); ok {
+	if f, ok := s.loadFlow(w, r, screenFile); ok {
 		s.render(w, r, views.FilePage(s.site, f.file()))
 	}
 }
 
 func (s *Server) handleAfter(w http.ResponseWriter, r *http.Request) {
-	if f, ok := s.loadFlow(w, r); ok {
+	if f, ok := s.loadFlow(w, r, screenAfter); ok {
 		s.render(w, r, views.AfterPage(s.site, f.after()))
 	}
 }

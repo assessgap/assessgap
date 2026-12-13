@@ -30,6 +30,9 @@ func init() {
 		"flow.stand.next":             "Dalej: szybkie sprawdzenie",
 		"flow.stand.next_unsupported": "Zobacz, co jeszcze można zrobić",
 		"flow.stand.condo_detail":     "Możemy jednak pokazać, czy rachunki podatkowe tej nieruchomości uwzględniają ulgę dla właściciela-mieszkańca (homeowner exemption).",
+		// After engine.unsupported.exempt, for a property the county lists as
+		// tax-exempt. A fact about this site's steps, not about exemptions.
+		"flow.stand.exempt_detail": "Opisane tu kroki dotyczą odwołania od wartości szacunkowej nieruchomości opodatkowanej, więc dla tej nieruchomości ich nie ma.",
 
 		// Step 1's headline. <gap>…</gap> is drawn in the gap color. {pct}: "45%".
 		"flow.headline.too_few": "W okolicy jest za mało podobnych domów, aby przeprowadzić porównanie.",
@@ -40,6 +43,9 @@ func init() {
 		"flow.badge.lower#one":  "Podobne domy oszacowane niżej na stopę²: {below} z {n}",
 		"flow.badge.lower#few":  "Podobne domy oszacowane niżej na stopę²: {below} z {n}",
 		"flow.badge.lower#many": "Podobne domy oszacowane niżej na stopę²: {below} z {n}",
+		// The same when none is: {n} is always several homes (genitive plural
+		// after "z" fits every count from 2 up).
+		"flow.badge.lower_none": "Żaden z {n} podobnych domów nie jest oszacowany niżej na stopę²",
 		// The past-appeal rate. {group} is one of flow.rate.group.*; {pct}: "37%".
 		"flow.rate":              "Spośród właścicieli, którzy w 2025 roku samodzielnie złożyli odwołanie, a ich dom był, tak jak ten, {group}, obniżenie uzyskało około {pct}.",
 		"flow.rate.group.top":    "blisko góry wśród podobnych domów",

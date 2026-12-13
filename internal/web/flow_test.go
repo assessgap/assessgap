@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"html"
+	"net/http"
 	"net/url"
 	"regexp"
 	"slices"
@@ -115,6 +116,91 @@ func TestFlow(t *testing.T) {
 				t.Errorf("file or after screen off the path has no progress line")
 			}
 		})
+	}
+}
+
+// TestFileRemind: while the township is open with its "7 days left" email
+// still to come (mail.Reminds), File it's email form names the reminder,
+// whose dates are already on the page; otherwise the usual words (#206).
+// Hyde Park's 2026 window closes December 8, so December 1 is 8 days left
+// counting today (mail.Last7Days): that email is due then, not still to come.
+func TestFileRemind(t *testing.T) {
+	chicago, err := time.LoadLocation("America/Chicago")
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := func(m time.Month, d int) time.Time { return time.Date(2026, m, d, 15, 0, 0, 0, chicago) }
+	home := &comps.Home{PIN: "1", BldgSF: 1080}
+	above := func(town string) *comps.Report {
+		return &comps.Report{PIN: "1", Township: town, Verdict: comps.Strong, Subject: home,
+			Stats: &comps.Stats{NumComps: 30, PctAboveMedian: 0.2}}
+	}
+	condo := &comps.Report{PIN: "2", Township: "Hyde Park", Class: "299", Unsupported: "We can't check condos yet."}
+	for _, tt := range []struct {
+		name string
+		r    *comps.Report
+		now  time.Time
+		want string
+	}{
+		{"open, 9 days left: the reminder", above("Hyde Park"), at(time.November, 30), "Hyde Park"},
+		{"open, 8 days left: the reminder is due now, so the dates", above("Hyde Park"), at(time.December, 1), ""},
+		{"upcoming: the dates", above("Hyde Park"), at(time.November, 8), ""},
+		{"closed: the dates", above("Hyde Park"), at(time.December, 9), ""},
+		{"not posted: the dates", above("Jefferson"), at(time.November, 24), ""},
+		{"a condo's two lists, open: the reminder", condo, at(time.November, 24), "Hyde Park"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := newFlow(i18n.En, tt.r, tt.now, answers{}).file().NotifyRemind; got != tt.want {
+				t.Errorf("NotifyRemind = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+// TestDetailsLinkEveryScreen: every screen of the guided check links its
+// details page, Quick checks included (#190), with from= that screen.
+func TestDetailsLinkEveryScreen(t *testing.T) {
+	ts := newTestServer(t)
+	const pin = "13331030130000" // above: all five screens
+	for _, screen := range []string{"", "/checks", "/packet", "/file", "/after"} {
+		p := "/il/cook/check/" + pin + screen
+		status, _, body := get(t, ts.URL+p)
+		want := `href="/il/cook/check/` + pin + `/details?from=` + url.QueryEscape(p) + `"`
+		if status != 200 || !strings.Contains(string(body), want) {
+			t.Errorf("%s: status %d; want a link %s", p, status, want)
+		}
+	}
+}
+
+// TestExemptStepOneOnly: a property the county lists as tax-exempt (the
+// fixture's 13331000020000, class EX) gets step 1 alone, with one way on and
+// no link to filing or an email form; every other screen sends it back to
+// step 1 (#192).
+func TestExemptStepOneOnly(t *testing.T) {
+	ts := newTestServer(t)
+	const p = "/il/cook/check/13331000020000"
+	status, _, body := get(t, ts.URL+p)
+	if status != 200 {
+		t.Fatalf("%s: status %d", p, status)
+	}
+	for _, bad := range []string{`href="` + p + `/checks`, `href="` + p + `/packet`, `href="` + p + `/file`, `/notify"`, `name="reason"`} {
+		if strings.Contains(string(body), bad) {
+			t.Errorf("%s has %s", p, bad)
+		}
+	}
+	if !strings.Contains(string(body), `href="`+p+`/details?from=`) {
+		t.Errorf("%s: no details link", p)
+	}
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	for screen, want := range map[string]string{"/checks": p, "/packet": p, "/file?rec=no": p + "?rec=no", "/after": p} {
+		resp, err := client.Get(ts.URL + p + screen)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != want {
+			t.Errorf("%s%s: %d to %q, want 303 to %s", p, screen, resp.StatusCode, resp.Header.Get("Location"), want)
+		}
 	}
 }
 

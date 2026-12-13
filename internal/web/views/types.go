@@ -36,23 +36,29 @@ const (
 	reasonLake     = "lake-township-opens"
 )
 
-// notifyAsk is a one-list form's label.
-func notifyAsk(ctx context.Context, reason string) string {
-	switch reason {
-	case reasonTownship:
+// notifyAsk is a one-list form's label. remind is the township whose
+// closing reminder the township list still sends, or "".
+func notifyAsk(ctx context.Context, reason, remind string) string {
+	switch {
+	case reason == reasonTownship && remind != "":
+		return T(ctx, "notify.ask.township_remind", i18n.A("township", remind))
+	case reason == reasonTownship:
 		return T(ctx, "notify.ask.township")
-	case reasonLake:
+	case reason == reasonLake:
 		return T(ctx, "notify.ask.lake")
 	}
 	return T(ctx, "notify.ask.other")
 }
 
-// notifyChoice is one list's checkbox in a form that offers two.
-func notifyChoice(ctx context.Context, reason string) string {
-	switch reason {
-	case reasonTownship:
+// notifyChoice is one list's checkbox in a form that offers two; remind as
+// for notifyAsk.
+func notifyChoice(ctx context.Context, reason, remind string) string {
+	switch {
+	case reason == reasonTownship && remind != "":
+		return T(ctx, "notify.choice.township_remind", i18n.A("township", remind))
+	case reason == reasonTownship:
 		return T(ctx, "notify.choice.township")
-	case reasonCondo:
+	case reason == reasonCondo:
 		return T(ctx, "notify.choice.condo")
 	}
 	return T(ctx, "notify.choice.other")

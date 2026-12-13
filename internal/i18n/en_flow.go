@@ -30,6 +30,9 @@ func init() {
 		"flow.stand.next":             "Next: a few quick checks",
 		"flow.stand.next_unsupported": "See what you can still do",
 		"flow.stand.condo_detail":     "We can still show whether this home's tax bills have the homeowner exemption.",
+		// After engine.unsupported.exempt, for a property the county lists as
+		// tax-exempt. A fact about this site's steps, not about exemptions.
+		"flow.stand.exempt_detail": "Our steps are for appealing a taxable home's assessment, so there are none for this property.",
 
 		// Step 1's headline. <gap>…</gap> is drawn in the gap color. {pct}: "45%".
 		"flow.headline.too_few": "We found too few similar homes nearby to compare.",
@@ -39,6 +42,8 @@ func init() {
 		// Under the headline: {below} of {n} similar homes.
 		"flow.badge.lower#one":   "{below} of {n} similar homes are assessed lower per sq ft",
 		"flow.badge.lower#other": "{below} of {n} similar homes are assessed lower per sq ft",
+		// The same when none is: {n} is always several homes.
+		"flow.badge.lower_none": "None of the {n} similar homes is assessed lower per sq ft",
 		// The past-appeal rate. {group} is one of flow.rate.group.*; {pct}: "37%".
 		"flow.rate":              "Of homeowners who appealed on their own in 2025 with a home {group}, as yours is, about {pct} got a reduction.",
 		"flow.rate.group.top":    "near the top of similar homes",

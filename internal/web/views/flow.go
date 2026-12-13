@@ -143,6 +143,10 @@ type File struct {
 	PINFmt        string
 	CopyPIN       string
 	HasEvidence   bool
+	// NotifyRemind names the township whose closing reminder the form's
+	// township list still sends, so the form asks for that rather than the
+	// dates shown above it; "" for the usual words.
+	NotifyRemind string
 }
 
 // FileStep is one thing to do on the Board's portal. Value, when set, is what

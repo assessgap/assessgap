@@ -319,6 +319,12 @@ func dated(st bor.Status) bool {
 	return st.State == bor.Open && st.Group != nil && !st.Group.Open.IsZero() && !st.Group.Close.IsZero() && !st.Group.EvidenceDue.IsZero()
 }
 
+// Reminds reports whether a township signup made while the township is in
+// status st still gets the "7 days left" email: its window is open with its
+// dates posted, and that day hasn't come. The signup form names the reminder
+// only then.
+func Reminds(st bor.Status) bool { return dated(st) && st.DaysLeft > Last7Days }
+
 // ConfirmAddress sends email's confirmation now if one is due, as the
 // website does right after a signup. Throttling and the limits apply as in
 // Run; when they hold it back, Run sends it later.

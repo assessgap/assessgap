@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/a-h/templ"
 	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -17,7 +18,7 @@ import (
 
 // SetMail turns on the email routes' tokens and, with a job, the prompt
 // confirmation after a signup. Without keys, signups are still stored, and
-// confirm and unsubscribe links get the "doesn't work" page.
+// confirm and unsubscribe links get their "doesn't work" page.
 func (s *Server) SetMail(keys *mail.Keys, job *mail.Job) {
 	s.mailKeys, s.mailJob = keys, job
 }
@@ -78,11 +79,23 @@ func (s *Server) token(r *http.Request, purpose string) (string, bool) {
 
 func selfURL(path, token string) string { return path + "?t=" + url.QueryEscape(token) }
 
+// linkFailed answers an email link that doesn't work, with its page and a
+// 4xx (#193): 400 when the t parameter is missing or isn't a token we signed
+// for this route (the request is malformed; the route exists, so not 404),
+// 404 when a confirm token is ours but the signups it names are gone
+// (deleted unconfirmed after 30 days, or unsubscribed). Either way nothing
+// changed. These routes stay out of the request log at any status.
+func (s *Server) linkFailed(w http.ResponseWriter, r *http.Request, status int, page templ.Component) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	s.render(w, r, page)
+}
+
 func (s *Server) handleConfirmAsk(w http.ResponseWriter, r *http.Request) {
 	mailHeaders(w)
 	batch, ok := s.token(r, mail.PurposeConfirm)
 	if !ok {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusBadRequest, views.MailLinkInvalid(s.site))
 		return
 	}
 	items, err := signup.BatchItems(r.Context(), s.App, batch)
@@ -91,7 +104,7 @@ func (s *Server) handleConfirmAsk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(items) == 0 {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusNotFound, views.MailLinkInvalid(s.site))
 		return
 	}
 	l := i18n.From(r.Context())
@@ -106,7 +119,7 @@ func (s *Server) handleConfirm(w http.ResponseWriter, r *http.Request) {
 	mailHeaders(w)
 	batch, ok := s.token(r, mail.PurposeConfirm)
 	if !ok {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusBadRequest, views.MailLinkInvalid(s.site))
 		return
 	}
 	now := time.Now()
@@ -116,7 +129,7 @@ func (s *Server) handleConfirm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(items) == 0 {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusNotFound, views.MailLinkInvalid(s.site))
 		return
 	}
 	l := i18n.From(r.Context())
@@ -130,7 +143,7 @@ func (s *Server) handleConfirm(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleUnsubscribeAsk(w http.ResponseWriter, r *http.Request) {
 	mailHeaders(w)
 	if _, ok := s.token(r, mail.PurposeUnsub); !ok {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusBadRequest, views.UnsubscribeLinkInvalid(s.site))
 		return
 	}
 	s.render(w, r, views.UnsubscribeAsk(s.site, i18n.Path(i18n.From(r.Context()), selfURL("/unsubscribe", r.URL.Query().Get("t")))))
@@ -144,7 +157,7 @@ func (s *Server) handleUnsubscribe(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
 	nonce, ok := s.token(r, mail.PurposeUnsub)
 	if !ok {
-		s.render(w, r, views.MailLinkInvalid(s.site))
+		s.linkFailed(w, r, http.StatusBadRequest, views.UnsubscribeLinkInvalid(s.site))
 		return
 	}
 	if _, err := signup.Unsubscribe(r.Context(), s.App, nonce, s.mailKeys.AddressKey, time.Now()); err != nil {

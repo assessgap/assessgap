@@ -670,15 +670,17 @@ func TestComplianceTownshipStates(t *testing.T) {
 			{State: "unscheduled", Heading: "Dates not posted yet", Townships: links}, {State: "closed", Heading: "Closed", Townships: links},
 		}}),
 		views.NotifyPage(views.Site{}, views.NotifyThanks()),
-		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "worth", []string{"township-opens"}, nil, "That email address doesn't look right.", "")),
-		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "", []string{"condo-support"}, nil, "", "")),
-		views.NotifyPage(views.Site{}, views.NotifyFormFor("1", "", []string{"township-opens", "unsupported"}, []string{"unsupported"}, "Choose at least one of the emails.", "")),
+		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "worth", []string{"township-opens"}, nil, "That email address doesn't look right.", "", "")),
+		views.NotifyPage(views.Site{}, views.NotifyFormFor("1", "", []string{"township-opens"}, nil, "", "", "Worth")),
+		views.NotifyPage(views.Site{}, views.NotifyFormFor("", "", []string{"condo-support"}, nil, "", "", "")),
+		views.NotifyPage(views.Site{}, views.NotifyFormFor("1", "", []string{"township-opens", "unsupported"}, []string{"unsupported"}, "Choose at least one of the emails.", "", "Worth")),
 		views.NoReport(views.Site{}, "PIN 13-33-112-041-1001", "We can't check condos yet.", "/il/cook/check/13331120411001"),
 		views.ConfirmAsk(views.Site{}, []string{"Worth Township: an email when the Board of Review opens it for appeals, and one 7 days before it closes."}, "/confirm?t=x"),
 		views.Confirmed(views.Site{}, []string{"Worth Township opens for appeals on December 1, 2026. We'll email you that day and 7 days before it closes."}),
 		views.UnsubscribeAsk(views.Site{}, "/unsubscribe?t=x"),
 		views.Unsubscribed(views.Site{}),
 		views.MailLinkInvalid(views.Site{}),
+		views.UnsubscribeLinkInvalid(views.Site{}),
 	)
 	tags := regexp.MustCompile(`(?s)<script.*?</script>|<style.*?</style>|<[^>]*>`)
 	for _, l := range append([]i18n.Lang{i18n.En}, i18n.Ready...) {

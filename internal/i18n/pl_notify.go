@@ -10,6 +10,10 @@ func init() {
 		"notify.ask.township": "Chcę otrzymać e-mailem terminy odwołań w mojej gminie",
 		"notify.ask.lake":     "Chcę otrzymać e-mail, gdy terminy tej gminy zostaną opublikowane",
 		"notify.ask.other":    "Chcę otrzymać e-mail, gdy ten rodzaj nieruchomości będzie obsługiwany",
+		// File it while the township is open and its "7 days left" email is
+		// still to come. {township}: a township's name.
+		"notify.ask.township_remind":    "Chcę otrzymać e-mailem przypomnienie przed zamknięciem gminy {township}",
+		"notify.choice.township_remind": "Przypomnienie przed zamknięciem gminy {township}",
 		// A form offering two lists: a heading, then one checkbox each.
 		"notify.choose":          "Chcę otrzymać e-mail:",
 		"notify.choice.township": "Terminy odwołań w mojej gminie",
@@ -58,7 +62,12 @@ func init() {
 		"mail.unsubscribed.body":  "Usunęliśmy ten adres z naszej listy. Nie wyślemy na niego więcej e-maili.",
 		// {email}: the support address.
 		"mail.unsubscribed.again": "Aby w ciągu roku znowu otrzymywać e-maile, prosimy napisać na adres {email}.",
-		// A confirm or unsubscribe link we can't read.
+		// An unsubscribe link we can't read: how to stop the emails first.
+		// {email}: the support address.
+		"mail.unsub_invalid.title": "Ten link do wypisania się nie działa",
+		"mail.unsub_invalid.stop":  "Aby zrezygnować z naszych e-maili, należy użyć linku do wypisania się z dowolnego e-maila od nas albo napisać na adres {email}.",
+		"mail.unsub_invalid.why":   "Link mógł zostać ucięty.",
+		// A confirm link we can't read.
 		"mail.invalid.title": "Ten link nie działa",
 		"mail.invalid.body":  "Mógł zostać ucięty. Link do potwierdzenia przestaje też działać po 30 dniach, gdy usuwamy niepotwierdzone zapisy.",
 		// {email}: the support address.

@@ -29,6 +29,9 @@ func init() {
 		"flow.stand.next":             "Siguiente: unas revisiones rápidas",
 		"flow.stand.next_unsupported": "Ver lo que todavía puede hacer",
 		"flow.stand.condo_detail":     "Aun así, podemos mostrarle si las facturas de impuestos de esta vivienda tienen la exención de propietario de vivienda (Homeowner Exemption).",
+		// After engine.unsupported.exempt, for a property the county lists as
+		// tax-exempt. A fact about this site's steps, not about exemptions.
+		"flow.stand.exempt_detail": "Nuestros pasos son para apelar la evaluación de una vivienda que paga impuestos, así que no hay ninguno para esta propiedad.",
 
 		// Step 1's headline. <gap>…</gap> is drawn in the gap color. {pct}: "45%".
 		"flow.headline.too_few": "Encontramos muy pocas viviendas similares cercanas para comparar.",
@@ -38,6 +41,8 @@ func init() {
 		// Under the headline: {below} of {n} similar homes.
 		"flow.badge.lower#one":   "{below} de {n} vivienda similar tiene un valor tasado más bajo por pie²",
 		"flow.badge.lower#other": "{below} de {n} viviendas similares tienen un valor tasado más bajo por pie²",
+		// The same when none is: {n} is always several homes.
+		"flow.badge.lower_none": "Ninguna de las {n} viviendas similares tiene un valor tasado más bajo por pie²",
 		// The past-appeal rate. {group} is one of flow.rate.group.*; {pct}: "37%".
 		"flow.rate":              "De los propietarios de viviendas que apelaron por su cuenta en 2025 con una vivienda {group}, como la suya, alrededor del {pct} obtuvo una reducción.",
 		"flow.rate.group.top":    "cerca de lo más alto entre viviendas similares",

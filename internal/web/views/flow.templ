@@ -218,6 +218,10 @@ templ ChecksPage(s Site, v Checks) {
 				}
 			}
 		</form>
+		// After the form, as on every other screen: the record this step asks
+		// about is on the details page (#190). (Checks.Details are the record's
+		// checkboxes; the page's link is the FlowHead's.)
+		@detailsLink(v.FlowHead.Details)
 	}
 }
 
@@ -376,7 +380,7 @@ templ FilePage(s Site, v File) {
 					</p>
 				}
 				if len(v.NotifyReasons) > 0 {
-					@NotifyCard(v.PIN, "", v.NotifyReasons, "", "", "mt-3", false)
+					@NotifyCard(v.PIN, "", v.NotifyReasons, v.NotifyRemind, "", "", "mt-3", false)
 				}
 				if v.Assessor != "" {
 					// The Assessor stage, stated beside the Board's (docs/assessor-filing-facts.md §5).

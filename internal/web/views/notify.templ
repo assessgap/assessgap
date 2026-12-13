@@ -114,7 +114,20 @@ templ Unsubscribed(s Site) {
 	}
 }
 
-// MailLinkInvalid answers a confirm or unsubscribe link we can't read.
+// UnsubscribeLinkInvalid answers an unsubscribe link we can't read: how to
+// stop the emails comes first, since that is what the reader came for (#193).
+templ UnsubscribeLinkInvalid(s Site) {
+	@mailPage(s, T(ctx, "mail.unsub_invalid.title")) {
+		<p>
+			@Msg("mail.unsub_invalid.stop", i18n.A("email", supportLink()))
+		</p>
+		<p class="mt-3">
+			@Msg("mail.unsub_invalid.why")
+		</p>
+	}
+}
+
+// MailLinkInvalid answers a confirm link we can't read.
 templ MailLinkInvalid(s Site) {
 	@mailPage(s, T(ctx, "mail.invalid.title")) {
 		<p>

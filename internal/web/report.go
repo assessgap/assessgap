@@ -242,8 +242,13 @@ func badge(l i18n.Lang, r *comps.Report) string {
 	if r.Stats == nil || r.Stats.TooFewToCompare() {
 		return i18n.T(l, "report.badge.too_few")
 	}
-	return i18n.TN(l, "flow.badge.lower", r.Stats.NumComps,
-		i18n.A("below", comps.CountBelow(*r.Subject, r.Comps)))
+	below := comps.CountBelow(*r.Subject, r.Comps)
+	if below == 0 {
+		// "0 of 30 … are assessed lower" reads as a puzzle; say none outright,
+		// as closestLower does (#204).
+		return i18n.T(l, "flow.badge.lower_none", i18n.A("n", r.Stats.NumComps))
+	}
+	return i18n.TN(l, "flow.badge.lower", r.Stats.NumComps, i18n.A("below", below))
 }
 
 func location(l i18n.Lang, r *comps.Report) string {
