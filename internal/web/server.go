@@ -88,6 +88,10 @@ type Server struct {
 	// problems are what /healthz reports (unhealthy, health).
 	healthMu sync.Mutex
 	problems []string
+
+	// now is the clock the guided check and the signup form read the
+	// township's window by: time.Now, or a fixed day in tests.
+	now func() time.Time
 }
 
 // New prepares a server. It reads a few site-wide numbers once at startup.
@@ -97,7 +101,7 @@ type Server struct {
 // reads that fail on it are reported the same way instead of stopping the
 // server, so the deploy's health check says which table to ship.
 func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
-	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.NewFor(cook, county.Cook.Scheme), mailSem: make(chan struct{}, 2)}
+	s := &Server{Cook: cook, App: app, Dev: dev, Log: log, eng: comps.NewFor(cook, county.Cook.Scheme), mailSem: make(chan struct{}, 2), now: time.Now}
 	s.site = views.Site{Dev: dev, CSS: "/static/app.css?v=" + fileHash("static/app.css"),
 		Favicon: "/static/favicon.svg?v=" + fileHash("static/favicon.svg")}
 	missing, err := MissingTables(context.Background(), cook)
@@ -366,7 +370,7 @@ func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
 	err := packet.RenderFor(&buf, rep, now, o)
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
-		s.render(w, r, views.NoReport(s.site, flowName(i18n.From(r.Context()), rep, unit), noReportWhy(i18n.From(r.Context()), rep), county.Cook.Path("/check/")+rep.PIN))
+		s.render(w, r, views.NoReport(s.site, flowName(i18n.From(r.Context()), rep, unit), noReportWhy(i18n.From(r.Context()), rep), county.Cook.Path("/check/")+rep.PIN, taxExempt(rep)))
 		return
 	}
 	if err != nil {
@@ -436,7 +440,7 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 		}
 		// File it's form, shown again, names what it named (#206).
 		if t, ok := bor.LookupTownship(township); ok {
-			remind = notifyRemind(bor.StatusOf(t, time.Now()))
+			remind = notifyRemind(bor.StatusOf(t, s.now()))
 		}
 	}
 	// The form again, with the address as typed: it goes back only to the

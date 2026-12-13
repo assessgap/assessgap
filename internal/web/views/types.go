@@ -264,8 +264,12 @@ type ReportData struct {
 	// UnsupportedNamesType: Unsupported names the property's type ("We
 	// can't check condos yet"), so it is the card's heading (#108).
 	UnsupportedNamesType bool `json:"-"`
-	IsCondo              bool
-	HasReport            bool // an evidence report is offered (packet.Available)
+	// TaxExempt: the county lists the property as tax-exempt (class EX).
+	// Its card heads with the engine's sentence and says the steps are for
+	// taxable homes, with no "yet" and no way to filing steps (#192).
+	TaxExempt bool `json:"-"`
+	IsCondo   bool
+	HasReport bool // an evidence report is offered (packet.Available)
 
 	Verdict  string // strong | possible | weak
 	Window   Window

@@ -79,6 +79,8 @@ func init() {
 		"error.no_report.title": "Informe de evidencia · {home}",
 		"error.no_report.body":  "El informe de evidencia compara una vivienda con viviendas similares cercanas, así que no hay uno para esta. Aun así, puede apelar: los analistas de la Board of Review (Junta de Revisión) buscan sus propias viviendas similares para cada apelación.",
 		"error.no_report.back":  "Ver qué puede hacer con esta vivienda",
-		"frame.past_results":    "Resultados pasados de quienes decidieron apelar, no una predicción para ninguna vivienda en particular.",
+		// The link back for a tax-exempt property, which has no steps.
+		"error.no_report.back_exempt": "Volver a esta propiedad",
+		"frame.past_results":          "Resultados pasados de quienes decidieron apelar, no una predicción para ninguna vivienda en particular.",
 	})
 }

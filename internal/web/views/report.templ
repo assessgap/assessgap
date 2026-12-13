@@ -37,7 +37,11 @@ templ Report(s Site, r ReportData) {
 			<div class="space-y-6 sm:space-y-8">
 			if r.Unsupported != "" {
 				@unsupported(r)
-				@backToSteps(r.BackTo, false)
+				// A tax-exempt property has no steps to go back to; the Back
+				// link above still leads to its step 1 (#192).
+				if !r.TaxExempt {
+					@backToSteps(r.BackTo, false)
+				}
 				if r.Exemptions != nil {
 					@exemptions(r.Exemptions)
 				}
@@ -618,7 +622,12 @@ templ unsupported(r ReportData) {
 // unsupportedWords is the card's heading and text, in one phrase (#108): the
 // engine's own sentence as the heading when it names the type ("We can't
 // check condos yet"), so the text never says it again in other words.
+// A tax-exempt property gets no "yet": the engine's sentence heads its card,
+// and step 1's line on our steps follows (#192).
 func unsupportedWords(ctx context.Context, r ReportData) (head, text string) {
+	if r.TaxExempt {
+		return strings.TrimSuffix(r.Unsupported, "."), T(ctx, "flow.stand.exempt_detail")
+	}
 	if r.UnsupportedNamesType {
 		head = strings.TrimSuffix(r.Unsupported, ".")
 	} else {

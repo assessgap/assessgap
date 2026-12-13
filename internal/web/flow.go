@@ -133,7 +133,7 @@ func newFlow(l i18n.Lang, r *comps.Report, now time.Time, a answers) flow {
 	switch {
 	case r.Unsupported != "" || r.Subject == nil || r.Stats == nil:
 		f.path = pathUnsupported
-		f.exempt = r.Class == "EX"
+		f.exempt = taxExempt(r)
 	case r.Verdict != comps.Weak && !r.Stats.TooFewToCompare():
 		f.path = pathAbove
 	default:
@@ -831,7 +831,7 @@ func (s *Server) loadFlow(w http.ResponseWriter, r *http.Request, screen string)
 	if rep == nil {
 		return flow{}, false
 	}
-	f := newFlow(i18n.From(r.Context()), rep, time.Now(), parseAnswers(r.URL.Query()))
+	f := newFlow(i18n.From(r.Context()), rep, s.now(), parseAnswers(r.URL.Query()))
 	f.unit = unit
 	if f.exempt && screen != screenStand {
 		// A tax-exempt property has step 1 alone (#192).

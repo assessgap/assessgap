@@ -229,7 +229,7 @@ func (j *Job) notices(ctx context.Context, c *Counts) error {
 				continue
 			}
 			for {
-				claim, err := signup.ClaimNotice(ctx, j.DB, kind, win, t, st.DaysLeft <= Last7Days,
+				claim, err := signup.ClaimNotice(ctx, j.DB, kind, win, t, !Reminds(st),
 					func(nonce string) string { return j.Keys.Idem(kind, nonce, win) }, j.Limits, j.Now())
 				if errors.Is(err, signup.ErrLimit) {
 					c.Deferred++
@@ -319,10 +319,14 @@ func dated(st bor.Status) bool {
 	return st.State == bor.Open && st.Group != nil && !st.Group.Open.IsZero() && !st.Group.Close.IsZero() && !st.Group.EvidenceDue.IsZero()
 }
 
-// Reminds reports whether a township signup made while the township is in
-// status st still gets the "7 days left" email: its window is open with its
-// dates posted, and that day hasn't come. The signup form names the reminder
-// only then.
+// Reminds reports whether township status st's window still has its "7 days
+// left" email to come: it is open with every date posted, and more than
+// Last7Days days are left. Otherwise an opening email is the window's only
+// one (Window.Only). It describes the window today, not one signup: an
+// address confirmed late (or a signup with 9 days left after 8 p.m., whose
+// opening email waits for the morning) can still get only the opening email,
+// on day 8. The sender, the confirm pages and the signup form's label all
+// use it.
 func Reminds(st bor.Status) bool { return dated(st) && st.DaysLeft > Last7Days }
 
 // ConfirmAddress sends email's confirmation now if one is due, as the
@@ -450,7 +454,7 @@ func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 		return rendered{}, false, nil
 	}
 	w := Window{Township: cl.Township, Opened: st.Group.Open, Closes: st.Group.Close, EvidenceDue: st.Group.EvidenceDue,
-		TownshipURL: j.Base + county.Cook.Path("/townships/") + bor.Slug(cl.Township), Unsubscribe: unsub, Only: st.DaysLeft <= Last7Days}
+		TownshipURL: j.Base + county.Cook.Path("/townships/") + bor.Slug(cl.Township), Unsubscribe: unsub, Only: !Reminds(st)}
 	var m Message
 	var err error
 	if cl.Kind == signup.KindOpen {

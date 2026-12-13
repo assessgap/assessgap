@@ -157,6 +157,40 @@ func TestFileRemind(t *testing.T) {
 	}
 }
 
+// TestFileRemindShown: File it's email form, as served, for the fixture's
+// Worth home. Worth's 2026 window is December 1–30, so on December 12 its
+// "7 days left" email (December 23, 8 days left counting the day) is still
+// to come, and on December 23 it isn't. The form shown again after a bad
+// address keeps the same label (#206). Update with bor.Schedule.
+func TestFileRemindShown(t *testing.T) {
+	chicago, err := time.LoadLocation("America/Chicago")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const pin = "24294030030000"
+	for _, tt := range []struct {
+		day   int
+		label string
+	}{
+		{12, "Email me a reminder before Worth Township closes"},
+		{23, "Email me my township's appeal dates"},
+	} {
+		t.Run(fmt.Sprint("December ", tt.day), func(t *testing.T) {
+			site, ts := newSite(t, true)
+			site.now = func() time.Time { return time.Date(2026, time.December, tt.day, 12, 0, 0, 0, chicago) }
+			want := ">" + tt.label + "</label>"
+			_, _, body := get(t, ts.URL+"/il/cook/check/"+pin+"/file?rec=yes")
+			if !strings.Contains(html.UnescapeString(string(body)), want) {
+				t.Errorf("File it: no label %q", tt.label)
+			}
+			code, again := postNotify(t, ts, url.Values{"pin": {pin}, "reason": {"township-opens"}, "email": {"not-an-address"}}, nil)
+			if code != 200 || !strings.Contains(html.UnescapeString(again), want) {
+				t.Errorf("the form shown again: %d, no label %q", code, tt.label)
+			}
+		})
+	}
+}
+
 // TestDetailsLinkEveryScreen: every screen of the guided check links its
 // details page, Quick checks included (#190), with from= that screen.
 func TestDetailsLinkEveryScreen(t *testing.T) {
@@ -201,6 +235,24 @@ func TestExemptStepOneOnly(t *testing.T) {
 		if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != want {
 			t.Errorf("%s%s: %d to %q, want 303 to %s", p, screen, resp.StatusCode, resp.Header.Get("Location"), want)
 		}
+	}
+	// The details page: no "yet" heading and no card leading to filing
+	// steps; its Back link still goes to step 1.
+	_, _, body = get(t, ts.URL+p+"/details?from="+url.QueryEscape(p))
+	details := html.UnescapeString(string(body))
+	for _, bad := range []string{"We can't check this property yet", `id="next-h"`, "filing steps"} {
+		if strings.Contains(details, bad) {
+			t.Errorf("details has %q", bad)
+		}
+	}
+	if !strings.Contains(details, "data-flow-back") || !strings.Contains(details, `href="`+p+`"`) {
+		t.Errorf("details: no Back link to %s", p)
+	}
+	// The PDF's 404 page says why, with a plain link back, nothing on appealing.
+	status, _, body = get(t, ts.URL+p+"/report.pdf")
+	pdf := html.UnescapeString(string(body))
+	if status != http.StatusNotFound || strings.Contains(pdf, "You can still appeal") || !strings.Contains(pdf, `href="`+p+`"`) {
+		t.Errorf("report.pdf: status %d, mentions appealing or lacks the link back to %s", status, p)
 	}
 }
 

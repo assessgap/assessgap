@@ -25,6 +25,7 @@ func toView(l i18n.Lang, r *comps.Report, unit string) views.ReportData {
 		// The engine's own sentence names the type ("We can't check condos
 		// yet"), so it can be the heading (#108).
 		UnsupportedNamesType: strings.HasPrefix(r.Unsupported, "We can't check "),
+		TaxExempt:            taxExempt(r),
 	}
 	v.Location = location(l, r)
 	v.Window = window(l, r.Township, time.Now())
@@ -236,6 +237,10 @@ func headline(l i18n.Lang, r *comps.Report) (string, string) {
 	pre, gap, post := headlineParts(l, r.Stats)
 	return pre + gap + post, gap
 }
+
+// taxExempt: the county lists the property as tax-exempt (class EX), so no
+// surface offers it filing steps or a signup for its type (#192).
+func taxExempt(r *comps.Report) bool { return r.Unsupported != "" && r.Class == "EX" }
 
 // badge is the short fact shown above the headline, in l.
 func badge(l i18n.Lang, r *comps.Report) string {

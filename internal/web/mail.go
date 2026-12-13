@@ -80,8 +80,10 @@ func (s *Server) token(r *http.Request, purpose string) (string, bool) {
 func selfURL(path, token string) string { return path + "?t=" + url.QueryEscape(token) }
 
 // linkFailed answers an email link that doesn't work, with its page and a
-// 4xx (#193): 400 when the t parameter is missing or isn't a token we signed
-// for this route (the request is malformed; the route exists, so not 404),
+// 4xx (#193): 400 when the t parameter is missing or can't be verified as a
+// token signed for this route (the route exists, so not 404). That includes
+// a server running without mail keys, where no token verifies; production
+// always has them, and a 503 would read as an outage with this same page.
 // 404 when a confirm token is ours but the signups it names are gone
 // (deleted unconfirmed after 30 days, or unsubscribed). Either way nothing
 // changed. These routes stay out of the request log at any status.
@@ -189,7 +191,7 @@ func itemLine(l i18n.Lang, it signup.Item, now time.Time) string {
 	}
 	st := bor.StatusOf(it.Township, now)
 	switch {
-	case st.State == bor.Open && st.Group != nil && st.DaysLeft > mail.Last7Days:
+	case st.State == bor.Open && st.Group != nil && mail.Reminds(st):
 		return i18n.T(l, "mail.item.open", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
 	case st.State == bor.Open && st.Group != nil:
 		return i18n.T(l, "mail.item.open_last_week", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
@@ -210,10 +212,10 @@ func next(l i18n.Lang, it signup.Item, now time.Time) string {
 	switch {
 	case st.State == bor.Open && st.Group != nil && st.DaysLeft == 1 && evening:
 		return i18n.T(l, "mail.next.closes_tonight", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
-	case st.State == bor.Open && st.Group != nil && st.DaysLeft <= mail.Last7Days:
-		return i18n.T(l, "mail.next.open_last_week", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
-	case st.State == bor.Open && st.Group != nil:
+	case st.State == bor.Open && st.Group != nil && mail.Reminds(st):
 		return i18n.T(l, "mail.next.open", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
+	case st.State == bor.Open && st.Group != nil:
+		return i18n.T(l, "mail.next.open_last_week", tw, i18n.A("date", i18n.LongDate(l, st.Group.Close)))
 	case st.State == bor.Upcoming && st.Group != nil:
 		return i18n.T(l, "mail.next.upcoming", tw, i18n.A("date", i18n.LongDate(l, st.Group.Open)))
 	}
