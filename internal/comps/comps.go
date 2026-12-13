@@ -107,17 +107,18 @@ func (e *Engine) Report(ctx context.Context, pin string, year int) (*Report, err
 		}
 	}
 	if e.sc.RecentSale {
-		r.RecentSale = recentSale(r.Sales, year)
+		r.RecentSale = RecentSaleIn(r.Sales, year)
 	}
 	return r, nil
 }
 
-// recentSale is the latest recorded sale dated from January 1 of the year
+// RecentSaleIn is the latest recorded sale dated from January 1 of the year
 // before through the end of the assessment year: the window the Lake Board's
 // rule names, a sale "within twelve (12) months of the January 1" assessment
 // date (2026 Rules, p. 6). nil when none is. Stated as a fact; nothing is
-// computed from it. sales must be newest first.
-func recentSale(sales []Sale, year int) *Sale {
+// computed from it. sales must be newest first. Exported so the pages can
+// judge the same sales against the coming appeal's year.
+func RecentSaleIn(sales []Sale, year int) *Sale {
 	from, to := fmt.Sprintf("%d-01-01", year-1), fmt.Sprintf("%d-12-31", year)
 	for _, s := range sales {
 		if s.Date >= from && s.Date <= to {

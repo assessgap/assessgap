@@ -18,10 +18,8 @@ Value stage
 Township assessor's roll as published, before any Board of Review change
 Building
 1,381 sq ft above ground, built 1994
-This home sold for $350,000 on January 17, 2025, a sale the county's records mark as qualified. The Board
-of Review considers an arm's-length sale within 12 months of January 1 of the year appealed as possible
-evidence of a home's value: January 1, 2026, for appeals of 2026 values, and January 1, 2027, for the 2027
-appeal.
+This home sold for $350,000 on January 17, 2025, a sale the county's records mark as qualified. This sale
+was more than 12 months before January 1, 2027, the date the Board's rule uses for the 2027 appeal.
 Comparison with similar homes
 The property's building is assessed at $69.05 per square foot of above-ground living area (building AV
 $95,359 ÷ 1,381 sq ft). The median of 8 similar homes in the same assessment neighborhood is $64.52 per

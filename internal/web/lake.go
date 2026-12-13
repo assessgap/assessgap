@@ -297,13 +297,23 @@ func lakeYearLine(l i18n.Lang, rep *comps.Report) string {
 // Board's rule on sales (2026 Rules, p. 6): a sale "within twelve (12)
 // months of the January 1" assessment date. Nothing is computed from it, and
 // the level of assessment isn't put beside it (docs/design/multi-county.md).
-// The sale is the one in the roll year's window (comps.recentSale); when the
-// page points to a later year's appeal (lakeYearLine), the rule's date for
-// that appeal is named too, so the reader sees which January 1 each appeal
-// uses (#199). The page says it in its language, the evidence report in
-// English.
+// The rule's year is the appeal the page points to (#199): the roll year's,
+// or the coming session's when the values are older (lakeYearLine). Then a
+// sale in the session's window is stated with the rule for that year; a sale
+// in the roll year's window only is still stated, as a fact on the record,
+// with the plain fact that it falls outside the session's window (a sale
+// before that window is always more than 12 months before its January 1).
+// The page says it in its language, the evidence report in English.
 func lakeSaleText(l i18n.Lang, rep *comps.Report) string {
-	s := rep.RecentSale
+	s, year, key := rep.RecentSale, rep.Year, "lake.check.sale"
+	if rep.Year < county.LakeSession {
+		year = county.LakeSession
+		if next := comps.RecentSaleIn(rep.Sales, year); next != nil {
+			s = next
+		} else {
+			key = "lake.check.sale_outside"
+		}
+	}
 	if s == nil {
 		return ""
 	}
@@ -311,12 +321,7 @@ func lakeSaleText(l i18n.Lang, rep *comps.Report) string {
 	if t, err := time.Parse(time.DateOnly, s.Date); err == nil {
 		date = i18n.LongDate(l, t)
 	}
-	key := "lake.check.sale"
-	if rep.Year < county.LakeSession {
-		key = "lake.check.sale_next"
-	}
-	return i18n.T(l, key, i18n.A("price", i18n.Money(l, s.Price)), i18n.A("date", date), i18n.A("year", rep.Year),
-		i18n.A("next", county.LakeSession))
+	return i18n.T(l, key, i18n.A("price", i18n.Money(l, s.Price)), i18n.A("date", date), i18n.A("year", year))
 }
 
 // lakeWindow is the township's filing window, from posted dates only.

@@ -77,13 +77,12 @@ func init() {
 		"lake.check.year_next": "Termin odwołań od wartości za {year} minął w {year}. Następne odwołanie będzie dotyczyć wartości szacunkowych za {next}, gdy każda gmina je opublikuje, i wtedy te liczby się zmienią.",
 		// For screen readers: the card with the home's recent sale.
 		"lake.check.sale_label": "Niedawna sprzedaż tego domu",
-		// The recent sale, as a fact: {price}, {date}; {year} is the roll year.
+		// The recent sale, as a fact: {price}, {date}; {year} is the year of the
+		// appeal the page points to.
 		"lake.check.sale": "Ten dom został sprzedany za {price} dnia {date}; dane hrabstwa oznaczają tę sprzedaż jako kwalifikowaną. Board of Review uznaje sprzedaż między niezależnymi stronami w ciągu 12 miesięcy od 1 stycznia {year} za możliwy dowód w sprawie wartości nieruchomości.",
-		// The same when the next appeal is of a later year's values (see
-		// lake.check.year_next): the rule's date is January 1 of the year
-		// appealed, so both years' dates are named. {year} is the roll year,
-		// {next} the coming appeal's.
-		"lake.check.sale_next": "Ten dom został sprzedany za {price} dnia {date}; dane hrabstwa oznaczają tę sprzedaż jako kwalifikowaną. Board of Review uznaje sprzedaż między niezależnymi stronami w ciągu 12 miesięcy od 1 stycznia roku, którego dotyczy odwołanie, za możliwy dowód w sprawie wartości nieruchomości: 1 stycznia {year} dla odwołań od wartości za {year} i 1 stycznia {next} dla odwołania za {next}.",
+		// The same for a sale on record that falls before the window of the
+		// appeal the page points to ({year}).
+		"lake.check.sale_outside": "Ten dom został sprzedany za {price} dnia {date}; dane hrabstwa oznaczają tę sprzedaż jako kwalifikowaną. Ta sprzedaż miała miejsce ponad 12 miesięcy przed 1 stycznia {year}, czyli datą, którą regulamin Board of Review przyjmuje dla odwołania za {year}.",
 
 		// The township's filing window. {township} is its name, {year} the
 		// session's year, dates are written out.

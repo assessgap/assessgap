@@ -1,11 +1,13 @@
 package web
 
 import (
+	"fmt"
 	"net/http"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/county"
@@ -85,39 +87,64 @@ func TestLakeCheckURLs(t *testing.T) {
 func TestLakeDatesLine(t *testing.T) {
 	old := county.LakeWindows
 	t.Cleanup(func() { county.LakeWindows = old })
+	s := county.LakeSession
+	none := fmt.Sprintf("The county hasn't posted any township's %d dates yet.", s)
+	day := func(md string) time.Time { return county.LakeDate(fmt.Sprintf("%d-%s", s, md)) }
 
 	county.LakeWindows = map[int]map[string]county.LakeWindow{}
-	if got := lakeDatesLine(i18n.En); !strings.HasPrefix(got, "The county hasn't posted any township's 2027 dates yet.") {
+	if got := lakeDatesLine(i18n.En); !strings.HasPrefix(got, none) {
 		t.Errorf("no dates posted: %q", got)
 	}
-	// Made up: the county hasn't posted any 2027 dates. A half-entered
-	// window counts as not posted.
-	county.LakeWindows = map[int]map[string]county.LakeWindow{county.LakeSession: {"Ela": {Published: county.LakeDate("2027-07-26")}}}
-	if got := lakeDatesLine(i18n.En); !strings.HasPrefix(got, "The county hasn't posted any township's 2027 dates yet.") {
+	// Made-up dates. A half-entered window counts as not posted.
+	county.LakeWindows = map[int]map[string]county.LakeWindow{s: {"Ela": {Published: day("07-26")}}}
+	if got := lakeDatesLine(i18n.En); !strings.HasPrefix(got, none) {
 		t.Errorf("a half-entered window: %q", got)
 	}
-	county.LakeWindows = map[int]map[string]county.LakeWindow{county.LakeSession: {"Ela": {Published: county.LakeDate("2027-07-26"), Deadline: county.LakeDate("2027-08-25")}}}
-	if got := lakeDatesLine(i18n.En); !strings.HasPrefix(got, "Each township's page has its 2027 dates") {
-		t.Errorf("one township's dates posted: %q", got)
+	county.LakeWindows = map[int]map[string]county.LakeWindow{s: {"Ela": {Published: day("07-26"), Deadline: day("08-25")}}}
+	if got, want := lakeDatesLine(i18n.En), fmt.Sprintf("Each township's page has its %d dates", s); !strings.HasPrefix(got, want) {
+		t.Errorf("one township's dates posted: %q, want it to start %q", got, want)
 	}
 }
 
-// TestLakeSaleYear: the sale rule's January 1 follows the appeal the page
-// points to. When the compared values are an earlier year's than the coming
-// session, both years' dates are named; in the session's year, that year's
-// alone (#199).
+// TestLakeSaleYear: the sale rule's January 1 is the one for the appeal the
+// page points to: the coming session's when the values are an earlier
+// year's. A sale in that window is stated with the rule; a sale only in the
+// roll year's window is stated with the fact that it falls outside (#199).
+// Sales are newest first, as the engine loads them; RecentSale is the roll
+// year's (comps.RecentSaleIn).
 func TestLakeSaleYear(t *testing.T) {
-	sale := &comps.Sale{Date: "2025-01-17", Price: 350000}
+	s := county.LakeSession
+	const sold = "a sale the county's records mark as qualified. "
+	rule := func(y int) string {
+		return fmt.Sprintf("The Board of Review considers an arm's-length sale within 12 months of January 1, %d, as possible evidence of a home's value.", y)
+	}
+	outside := fmt.Sprintf("This sale was more than 12 months before January 1, %d, the date the Board's rule uses for the %d appeal.", s, s)
+	sale := func(y int, md string, price float64) comps.Sale {
+		return comps.Sale{Date: fmt.Sprintf("%d-%s", y, md), Price: price}
+	}
+	inBoth := sale(s-1, "03-02", 300000)    // in the roll year's window and the session's
+	rollOnly := sale(s-2, "01-17", 350000)  // in the roll year's window only
+	sessionOnly := sale(s, "02-01", 410000) // after the roll year's window, in the session's
 	for _, tc := range []struct {
-		year      int
-		want, not string
+		name   string
+		year   int
+		sales  []comps.Sale
+		recent *comps.Sale
+		want   string
 	}{
-		{2026, "January 1, 2026, for appeals of 2026 values, and January 1, 2027, for the 2027 appeal.", ""},
-		{2027, "within 12 months of January 1, 2027, as possible evidence", "2026"},
+		{"older roll, sale in the session's window", s - 1, []comps.Sale{inBoth, rollOnly}, &inBoth,
+			fmt.Sprintf("This home sold for $300,000 on March 2, %d, ", s-1) + sold + rule(s)},
+		{"older roll, sale outside the session's window", s - 1, []comps.Sale{rollOnly}, &rollOnly,
+			fmt.Sprintf("This home sold for $350,000 on January 17, %d, ", s-2) + sold + outside},
+		{"older roll, sale after the roll year's window", s - 1, []comps.Sale{sessionOnly, rollOnly}, &rollOnly,
+			fmt.Sprintf("This home sold for $410,000 on February 1, %d, ", s) + sold + rule(s)},
+		{"older roll, no sale in either window", s - 1, []comps.Sale{sale(s-3, "06-01", 200000)}, nil, ""},
+		{"session's roll", s, []comps.Sale{inBoth}, &inBoth,
+			fmt.Sprintf("This home sold for $300,000 on March 2, %d, ", s-1) + sold + rule(s)},
 	} {
-		got := lakeSaleText(i18n.En, &comps.Report{Year: tc.year, RecentSale: sale})
-		if !strings.Contains(got, tc.want) || (tc.not != "" && strings.Contains(got, tc.not)) {
-			t.Errorf("roll year %d: %q, want it to contain %q", tc.year, got, tc.want)
+		got := lakeSaleText(i18n.En, &comps.Report{Year: tc.year, Sales: tc.sales, RecentSale: tc.recent})
+		if got != tc.want {
+			t.Errorf("%s:\n got %q\nwant %q", tc.name, got, tc.want)
 		}
 	}
 }

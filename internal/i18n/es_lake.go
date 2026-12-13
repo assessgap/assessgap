@@ -77,13 +77,12 @@ func init() {
 		"lake.check.year_next": "Las apelaciones de los valores de {year} vencieron en {year}. La próxima apelación será sobre los valores tasados de {next}, cuando cada municipio publique los suyos, y entonces estas cifras cambiarán.",
 		// For screen readers: the card with the home's recent sale.
 		"lake.check.sale_label": "La venta reciente de esta vivienda",
-		// The recent sale, as a fact: {price}, {date}; {year} is the roll year.
+		// The recent sale, as a fact: {price}, {date}; {year} is the year of the
+		// appeal the page points to.
 		"lake.check.sale": "Esta vivienda se vendió por {price} el {date}, una venta que los registros del condado marcan como calificada. La Board of Review considera una venta entre partes independientes a 12 meses o menos del 1 de enero de {year} como posible evidencia del valor de una vivienda.",
-		// The same when the next appeal is of a later year's values (see
-		// lake.check.year_next): the rule's date is January 1 of the year
-		// appealed, so both years' dates are named. {year} is the roll year,
-		// {next} the coming appeal's.
-		"lake.check.sale_next": "Esta vivienda se vendió por {price} el {date}, una venta que los registros del condado marcan como calificada. La Board of Review considera una venta entre partes independientes a 12 meses o menos del 1 de enero del año que se apela como posible evidencia del valor de una vivienda: el 1 de enero de {year} para las apelaciones de los valores de {year}, y el 1 de enero de {next} para la apelación de {next}.",
+		// The same for a sale on record that falls before the window of the
+		// appeal the page points to ({year}).
+		"lake.check.sale_outside": "Esta vivienda se vendió por {price} el {date}, una venta que los registros del condado marcan como calificada. Esta venta fue más de 12 meses antes del 1 de enero de {year}, la fecha que usa la regla de la Board para la apelación de {year}.",
 
 		// The township's filing window. {township} is its name, {year} the
 		// session's year, dates are written out.

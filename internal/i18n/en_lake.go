@@ -77,13 +77,12 @@ func init() {
 		"lake.check.year_next": "Appeals of {year} values were due in {year}. The next appeal is of the {next} assessments, once each township's are published, and these figures will change then.",
 		// For screen readers: the card with the home's recent sale.
 		"lake.check.sale_label": "This home's recent sale",
-		// The recent sale, as a fact: {price}, {date}; {year} is the roll year.
+		// The recent sale, as a fact: {price}, {date}; {year} is the year of the
+		// appeal the page points to.
 		"lake.check.sale": "This home sold for {price} on {date}, a sale the county's records mark as qualified. The Board of Review considers an arm's-length sale within 12 months of January 1, {year}, as possible evidence of a home's value.",
-		// The same when the next appeal is of a later year's values (see
-		// lake.check.year_next): the rule's date is January 1 of the year
-		// appealed, so both years' dates are named. {year} is the roll year,
-		// {next} the coming appeal's.
-		"lake.check.sale_next": "This home sold for {price} on {date}, a sale the county's records mark as qualified. The Board of Review considers an arm's-length sale within 12 months of January 1 of the year appealed as possible evidence of a home's value: January 1, {year}, for appeals of {year} values, and January 1, {next}, for the {next} appeal.",
+		// The same for a sale on record that falls before the window of the
+		// appeal the page points to ({year}).
+		"lake.check.sale_outside": "This home sold for {price} on {date}, a sale the county's records mark as qualified. This sale was more than 12 months before January 1, {year}, the date the Board's rule uses for the {year} appeal.",
 
 		// The township's filing window. {township} is its name, {year} the
 		// session's year, dates are written out.
