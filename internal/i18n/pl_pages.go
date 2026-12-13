@@ -47,7 +47,7 @@ func init() {
 		"pages.how.faq.official.a":       "Nie. AssessGap jest niezależny. Korzystamy z publicznych otwartych danych hrabstwa, a odwołanie do Board of Review składa się samodzielnie.",
 		"pages.how.faq.when.q":           "Kiedy można złożyć odwołanie?",
 		// <link>: to the township list.
-		"pages.how.faq.when.a": "Board of Review przyjmuje odwołania z każdej gminy (township) przez około 30 dni, według własnego harmonogramu. Prosimy sprawdzić <link>terminy odwołań według gmin</link> albo zostawić adres e-mail na stronie swojej gminy, a wyślemy jej terminy.",
+		"pages.how.faq.when.a": "Board of Review przyjmuje odwołania z każdej gminy (township) przez co najmniej 30 dni, według własnego harmonogramu. Prosimy sprawdzić <link>terminy odwołań według gmin</link> albo zostawić adres e-mail na stronie swojej gminy, a wyślemy jej terminy.",
 		"pages.how.check":      "Sprawdź swój dom",
 		"pages.how.dates":      "Terminy odwołań według gmin",
 

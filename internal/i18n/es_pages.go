@@ -47,7 +47,7 @@ func init() {
 		"pages.how.faq.official.a":       "No. AssessGap es independiente. Usamos los datos abiertos públicos del condado, y usted presenta la apelación ante la Board of Review por su cuenta.",
 		"pages.how.faq.when.q":           "¿Cuándo puedo apelar?",
 		// <link>: to the township list.
-		"pages.how.faq.when.a": "La Board of Review abre cada municipio durante unos 30 días, según su propio calendario. Vea las <link>fechas de apelación por municipio</link>, o deje su correo electrónico en la página de su municipio y le enviaremos sus fechas.",
+		"pages.how.faq.when.a": "La Board of Review abre cada municipio durante al menos 30 días, según su propio calendario. Vea las <link>fechas de apelación por municipio</link>, o deje su correo electrónico en la página de su municipio y le enviaremos sus fechas.",
 		"pages.how.check":      "Revisar mi vivienda",
 		"pages.how.dates":      "Fechas de apelación por municipio",
 

@@ -45,8 +45,9 @@ func init() {
 		"data.file_nbhds#one":      "Według rejonów wyznaczonych przez Assessora, {years} (CSV, {n} rejon)",
 		"data.file_nbhds#few":      "Według rejonów wyznaczonych przez Assessora, {years} (CSV, {n} rejony)",
 		"data.file_nbhds#many":     "Według rejonów wyznaczonych przez Assessora, {years} (CSV, {n} rejonów)",
+		"data.file_groups":         "Według grupy klas, {years} (CSV)",
 		"data.file_classes":        "Według klasy, {years} (CSV)",
-		"data.files_help":          "Jeden wiersz na grupę, rok podatkowy i składającego, z liczbą odwołań, liczbą odwołań, w których Board of Review obniżyła wartość szacunkową, oraz odsetkiem. Każdy plik zaczyna się od wierszy rozpoczynających się znakiem #, które podają źródło i to zastrzeżenie. Pliki są w języku angielskim.",
+		"data.files_help":          "Jeden wiersz na grupę, rok podatkowy i składającego, z liczbą odwołań, liczbą odwołań, w których Board of Review obniżyła wartość szacunkową, oraz odsetkiem. W wierszu z mniej niż 50 odwołaniami dwie ostatnie wartości są puste, dlatego grupy klas z tabeli powyżej mają własny plik i nie da się ich odtworzyć przez zsumowanie klas. Każdy plik zaczyna się od wierszy rozpoczynających się znakiem #, które podają źródło i to zastrzeżenie. Pliki są w języku angielskim.",
 		"data.method":              "Skąd pochodzą liczby",
 		// "Decrease" is the Board's own word in the data. <link>: the county's dataset, in a new tab.
 		"data.method_body": "Każda decyzja Board of Review dotycząca nieruchomości mieszkalnej innej niż mieszkanie typu condo (klasy 299 i 399), lata podatkowe {years}, z <link>otwartych danych hrabstwa Cook</link>, dla nieruchomości ujętych w danych działek Assessora, które podają gminę i rejon. Obniżenie to decyzja Board of Review o treści „Decrease”, w dowolnej wysokości. „Złożone samodzielnie” oznacza, że Board of Review zapisała odwołanie jako złożone przez podatnika; pozostałe, w tym kilka bez zapisanego składającego, liczą się jako złożone przez prawnika. Grupa z mniej niż 50 odwołaniami ma podaną liczbę, ale bez odsetka. To te same odwołania, na których opiera się liczba na stronie głównej oraz strony każdej gminy i rejonu.",

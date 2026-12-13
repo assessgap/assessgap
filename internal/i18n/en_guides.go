@@ -25,8 +25,11 @@ func init() {
 		"guides.results.title": "How self-filed Board of Review appeals turned out",
 		// {outcome}: a sentence with the latest year's rate; {past_results}: the
 		// site's caveat after a past-appeal rate; <link> leads to /data.
-		"guides.results.line":       "{outcome} {past_results} <link>Results by year, class, township and neighborhood</link>.",
-		"guides.questions.title":    "Common questions",
+		"guides.results.line":    "{outcome} {past_results} <link>Results by year, class, township and neighborhood</link>.",
+		"guides.questions.title": "Common questions",
+		// After a question's answer: a link to the section above that has the
+		// details. {section}: that section's heading.
+		"guides.faq.see":            "See <link>{section}</link> above.",
 		"guides.nav.label":          "Guides",
 		"guides.nav.all":            "All guides",
 		"guides.nav.township_dates": "Appeal dates by township",
@@ -116,23 +119,22 @@ func init() {
 		"guides.evidence.source.6": "2026 township open/close dates (PDF)",
 		"guides.evidence.source.7": "2026 Attorney Presentation (PDF)",
 
-		// /guides/board-of-review-vs-assessor. faq.4.a starts with Board Rule 26
-		// as the guided check states it (bor.ReReview; a test keeps them
-		// equal); {days}: 3.
+		// /guides/board-of-review-vs-assessor. Each answer ends with a link
+		// to the section above that has the details (guideDef.faqSee).
 		"guides.board_of_review_vs_assessor.title":    "Board of Review vs Assessor appeals in Cook County",
 		"guides.board_of_review_vs_assessor.h1":       "Board of Review or Assessor appeal: how they differ, and filing at both",
 		"guides.board_of_review_vs_assessor.desc":     "The Cook County Assessor and Board of Review take separate appeals each tax year. The Board isn't bound by the Assessor; it sets the final county value.",
 		"guides.board_of_review_vs_assessor.crumb":    "Board of Review vs Assessor",
 		"guides.board_of_review_vs_assessor.short":    "Two offices, two appeals: the order, filing at both, and what comes after the Board.",
-		"guides.board_of_review_vs_assessor.answer":   "The Assessor and the Board of Review are separate offices, and each takes its own appeal in the same tax year. The Assessor assesses your township first, then the Board opens it for appeals. The Board's FAQ lists no Assessor appeal as a step first and says you're at no disadvantage whether the Assessor granted or denied a reduction. The Board's decision sets the final county value for that year.",
+		"guides.board_of_review_vs_assessor.answer":   "The Assessor and the Board of Review are separate offices, and each takes its own appeal in the same tax year. The Assessor assesses your township first, then the Board opens it for appeals. The Board's FAQ lists no Assessor appeal as a step first. The Board's decision sets the final county value for that year.",
 		"guides.board_of_review_vs_assessor.faq.1.q":  "Do I have to appeal to the Assessor before the Board of Review?",
-		"guides.board_of_review_vs_assessor.faq.1.a":  "The Board's FAQ lists no such step. It says property owners may appeal the assessment set by the Assessor at the Board, that the Board is not bound by the Assessor's final determination, and that you're at no disadvantage if the Assessor granted or denied a request to reduce the assessment.",
+		"guides.board_of_review_vs_assessor.faq.1.a":  "No. The Board's FAQ lists no such step.",
 		"guides.board_of_review_vs_assessor.faq.2.q":  "Can I appeal at the Board after the Assessor gave me a reduction?",
-		"guides.board_of_review_vs_assessor.faq.2.a":  "Yes. The Board's FAQ answers this question with \"Yes.\"",
+		"guides.board_of_review_vs_assessor.faq.2.a":  "Yes. The Board's FAQ says so.",
 		"guides.board_of_review_vs_assessor.faq.3.q":  "Can I appeal a prior year at the Board of Review?",
-		"guides.board_of_review_vs_assessor.faq.3.a":  "No. The Board's FAQ says its jurisdiction is limited by law to the current year. A missed exemption on a past bill is a Certificate of Error filed with the Assessor.",
+		"guides.board_of_review_vs_assessor.faq.3.a":  "No. The Board's FAQ says it hears the current year only.",
 		"guides.board_of_review_vs_assessor.faq.4.q":  "What comes after the Board of Review's decision?",
-		"guides.board_of_review_vs_assessor.faq.4.a":  "If you disagree, you can ask the Board for a re-review within {days} days of the date printed on the decision letter. Board Rule 26 doesn't say whether those are calendar or business days. Ask in writing (online, by fax or in person) with your complaint number and PIN, and name one of the grounds the rule lists. New arguments aren't allowed. Past the Board, you may choose the Cook County Circuit Court or the Property Tax Appeal Board (PTAB). A PTAB appeal is due within 30 days of the Board's written decision.",
+		"guides.board_of_review_vs_assessor.faq.4.a":  "A re-review at the Board, then the Cook County Circuit Court or PTAB, each with its own deadline.",
 		"guides.board_of_review_vs_assessor.source.1": "Board of Review: Frequently asked questions",
 		"guides.board_of_review_vs_assessor.source.2": "Board of Review: Dates and deadlines",
 		"guides.board_of_review_vs_assessor.source.3": "Board of Review: How to present a case",
@@ -169,9 +171,9 @@ func init() {
 		"guides.after_you_file.desc":      "Cook County Board of Review decisions come 8 to 16 weeks after your township closes. Checking status, the optional phone hearing, re-review and PTAB deadlines.",
 		"guides.after_you_file.crumb":     "After you file",
 		"guides.after_you_file.short":     "How long a decision takes, checking status, the hearing, paying your bill and what comes next.",
-		"guides.after_you_file.answer":    "The Board of Review says decisions come 8 to 16 weeks after your township's filing deadline. They're emailed and mailed if you filed with an account, and mailed only if you filed as a guest. You can check status in the Board's decision search, and a reduction shows on the following year's tax bill.",
+		"guides.after_you_file.answer":    "The Board of Review says decisions come 8 to 16 weeks after your township's filing deadline. They're emailed and mailed if you filed with an account, and mailed only if you filed as a guest. You can check status in the Board's decision search.",
 		"guides.after_you_file.faq.1.q":   "Will a reduction lower my tax bill?",
-		"guides.after_you_file.faq.1.a":   "A reduction lowers your assessment. The Board's FAQ says many other factors, including exemptions, local tax levies and tax rates, also decide the amount of your bill. The Board says decisions show on the following year's tax bill.",
+		"guides.after_you_file.faq.1.a":   "A reduction lowers your assessment. The Board's FAQ says many other factors, including exemptions, local tax levies and tax rates, also decide the amount of your bill.",
 		"guides.after_you_file.faq.2.q":   "I missed my township's window. Can I appeal a past year?",
 		"guides.after_you_file.faq.2.a":   "No. The Board's FAQ says its jurisdiction is limited by law to the current year.",
 		"guides.after_you_file.faq.3.q":   "Can I appeal at the Board if the Assessor already gave me a reduction?",

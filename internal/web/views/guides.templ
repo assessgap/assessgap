@@ -78,6 +78,10 @@ templ GuidePage(s Site, g Guide, d GuideData) {
 									for _, q := range g.FAQ {
 										@faq(q.Q) {
 											{ q.A }
+											if q.See != "" {
+												{ " " }
+												@Msg("guides.faq.see", i18n.A("link", guideLink(q.See)), i18n.A("section", q.SeeTitle))
+											}
 										}
 									}
 								</div>

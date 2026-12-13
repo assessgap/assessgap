@@ -3,10 +3,11 @@ package views
 import (
 	"context"
 	"encoding/json"
-	"github.com/assessgap/assessgap/internal/county"
 	"time"
 
 	"github.com/a-h/templ"
+	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
 // Guide is one guide page (/guides/<slug>): a real question homeowners
@@ -61,8 +62,10 @@ type CityRow struct {
 	Name, Slug, Homes, Appeals string
 }
 
-// QA is one question and its plain-text answer.
-type QA struct{ Q, A string }
+// QA is one question and its plain-text answer. See, when set, is the
+// fragment of the section on the page that has the details ("#both"),
+// and SeeTitle that section's heading: the answer ends with a link to it.
+type QA struct{ Q, A, See, SeeTitle string }
 
 // Source is an official page a guide's facts come from.
 type Source struct{ Name, URL string }
@@ -80,7 +83,7 @@ func guidesCrumbs(ctx context.Context) []Crumb {
 // faqJSON is schema.org FAQPage JSON-LD with the same questions and answers
 // as the page shows. json.Marshal escapes <, > and &, so the result is safe
 // inside <script>.
-func faqJSON(_ context.Context, qs []QA) string {
+func faqJSON(ctx context.Context, qs []QA) string {
 	type answer struct {
 		Type string `json:"@type"`
 		Text string `json:"text"`
@@ -92,7 +95,7 @@ func faqJSON(_ context.Context, qs []QA) string {
 	}
 	items := make([]question, len(qs))
 	for i, q := range qs {
-		items[i] = question{"Question", q.Q, answer{"Answer", q.A}}
+		items[i] = question{"Question", q.Q, answer{"Answer", faqText(ctx, q)}}
 	}
 	b, err := json.Marshal(struct {
 		Context string     `json:"@context"`
@@ -103,4 +106,13 @@ func faqJSON(_ context.Context, qs []QA) string {
 		return ""
 	}
 	return `<script type="application/ld+json">` + string(b) + `</script>`
+}
+
+// faqText is an answer as the page reads it, in plain text: with its "See
+// <section>." when it points to one.
+func faqText(ctx context.Context, q QA) string {
+	if q.See == "" {
+		return q.A
+	}
+	return q.A + " " + T(ctx, "guides.faq.see", i18n.A("section", q.SeeTitle))
 }

@@ -51,7 +51,7 @@ func init() {
 		"guide.appeal_forms.paper.p1": "Można też dostarczyć osobiście lub wysłać pocztą oryginał formularza <ext>Complaint Form</ext> . Board of Review nie przyjmuje skarg faksem (Rule 5).",
 		// A fold's summary.
 		"guide.appeal_forms.paper.fold": "Skąd wziąć formularz i dokąd go wysłać",
-		"guide.appeal_forms.paper.li1":  "Formularz można pobrać, odebrać w dowolnym biurze Board of Review lub zadzwonić pod numer 312-603-5542, aby otrzymać go pocztą.",
+		"guide.appeal_forms.paper.li1":  "Formularz można pobrać, odebrać w dowolnym biurze Board of Review lub zadzwonić pod numer (312) 603-5542, aby otrzymać go pocztą.",
 		"guide.appeal_forms.paper.li2":  "Osobiście: Room 601, 118 N. Clark St., Chicago.",
 		"guide.appeal_forms.paper.li3":  "Pocztą: za datę złożenia uznaje się datę stempla USPS (Rule 8).",
 		"guide.appeal_forms.paper.li4":  "Odwołania przyjmowane są też na seminariach informacyjnych Board of Review.",

@@ -1,28 +1,17 @@
 package views
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/i18n"
 )
 
-// TestGuideReReview: the guide answer that quotes Board Rule 26 says it as
-// bor.ReReview does (the guided check and the report use that), so the
-// catalog's copy can't drift from it.
+// TestGuideReReview: the guides state Board Rule 26 as bor.ReReview does
+// (the guided check and the report use that), so the catalog's copy can't
+// drift from it.
 func TestGuideReReview(t *testing.T) {
-	found := false
-	for _, g := range Guides {
-		for _, q := range g.FAQ {
-			if strings.Contains(q.A, "re-review within") {
-				found = true
-				if !strings.HasPrefix(q.A, bor.ReReview+" ") {
-					t.Errorf("%s: %q\ndoesn't start with bor.ReReview %q", g.Slug, q.A, bor.ReReview)
-				}
-			}
-		}
-	}
-	if !found {
-		t.Error("no guide answer quotes the re-review rule")
+	if got := i18n.T(i18n.En, "guide.after_you_file.rereview", i18n.A("days", bor.ReReviewDays)); got != bor.ReReview {
+		t.Errorf("guide.after_you_file.rereview = %q\nbor.ReReview = %q", got, bor.ReReview)
 	}
 }

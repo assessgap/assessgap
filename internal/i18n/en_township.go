@@ -106,7 +106,7 @@ func init() {
 		"township.facts.col_appeals":  "Appeals",
 		"township.facts.col_reduced":  "Got a reduction",
 		"township.facts.col_avg_cut":  "Average reduction",
-		"township.facts.row_pro_se":   "Filed on their own (pro se)",
+		"township.facts.row_pro_se":   "Filed on their own",
 		"township.facts.row_attorney": "Filed by an attorney",
 		// {years}: "2023–2025". {past_results}: the sentence frame.past_results.
 		"township.facts.source":     "Board of Review decisions from the county's open data, tax years {years}, for homes other than condos. The average reduction counts only appeals that got one, as a share of assessed value. {past_results}",
@@ -142,7 +142,7 @@ func init() {
 		// {days}: 3 (Board Rule 26). {ptab_days}: 30.
 		"township.file.step5":      "If you disagree, you can ask the Board for a re-review within {days} days of the date printed on the decision letter. Board Rule 26 doesn't say whether those are calendar or business days. Ask in writing (online, by fax or in person) with your complaint number and PIN, and name one of the grounds the rule lists. New arguments aren't allowed. Or you can appeal to the state Property Tax Appeal Board within {ptab_days} days of the Board's written decision.",
 		"township.file.link_forms": "The form, and what to send with it",
-		"township.file.link_brief": "The brief, with a template",
+		"township.file.link_brief": "Written statement",
 		"township.file.link_how":   "How it works",
 		"township.file.link_notes": "Our filing notes, with sources",
 	})

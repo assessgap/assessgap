@@ -32,6 +32,7 @@ const dataFloor = 50
 // The CSVs' paths, under /data/.
 const (
 	csvClasses   = "board-of-review-classes.csv"
+	csvGroups    = "board-of-review-class-groups.csv"
 	csvTownships = "board-of-review-townships.csv"
 	csvNbhds     = "board-of-review-neighborhoods.csv"
 )
@@ -163,16 +164,31 @@ func buildBoardData(all []boardRow) (*boardData, error) {
 		}
 	}
 	var err error
+	// A class group sums its classes, small ones included, so the page's
+	// group rates can't be rebuilt from the class file, whose small rows
+	// leave their reductions blank (#209). The groups get their own file,
+	// with the page's rows and the same floor.
 	if d.csv[csvClasses], err = boardCSV(span, []string{"class"}, sortedKeys(classes, func(c string) []string { return []string{c} }),
-		func(c string) map[boardKey]boardCount { return classes[c] }, years); err != nil {
+		func(c string) map[boardKey]boardCount { return classes[c] }, years,
+		"The class groups on the page add up every class in them, including rows whose reductions are blank here; "+csvGroups+" has the groups' own figures."); err != nil {
+		return nil, err
+	}
+	var present []string
+	for _, g := range classGroupOrder {
+		if groups[g] != nil {
+			present = append(present, g)
+		}
+	}
+	if d.csv[csvGroups], err = boardCSV(span, []string{"class_group"}, present,
+		func(g string) map[boardKey]boardCount { return groups[g] }, years, ""); err != nil {
 		return nil, err
 	}
 	if d.csv[csvTownships], err = boardCSV(span, []string{"township"}, sortedKeys(towns, func(t string) []string { return []string{t} }),
-		func(t string) map[boardKey]boardCount { return towns[t] }, years); err != nil {
+		func(t string) map[boardKey]boardCount { return towns[t] }, years, ""); err != nil {
 		return nil, err
 	}
 	if d.csv[csvNbhds], err = boardCSV(span, []string{"township", "neighborhood"}, sortedKeys(nbhds, func(k [2]string) []string { return k[:] }),
-		func(k [2]string) map[boardKey]boardCount { return nbhds[k] }, years); err != nil {
+		func(k [2]string) map[boardKey]boardCount { return nbhds[k] }, years, ""); err != nil {
 		return nil, err
 	}
 	return d, nil
@@ -187,7 +203,7 @@ func (d *boardData) pageIn(l i18n.Lang) views.DataPage {
 		total[b2i(k.proSe)].add(n)
 	}
 	p := views.DataPage{Ready: true, Years: span, First: fmt.Sprint(first), Last: fmt.Sprint(last),
-		Classes: csvClasses, Townships: csvTownships, Nbhds: csvNbhds}
+		Classes: csvClasses, Groups: csvGroups, Townships: csvTownships, Nbhds: csvNbhds}
 	// One fact, with its source, group and years; the attorney-filed rate
 	// sits in the tables, beside the caveat that they don't compare.
 	p.Lead = i18n.T(l, "data.lead", i18n.A("years", span), i18n.A("rate", rate(l, total[1])), i18n.A("appeals", i18n.Num(l, float64(total[1].appeals))))
@@ -278,16 +294,21 @@ func sortedKeys[K comparable, V any](m map[K]V, cols func(K) []string) []K {
 }
 
 // boardCSV writes one CSV: a commented header with the source, the scope and
-// the caveat, then a row per group, year and filer. Rows under the floor
-// keep their appeal count and leave the reductions and rate blank.
-func boardCSV[K comparable](span string, cols []string, keys []K, counts func(K) map[boardKey]boardCount, years []int) ([]byte, error) {
+// the caveat (and note, if any), then a row per group, year and filer. Rows
+// under the floor keep their appeal count and leave the reductions and rate
+// blank.
+func boardCSV[K comparable](span string, cols []string, keys []K, counts func(K) map[boardKey]boardCount, years []int, note string) ([]byte, error) {
 	var b bytes.Buffer
 	for _, l := range []string{
 		"AssessGap: Cook County Board of Review appeal results, tax years " + span + ". https://assessgap.com" + county.Cook.Path("/data"),
 		"Source: Cook County open data, Board of Review appeals (" + views.BoardDatasetURL + "), residential classes other than condos (299 and 399), for properties in the Assessor's parcel data. filed_by is attorney unless the Board recorded the taxpayer as the filer.",
 		views.PastResults + " " + views.DataCaveat,
 		fmt.Sprintf("reduced and reduction_rate_pct are blank where a row has fewer than %d appeals, too few for a rate.", dataFloor),
+		note,
 	} {
+		if l == "" {
+			continue
+		}
 		b.WriteString("# " + l + "\n")
 	}
 	w := csv.NewWriter(&b)

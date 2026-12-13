@@ -107,8 +107,8 @@ func init() {
 		"township.facts.col_appeals":  "Apelaciones",
 		"township.facts.col_reduced":  "Obtuvo una reducción",
 		"township.facts.col_avg_cut":  "Reducción promedio",
-		"township.facts.row_pro_se":   "El propietario, por su cuenta (pro se)",
-		"township.facts.row_attorney": "Un abogado",
+		"township.facts.row_pro_se":   "Presentada por el propietario",
+		"township.facts.row_attorney": "Presentada por un abogado",
 		// {years}: "2023–2025". {past_results}: la oración data.past_results.
 		"township.facts.source":     "Decisiones de la Board of Review según los datos abiertos del condado, años fiscales {years}, para viviendas que no son condominios. La reducción promedio cuenta solo las apelaciones que obtuvieron una, como porcentaje del valor tasado. {past_results}",
 		"township.facts.no_records": "No tenemos registros recientes de apelaciones ante la Board of Review para el municipio de {name}.",
@@ -143,7 +143,7 @@ func init() {
 		// {days}: 3 (Regla 26 de la Board). {ptab_days}: 30.
 		"township.file.step5":      "Si no está de acuerdo, puede pedir a la Board una nueva revisión (re-review) dentro de los {days} días siguientes a la fecha impresa en la carta de decisión. La Regla 26 de la Board no dice si son días calendario o días hábiles. Pídala por escrito (en línea, por fax o en persona) con su número de reclamo (complaint number) y su PIN, y nombre uno de los motivos que enumera la regla. No se permiten argumentos nuevos. También puede apelar ante la Property Tax Appeal Board (Junta de Apelaciones de Impuestos a la Propiedad, del estado de Illinois) dentro de los {ptab_days} días siguientes a la decisión escrita de la Board.",
 		"township.file.link_forms": "El formulario, y qué enviar con él",
-		"township.file.link_brief": "El brief, con una plantilla",
+		"township.file.link_brief": "Declaración escrita",
 		"township.file.link_how":   "Cómo funciona",
 		"township.file.link_notes": "Nuestras notas sobre la presentación, con fuentes",
 	})

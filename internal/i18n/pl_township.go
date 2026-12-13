@@ -106,7 +106,7 @@ func init() {
 		"township.facts.col_appeals":  "Odwołania",
 		"township.facts.col_reduced":  "Z obniżeniem",
 		"township.facts.col_avg_cut":  "Średnie obniżenie",
-		"township.facts.row_pro_se":   "Złożone samodzielnie (pro se)",
+		"township.facts.row_pro_se":   "Złożone samodzielnie",
 		"township.facts.row_attorney": "Złożone przez prawnika",
 		// {years}: "2023–2025". {past_results}: the sentence data.past_results.
 		"township.facts.source":     "Decyzje Board of Review z otwartych danych hrabstwa Cook, lata podatkowe {years}, dla domów innych niż mieszkania (condo). Średnie obniżenie uwzględnia tylko odwołania zakończone obniżeniem, jako odsetek wartości szacunkowej. {past_results}",
@@ -142,7 +142,7 @@ func init() {
 		// {days}: 3 (Board Rule 26). {ptab_days}: 30.
 		"township.file.step5":      "Jeśli decyzja budzi zastrzeżenia, można poprosić Board of Review o ponowne rozpatrzenie (re-review) w ciągu {days} dni od daty wydrukowanej na piśmie z decyzją. Rule 26 nie określa, czy chodzi o dni kalendarzowe, czy robocze. Wniosek składa się na piśmie (online, faksem lub osobiście), z numerem skargi (complaint number) i numerem PIN, i należy wskazać jedną z podstaw wymienionych w tej zasadzie. Nowe argumenty nie są dopuszczalne. Można też odwołać się do stanowej Property Tax Appeal Board (PTAB) w ciągu {ptab_days} dni od pisemnej decyzji Board of Review.",
 		"township.file.link_forms": "Formularz i co do niego dołączyć",
-		"township.file.link_brief": "Brief, z szablonem",
+		"township.file.link_brief": "Pisemne stanowisko",
 		"township.file.link_how":   "Jak to działa",
 		"township.file.link_notes": "Nasze notatki o składaniu odwołań, ze źródłami",
 	})

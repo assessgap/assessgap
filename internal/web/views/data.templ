@@ -72,6 +72,11 @@ templ Data(s Site, p DataPage) {
 								}
 							</li>
 							<li>
+								@ActionLink(county.Cook.Path("/data/")+p.Groups, "↓", "", templ.Attributes{"download": true}) {
+									@Msg("data.file_groups", i18n.A("years", p.Years))
+								}
+							</li>
+							<li>
 								@ActionLink(county.Cook.Path("/data/")+p.Classes, "↓", "", templ.Attributes{"download": true}) {
 									@Msg("data.file_classes", i18n.A("years", p.Years))
 								}

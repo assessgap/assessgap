@@ -45,8 +45,9 @@ func init() {
 		"data.file_townships#other": "Por municipio, {years} (CSV, {n} municipios)",
 		"data.file_nbhds#one":       "Por vecindario del Assessor, {years} (CSV, {n} vecindario)",
 		"data.file_nbhds#other":     "Por vecindario del Assessor, {years} (CSV, {n} vecindarios)",
+		"data.file_groups":          "Por grupo de clases, {years} (CSV)",
 		"data.file_classes":         "Por clase, {years} (CSV)",
-		"data.files_help":           "Una fila por grupo, año fiscal y tipo de apelante, con el número de apelaciones, cuántas redujo la Board y el porcentaje. Cada archivo empieza con líneas que comienzan con # y que indican la fuente y esta advertencia.",
+		"data.files_help":           "Una fila por grupo, año fiscal y tipo de apelante, con el número de apelaciones, cuántas redujo la Board y el porcentaje. Una fila con menos de 50 apelaciones deja en blanco los dos últimos datos, así que los grupos de clases de la tabla de arriba vienen de su propio archivo, no de sumar las clases. Cada archivo empieza con líneas que comienzan con # y que indican la fuente y esta advertencia.",
 		"data.method":               "De dónde salen las cifras",
 		// "Decrease" es la palabra de la Board en los datos. <link>: el conjunto
 		// de datos del condado, en una pestaña nueva.
