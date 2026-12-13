@@ -20,8 +20,9 @@ func init() {
 		"lake.pin": "PIN {pin}",
 
 		// The footer.
-		// A link to the county's page of each township's filing dates.
-		"lake.footer.dates": "Terminy Board of Review",
+		// A link to the county's page of each township's filing dates (the
+		// county posts them, Rules II.F).
+		"lake.footer.dates": "Terminy składania odwołań w gminach",
 		// A link to the Board of Review's rules (a PDF); {year} is their year.
 		"lake.footer.rules": "Regulamin Board of Review na {year}",
 		// {year} is the year of the Board's rules the steps follow.
@@ -36,7 +37,11 @@ func init() {
 		// For screen readers: the search's section.
 		"lake.home.check_label": "Sprawdź dom w hrabstwie Lake",
 		// 35 ILCS 200/16-55 is the Illinois law that sets the deadline; keep it.
-		"lake.home.appeals": "Odwołania rozpatruje Lake County Board of Review (Komisja Odwoławcza hrabstwa Lake). Każda gmina (township) ma własne terminy: odwołania należy złożyć w ciągu 30 dni od opublikowania wartości szacunkowych w gminie (35 ILCS 200/16-55). Terminy podaje strona danej gminy.",
+		"lake.home.appeals": "Odwołania rozpatruje Lake County Board of Review (Komisja Odwoławcza hrabstwa Lake). Każda gmina (township) ma własne terminy: odwołania należy złożyć w ciągu 30 dni od opublikowania wartości szacunkowych w gminie (35 ILCS 200/16-55).",
+		// After lake.home.appeals, and on /il/lake/townships: whether the
+		// county has posted any township's dates for {year}, the coming session.
+		"lake.home.dates_none": "Hrabstwo nie opublikowało jeszcze terminów na {year} dla żadnej gminy. Na stronie każdej gminy można zapisać się na powiadomienie e-mail o ich publikacji.",
+		"lake.home.dates_some": "Strona każdej gminy podaje jej terminy na {year} albo umożliwia zapisanie się na powiadomienie e-mail, gdy hrabstwo je opublikuje.",
 
 		// The search form.
 		"lake.search.label":  "Adres w hrabstwie Lake lub 10-cyfrowy PIN",
@@ -60,6 +65,9 @@ func init() {
 		"lake.check.another": "Sprawdź inny dom",
 		// A link to the home's township page: "Ela Township".
 		"lake.check.township": "Gmina {township}",
+		// The first screen's link to the home's township page (its filing
+		// window, the email signup, the rules): "Ela Township's appeal page".
+		"lake.check.township_page": "Strona odwołań gminy {township}",
 		// The home's values as the county has them: dollar amounts and square feet.
 		"lake.check.record": "Wartość szacunkowa: {av} (budynek {building}, grunt {land}). {sqft} stóp² powierzchni mieszkalnej nad ziemią.",
 		// Which values the page compares. {year} is the roll year.
@@ -71,10 +79,16 @@ func init() {
 		"lake.check.sale_label": "Niedawna sprzedaż tego domu",
 		// The recent sale, as a fact: {price}, {date}; {year} is the roll year.
 		"lake.check.sale": "Ten dom został sprzedany za {price} dnia {date}; dane hrabstwa oznaczają tę sprzedaż jako kwalifikowaną. Board of Review uznaje sprzedaż między niezależnymi stronami w ciągu 12 miesięcy od 1 stycznia {year} za możliwy dowód w sprawie wartości nieruchomości.",
+		// The same when the next appeal is of a later year's values (see
+		// lake.check.year_next): the rule's date is January 1 of the year
+		// appealed, so both years' dates are named. {year} is the roll year,
+		// {next} the coming appeal's.
+		"lake.check.sale_next": "Ten dom został sprzedany za {price} dnia {date}; dane hrabstwa oznaczają tę sprzedaż jako kwalifikowaną. Board of Review uznaje sprzedaż między niezależnymi stronami w ciągu 12 miesięcy od 1 stycznia roku, którego dotyczy odwołanie, za możliwy dowód w sprawie wartości nieruchomości: 1 stycznia {year} dla odwołań od wartości za {year} i 1 stycznia {next} dla odwołania za {next}.",
 
 		// The township's filing window. {township} is its name, {year} the
 		// session's year, dates are written out.
-		"lake.window.unposted": "Board of Review nie opublikowała terminów na {year} dla gminy {township}.",
+		// The county, not the Board, posts the dates (Rules II.F).
+		"lake.window.unposted": "Hrabstwo nie opublikowało terminów na {year} dla gminy {township}.",
 		"lake.window.notify":   "Powiadom mnie e-mailem o terminach",
 		"lake.window.upcoming": "Wartości szacunkowe w gminie {township} mają zostać opublikowane {published}; ostatni dzień na złożenie odwołania to {deadline}.",
 		"lake.window.open":     "Gmina {township} przyjmuje odwołania do Board of Review do {deadline}.",
@@ -98,7 +112,7 @@ func init() {
 		"lake.steps.grid":                   "Wybór porównywalnych domów",
 		"lake.steps.grid_text":              "W Smartfile (portal do składania odwołań hrabstwa Lake) wypełnia się Lake County Comparable Property Grid (tabela porównywalnych nieruchomości): Board of Review wymaga co najmniej 3 porównywalnych domów, a tabela mieści 5. Wpisuje się PIN każdego domu, a tabela uzupełnia jego dane z rejestrów hrabstwa.",
 		"lake.steps.grid_text_nonreporting": "Board of Review wymaga co najmniej 3 porównywalnych domów. Większość gmin korzysta z Lake County Comparable Property Grid (tabela porównywalnych nieruchomości) w Smartfile, która uzupełnia dane każdego domu z rejestrów hrabstwa. {township}: według regulaminu Board of Review odwołania składane w Smartfile opierają się na przygotowaniu tabeli porównywalnych nieruchomości dostępnej na stronie internetowej gminnego urzędu szacunkowego. Regulamin nie podaje adresu tej strony. W składaniu odwołań online pomagają Chief County Assessment Office (główny urząd szacunkowy hrabstwa) i Township Assessor's Office (gminny urząd szacunkowy).",
-		"lake.steps.grid_ours":              "Od nas pochodzi wybór domów: poniżej są domy z tego samego rejonu najbardziej podobne do tego domu, te same co w raporcie z dowodami, oszacowane zarówno niżej, jak i wyżej. Decyzja, które z nich wpisać, należy do Państwa.",
+		"lake.steps.grid_ours":              "Od nas pochodzi wybór domów: poniżej są domy z tego samego rejonu najbardziej podobne do tego domu, te same co w raporcie z dowodami, niezależnie od tego, czy są oszacowane niżej, czy wyżej. Decyzja, które z nich wpisać, należy do Państwa.",
 		"lake.steps.talk":                   "Rozmowa z gminnym urzędem szacunkowym",
 		"lake.steps.talk_text":              "Regulamin Board of Review zaleca rozmowę z Township Assessor's Office (gminny urząd szacunkowy) przed złożeniem odwołania. Nie przesuwa to terminu.",
 		"lake.steps.file":                   "Złożenie odwołania w Smartfile w terminie gminy",

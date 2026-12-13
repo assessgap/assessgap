@@ -73,7 +73,20 @@ func (s *Server) lakeRoutes(mux *http.ServeMux, heavy *busy) {
 }
 
 func (s *Server) handleLakeHome(w http.ResponseWriter, r *http.Request) {
-	s.render(w, r, views.LakeHome(s.site, lakeTownshipLinks()))
+	s.render(w, r, views.LakeHome(s.site, lakeTownshipLinks(), lakeDatesLine(i18n.From(r.Context()))))
+}
+
+// lakeDatesLine says where the coming session's dates are: on each
+// township's page once the county has posted any, and until then that none
+// are, with the township pages' email signup (#201).
+func lakeDatesLine(l i18n.Lang) string {
+	y := i18n.A("year", county.LakeSession)
+	for _, t := range county.LakeTownships {
+		if _, ok := county.LakePosted(t, county.LakeSession); ok {
+			return i18n.T(l, "lake.home.dates_some", y)
+		}
+	}
+	return i18n.T(l, "lake.home.dates_none", y)
 }
 
 func lakeTownshipLinks() []views.TownshipLink {
@@ -105,13 +118,17 @@ func (s *Server) handleLakeSearch(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	// A Cook PIN typed here is Cook's, never a Lake home (design: the shared
-	// search box).
-	cook := ""
+	s.render(w, r, views.LakeSearch(s.site, q, out, cookCheckURL(q)))
+}
+
+// cookCheckURL is the Cook check for q when q is a 14-digit (Cook) PIN, or
+// "": a Cook PIN typed in Lake's search or put in a Lake check's URL is
+// Cook's, never a Lake home (design: the shared search box).
+func cookCheckURL(q string) string {
 	if p, ok := search.ParsePIN(q); ok && len(strings.Map(digitsOnly, q)) == 14 {
-		cook = county.Cook.Path("/check/") + p
+		return county.Cook.Path("/check/") + p
 	}
-	s.render(w, r, views.LakeSearch(s.site, q, out, cook))
+	return ""
 }
 
 // lakeFind finds Lake homes by a 10-digit PIN or by address. A 14-digit
@@ -166,9 +183,16 @@ func digitsOnly(r rune) rune {
 // its Lake report; on failure it has written the response.
 func (s *Server) loadLakeReport(w http.ResponseWriter, r *http.Request) *comps.Report {
 	// Digits and dashes only, as Cook's paths: the request log masks the
-	// segment, and one PIN has one URL.
+	// segment, and one PIN has one URL (canonical redirects a dashed PIN
+	// before it gets here).
 	pin := strings.ReplaceAll(r.PathValue("pin"), "-", "")
 	if !county.Lake.PIN.Valid(pin) {
+		// A Cook PIN gets Lake's 404 with the way to its Cook check, as
+		// Lake's search offers (#203).
+		if cook := cookCheckURL(r.PathValue("pin")); cook != "" {
+			s.renderNotFound(w, r, views.LakeNotFound(s.site, cook))
+			return nil
+		}
 		s.notFound(w, r)
 		return nil
 	}
@@ -218,7 +242,9 @@ func lakeStandView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeStan
 		v.NextText = i18n.T(l, "lake.check.see_how")
 	}
 	v.BackText = i18n.T(l, "lake.check.another")
-	v.Township, v.TownshipURL = i18n.T(l, "lake.check.township", i18n.A("township", rep.Township)), county.Lake.Path("/townships/")+county.Slug(rep.Township)
+	// The link names its page: under the dates box, a bare township name
+	// didn't say what it led to (#201).
+	v.Township, v.TownshipURL = i18n.T(l, "lake.check.township_page", i18n.A("township", rep.Township)), county.Lake.Path("/townships/")+county.Slug(rep.Township)
 	switch {
 	case rep.Unsupported != "":
 		v.Pre = phraseText(l, rep.UnsupportedPhrase)
@@ -267,8 +293,15 @@ func lakeYearLine(l i18n.Lang, rep *comps.Report) string {
 	return which
 }
 
-// lakeSaleText is lakeSaleLine for the web page, in its language (the
-// catalog's lake.check.sale holds the same English).
+// lakeSaleText states the home's recent qualified sale as a fact, with the
+// Board's rule on sales (2026 Rules, p. 6): a sale "within twelve (12)
+// months of the January 1" assessment date. Nothing is computed from it, and
+// the level of assessment isn't put beside it (docs/design/multi-county.md).
+// The sale is the one in the roll year's window (comps.recentSale); when the
+// page points to a later year's appeal (lakeYearLine), the rule's date for
+// that appeal is named too, so the reader sees which January 1 each appeal
+// uses (#199). The page says it in its language, the evidence report in
+// English.
 func lakeSaleText(l i18n.Lang, rep *comps.Report) string {
 	s := rep.RecentSale
 	if s == nil {
@@ -278,22 +311,12 @@ func lakeSaleText(l i18n.Lang, rep *comps.Report) string {
 	if t, err := time.Parse(time.DateOnly, s.Date); err == nil {
 		date = i18n.LongDate(l, t)
 	}
-	return i18n.T(l, "lake.check.sale", i18n.A("price", i18n.Money(l, s.Price)), i18n.A("date", date), i18n.A("year", rep.Year))
-}
-
-// lakeSaleLine states the home's recent qualified sale as a fact, with the
-// Board's rule on sales (2026 Rules, p. 6). Nothing is computed from it, and
-// the level of assessment isn't put beside it (docs/design/multi-county.md).
-// It is the evidence report's, in English; the page says it with
-// lakeSaleText.
-func lakeSaleLine(rep *comps.Report) string {
-	s := rep.RecentSale
-	if s == nil {
-		return ""
+	key := "lake.check.sale"
+	if rep.Year < county.LakeSession {
+		key = "lake.check.sale_next"
 	}
-	return fmt.Sprintf("This home sold for %s on %s, a sale the county's records mark as qualified. "+
-		"The Board of Review considers an arm's-length sale within 12 months of January 1, %d, as possible evidence of a home's value.",
-		format.Money(s.Price), format.LongISODate(s.Date), rep.Year)
+	return i18n.T(l, key, i18n.A("price", i18n.Money(l, s.Price)), i18n.A("date", date), i18n.A("year", rep.Year),
+		i18n.A("next", county.LakeSession))
 }
 
 // lakeWindow is the township's filing window, from posted dates only.
@@ -328,7 +351,7 @@ func lakeFileView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeFile 
 	v := views.LakeFile{FlowHead: lakeHead(l, rep, 2, county.Lake.Path("/check/")+rep.PIN), Window: lakeWindow(l, rep.Township, now)}
 	v.Steps = lakeSteps(l, rep)
 	// The same homes, in the same order, as the evidence report's page 2:
-	// the most similar, lower and higher alike (both persona reads found a
+	// the most similar, whether lower or higher (both persona reads found a
 	// lower-only list read as a different, stronger case than the PDF).
 	if packet.Available(rep) {
 		for _, c := range packet.Closest(rep) {
@@ -422,7 +445,7 @@ func (s *Server) handleLakePDF(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleLakeTownships(w http.ResponseWriter, r *http.Request) {
-	s.render(w, r, views.LakeTownships(s.site, lakeTownshipLinks()))
+	s.render(w, r, views.LakeTownships(s.site, lakeTownshipLinks(), lakeDatesLine(i18n.From(r.Context()))))
 }
 
 func (s *Server) handleLakeTownship(w http.ResponseWriter, r *http.Request) {
@@ -446,6 +469,11 @@ func lakeHidden(path string) bool {
 	return path == county.Lake.Path("") || strings.HasPrefix(path, county.Lake.Path("/"))
 }
 
+// lakePage2 ends the evidence report's grid step: page 2's closest homes are
+// the most similar, whatever their side; all of them can be lower, or all
+// higher (#200).
+const lakePage2 = "Page 2 lists your home's most similar homes, whether assessed lower or higher."
+
 // LakePacket is the Lake evidence report's own words: its sources, the
 // published steps (fact-checked against the 2026 Rules, pages in comments)
 // and the recent sale as a fact.
@@ -460,11 +488,11 @@ func LakePacket(rep *comps.Report) packet.County {
 		// Rules p. 4.
 		"The Board requires your evidence when you file. More evidence is due 5 business days before a hearing, and rebuttal 48 hours before.",
 		// Rules p. 3 (II.B), pp. 7, 9 (IV.C.4, IV.D.3).
-		"Build the Lake County Comparable Property Grid in Smartfile with at least 3 comparable homes (the grid takes 5). Type each home's PIN and the grid fills in its details from the county's records. Page 2 lists your home's most similar homes, lower and higher alike.",
+		"Build the Lake County Comparable Property Grid in Smartfile with at least 3 comparable homes (the grid takes 5). Type each home's PIN and the grid fills in its details from the county's records. " + lakePage2,
 	}
 	if county.NonReporting(rep.Township) {
 		// The page's words, in English (the report is English only).
-		steps[len(steps)-1] = lakeGridNonReporting(i18n.En, rep) + " Page 2 lists your home's most similar homes, lower and higher alike."
+		steps[len(steps)-1] = lakeGridNonReporting(i18n.En, rep) + " " + lakePage2
 	}
 	steps = append(steps,
 		// Rules p. 4.
@@ -483,7 +511,7 @@ func LakePacket(rep *comps.Report) packet.County {
 		Name: "Lake County", Scheme: comps.Lake, PIN: county.Lake.PIN.Format, Stage: stage, Nbhd: "assessment neighborhood",
 		Source: "public Lake County data: the county GIS layer's assessed values and building records, and the county's Data Extract. " +
 			"Figures are assessed values (AV) as the county publishes them",
-		Sale: lakeSaleLine(rep),
+		Sale: lakeSaleText(i18n.En, rep),
 		GridIntro: fmt.Sprintf("%d assessed values from Lake County's public data; building characteristics are the county's records. "+
 			"Homes are compared on building AV per square foot of above-ground living area. Every home is in the property's "+
 			"assessment neighborhood (Nbhd). The first rows are the homes most similar to the property, whether assessed lower or higher. "+

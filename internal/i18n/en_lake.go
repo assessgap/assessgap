@@ -20,8 +20,9 @@ func init() {
 		"lake.pin": "PIN {pin}",
 
 		// The footer.
-		// A link to the county's page of each township's filing dates.
-		"lake.footer.dates": "The Board's filing dates",
+		// A link to the county's page of each township's filing dates (the
+		// county posts them, Rules II.F).
+		"lake.footer.dates": "Filing dates by township",
 		// A link to the Board of Review's rules (a PDF); {year} is their year.
 		"lake.footer.rules": "The Board's {year} rules",
 		// {year} is the year of the Board's rules the steps follow.
@@ -36,7 +37,11 @@ func init() {
 		// For screen readers: the search's section.
 		"lake.home.check_label": "Check a Lake County home",
 		// 35 ILCS 200/16-55 is the Illinois law that sets the deadline; keep it.
-		"lake.home.appeals": "Appeals go to the Lake County Board of Review. Each township has its own dates: appeals are due 30 days after its assessments are published (35 ILCS 200/16-55). Your township's page has them.",
+		"lake.home.appeals": "Appeals go to the Lake County Board of Review. Each township has its own dates: appeals are due 30 days after its assessments are published (35 ILCS 200/16-55).",
+		// After lake.home.appeals, and on /il/lake/townships: whether the
+		// county has posted any township's dates for {year}, the coming session.
+		"lake.home.dates_none": "The county hasn't posted any township's {year} dates yet. Each township's page offers an email when they're posted.",
+		"lake.home.dates_some": "Each township's page has its {year} dates, or an email when the county posts them.",
 
 		// The search form.
 		"lake.search.label":  "Your Lake County address or 10-digit PIN",
@@ -60,6 +65,9 @@ func init() {
 		"lake.check.another": "Check another home",
 		// A link to the home's township page: "Ela Township".
 		"lake.check.township": "{township} Township",
+		// The first screen's link to the home's township page (its filing
+		// window, the email signup, the rules): "Ela Township's appeal page".
+		"lake.check.township_page": "{township} Township's appeal page",
 		// The home's values as the county has them: dollar amounts and square feet.
 		"lake.check.record": "Assessed at {av} (building {building}, land {land}). {sqft} sq ft of living area above ground.",
 		// Which values the page compares. {year} is the roll year.
@@ -71,10 +79,16 @@ func init() {
 		"lake.check.sale_label": "This home's recent sale",
 		// The recent sale, as a fact: {price}, {date}; {year} is the roll year.
 		"lake.check.sale": "This home sold for {price} on {date}, a sale the county's records mark as qualified. The Board of Review considers an arm's-length sale within 12 months of January 1, {year}, as possible evidence of a home's value.",
+		// The same when the next appeal is of a later year's values (see
+		// lake.check.year_next): the rule's date is January 1 of the year
+		// appealed, so both years' dates are named. {year} is the roll year,
+		// {next} the coming appeal's.
+		"lake.check.sale_next": "This home sold for {price} on {date}, a sale the county's records mark as qualified. The Board of Review considers an arm's-length sale within 12 months of January 1 of the year appealed as possible evidence of a home's value: January 1, {year}, for appeals of {year} values, and January 1, {next}, for the {next} appeal.",
 
 		// The township's filing window. {township} is its name, {year} the
 		// session's year, dates are written out.
-		"lake.window.unposted": "The Board of Review hasn't posted {township} Township's {year} filing dates.",
+		// The county, not the Board, posts the dates (Rules II.F).
+		"lake.window.unposted": "The county hasn't posted {township} Township's {year} filing dates.",
 		"lake.window.notify":   "Get an email when they're posted",
 		"lake.window.upcoming": "{township} Township's assessments are to be published on {published}; the last day to file is {deadline}.",
 		"lake.window.open":     "{township} Township is open for Board of Review appeals until {deadline}.",
@@ -101,7 +115,7 @@ func init() {
 		// words in “ ” quote the Rules; {township} is "Ela Township". The
 		// evidence report uses the English text too.
 		"lake.steps.grid_text_nonreporting": "The Board asks for at least 3 comparable homes. Most townships use Smartfile's Lake County Comparable Property Grid, which fills in each home's details from the county's records. For {township}, the Board's rules say appeals filed in Smartfile “rely on preparing a comparable property grid found at the respective township assessor website.” The rules give no address for that site. The Chief County Assessment Office and your Township Assessor's Office help with e-filing.",
-		"lake.steps.grid_ours":              "What we add is the choice of homes: below are the homes in your neighborhood most similar to yours, the same ones as in your evidence report, assessed lower and higher alike. You choose which to enter.",
+		"lake.steps.grid_ours":              "What we add is the choice of homes: below are the homes in your neighborhood most similar to yours, the same ones as in your evidence report, whether assessed lower or higher. You choose which to enter.",
 		"lake.steps.talk":                   "Talk with your township assessor",
 		"lake.steps.talk_text":              "The Board's rules advise talking with your Township Assessor's Office before you file. The deadline doesn't move for it.",
 		"lake.steps.file":                   "File on Smartfile by your township's deadline",

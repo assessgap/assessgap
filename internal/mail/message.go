@@ -214,7 +214,7 @@ Appeals are filed online on the Board's Smartfile portal.
 
 {{.Township}} Township's page: {{.TownshipURL}}
 Smartfile: {{.SmartfileURL}}
-The Board's dates for every township: {{.DatesURL}}
+The county's dates for every township: {{.DatesURL}}
 
 This is the only email for these dates.
 {{template "footer" .}}{{end}}
@@ -260,7 +260,7 @@ var htmlTemplates = htmltemplate.Must(htmltemplate.New("").Parse(`
 <p>Appeals are filed online on the Board's Smartfile portal.</p>
 <p><a href="{{.TownshipURL}}">{{.Township}} Township's page</a><br>
 <a href="{{.SmartfileURL}}">Smartfile</a><br>
-<a href="{{.DatesURL}}">The Board's dates for every township</a></p>
+<a href="{{.DatesURL}}">The county's dates for every township</a></p>
 <p>This is the only email for these dates.</p>
 {{template "footer" .}}{{end}}
 `))

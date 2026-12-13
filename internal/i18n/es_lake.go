@@ -20,8 +20,9 @@ func init() {
 		"lake.pin": "PIN {pin}",
 
 		// The footer.
-		// A link to the county's page of each township's filing dates.
-		"lake.footer.dates": "Las fechas de presentación de la Board",
+		// A link to the county's page of each township's filing dates (the
+		// county posts them, Rules II.F).
+		"lake.footer.dates": "Fechas de presentación por municipio",
 		// A link to the Board of Review's rules (a PDF); {year} is their year.
 		"lake.footer.rules": "Las reglas de {year} de la Board",
 		// {year} is the year of the Board's rules the steps follow.
@@ -36,7 +37,11 @@ func init() {
 		// For screen readers: the search's section.
 		"lake.home.check_label": "Revisar una vivienda del Condado de Lake",
 		// 35 ILCS 200/16-55 is the Illinois law that sets the deadline; keep it.
-		"lake.home.appeals": "Las apelaciones se presentan ante la Lake County Board of Review (Junta de Revisión del Condado de Lake). Cada municipio tiene sus propias fechas: las apelaciones vencen 30 días después de que se publican sus valores tasados (35 ILCS 200/16-55). La página de su municipio las tiene.",
+		"lake.home.appeals": "Las apelaciones se presentan ante la Lake County Board of Review (Junta de Revisión del Condado de Lake). Cada municipio tiene sus propias fechas: las apelaciones vencen 30 días después de que se publican sus valores tasados (35 ILCS 200/16-55).",
+		// After lake.home.appeals, and on /il/lake/townships: whether the
+		// county has posted any township's dates for {year}, the coming session.
+		"lake.home.dates_none": "El condado todavía no ha publicado las fechas de {year} de ningún municipio. La página de cada municipio ofrece un correo cuando se publiquen.",
+		"lake.home.dates_some": "La página de cada municipio tiene sus fechas de {year}, o un correo para cuando el condado las publique.",
 
 		// The search form.
 		"lake.search.label":  "Su dirección en el Condado de Lake o su PIN de 10 dígitos",
@@ -60,6 +65,9 @@ func init() {
 		"lake.check.another": "Revisar otra vivienda",
 		// A link to the home's township page: "Ela Township".
 		"lake.check.township": "Municipio de {township}",
+		// The first screen's link to the home's township page (its filing
+		// window, the email signup, the rules): "Ela Township's appeal page".
+		"lake.check.township_page": "Página de apelaciones del municipio de {township}",
 		// The home's values as the county has them: dollar amounts and square feet.
 		"lake.check.record": "Valor tasado de {av} (construcción {building}, terreno {land}). {sqft} pies cuadrados de área habitable sobre el nivel del suelo.",
 		// Which values the page compares. {year} is the roll year.
@@ -71,10 +79,16 @@ func init() {
 		"lake.check.sale_label": "La venta reciente de esta vivienda",
 		// The recent sale, as a fact: {price}, {date}; {year} is the roll year.
 		"lake.check.sale": "Esta vivienda se vendió por {price} el {date}, una venta que los registros del condado marcan como calificada. La Board of Review considera una venta entre partes independientes a 12 meses o menos del 1 de enero de {year} como posible evidencia del valor de una vivienda.",
+		// The same when the next appeal is of a later year's values (see
+		// lake.check.year_next): the rule's date is January 1 of the year
+		// appealed, so both years' dates are named. {year} is the roll year,
+		// {next} the coming appeal's.
+		"lake.check.sale_next": "Esta vivienda se vendió por {price} el {date}, una venta que los registros del condado marcan como calificada. La Board of Review considera una venta entre partes independientes a 12 meses o menos del 1 de enero del año que se apela como posible evidencia del valor de una vivienda: el 1 de enero de {year} para las apelaciones de los valores de {year}, y el 1 de enero de {next} para la apelación de {next}.",
 
 		// The township's filing window. {township} is its name, {year} the
 		// session's year, dates are written out.
-		"lake.window.unposted": "La Board of Review no ha publicado las fechas de presentación de {year} del municipio de {township}.",
+		// The county, not the Board, posts the dates (Rules II.F).
+		"lake.window.unposted": "El condado no ha publicado las fechas de presentación de {year} del municipio de {township}.",
 		"lake.window.notify":   "Recibir un correo cuando se publiquen",
 		"lake.window.upcoming": "Los valores tasados del municipio de {township} se publicarán el {published}; el último día para presentar es el {deadline}.",
 		"lake.window.open":     "El municipio de {township} está abierto para apelaciones ante la Board of Review hasta el {deadline}.",
@@ -98,7 +112,7 @@ func init() {
 		"lake.steps.grid":                   "Elija sus viviendas comparables",
 		"lake.steps.grid_text":              "En Smartfile (portal de presentación en línea de la Board del Condado de Lake) usted arma el Lake County Comparable Property Grid (cuadro de propiedades comparables del Condado de Lake): la Board pide al menos 3 viviendas comparables, y el cuadro admite 5. Usted escribe el PIN de cada vivienda, y el cuadro llena sus datos con los registros del condado.",
 		"lake.steps.grid_text_nonreporting": "La Board pide al menos 3 viviendas comparables. La mayoría de los municipios usa el Lake County Comparable Property Grid (cuadro de propiedades comparables del Condado de Lake) de Smartfile, que llena los datos de cada vivienda con los registros del condado. Para el {township}, las reglas de la Board dicen que las apelaciones presentadas en Smartfile se basan en preparar un cuadro de propiedades comparables que se encuentra en el sitio web del tasador del municipio. Las reglas no dan la dirección de ese sitio. La Chief County Assessment Office (oficina principal de evaluación del condado) y su Township Assessor's Office (oficina del tasador del municipio) ayudan con la presentación en línea.",
-		"lake.steps.grid_ours":              "Lo que aportamos es la elección de viviendas: abajo están las viviendas de su vecindario más similares a la suya, las mismas de su informe de evidencia, tanto con un valor tasado más bajo como más alto. Usted elige cuáles ingresar.",
+		"lake.steps.grid_ours":              "Lo que aportamos es la elección de viviendas: abajo están las viviendas de su vecindario más similares a la suya, las mismas de su informe de evidencia, ya sea con un valor tasado más bajo o más alto. Usted elige cuáles ingresar.",
 		"lake.steps.talk":                   "Hable con el tasador de su municipio",
 		"lake.steps.talk_text":              "Las reglas de la Board aconsejan hablar con su Township Assessor's Office (oficina del tasador del municipio) antes de presentar. La fecha límite no cambia por eso.",
 		"lake.steps.file":                   "Presente en Smartfile antes de la fecha límite de su municipio",

@@ -20,8 +20,9 @@ templ lakeFlowPage(s Site, h FlowHead, title string) {
 	}
 }
 
-// LakeHome is /lake: the Lake search and the townships.
-templ LakeHome(s Site, towns []TownshipLink) {
+// LakeHome is /lake: the Lake search and the townships. dates says whether
+// the county has posted the coming session's dates (lakeDatesLine).
+templ LakeHome(s Site, towns []TownshipLink, dates string) {
 	@LakeLayout(s, T(ctx, "lake.home.title"), T(ctx, "lake.home.desc")) {
 		@Page() {
 			@PageHeader(nil, false) {
@@ -37,6 +38,10 @@ templ LakeHome(s Site, towns []TownshipLink) {
 			</section>
 			@Measure("p", "mt-6 text-slate-700") {
 				@Msg("lake.home.appeals")
+				{ " " + dates }
+			}
+			@Heading(2, Section, "", "mt-10") {
+				@Msg("lake.townships")
 			}
 			@lakeTownshipList(towns)
 		}
@@ -63,10 +68,9 @@ templ lakeSearchForm(q string) {
 	}
 }
 
+// lakeTownshipList is the townships' links, under the heading the page gives
+// them.
 templ lakeTownshipList(towns []TownshipLink) {
-	@Heading(2, Section, "", "mt-10") {
-		@Msg("lake.townships")
-	}
 	<ul class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-3">
 		for _, t := range towns {
 			<li>
@@ -214,13 +218,17 @@ templ LakeFilePage(s Site, v LakeFile) {
 	}
 }
 
-// LakeTownships lists Lake's 18 townships.
-templ LakeTownships(s Site, towns []TownshipLink) {
+// LakeTownships lists Lake's 18 townships under its one heading, after
+// whether the coming session's dates are posted (dates, lakeDatesLine).
+templ LakeTownships(s Site, towns []TownshipLink, dates string) {
 	@LakeLayout(s, T(ctx, "lake.townships.title"), "") {
 		@Page() {
-			@PageHeader([]Crumb{{T(ctx, "lake.county"), county.Lake.Path("")}}, false) {
+			@PageHeader(lakeTownshipsCrumbs(ctx), false) {
 				@Heading(1, Title, "", "") {
 					@Msg("lake.townships.title")
+				}
+				@Measure("p", "mt-3 text-slate-700 lg:text-lg") {
+					{ dates }
 				}
 			}
 			@lakeTownshipList(towns)
@@ -233,7 +241,7 @@ templ LakeTownships(s Site, towns []TownshipLink) {
 templ LakeTownshipPage(s Site, t LakeTownship) {
 	@LakeLayout(s, T(ctx, "lake.township.title", i18n.A("name", t.Name)), "") {
 		@Page() {
-			@PageHeader([]Crumb{{T(ctx, "lake.county"), county.Lake.Path("")}, {T(ctx, "lake.townships"), county.Lake.Path("/townships")}}, false) {
+			@PageHeader(append(lakeTownshipsCrumbs(ctx), Crumb{t.Name, county.Lake.Path("/townships/") + t.Slug}), false) {
 				@Heading(1, Title, "", "") {
 					@Msg("lake.township.title", i18n.A("name", t.Name))
 				}
@@ -272,13 +280,19 @@ templ LakeTownshipPage(s Site, t LakeTownship) {
 }
 
 // LakeNotFound is the 404 for a /lake path that isn't a page or a known PIN,
-// in Lake's frame, with Lake's search.
-templ LakeNotFound(s Site) {
+// in Lake's frame, with Lake's search. cook, when set, is the Cook check for
+// a Cook PIN in a Lake check's URL: offered as Lake's search offers it.
+templ LakeNotFound(s Site, cook string) {
 	@LakeLayout(s, T(ctx, "lake.notfound.title"), "") {
 		@Page() {
 			@PageHeader(nil, false) {
 				@Heading(1, Title, "", "") {
 					@Msg("lake.notfound.heading")
+				}
+				if cook != "" {
+					<p class="mt-3 text-slate-700">
+						@Msg("lake.search.cook", i18n.A("link", TextLink(cook, "", nil)))
+					</p>
 				}
 				<p class="mt-3 text-slate-600">
 					@Msg("lake.notfound.text")

@@ -6,7 +6,7 @@
 #   scripts/smoke.sh [base-url]        # default https://assessgap.com
 #   scripts/smoke.sh http://127.0.0.1:8121
 #
-# About 50 sequential GETs (61 with SMOKE_LAKE=1), nothing else (no POSTs, no load). Exits 0 when
+# About 50 sequential GETs (62 with SMOKE_LAKE=1), nothing else (no POSTs, no load). Exits 0 when
 # every check passes, 1 otherwise, printing one line per check.
 #
 # Every county's pages are under /il/<county>/ (docs/dev/county-urls.md);
@@ -521,6 +521,7 @@ if [ "${SMOKE_LAKE:-0}" = 1 ]; then
   expect "/il/cook/check/$lakepin" 404 text/html && has "/il/cook/check/$lakepin" "href=\"/il/lake/check/$lakepin\"" && ok "/il/cook/check/$lakepin: points to Lake"
   expect_redirect "/il/lake/search?q=${lakepin:0:2}-${lakepin:2:2}-${lakepin:4:3}-${lakepin:7:3}" 303 "/il/lake/check/$lakepin"
   expect "/il/lake/search?q=$pin" 200 text/html && has "/il/lake/search?q=$pin" "href=\"/il/cook/check/$pin\"" && ok "/il/lake/search?q=$pin: a Cook PIN goes to Cook"
+  expect "/il/lake/check/$pin" 404 text/html && has "/il/lake/check/$pin" "href=\"/il/cook/check/$pin\"" && ok "/il/lake/check/$pin: Lake's 404 points to Cook"
   expect /il/lake/nope 404 text/html && has /il/lake/nope 'href="/il/lake" class=' && ok "/il/lake/nope: Lake's 404"
   expect /il/lake/townships/antioch 200 text/html && has /il/lake/townships/antioch "hasn&#39;t posted Antioch Township" && ok "/il/lake/townships/antioch: dates not posted"
   expect_redirect "/il/lake/search?q=$lakepin" 303 "/il/lake/check/$lakepin"

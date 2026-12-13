@@ -20,8 +20,9 @@ const (
 	// LakeSmartfileURL is the Board's e-filing portal, as the Rules name it
 	// (pp. 3-4): lakecountyil.gov/smartfile.
 	LakeSmartfileURL = "https://www.lakecountyil.gov/smartfile"
-	// LakeDatesURL is the Board's "Filing Deadlines and Decision Mailed
-	// Dates" page: each township's publication date and filing deadline.
+	// LakeDatesURL is the county's "Filing Deadlines and Decision Mailed
+	// Dates" page: each township's publication date and filing deadline. The
+	// county, not the Board, posts the schedule (Rules II.F).
 	LakeDatesURL = "https://www.lakecountyil.gov/527/Filing-Deadlines-and-Decision-Mailed-Dat"
 	// LakeAppealURL is the Board's Appeal Process page, which states the
 	// one-third level of assessment ("1/3rd of the subject property's market

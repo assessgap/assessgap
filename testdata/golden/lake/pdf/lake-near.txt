@@ -446,7 +446,7 @@ hearing, and rebuttal 48 hours before.
 4.
 Build the Lake County Comparable Property Grid in Smartfile with at least 3 comparable homes (the
 grid takes 5). Type each home's PIN and the grid fills in its details from the county's records. Page 2
-lists your home's most similar homes, lower and higher alike.
+lists your home's most similar homes, whether assessed lower or higher.
 5.
 Case documents are published on the county's Public Access website, so remove personal details
 (email addresses, phone numbers) before you upload.
