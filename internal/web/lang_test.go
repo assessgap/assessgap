@@ -73,8 +73,8 @@ func TestLangsOff(t *testing.T) {
 		}
 	}
 	_, _, sm := noFollow(t, ts.URL+"/sitemap.xml")
-	if strings.Contains(sm, "/es/") || strings.Contains(sm, "/pl/") {
-		t.Error("sitemap lists a translated page with every language off")
+	if strings.Contains(sm, "/es/") || strings.Contains(sm, "/pl/") || strings.Contains(sm, "xhtml") {
+		t.Error("sitemap lists a translated page or alternates with every language off")
 	}
 }
 
@@ -156,6 +156,16 @@ func TestLangsOn(t *testing.T) {
 	_, _, sm := noFollow(t, o+"/sitemap.xml")
 	if !strings.Contains(sm, "<loc>"+o+"/es/il/cook/townships</loc>") || !strings.Contains(sm, "<loc>"+o+"/es</loc>") {
 		t.Error("sitemap lacks the Spanish pages")
+	}
+	// Each URL lists every version, itself included, and x-default.
+	alts := `<xhtml:link rel="alternate" hreflang="en" href="` + o + `/il/cook/townships"/><xhtml:link rel="alternate" hreflang="es" href="` + o + `/es/il/cook/townships"/><xhtml:link rel="alternate" hreflang="x-default" href="` + o + `/il/cook/townships"/>`
+	for _, loc := range []string{"/il/cook/townships", "/es/il/cook/townships"} {
+		if !strings.Contains(sm, "<url><loc>"+o+loc+"</loc><lastmod>") || !strings.Contains(sm, "</lastmod>"+alts+"</url>") {
+			t.Errorf("sitemap: %s lacks its alternates", loc)
+		}
+	}
+	if !strings.Contains(sm, `xmlns:xhtml="http://www.w3.org/1999/xhtml"`) {
+		t.Error("sitemap: no xhtml namespace for its alternates")
 	}
 }
 
