@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -186,6 +187,53 @@ func TestLangStrip(t *testing.T) {
 	_, _, lake := noFollow(t, ts.URL+"/il/lake")
 	if !strings.Contains(lake, `<span class="text-sm leading-4 font-medium text-slate-600">Lake County</span>`) {
 		t.Error("/il/lake: the county label is hidden on a phone")
+	}
+}
+
+// TestLangDeadEnds: a page with no version in another language (a 404, a
+// signup posted without JavaScript, a PDF's URL with no PDF) still gets
+// language links, each to a page that is there in that language: the home
+// page, or the page the reader came from.
+func TestLangDeadEnds(t *testing.T) {
+	ts := newLangSite(t, i18n.Es, i18n.Pl)
+	links := regexp.MustCompile(`<a href="([^"]+)" hreflang="[a-z]+" lang="[a-z]+" rel="alternate"`)
+	post := func(path, form string) string {
+		resp, err := http.Post(ts.URL+path, "application/x-www-form-urlencoded", strings.NewReader(form))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return string(b)
+	}
+	get := func(path string) string { _, _, b := noFollow(t, ts.URL+path); return b }
+	for _, c := range []struct {
+		name, page string
+		want       []string // the strip's links, then the footer's
+	}{
+		{"/es/no-such-page", get("/es/no-such-page"), []string{"/", "/pl"}},
+		{"/pl/il/cook/check/13331030130000/nope", get("/pl/il/cook/check/13331030130000/nope"), []string{"/", "/es"}},
+		{"/es/il/lake/nope", get("/es/il/lake/nope"), []string{"/il/lake", "/pl/il/lake"}},
+		{"/es/il/cook/townships/nope.ics", get("/es/il/cook/townships/nope.ics"), []string{"/", "/pl"}},
+		{"/pl/il/cook/check/13331120411001/report.pdf", get("/pl/il/cook/check/13331120411001/report.pdf"), []string{"/il/cook/check/13331120411001", "/es/il/cook/check/13331120411001"}},
+		{"POST /es/notify (township)", post("/es/notify", "township=jefferson&email=not-an-address"), []string{"/il/cook/townships/jefferson", "/pl/il/cook/townships/jefferson"}},
+		{"POST /pl/notify (home)", post("/pl/notify", "pin=13331030130000&reason=township-opens&email=not-an-address"), []string{"/il/cook/check/13331030130000/file", "/es/il/cook/check/13331030130000/file"}},
+		{"POST /es/notify (Lake)", post("/es/notify", "township=antioch&reason=lake-township-opens&email=not-an-address"), []string{"/il/lake/townships/antioch", "/pl/il/lake/townships/antioch"}},
+		{"POST /notify (no fields)", post("/notify", "email=not-an-address"), []string{"/es", "/pl"}},
+	} {
+		var got []string
+		for _, m := range links.FindAllStringSubmatch(c.page, -1) {
+			got = append(got, m[1])
+		}
+		want := append(slices.Clone(c.want), c.want...)
+		if !slices.Equal(got, want) {
+			t.Errorf("%s: language links %q, want %q", c.name, got, want)
+		}
+		for _, u := range c.want {
+			if code, _, _ := noFollow(t, ts.URL+u); code != http.StatusOK {
+				t.Errorf("%s: its language link %s answers %d", c.name, u, code)
+			}
+		}
 	}
 }
 
