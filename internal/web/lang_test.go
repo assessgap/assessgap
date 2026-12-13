@@ -364,9 +364,10 @@ func TestHomeLineAndNote(t *testing.T) {
 		{"/es/no-such-page", "/"},
 	} {
 		_, _, page := noFollow(t, ts.URL+c.path)
-		_, footer, _ := strings.Cut(page, "<footer")
-		if !strings.Contains(footer, `<a href="`+c.en+`" hreflang="en"`) || !strings.Contains(footer, "IA") && !strings.Contains(footer, "AI") {
-			t.Errorf("%s: no translation note linking to %s", c.path, c.en)
+		_, note, _ := strings.Cut(page, `<p class="mt-4 max-w-measure text-sm text-stone-400">`)
+		note, _, _ = strings.Cut(note, "</p>")
+		if !strings.Contains(note, `<a href="`+c.en+`" hreflang="en" class=`) || !strings.Contains(note, "IA") && !strings.Contains(note, "AI") {
+			t.Errorf("%s: no translation note linking to %s: %q", c.path, c.en, note)
 		}
 	}
 	for _, p := range []string{"/", "/il/cook/townships", "/il/lake"} {
