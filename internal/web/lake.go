@@ -190,7 +190,7 @@ func (s *Server) loadLakeReport(w http.ResponseWriter, r *http.Request) *comps.R
 		// A Cook PIN gets Lake's 404 with the way to its Cook check, as
 		// Lake's search offers (#203).
 		if cook := cookCheckURL(r.PathValue("pin")); cook != "" {
-			s.renderNotFound(w, r, views.LakeNotFound(s.site, cook))
+			s.renderNotFound(w, r, views.LakeNotFound(s.site, cook), cook)
 			return nil
 		}
 		s.notFound(w, r)

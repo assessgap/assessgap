@@ -220,6 +220,11 @@ func TestLangDeadEnds(t *testing.T) {
 		{"POST /pl/notify (home)", post("/pl/notify", "pin=13331030130000&reason=township-opens&email=not-an-address"), []string{"/il/cook/check/13331030130000/file", "/es/il/cook/check/13331030130000/file"}},
 		{"POST /es/notify (Lake)", post("/es/notify", "township=antioch&reason=lake-township-opens&email=not-an-address"), []string{"/il/lake/townships/antioch", "/pl/il/lake/townships/antioch"}},
 		{"POST /notify (no fields)", post("/notify", "email=not-an-address"), []string{"/es", "/pl"}},
+		{"POST /es/notify (the golden unknown PIN)", post("/es/notify", "pin=99999999999999&email=not-an-address"), []string{"/", "/pl"}},
+		// 404s that point somewhere switch to where they point.
+		{"/es/il/cook/check/0207401105", get("/es/il/cook/check/0207401105"), []string{"/il/lake/check/0207401105", "/pl/il/lake/check/0207401105"}},
+		{"/pl/il/lake/check/13331030130000", get("/pl/il/lake/check/13331030130000"), []string{"/il/cook/check/13331030130000", "/es/il/cook/check/13331030130000"}},
+		{"/es/il/cook/townships/nope", get("/es/il/cook/townships/nope"), []string{"/il/cook/townships", "/pl/il/cook/townships"}},
 	} {
 		var got []string
 		for _, m := range links.FindAllStringSubmatch(c.page, -1) {

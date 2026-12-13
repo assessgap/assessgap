@@ -10,9 +10,6 @@ import (
 	"github.com/assessgap/assessgap/internal/web/views"
 )
 
-// notifyResult is the signup form's response: the bare result for htmx to
-// swap in, or a whole page when the form was posted without JavaScript, in
-// Lake's frame for a Lake township's list.
 // renderNotify writes a signup's result: the bare result for flow.js or
 // htmx to swap in, or without JavaScript a whole page whose language links
 // lead to the page the form was on (notifyFrom), since POST /notify has no
@@ -22,12 +19,16 @@ func (s *Server) renderNotify(w http.ResponseWriter, r *http.Request, c templ.Co
 }
 
 // notifyFrom is the page a signup form was posted from, by the hidden
-// fields every form sends: a home's File step (pin), a Lake township's page
-// (the Lake list), a Cook township's page (township), else the home page.
+// fields every form sends: a home's File step (pin, if the home is still in
+// the data), a Lake township's page (the Lake list), a Cook township's page
+// (township), else the home page.
 func (s *Server) notifyFrom(r *http.Request) string {
 	f := r.PostForm
 	if pin := f.Get("pin"); county.Cook.PIN.Valid(pin) {
-		return county.Cook.Path("/check/") + pin + "/file"
+		var one int
+		if s.Cook.QueryRowContext(r.Context(), `SELECT 1 FROM parcel WHERE pin = ?`, pin).Scan(&one) == nil {
+			return county.Cook.Path("/check/") + pin + "/file"
+		}
 	}
 	if s.lake != nil && (slices.Contains(f["reason"], signup.LakeTownshipOpens) || slices.Contains(f["offer"], signup.LakeTownshipOpens)) {
 		if t, ok := county.LakeTownship(f.Get("township")); ok {
@@ -41,6 +42,9 @@ func (s *Server) notifyFrom(r *http.Request) string {
 	return "/"
 }
 
+// notifyResult is the signup form's response: the bare result for htmx to
+// swap in, or a whole page when the form was posted without JavaScript, in
+// Lake's frame for a Lake township's list.
 func (s *Server) notifyResult(r *http.Request, c templ.Component) templ.Component {
 	if r.Header.Get("HX-Request") == "true" {
 		return c

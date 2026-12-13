@@ -267,11 +267,20 @@ func (s *Server) renderSwitch(w http.ResponseWriter, r *http.Request, c templ.Co
 func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	s.Log.Error("request", "path", maskPIN(r.URL.Path), "err", err)
 	w.WriteHeader(http.StatusInternalServerError)
+	// A failed GET can be tried again in another language; a failed POST's
+	// URL has no page to switch to, so its links lead to where it came from.
+	to := ""
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		to = "/"
+		if r.URL.Path == "/notify" {
+			to = s.notifyFrom(r)
+		}
+	}
 	if s.lake != nil && lakeHidden(r.URL.Path) {
-		s.render(w, r, views.LakeError(s.site))
+		s.renderSwitch(w, r, views.LakeError(s.site), to)
 		return
 	}
-	s.render(w, r, views.Error(s.site))
+	s.renderSwitch(w, r, views.Error(s.site), to)
 }
 
 // loadReport validates the {pin} path value and builds its report, with the
@@ -303,7 +312,11 @@ func (s *Server) buildReport(w http.ResponseWriter, r *http.Request) *comps.Repo
 			s.fail(w, r, err)
 			return nil
 		}
-		s.renderNotFound(w, r, views.CheckShortPIN(s.site, sp))
+		to := "" // the 404's own target: a Lake home the 10 digits name, else home
+		if sp.Lake != nil {
+			to = sp.Lake.URL
+		}
+		s.renderNotFound(w, r, views.CheckShortPIN(s.site, sp), to)
 		return nil
 	}
 	if !county.Cook.PIN.Valid(pin) {
@@ -328,21 +341,25 @@ func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
 	// Under /lake, with Lake on, the 404 is Lake's; with Lake off, nothing
 	// about Lake shows, so it is the site's own.
 	if s.lake != nil && lakeHidden(r.URL.Path) {
-		s.renderNotFound(w, r, views.LakeNotFound(s.site, ""))
+		s.renderNotFound(w, r, views.LakeNotFound(s.site, ""), "")
 		return
 	}
-	s.renderNotFound(w, r, views.NotFound(s.site))
+	s.renderNotFound(w, r, views.NotFound(s.site), "")
 }
 
 // renderNotFound writes a 404 page, whose header marks no page current (#69).
-// Its language links lead to each language's home (Lake's under /il/lake),
-// since the missing page is missing in every language.
-func (s *Server) renderNotFound(w http.ResponseWriter, r *http.Request, c templ.Component) {
+// The missing page is missing in every language, so its language links lead
+// to the page the 404 itself points to (to: a Lake home, the townships), or
+// with to "" to each language's home (Lake's under /il/lake).
+func (s *Server) renderNotFound(w http.ResponseWriter, r *http.Request, c templ.Component, to string) {
 	sh := s.share(r)
 	sh.NotFound = true
-	sh.SwitchPath = "/"
-	if s.lake != nil && lakeHidden(r.URL.Path) {
-		sh.SwitchPath = county.Lake.Path("")
+	sh.SwitchPath = to
+	if to == "" {
+		sh.SwitchPath = "/"
+		if s.lake != nil && lakeHidden(r.URL.Path) {
+			sh.SwitchPath = county.Lake.Path("")
+		}
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusNotFound)
