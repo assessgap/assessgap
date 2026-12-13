@@ -205,7 +205,14 @@ templ Button(kind ButtonKind, size ButtonSize, class string, a templ.Attributes)
 
 // LinkButton is a link that looks like a Button, for the main way onward.
 templ LinkButton(href string, kind ButtonKind, size ButtonSize, class string, a templ.Attributes) {
-	<a href={ Href(ctx, href) } { a... } class={ buttonClass(kind, size), class }>
+	<a
+		href={ Href(ctx, href) }
+		if externalEnglish(ctx, href) {
+			hreflang="en"
+		}
+		{ a... }
+		class={ buttonClass(kind, size), class }
+	>
 		{ children... }
 	</a>
 }

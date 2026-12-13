@@ -314,6 +314,17 @@ func TestEnglishLinks(t *testing.T) {
 			t.Errorf("%s: %d external links but %q only %d times", c.path, len(links), c.words, n)
 		}
 	}
+	// Every kind of page with links out: guides (their own link helpers),
+	// methodology, About, a township, the details page, Lake's township.
+	for _, p := range []string{"/es/il/cook/guides/appeal-forms", "/pl/il/cook/guides/evidence", "/es/methodology", "/pl/about",
+		"/es/il/cook/townships/jefferson", "/pl/il/cook/check/13331030130000/details", "/es/il/cook/check/13331030130000/file", "/pl/il/lake/townships/antioch", "/es/il/cook/deadlines"} {
+		_, _, page := noFollow(t, ts.URL+p)
+		for _, a := range external.FindAllString(page, -1) {
+			if !strings.Contains(a, `hreflang="en"`) {
+				t.Errorf("%s: %s has no hreflang", p, a)
+			}
+		}
+	}
 	_, _, en := noFollow(t, ts.URL+"/il/cook/check/13331030130000/packet")
 	if strings.Contains(en, "(in English)") || strings.Contains(en, `type="application/pdf"`) || regexp.MustCompile(`href="https://[^"]*"[^>]*hreflang`).MatchString(en) {
 		t.Error("the English page marks its links as English")
