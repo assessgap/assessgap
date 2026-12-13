@@ -519,7 +519,7 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	}
 	// One row per list; one confirmation lists them all.
 	for _, reason := range chosen {
-		id, added, err := signup.Add(r.Context(), s.App, email, township, reason, time.Now())
+		id, added, err := signup.Add(r.Context(), s.App, email, township, reason, string(i18n.From(r.Context())), time.Now())
 		if err != nil {
 			s.fail(w, r, err)
 			return

@@ -90,7 +90,7 @@ func newTestJob(t *testing.T) *testJob {
 
 func (tj *testJob) add(t *testing.T, email, township, reason string) int64 {
 	t.Helper()
-	id, _, err := signup.Add(context.Background(), tj.db, email, township, reason, tj.now)
+	id, _, err := signup.Add(context.Background(), tj.db, email, township, reason, "en", tj.now)
 	if err != nil {
 		t.Fatal(err)
 	}

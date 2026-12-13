@@ -15,8 +15,9 @@ import (
 
 // AppVersion is the app database's schema version (PRAGMA user_version).
 // 0 is a database from before December 2026, whose signup table had a pin
-// column; 1 means the PINs are dropped but the file isn't yet vacuumed.
-const AppVersion = 2
+// column; 1 means the PINs are dropped but the file isn't yet vacuumed; 2
+// is vacuumed; 3 adds each signup's language (its email links' prefix).
+const AppVersion = 3
 
 // ErrAppSchema means app.db's schema isn't the one this binary knows: older
 // (start "assessgap serve" first, which migrates it) or newer.
@@ -58,8 +59,9 @@ func OpenApp(path string) (*sql.DB, error) {
 }
 
 // OpenAppCurrent opens the app database read-write without migrating it, and
-// fails with ErrAppSchema unless the schema is AppVersion, or 1 (the PINs are
-// gone; only the vacuum is pending).
+// fails with ErrAppSchema unless the schema is AppVersion, or 1 with the
+// lang column (this binary's migration ran; only the vacuum is pending). A
+// 1 without it is an older binary's, which the sender's queries can't read.
 func OpenAppCurrent(path string) (*sql.DB, error) {
 	db, err := openApp(path)
 	if err != nil {
@@ -70,7 +72,14 @@ func OpenAppCurrent(path string) (*sql.DB, error) {
 		db.Close()
 		return nil, err
 	}
-	if v != AppVersion && v != 1 {
+	ok := v == AppVersion
+	if v == 1 {
+		if ok, err = hasColumn(db, "signup", "lang"); err != nil {
+			db.Close()
+			return nil, err
+		}
+	}
+	if !ok {
 		db.Close()
 		return nil, fmt.Errorf("%w: version %d, want %d (start the website first; it migrates app.db)", ErrAppSchema, v, AppVersion)
 	}
@@ -105,10 +114,39 @@ func migrateApp(db *sql.DB) error {
 			return err
 		}
 	}
+	// Before the vacuum, which can be left pending: the site signs people up
+	// meanwhile, and every signup stores its language.
+	if v < AppVersion {
+		if err := addLang(db); err != nil {
+			return err
+		}
+	}
 	if v <= 1 {
 		return vacuum(db)
 	}
+	if v == 2 {
+		_, err := db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, AppVersion))
+		return err
+	}
 	return nil
+}
+
+// addLang adds the signup's language, the prefix its email links get
+// (internal/mail). Rows from before it were all made on the English site.
+// Idempotent: a fresh or just-copied table already has the column.
+func addLang(db *sql.DB) error {
+	has, err := hasColumn(db, "signup", "lang")
+	if err != nil || has {
+		return err
+	}
+	_, err = db.Exec(`ALTER TABLE signup ADD COLUMN lang TEXT NOT NULL DEFAULT 'en'`)
+	return err
+}
+
+func hasColumn(db *sql.DB, table, column string) (bool, error) {
+	var has bool
+	err := db.QueryRow(`SELECT COUNT(*) > 0 FROM pragma_table_info(?) WHERE name = ?`, table, column).Scan(&has)
+	return has, err
 }
 
 // dropPINs creates the current schema, or copies a pre-December 2026 signup
@@ -265,6 +303,7 @@ CREATE TABLE IF NOT EXISTS signup (
   confirmed_at    TEXT,                       -- hour
   unsubscribed_at TEXT,                       -- date
   last_error      TEXT NOT NULL DEFAULT '',   -- the provider's status and error name, never an address
+  lang            TEXT NOT NULL DEFAULT 'en', -- the site's language at signup ("en", "es", "pl"): its email links' prefix
   UNIQUE (email, township, reason),
   CHECK (email IS NOT NULL OR unsubscribed_at IS NOT NULL)
 );

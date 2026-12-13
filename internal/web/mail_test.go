@@ -174,6 +174,69 @@ func TestMailFlow(t *testing.T) {
 	}
 }
 
+// TestMailLinksKeepLanguage: a signup made on the Spanish site gets email
+// links under /es while the sender has Spanish on, and those pages and their
+// buttons stay in Spanish; with Spanish off for the sender, the links are the
+// plain English ones, never a prefix that would 404.
+func TestMailLinksKeepLanguage(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		jobLangs  []i18n.Lang
+		confirm   string
+		unsub     string
+		prefix    string // the links' path prefix, for following them
+		pagesLang i18n.Lang
+	}{
+		{"es on", []i18n.Lang{i18n.Es}, "https://assessgap.com/es/confirm?t=", "https://assessgap.com/es/unsubscribe?t=", "/es", i18n.Es},
+		{"es off", nil, "https://assessgap.com/confirm?t=", "https://assessgap.com/unsubscribe?t=", "", i18n.En},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			site, ts := newSite(t, false)
+			site.EnableLangs([]i18n.Lang{i18n.Es})
+			keys, err := mail.NewKeys("web-test-secret-web-test-secret-0123456")
+			if err != nil {
+				t.Fatal(err)
+			}
+			rec := &recorder{}
+			site.SetMail(&keys, &mail.Job{DB: site.App, Sender: rec, Keys: keys, Base: "https://assessgap.com",
+				Limits: mail.DefaultLimits, Log: site.Log, Now: time.Now, Langs: tc.jobLangs})
+			form := url.Values{"email": {"ann@example.com"}, "township": {"lake"}}
+			if code, body := post(t, ts.URL+"/es/notify", "application/x-www-form-urlencoded", strings.NewReader(form.Encode()), nil); code != 200 {
+				t.Fatalf("signup: %d\n%s", code, body)
+			}
+			site.Close(context.Background())
+			if len(rec.msgs) != 1 {
+				t.Fatalf("confirmations: %+v", rec.msgs)
+			}
+			m := rec.msgs[0]
+			if !strings.Contains(m.Text, tc.confirm) || !strings.Contains(m.Text, tc.unsub) || !strings.HasPrefix(m.Unsubscribe, tc.unsub) {
+				t.Fatalf("links, want %s and %s:\n%s", tc.confirm, tc.unsub, m.Text)
+			}
+			prefix := tc.prefix
+			confirm := link(t, m.Text, prefix+"/confirm")
+			unsub := link(t, m.Text, prefix+"/unsubscribe")
+
+			heading := func(body string, key string) bool {
+				return strings.Contains(html.UnescapeString(body), ">"+i18n.T(tc.pagesLang, key)+"</h1>")
+			}
+			code, _, body := get(t, ts.URL+prefix+"/confirm?t="+confirm)
+			if code != 200 || !heading(string(body), "mail.confirm.title") || !strings.Contains(string(body), `action="`+prefix+`/confirm?t=`) {
+				t.Errorf("GET %s/confirm: %d\n%s", prefix, code, body)
+			}
+			if code, body := post(t, ts.URL+prefix+"/confirm?t="+confirm, "application/x-www-form-urlencoded", nil, nil); code != 200 || !heading(body, "mail.confirmed.title") {
+				t.Errorf("POST %s/confirm: %d\n%s", prefix, code, body)
+			}
+			code, _, body = get(t, ts.URL+prefix+"/unsubscribe?t="+unsub)
+			if code != 200 || !heading(string(body), "mail.unsub.title") || !strings.Contains(string(body), `action="`+prefix+`/unsubscribe?t=`) {
+				t.Errorf("GET %s/unsubscribe: %d\n%s", prefix, code, body)
+			}
+			if code, body := post(t, ts.URL+prefix+"/unsubscribe?t="+unsub, "application/x-www-form-urlencoded", nil, nil); code != 200 || !heading(body, "mail.unsubscribed.title") {
+				t.Errorf("POST %s/unsubscribe: %d\n%s", prefix, code, body)
+			}
+		})
+	}
+}
+
 // TestMailNotConfigured: without the secret a signup is still stored, and a
 // link gets the friendly page.
 func TestMailNotConfigured(t *testing.T) {
