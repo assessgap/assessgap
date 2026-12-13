@@ -32,10 +32,11 @@ func init() {
 		"frame.footer.privacy":     "Privacidad",
 		// The link to the source code on GitHub.
 		"frame.footer.source":     "Gratis y de código abierto",
-		"frame.footer.disclaimer": "AssessGap es una herramienta gratuita e independiente de AssessGap LLC. No estamos afiliados con el Cook County Assessor (Tasador del Condado de Cook), la Board of Review (Junta de Revisión) ni ninguna oficina de gobierno. No somos un bufete de abogados, no damos asesoría legal, y nada aquí es una tasación.",
+		"frame.footer.disclaimer": "AssessGap es una herramienta gratuita e independiente de AssessGap LLC. No estamos afiliados con el <en>Cook County Assessor</en> (Tasador del Condado de Cook), la <en>Board of Review</en> (Junta de Revisión) ni ninguna oficina de gobierno. No somos un bufete de abogados, no damos asesoría legal, y nada aquí es una tasación.",
 
 		// Read by screen readers after every link to another site.
-		"frame.new_tab": "(se abre en una pestaña nueva)",
+		"frame.new_tab":    "(se abre en una pestaña nueva)",
+		"frame.in_english": "en inglés",
 		// The breadcrumbs' landmark, and the two crumbs many pages share.
 		"frame.breadcrumb":      "Ruta de navegación",
 		"frame.crumb.home":      "Inicio",
@@ -77,7 +78,7 @@ func init() {
 		// The page shown instead of the evidence report PDF for a home that
 		// has none. {home} is its address.
 		"error.no_report.title": "Informe de evidencia · {home}",
-		"error.no_report.body":  "El informe de evidencia compara una vivienda con viviendas similares cercanas, así que no hay uno para esta. Aun así, puede apelar: los analistas de la Board of Review (Junta de Revisión) buscan sus propias viviendas similares para cada apelación.",
+		"error.no_report.body":  "El informe de evidencia compara una vivienda con viviendas similares cercanas, así que no hay uno para esta. Aun así, puede apelar: los analistas de la <en>Board of Review</en> (Junta de Revisión) buscan sus propias viviendas similares para cada apelación.",
 		"error.no_report.back":  "Ver qué puede hacer con esta vivienda",
 		// The link back for a tax-exempt property, which has no steps.
 		"error.no_report.back_exempt": "Volver a esta propiedad",

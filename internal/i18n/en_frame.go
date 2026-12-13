@@ -41,6 +41,9 @@ func init() {
 
 		// Read by screen readers after every link to another site.
 		"frame.new_tab": "(opens in a new tab)",
+		// After an external link on a translated page: the other site is in
+		// English. English pages never show it.
+		"frame.in_english": "in English",
 		// The breadcrumbs' landmark, and the two crumbs many pages share.
 		"frame.breadcrumb":      "Breadcrumb",
 		"frame.crumb.home":      "Home",

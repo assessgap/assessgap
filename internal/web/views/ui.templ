@@ -125,7 +125,14 @@ templ Heading(level int, kind HeadingKind, id, class string) {
 
 // TextLink is a link inside running text: underlined, at the text's weight.
 templ TextLink(href, class string, a templ.Attributes) {
-	<a href={ Href(ctx, href) } { a... } class={ textLinkClass, class }>
+	<a
+		href={ Href(ctx, href) }
+		if externalEnglish(ctx, href) {
+			hreflang="en"
+		}
+		{ a... }
+		class={ textLinkClass, class }
+	>
 		{ children... }
 	</a>
 }
@@ -134,7 +141,14 @@ templ TextLink(href, class string, a templ.Attributes) {
 // weight, a 44 px target, and arrow ("→", "↗" or "") after the text. The
 // text and arrow share one span, so a wrapped label keeps its arrow.
 templ ActionLink(href, arrow, class string, a templ.Attributes) {
-	<a href={ Href(ctx, href) } { a... } class={ actionLinkClass, class }>
+	<a
+		href={ Href(ctx, href) }
+		if externalEnglish(ctx, href) {
+			hreflang="en"
+		}
+		{ a... }
+		class={ actionLinkClass, class }
+	>
 		<span>
 			{ children... }
 			if arrow == "↗" {
@@ -149,7 +163,14 @@ templ ActionLink(href, arrow, class string, a templ.Attributes) {
 // ActionLinkInherit is an ActionLink in the surrounding text color, for a
 // card that is ink or stone depending on its state.
 templ ActionLinkInherit(href, arrow, class string, a templ.Attributes) {
-	<a href={ Href(ctx, href) } { a... } class={ actionLinkDarkClass, class }>
+	<a
+		href={ Href(ctx, href) }
+		if externalEnglish(ctx, href) {
+			hreflang="en"
+		}
+		{ a... }
+		class={ actionLinkDarkClass, class }
+	>
 		<span>
 			{ children... }
 			if arrow == "↗" {

@@ -287,6 +287,39 @@ func TestFlowJSWords(t *testing.T) {
 	}
 }
 
+// TestEnglishLinks: on a translated page the evidence report's link and
+// every link to another site say, in the page's language and in hreflang,
+// that what they open is in English; an English page says nothing of it.
+func TestEnglishLinks(t *testing.T) {
+	ts := newLangSite(t, i18n.Es, i18n.Pl)
+	external := regexp.MustCompile(`<a [^>]*href="https://[^"]*"[^>]*>`)
+	for _, c := range []struct{ path, pdf, words string }{
+		{"/es/il/cook/check/13331030130000/packet", "Descargar el informe (PDF, en inglés)", "(en inglés)"},
+		{"/pl/il/lake/check/0207401105/file", "Pobierz raport (PDF, po angielsku)", "(po angielsku)"},
+	} {
+		_, _, page := noFollow(t, ts.URL+c.path)
+		if !strings.Contains(page, c.pdf) || !regexp.MustCompile(`<a href="[^"]*/report\.pdf[^"]*" [^>]*hreflang="en" [^>]*type="application/pdf"`).MatchString(page) {
+			t.Errorf("%s: the PDF link doesn't say it is English", c.path)
+		}
+		links := external.FindAllString(page, -1)
+		if len(links) == 0 {
+			t.Fatalf("%s: no external link to check", c.path)
+		}
+		for _, a := range links {
+			if !strings.Contains(a, `hreflang="en"`) {
+				t.Errorf("%s: %s has no hreflang", c.path, a)
+			}
+		}
+		if n := strings.Count(page, c.words); n < len(links) {
+			t.Errorf("%s: %d external links but %q only %d times", c.path, len(links), c.words, n)
+		}
+	}
+	_, _, en := noFollow(t, ts.URL+"/il/cook/check/13331030130000/packet")
+	if strings.Contains(en, "(in English)") || strings.Contains(en, `type="application/pdf"`) || regexp.MustCompile(`href="https://[^"]*"[^>]*hreflang`).MatchString(en) {
+		t.Error("the English page marks its links as English")
+	}
+}
+
 // TestEnglishFormats: i18n's English formats are format's, so an English
 // page that switches to them doesn't change.
 func TestEnglishFormats(t *testing.T) {

@@ -33,9 +33,10 @@ func init() {
 		// The link to the source code on GitHub.
 		"frame.footer.source": "Bezpłatny i otwarty kod źródłowy",
 		// "AssessGap LLC" is the company's legal name: keep it.
-		"frame.footer.disclaimer": "AssessGap to bezpłatne, niezależne narzędzie firmy AssessGap LLC. Nie jesteśmy powiązani z Cook County Assessor (urząd szacujący nieruchomości hrabstwa Cook), Board of Review (Komisja Odwoławcza) ani żadnym urzędem. Nie jesteśmy kancelarią prawną, nie udzielamy porad prawnych, a nic na tej stronie nie jest wyceną.",
+		"frame.footer.disclaimer": "AssessGap to bezpłatne, niezależne narzędzie firmy AssessGap LLC. Nie jesteśmy powiązani z <en>Cook County Assessor</en> (urząd szacujący nieruchomości hrabstwa Cook), <en>Board of Review</en> (Komisja Odwoławcza) ani żadnym urzędem. Nie jesteśmy kancelarią prawną, nie udzielamy porad prawnych, a nic na tej stronie nie jest wyceną.",
 		// Read by screen readers after every link to another site.
-		"frame.new_tab": "(otwiera się w nowej karcie)",
+		"frame.new_tab":    "(otwiera się w nowej karcie)",
+		"frame.in_english": "po angielsku",
 		// The breadcrumbs' landmark, and the two crumbs many pages share.
 		"frame.breadcrumb":      "Ścieżka nawigacji",
 		"frame.crumb.home":      "Strona główna",
@@ -77,7 +78,7 @@ func init() {
 		// The page shown instead of the evidence report PDF for a home that
 		// has none. {home} is its address.
 		"error.no_report.title": "Raport z dowodami · {home}",
-		"error.no_report.body":  "Raport z dowodami (w języku angielskim) porównuje dom z podobnymi domami w okolicy, więc dla tego domu go nie ma. Mimo to można złożyć odwołanie: analitycy Board of Review (Komisja Odwoławcza) sami dobierają podobne domy do każdego odwołania.",
+		"error.no_report.body":  "Raport z dowodami (w języku angielskim) porównuje dom z podobnymi domami w okolicy, więc dla tego domu go nie ma. Mimo to można złożyć odwołanie: analitycy <en>Board of Review</en> (Komisja Odwoławcza) sami dobierają podobne domy do każdego odwołania.",
 		"error.no_report.back":  "Zobacz, co można zrobić w sprawie tego domu",
 		// The link back for a tax-exempt property, which has no steps.
 		"error.no_report.back_exempt": "Wróć do tej nieruchomości",

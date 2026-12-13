@@ -209,6 +209,9 @@ templ footerLink(href, label string) {
 				target="_blank"
 				rel="noopener"
 			}
+			if externalEnglish(ctx, href) {
+				hreflang="en"
+			}
 			class={ footerLinkClass }
 		>
 			<span>

@@ -347,7 +347,7 @@ templ todoLink(t Todo) {
 			// flow.js marks the item "Downloaded" after a click: the one thing
 			// the page itself knows. Nothing is stored.
 			<div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-				@LinkButton(t.LinkURL, Primary, Regular, "", jsWords(ctx, templ.Attributes{"download": true, "data-download": true}, "data-done", "flow.file.downloaded", "data-again", "flow.file.download_again")) {
+				@LinkButton(t.LinkURL, Primary, Regular, "", englishFile(ctx, jsWords(ctx, templ.Attributes{"download": true, "data-download": true}, "data-done", "flow.file.downloaded", "data-again", "flow.file.download_again"), "application/pdf")) {
 					<span aria-hidden="true">↓</span><span data-download-label>{ t.LinkText }</span>
 				}
 				<span data-downloaded role="status" class="text-sm font-medium text-slate-700"></span>
@@ -424,7 +424,12 @@ templ FilePage(s Site, v File) {
 									{ st.Text }
 									if st.Value != "" {
 										{ " " }
-										<strong class="font-semibold text-ink">{ st.Value }</strong>
+										<strong
+											if translated(ctx) {
+												lang="en"
+											}
+											class="font-semibold text-ink"
+										>{ st.Value }</strong>
 									}
 									if st.Copy {
 										@Button(Secondary, Regular, "ml-2", jsWords(ctx, templ.Attributes{"type": "button", "hidden": true, "data-copy": v.CopyPIN}, "data-copied", "flow.file.copied")) {
