@@ -165,13 +165,13 @@ templ langFooter() {
 	if ls := langItems(ctx); len(ls) > 0 {
 		<div class="mt-6 text-sm">
 			<h2 id="footer-lang" class="font-semibold text-white">{ T(ctx, "frame.languages") }</h2>
-			<ul aria-labelledby="footer-lang" class="mt-1 flex flex-wrap gap-x-4">
+			<ul class="mt-1 flex flex-wrap gap-x-4">
 				for _, l := range ls {
 					<li>
 						if l.Current {
 							<span aria-current="true" class={ langFooterCurrent }>{ l.Lang.Name() }</span>
 						} else {
-							<a href={ templ.SafeURL(l.URL) } hreflang={ string(l.Lang) } lang={ string(l.Lang) } rel="alternate" class={ footerLinkClass }>{ l.Lang.Name() }</a>
+							<a href={ templ.SafeURL(l.URL) } hreflang={ string(l.Lang) } lang={ string(l.Lang) } rel="alternate" class={ langFooterLink }>{ l.Lang.Name() }</a>
 						}
 					</li>
 				}

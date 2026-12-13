@@ -243,9 +243,13 @@ const (
 	langStripNav     = "flex items-center justify-end gap-1 text-sm"
 	langStripList    = "flex flex-wrap items-center justify-end"
 	langCurrentClass = "inline-flex min-h-11 items-center px-3 font-semibold text-ink shadow-[inset_0_-2px_0_var(--color-ink)] sm:min-h-9"
-	langLinkClass    = "inline-flex min-h-11 items-center rounded-control px-3 text-slate-700 underline underline-offset-4 hover:bg-stone-100 hover:text-ink sm:min-h-9"
-	// The footer's copy, on ink: the current one in white with a bar.
-	langFooterCurrent = "inline-flex min-h-11 items-center font-semibold text-white shadow-[inset_0_-2px_0_var(--color-white)] sm:min-h-8"
+	// The strip's links fill its height, so the focus ring is drawn inside
+	// them: outside, the page's top edge and the header would cover it.
+	langLinkClass = "focus-inset inline-flex min-h-11 items-center rounded-control px-3 text-slate-700 underline underline-offset-4 hover:bg-stone-100 hover:text-ink sm:min-h-9"
+	// The footer's copy, on ink, as tall as the strip's: the current one in
+	// white with a bar, the others as footer links.
+	langFooterCurrent = "inline-flex min-h-11 items-center font-semibold text-white shadow-[inset_0_-2px_0_var(--color-white)] sm:min-h-9"
+	langFooterLink    = "inline-flex min-h-11 items-center hover:text-white hover:underline sm:min-h-9"
 )
 
 // footerLinkClass is a link in the footer, on ink.
