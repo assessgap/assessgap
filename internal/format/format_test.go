@@ -42,6 +42,11 @@ func TestAddress(t *testing.T) {
 		{"12 HSE", "12 Hse"},                                       // no street left without it
 		{"12 HSE RD", "12 Hse Rd"},                                 // only as the last word
 		{"100 N - ST", "100 N - St"},                               // a lone hyphen
+		{"608 S HIGHLAND AVE 2S", "608 S Highland Ave 2S"},         // a unit ending in a letter
+		{"12 OAK ST 2N", "12 Oak St 2N"},                           // not the direction "n"
+		{"5102 W BELDEN AVE 1ST F", "5102 W Belden Ave 1st F"},     // an ordinal floor
+		{"12 CAFÉ-ÉLAN ST", "12 Café-Élan St"},                     // letters past ASCII
+		{"12 N O’BRIEN ST", "12 N O’Brien St"},                     // a curly apostrophe
 	}
 	for _, tt := range tests {
 		if got := Address(tt.in); got != tt.want {

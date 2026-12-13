@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/address"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/format"
@@ -148,12 +147,9 @@ func (s *Server) lakeMatches(ctx context.Context, ms []search.Match) ([]views.Ma
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return nil, err
 		}
-		street, unit := address.Split(m.Address)
+		street, unit := homeStreet(l, m.Address, lakeUnits(m.Class), "")
 		v := views.Match{URL: county.Lake.Path("/check/") + m.PIN, PIN: m.PIN, PINFmt: county.Lake.PIN.Format(m.PIN),
-			Address: format.Address(street), City: format.TitleCase(m.City), Facts: matchFactsText(l, "", f)}
-		if unit != "" {
-			v.Unit = i18n.T(l, "search.unit", i18n.A("unit", unit))
-		}
+			Address: street, City: format.TitleCase(m.City), Facts: matchFactsText(l, "", f), Unit: unit}
 		out = append(out, v)
 	}
 	return out, nil
@@ -191,7 +187,7 @@ func (s *Server) loadLakeReport(w http.ResponseWriter, r *http.Request) *comps.R
 }
 
 func lakeName(l i18n.Lang, r *comps.Report) string {
-	if n := homeAddress(l, r.Address); n != "" {
+	if n := homeAddress(l, r.Address, lakeUnits(r.Class), ""); n != "" {
 		return n
 	}
 	return i18n.T(l, "lake.pin", i18n.A("pin", county.Lake.PIN.Format(r.PIN)))
@@ -343,7 +339,7 @@ func lakeFileView(l i18n.Lang, rep *comps.Report, now time.Time) views.LakeFile 
 			case c.BldgAVPerSF == rep.Subject.BldgAVPerSF:
 				vs = "lake.file.home_same"
 			}
-			v.Homes = append(v.Homes, views.LakeMatch{PIN: county.Lake.PIN.Format(c.PIN), Address: homeAddress(l, c.Address),
+			v.Homes = append(v.Homes, views.LakeMatch{PIN: county.Lake.PIN.Format(c.PIN), Address: homeAddress(l, c.Address, lakeUnits(c.Class), ""),
 				City: i18n.T(l, vs, i18n.A("rate", i18n.PerSF(l, c.BldgAVPerSF)))})
 		}
 	}

@@ -260,9 +260,24 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	s.render(w, r, views.Error(s.site))
 }
 
-// loadReport validates the {pin} path value and builds its report. On failure
-// it writes the response (404 for a malformed or unknown PIN) and returns nil.
-func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) *comps.Report {
+// loadReport validates the {pin} path value and builds its report, with the
+// unit the build stored for it (storedUnit), which names the home on its
+// pages as in its search result. On failure it writes the response (404 for
+// a malformed or unknown PIN) and returns nil.
+func (s *Server) loadReport(w http.ResponseWriter, r *http.Request) (*comps.Report, string) {
+	rep := s.buildReport(w, r)
+	if rep == nil {
+		return nil, ""
+	}
+	unit, err := s.storedUnit(r.Context(), rep)
+	if err != nil {
+		s.fail(w, r, err)
+		return nil, ""
+	}
+	return rep, unit
+}
+
+func (s *Server) buildReport(w http.ResponseWriter, r *http.Request) *comps.Report {
 	pin := strings.ReplaceAll(r.PathValue("pin"), "-", "")
 	// 10 digits are never a Cook parcel: say so, and with Lake on, offer
 	// the Lake home it names.
@@ -319,9 +334,9 @@ func (s *Server) renderNotFound(w http.ResponseWriter, r *http.Request, c templ.
 // handleDetails is the full report: every figure, the chart, the record, the
 // exemptions, past appeals and every similar home, for the few who want it.
 func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
-	if rep := s.loadReport(w, r); rep != nil {
+	if rep, unit := s.loadReport(w, r); rep != nil {
 		l := i18n.From(r.Context())
-		v := toView(l, rep)
+		v := toView(l, rep, unit)
 		if t, ok := bor.LookupTownship(rep.Township); ok {
 			v.Window.TownshipName, v.Window.TownshipURL = t, townshipPath(t)
 		}
@@ -340,7 +355,7 @@ func (s *Server) handleDetails(w http.ResponseWriter, r *http.Request) {
 // with no report (packet.Available: unsupported, or too few similar homes)
 // gets a page saying so, with a link to its check, not "PIN not found" (#57).
 func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
-	rep := s.loadReport(w, r)
+	rep, unit := s.loadReport(w, r)
 	if rep == nil {
 		return
 	}
@@ -351,7 +366,7 @@ func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
 	err := packet.RenderFor(&buf, rep, now, o)
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
-		s.render(w, r, views.NoReport(s.site, flowName(i18n.From(r.Context()), rep), noReportWhy(i18n.From(r.Context()), rep), county.Cook.Path("/check/")+rep.PIN))
+		s.render(w, r, views.NoReport(s.site, flowName(i18n.From(r.Context()), rep, unit), noReportWhy(i18n.From(r.Context()), rep), county.Cook.Path("/check/")+rep.PIN))
 		return
 	}
 	if err != nil {

@@ -13,6 +13,7 @@ import (
 
 	"github.com/assessgap/assessgap/internal/address"
 	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/i18n"
@@ -106,35 +107,80 @@ func loadSearchData(ctx context.Context, db *sql.DB) (searchData, error) {
 }
 
 // matchView is a search result as the list shows it: the street and its
-// unit, from the property address ("... AVE 203") or else the unit the build
-// found in the owner's mailing address, and the facts that tell it from its
-// neighbors.
+// unit (homeStreet), and the facts that tell it from its neighbors.
 func matchView(l i18n.Lang, m search.Match, f matchFact) views.Match {
-	street, unit := address.Split(m.Address)
-	if unit == "" {
-		unit = f.unit
-	}
-	v := views.Match{URL: county.Cook.Path("/check/") + m.PIN, PIN: m.PIN, PINFmt: format.PIN(m.PIN), Address: format.Address(street),
-		City: format.TitleCase(m.City), Facts: matchFactsText(l, m.Kind(), f)}
-	if unit != "" {
-		v.Unit = i18n.T(l, "search.unit", i18n.A("unit", unit))
-	}
+	street, unit := homeStreet(l, m.Address, cookUnits(m.Class), f.unit)
+	v := views.Match{URL: county.Cook.Path("/check/") + m.PIN, PIN: m.PIN, PINFmt: format.PIN(m.PIN), Address: street,
+		City: format.TitleCase(m.City), Facts: matchFactsText(l, m.Kind(), f), Unit: unit}
 	if f.township != "" {
 		v.Township, v.TownshipURL = f.township, townshipPath(f.township)
 	}
 	return v
 }
 
-// homeAddress is a home's address as a page names it, as its search result
-// does: format.Address, then the unit the address ends in, if any ("2106 N
-// Laramie Ave, Unit 1"; a bare "1" isn't read as a unit, #205).
-func homeAddress(l i18n.Lang, addr string) string {
-	street, unit := address.Split(addr)
-	s := format.Address(street)
-	if unit != "" {
-		s += ", " + i18n.T(l, "search.unit", i18n.A("unit", unit))
+// homeStreet is a home's street address as the site shows it (format.Address)
+// and, for a home that is one of several in its building (units), its unit
+// worded ("Unit 1"): the one its address ends in ("... AVE 1"), or else
+// stored, the unit the build found in the owner's mailing address
+// (parcel.unit). Any other home's address reads as the county writes it: a
+// house's trailing "1" may mark a building on the lot, not a unit (#205).
+func homeStreet(l i18n.Lang, addr string, units bool, stored string) (street, unit string) {
+	if !units {
+		return format.Address(addr), ""
 	}
-	return s
+	s, u := address.Split(addr)
+	if u == "" {
+		u = stored
+	}
+	if u != "" {
+		unit = i18n.T(l, "search.unit", i18n.A("unit", u))
+	}
+	return format.Address(s), unit
+}
+
+// homeAddress is homeStreet in one line, as a page names a home ("2106 N
+// Laramie Ave, Unit 1"), the same as its search result.
+func homeAddress(l i18n.Lang, addr string, units bool, stored string) string {
+	street, unit := homeStreet(l, addr, units, stored)
+	if unit != "" && street != "" {
+		return street + ", " + unit
+	}
+	return street
+}
+
+// cookUnits reports whether a Cook home of class c is one of several in its
+// building, by the Assessor's class definitions (search.ClassKind): a condo,
+// a co-op, a 2-6 flat, a shop with apartments or an apartment building.
+func cookUnits(c string) bool {
+	switch search.ClassKind(c) {
+	case search.KindCondo, search.KindCoop, search.KindFlat, search.KindMixedUse, search.KindApartments:
+		return true
+	}
+	return false
+}
+
+// lakeUnits is cookUnits for Lake's house types: the ones comps.Lake can't
+// check because the building holds more than one home.
+func lakeUnits(c string) bool {
+	return c == "CONDO" || c == "DUPLEX" || strings.Contains(c, "UNIT") || c == "MULTI DWELLINGS"
+}
+
+// storedUnit is the unit the build stored for a Cook home of a class with
+// units (parcel.unit), "" when there is none or the database predates the
+// column.
+func (s *Server) storedUnit(ctx context.Context, r *comps.Report) (string, error) {
+	if !s.search.parcelUnit || !cookUnits(r.Class) {
+		return "", nil
+	}
+	var u sql.NullString
+	err := s.Cook.QueryRowContext(ctx, `SELECT unit FROM parcel WHERE pin = ?`, r.PIN).Scan(&u)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("stored unit: %w", err)
+	}
+	return u.String, nil
 }
 
 // matchFactsText is a result's second line before its PIN: its type, then
@@ -175,8 +221,8 @@ func (s *Server) shortPIN(ctx context.Context, pin string, f views.SearchFor) (v
 	if s.lake == nil {
 		return views.ShortPIN{}, nil
 	}
-	var addr, city, town sql.NullString
-	err := s.lake.db.QueryRowContext(ctx, `SELECT address, city, township_name FROM parcel WHERE pin = ?`, pin).Scan(&addr, &city, &town)
+	var addr, city, town, class sql.NullString
+	err := s.lake.db.QueryRowContext(ctx, `SELECT address, city, township_name, class FROM parcel WHERE pin = ?`, pin).Scan(&addr, &city, &town, &class)
 	if errors.Is(err, sql.ErrNoRows) {
 		return views.ShortPIN{}, nil
 	}
@@ -189,7 +235,7 @@ func (s *Server) shortPIN(ctx context.Context, pin string, f views.SearchFor) (v
 			Label: i18n.T(l, "search.short_pin.lake_township", i18n.A("township", t))}}, nil
 	}
 	label := i18n.T(l, "search.short_pin.lake_pin", i18n.A("pin", county.Lake.PIN.Format(pin)))
-	if a := homeAddress(l, addr.String); a != "" {
+	if a := homeAddress(l, addr.String, lakeUnits(class.String), ""); a != "" {
 		label = a
 		if c := format.TitleCase(city.String); c != "" {
 			label += ", " + c

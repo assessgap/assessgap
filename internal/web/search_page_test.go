@@ -63,6 +63,45 @@ func TestSearchPage(t *testing.T) {
 	}
 }
 
+// TestHomeNameUnit: a home's page and its search result name its unit the
+// same way, and only for a class with units (#205). The class 203 house's
+// trailing "1" stays as the county writes it; the 299 condo's is its unit;
+// the condo whose unit comes only from the owner's mailing address
+// (parcel.unit) shows it on its page as in search.
+func TestHomeNameUnit(t *testing.T) {
+	ts := newTestServer(t)
+	for _, tt := range []struct{ pin, q, name, bad string }{
+		{"13331100480000", "2114 N Lockwood", "2114 N Lockwood Ave 1", "Unit 1"},            // class 203
+		{"13331120411001", "2106 N Laramie", "2106 N Laramie Ave, Unit 1", "Laramie Ave 1"}, // class 299
+		{"16171310251002", "424 S Austin", "424 S Austin Blvd, Unit 1N", ""},                // unit from mailing address
+	} {
+		_, _, page := get(t, ts.URL+"/il/cook/check/"+tt.pin)
+		title := regexp.MustCompile(`<title>[^<]*</title>`).FindString(string(page))
+		if !strings.Contains(title, " · "+tt.name+" ") || (tt.bad != "" && strings.Contains(title, tt.bad)) {
+			t.Errorf("%s: page title %q, want the name %q", tt.pin, title, tt.name)
+		}
+		req, err := http.NewRequest("GET", ts.URL+"/search?"+url.Values{"q": {tt.q}}.Encode(), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("HX-Request", "true")
+		req.Header.Set("HX-Target", "search-results")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		row := regexp.MustCompile(`<a [^>]*href="/il/cook/check/` + tt.pin + `"[^>]*>.*?</a>`).FindString(string(b))
+		if street := regexp.MustCompile(`font-medium text-slate-900">([^<]*)<`).FindStringSubmatch(row); len(street) < 2 || street[1] != tt.name {
+			t.Errorf("%s: search row street %v, want %q", tt.pin, street, tt.name)
+		}
+	}
+}
+
 // TestSearchBoxMarkup: each search box has one empty status line for
 // site.js to fill, and no live region around its results, which would be
 // read row by row after each keystroke (#194). Only /search with nothing

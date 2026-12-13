@@ -12,6 +12,7 @@ import (
 	"math"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/dustin/go-humanize"
 )
@@ -96,34 +97,52 @@ func DaysLeft(n int) string {
 }
 
 // TitleCase renders "5555 W BELMONT AVE" as "5555 W Belmont Ave". Each part
-// of a hyphenated word starts upper case ("Cal-Sag", a unit "1-A"), and so
-// does a name after a one-letter prefix ("O'Brien"); "St John's" keeps its
-// lower-case "s".
+// of a hyphenated word starts upper case ("Cal-Sag"), and so does a name
+// after a one-letter prefix ("O'Brien", "O’Brien"); "St John's" keeps its
+// lower-case "s". A word that starts with a digit is a number or a unit and
+// stays as written ("2S", "1-A"), except an ordinal ("168th").
 func TitleCase(s string) string {
-	ws := strings.Fields(strings.ToLower(s))
+	ws := strings.Fields(s)
 	for i, w := range ws {
+		if w[0] >= '0' && w[0] <= '9' {
+			if isOrdinal(w) {
+				ws[i] = strings.ToLower(w)
+			}
+			continue
+		}
+		w = strings.ToLower(w)
 		if len(w) == 1 && strings.Contains("nsew", w) {
 			ws[i] = strings.ToUpper(w)
 			continue
 		}
 		parts := strings.Split(w, "-")
 		for j, p := range parts {
-			if len(p) > 2 && p[1] == '\'' {
-				p = p[:2] + upperFirst(p[2:])
-			}
-			parts[j] = upperFirst(p)
+			parts[j] = titleWord(p)
 		}
 		ws[i] = strings.Join(parts, "-")
 	}
 	return strings.Join(ws, " ")
 }
 
-// upperFirst upper-cases s's first byte (addresses are ASCII).
-func upperFirst(s string) string {
-	if s == "" {
-		return s
+// titleWord upper-cases p's first letter, and the letter after a one-letter
+// prefix and an apostrophe.
+func titleWord(p string) string {
+	r := []rune(p)
+	if len(r) > 2 && (r[1] == '\'' || r[1] == '’') {
+		r[2] = unicode.ToUpper(r[2])
 	}
-	return strings.ToUpper(s[:1]) + s[1:]
+	if len(r) > 0 {
+		r[0] = unicode.ToUpper(r[0])
+	}
+	return string(r)
+}
+
+// isOrdinal reports whether w is a numbered street or floor ("119TH",
+// "1ST"). It is address.isOrdinal's rule: format is a leaf (it imports
+// nothing from this module), so it keeps its own copy.
+func isOrdinal(w string) bool {
+	n := strings.ToUpper(strings.TrimLeft(w, "0123456789"))
+	return len(n) < len(w) && (n == "ST" || n == "ND" || n == "RD" || n == "TH")
 }
 
 // Address renders a county street address for reading: TitleCase, without

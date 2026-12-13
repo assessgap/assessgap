@@ -100,6 +100,7 @@ var screenLabels = map[string]string{
 type flow struct {
 	l       i18n.Lang // the page's language
 	r       *comps.Report
+	unit    string // the unit the build stored for the home (storedUnit)
 	st      bor.Status
 	a       answers
 	path    int
@@ -176,10 +177,10 @@ func (f flow) url(screen string) string {
 	return p + f.a.query()
 }
 
-// flowName is how the guided check names a home: its address, or "PIN 13-…"
-// when there's none.
-func flowName(l i18n.Lang, r *comps.Report) string {
-	if n := homeAddress(l, r.Address); n != "" {
+// flowName is how the guided check names a home: its address (homeAddress,
+// with unit the stored one), or "PIN 13-…" when there's none.
+func flowName(l i18n.Lang, r *comps.Report, unit string) string {
+	if n := homeAddress(l, r.Address, cookUnits(r.Class), unit); n != "" {
 		return n
 	}
 	return i18n.T(l, "flow.name_pin", i18n.A("pin", format.PIN(r.PIN)))
@@ -203,7 +204,7 @@ func (f flow) label(screen string) string {
 }
 
 func (f flow) head(screen, back string) views.FlowHead {
-	h := views.FlowHead{PIN: f.r.PIN, Name: flowName(f.l, f.r), Back: back,
+	h := views.FlowHead{PIN: f.r.PIN, Name: flowName(f.l, f.r, f.unit), Back: back,
 		Details: county.Cook.Path("/check/") + f.r.PIN + "/details?from=" + url.QueryEscape(f.url(screen)), Label: f.label(screen)}
 	ss := f.screens()
 	if i := slices.Index(ss, screen); i >= 0 {
@@ -793,11 +794,13 @@ func (f flow) after() views.After {
 // loadFlow builds the guided check for the request's PIN and answers, in the
 // request's language. On failure it has written the response.
 func (s *Server) loadFlow(w http.ResponseWriter, r *http.Request) (flow, bool) {
-	rep := s.loadReport(w, r)
+	rep, unit := s.loadReport(w, r)
 	if rep == nil {
 		return flow{}, false
 	}
-	return newFlow(i18n.From(r.Context()), rep, time.Now(), parseAnswers(r.URL.Query())), true
+	f := newFlow(i18n.From(r.Context()), rep, time.Now(), parseAnswers(r.URL.Query()))
+	f.unit = unit
+	return f, true
 }
 
 func (s *Server) handleStand(w http.ResponseWriter, r *http.Request) {
