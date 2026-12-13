@@ -442,20 +442,22 @@ templ StepNav(h FlowHead) {
 		</div>
 		if p := h.Progress(ctx); p != "" {
 			<div class="mt-1">
-				<p class="text-sm font-medium text-slate-800">{ p }<span class="font-normal text-slate-600">: { h.Label }</span></p>
-				<div class="mt-2 flex gap-1" aria-hidden="true">
-					for i := 1; i <= h.Total; i++ {
-						<span class={ "h-1.5 flex-1 rounded-full", templ.KV("bg-ink", i <= h.Step), templ.KV("bg-stone-300", i > h.Step) }></span>
-					}
-				</div>
+				@stepLine(h, p)
 			</div>
 		}
 	</div>
 	<div class="hidden lg:block">
 		<p class="text-sm text-slate-600">{ h.Name }</p>
 		if h.Step > 0 {
-			<div class="mt-4">
-				<ol aria-label={ T(ctx, "flow.progress_label") } class="flex items-center gap-3">
+			// The labeled bar needs about 56 rem. A container query, in rem,
+			// sees text enlarged by a root font size, which the lg media
+			// query doesn't: below that width the bar is the phone's line
+			// (#189). Between it and the frame's width, labels may wrap.
+			<div class="mt-4 @container">
+				<div class="@4xl:hidden">
+					@stepLine(h, h.Progress(ctx))
+				</div>
+				<ol aria-label={ T(ctx, "flow.progress_label") } class="hidden items-center gap-3 @4xl:flex">
 					for i, l := range h.Steps {
 						<li class={ "flex items-center gap-3", templ.KV("flex-1", i < len(h.Steps)-1) } { currentStep(i+1 == h.Step)... }>
 							<span
@@ -468,7 +470,7 @@ templ StepNav(h FlowHead) {
 								<span aria-hidden="true">{ fmt.Sprint(i + 1) }</span>
 							</span>
 							<span
-								class={ "whitespace-nowrap text-sm", templ.KV("font-semibold text-ink", i+1 == h.Step),
+								class={ "text-sm", templ.KV("font-semibold text-ink", i+1 == h.Step),
 								templ.KV("text-slate-700", i+1 < h.Step), templ.KV("text-slate-600", i+1 > h.Step) }
 							>
 								<span class="sr-only">
@@ -491,6 +493,16 @@ templ StepNav(h FlowHead) {
 			// A screen off the numbered path keeps the bar's height, so its
 			// title starts where every other screen's does.
 			<div class="mt-4 h-8" aria-hidden="true"></div>
+		}
+	</div>
+}
+
+// stepLine is "Step 2 of 5: Quick checks" (p is the first part) over a bar.
+templ stepLine(h FlowHead, p string) {
+	<p class="text-sm font-medium text-slate-800">{ p }<span class="font-normal text-slate-600">: { h.Label }</span></p>
+	<div class="mt-2 flex gap-1" aria-hidden="true">
+		for i := 1; i <= h.Total; i++ {
+			<span class={ "h-1.5 flex-1 rounded-full", templ.KV("bg-ink", i <= h.Step), templ.KV("bg-stone-300", i > h.Step) }></span>
 		}
 	</div>
 }

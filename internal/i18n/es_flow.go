@@ -24,7 +24,6 @@ func init() {
 		"flow.details.back":           "Volver a sus pasos",
 		"flow.details.title":          "Todos los detalles",
 		"flow.details.link":           "Ver todos los detalles",
-		"flow.todo.item":              "Tarea",
 		"flow.stand.back":             "Revisar otra vivienda",
 		"flow.stand.next":             "Siguiente: unas revisiones rápidas",
 		"flow.stand.next_unsupported": "Ver lo que todavía puede hacer",

@@ -25,7 +25,6 @@ func init() {
 		"flow.details.back":           "Wróć do kroków",
 		"flow.details.title":          "Wszystkie szczegóły",
 		"flow.details.link":           "Zobacz wszystkie szczegóły",
-		"flow.todo.item":              "Pozycja",
 		"flow.stand.back":             "Sprawdź inny dom",
 		"flow.stand.next":             "Dalej: szybkie sprawdzenie",
 		"flow.stand.next_unsupported": "Zobacz, co jeszcze można zrobić",

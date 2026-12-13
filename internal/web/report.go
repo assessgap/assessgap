@@ -324,11 +324,16 @@ func newChart(lg i18n.Lang, s comps.Home, cs []comps.Comp, in []comps.Comp, medi
 	if gap {
 		placeGap(lg, &ch, s.BldgAVPerSF-median, pct)
 	}
-	// Stack dots that would overlap into rows so each stays visible.
+	// Stack dots that would overlap into rows so each stays visible. The
+	// home's marker (1.9 dots' radius, on the axis) covers the bottom row
+	// within about 2.6 dots' radius of it, so a dot there goes up a row (#210).
 	minDX := l.DotR * 2.3
 	for _, c := range cs {
 		d := views.Dot{X: x(c.BldgAVPerSF), InReport: isIn[c.PIN], Title: dotTitle(lg, c)}
 		row := 0
+		if math.Abs(d.X-ch.SubjectX) < l.DotR*2.6 {
+			row = 1
+		}
 		for ; row < chartRows-1; row++ {
 			if !occupied(ch.Dots, d.X, rowY(row), minDX) {
 				break
@@ -345,9 +350,8 @@ func newChart(lg i18n.Lang, s comps.Home, cs []comps.Comp, in []comps.Comp, medi
 }
 
 // placeGap adds the bracket and its label above the plot, and moves the
-// median label beside the median line on the side away from the home, or under
-// the bracket when there's no room there. Label widths are estimated from the
-// font size, which is close enough for these short labels.
+// median label clear of them (placeMedianLabel). Label widths are estimated
+// from the font size, which is close enough for these short labels.
 func placeGap(lg i18n.Lang, ch *views.Chart, diff, pct float64) {
 	l := ch.L
 	sign := "+"
@@ -361,19 +365,57 @@ func placeGap(lg i18n.Lang, ch *views.Chart, diff, pct float64) {
 	lo, hi := math.Min(ch.MedianX, ch.SubjectX), math.Max(ch.MedianX, ch.SubjectX)
 	gw := width(ch.GapLbl)
 	ch.GapLblX = math.Min(math.Max((lo+hi)/2, l.Left+gw/2), l.Right-gw/2)
+	ch.MedLblX, ch.MedLblY, ch.MedAnchor = placeMedianLabel(l, ch.MedianX, ch.SubjectX, ch.GapLblX-gw/2, ch.GapLblX+gw/2, width(ch.MedLbl))
+}
+
+// placeMedianLabel places the median's label, mw wide, given the median and
+// home lines' x and the gap label's span (gapLo to gapHi) above the bracket.
+// It returns the label's x, baseline y and text-anchor. In order of
+// preference: beside the median line on the side away from the home, at the
+// gap label's height; under the bracket between the two lines, if it fits
+// clear of the home's line; under the bracket away from the home; past the
+// home's line. A label that fits nowhere goes between the lines, as before.
+// When the gap is small, the second fails and the third keeps the home's
+// dashed line from running through the label (#210).
+func placeMedianLabel(l views.ChartLayout, medianX, subjectX, gapLo, gapHi, mw float64) (x, y float64, anchor string) {
 	pad := l.Font * 0.5
-	mw := width(ch.MedLbl)
-	if ch.SubjectX >= ch.MedianX { // label to the left of the median line
-		ch.MedLblX, ch.MedAnchor = ch.MedianX-pad, "end"
-		if ch.MedLblX-mw < 0 || ch.MedLblX > ch.GapLblX-gw/2-pad {
-			ch.MedLblX, ch.MedLblY, ch.MedAnchor = ch.MedianX+pad, l.Top+l.Font*1.2, "start"
-		}
-	} else {
-		ch.MedLblX, ch.MedAnchor = ch.MedianX+pad, "start"
-		if ch.MedLblX+mw > l.W || ch.MedLblX < ch.GapLblX+gw/2+pad {
-			ch.MedLblX, ch.MedLblY, ch.MedAnchor = ch.MedianX-pad, l.Top+l.Font*1.2, "end"
-		}
+	above, under := l.Top-l.Font*0.6, l.Top+l.Font*1.2
+	// dir is the home's side of the median: +1 right, −1 left.
+	dir, toward, away := 1.0, "start", "end"
+	if subjectX < medianX {
+		dir, toward, away = -1, "end", "start"
 	}
+	// span is the left and right edges of the label at x with anchor a.
+	span := func(x float64, a string) (float64, float64) {
+		if a == "end" {
+			return x - mw, x
+		}
+		return x, x + mw
+	}
+	inside := func(x float64, a string) bool {
+		lo, hi := span(x, a)
+		return lo >= 0 && hi <= l.W
+	}
+	awayX := medianX - dir*pad
+	lo, hi := span(awayX, away)
+	clearOfGap := hi <= gapLo-pad
+	if dir < 0 {
+		clearOfGap = lo >= gapHi+pad
+	}
+	if inside(awayX, away) && clearOfGap {
+		return awayX, above, away
+	}
+	betweenX := medianX + dir*pad
+	if bl, bh := span(betweenX, toward); inside(betweenX, toward) && bl >= min(medianX, subjectX)+pad && bh <= max(medianX, subjectX)-pad {
+		return betweenX, under, toward
+	}
+	if inside(awayX, away) {
+		return awayX, under, away
+	}
+	if pastX := subjectX + dir*pad; inside(pastX, toward) {
+		return pastX, under, toward
+	}
+	return betweenX, under, toward
 }
 
 // dotTitle is a chart dot's tooltip: the address and the PIN, since two

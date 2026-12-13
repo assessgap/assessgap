@@ -25,7 +25,6 @@ func init() {
 		"flow.details.back":           "Back to your steps",
 		"flow.details.title":          "All the details",
 		"flow.details.link":           "See all the details",
-		"flow.todo.item":              "Item",
 		"flow.stand.back":             "Check another home",
 		"flow.stand.next":             "Next: a few quick checks",
 		"flow.stand.next_unsupported": "See what you can still do",

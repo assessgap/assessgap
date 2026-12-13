@@ -217,13 +217,19 @@ templ chartSVG(c Chart) {
 		}
 		<line x1={ px(c.MedianX) } x2={ px(c.MedianX) } y1={ px(c.L.Top) } y2={ px(c.L.Base) } class="stroke-slate-500" stroke-width="1.5" stroke-dasharray="4 4"></line>
 		<text x={ px(c.MedLblX) } y={ px(c.MedLblY) } text-anchor={ c.MedAnchor } class="fill-slate-600">{ c.MedLbl }</text>
-		for _, d := range c.Dots {
-			// Other homes are rings, not pale dots: a pale fill fell below 3:1
-			// against white, and filled against hollow reads without color.
-			<circle cx={ px(d.X) } cy={ px(d.Y) } r={ px(c.L.DotR) } class={ templ.KV("fill-slate-600", d.InReport), templ.KV("fill-white stroke-slate-500", !d.InReport) } stroke-width={ px(c.L.DotR * 0.3) }>
-				<title>{ d.Title }</title>
-			</circle>
-		}
+		// The image's one text alternative is its aria-label, so the dots
+		// are hidden from screen readers (browsers disagreed on exposing them
+		// inside role=img). Their titles stay: browsers still show them as a
+		// mouse pointer's tooltips, extra detail no one depends on (#210).
+		<g aria-hidden="true">
+			for _, d := range c.Dots {
+				// Other homes are rings, not pale dots: a pale fill fell below 3:1
+				// against white, and filled against hollow reads without color.
+				<circle cx={ px(d.X) } cy={ px(d.Y) } r={ px(c.L.DotR) } class={ templ.KV("fill-slate-600", d.InReport), templ.KV("fill-white stroke-slate-500", !d.InReport) } stroke-width={ px(c.L.DotR * 0.3) }>
+					<title>{ d.Title }</title>
+				</circle>
+			}
+		</g>
 		if c.Gap {
 			{{ tk := c.L.Font * 0.35 }}
 			<line x1={ px(c.SubjectX) } x2={ px(c.SubjectX) } y1={ px(c.L.Top) } y2={ px(c.L.Base) } class="stroke-gap" stroke-width="1.5" stroke-dasharray="4 4"></line>

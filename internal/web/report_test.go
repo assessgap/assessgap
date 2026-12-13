@@ -1,6 +1,7 @@
 package web
 
 import (
+	"math"
 	"testing"
 
 	"github.com/assessgap/assessgap/internal/comps"
@@ -55,6 +56,60 @@ func TestChartIdenticalValues(t *testing.T) {
 			if d.X != tt.x || d.Y < tt.l.Top || d.Y > tt.l.Base {
 				t.Errorf("%s: dot at (%v, %v), want x %v inside the plot", tt.name, d.X, d.Y, tt.x)
 			}
+		}
+	}
+}
+
+// TestPlaceMedianLabel: the median's label stays clear of the gap label and
+// of the home's dashed line (#210). Narrow layout: font 12, so pad 6, the
+// label above the bracket at y 50 − 7.2 = 42.8 and under it at 50 + 14.4 =
+// 64.4; "Median $64.52/sq ft" is 19 runes × 6.6 = 125.4 wide.
+func TestPlaceMedianLabel(t *testing.T) {
+	const mw = 125.4
+	tests := []struct {
+		name                          string
+		median, subject, gapLo, gapHi float64
+		wantX, wantY                  float64
+		wantAnchor                    string
+	}{
+		// Cook 13331030130000: room left of the median, clear of the gap
+		// label (ends at 136.6, before 162.7 − 6).
+		{"wide gap, room away from the home", 142.6, 321.4, 162.7, 301.3, 136.6, 42.8, "end"},
+		// Median near the left edge (54 − 125.4 < 0): between the lines,
+		// 66 to 191.4, clear of the home's line at 300.
+		{"wide gap, no room away", 60, 300, 110.7, 249.3, 66, 64.4, "start"},
+		// Lake 0207401105 ($4.53 gap): the gap label (146.2 to 284.8) blocks
+		// the left above the bracket, and between the lines (203.5 to 328.9)
+		// would cross the home's line at 233.5; so under the bracket, left.
+		{"small gap", 197.5, 233.5, 146.2, 284.8, 191.5, 64.4, "end"},
+		{"small gap, home left of the median", 200, 170, 115.7, 254.3, 206, 64.4, "start"},
+		// No room left of the median at all: past the home's line, 76 to 201.4.
+		{"small gap at the left edge", 40, 70, 16, 154.6, 76, 64.4, "start"},
+	}
+	for _, tt := range tests {
+		x, y, a := placeMedianLabel(narrowChart, tt.median, tt.subject, tt.gapLo, tt.gapHi, mw)
+		if math.Abs(x-tt.wantX) > 0.01 || math.Abs(y-tt.wantY) > 0.01 || a != tt.wantAnchor {
+			t.Errorf("%s: label at (%.1f, %.1f) %s, want (%.1f, %.1f) %s", tt.name, x, y, a, tt.wantX, tt.wantY, tt.wantAnchor)
+		}
+	}
+}
+
+// TestChartDotClearOfHome: a similar home at about the home's rate is drawn
+// a row up, not under the home's marker on the axis (#210). Narrow layout,
+// $20–$30 padded by $0.80: x = 16 + (v − 19.2) / 11.6 × 328; rows at
+// y 140 − 10 = 130 and 130 − 11 = 119.
+func TestChartDotClearOfHome(t *testing.T) {
+	s := comps.Home{PIN: "S", BldgAVPerSF: 25}
+	cs := []comps.Comp{
+		{Home: comps.Home{PIN: "a", BldgAVPerSF: 25.1}}, // 0.9 from the home's x
+		{Home: comps.Home{PIN: "b", BldgAVPerSF: 20}},
+		{Home: comps.Home{PIN: "c", BldgAVPerSF: 30}},
+	}
+	ch := newChart(i18n.En, s, cs, nil, 25, 0, false, narrowChart)
+	want := []float64{119, 130, 130}
+	for i, d := range ch.Dots {
+		if d.Y != want[i] {
+			t.Errorf("dot %s: y %v, want %v", cs[i].PIN, d.Y, want[i])
 		}
 	}
 }
