@@ -252,6 +252,13 @@ const (
 	langFooterLink    = "inline-flex min-h-11 items-center hover:text-white hover:underline sm:min-h-9"
 )
 
+// The footer's translation note on a translated page, and its link to the
+// English page: running text on ink, so the link is underlined.
+const (
+	translationNoteClass = "mt-4 max-w-measure text-sm text-stone-400"
+	translationLinkClass = "underline underline-offset-4 hover:text-white"
+)
+
 // footerLinkClass is a link in the footer, on ink.
 const footerLinkClass = "inline-flex min-h-11 items-center [overflow-wrap:anywhere] hover:text-white hover:underline sm:min-h-8"
 

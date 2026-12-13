@@ -1,6 +1,9 @@
 package views
 
-import "github.com/assessgap/assessgap/internal/county"
+import (
+	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/internal/i18n"
+)
 
 // siteHeader is the bar on every Cook page.
 templ siteHeader(path string) {
@@ -125,6 +128,7 @@ templ siteFooter() {
 				</p>
 			</div>
 			@langFooter()
+			@translationNote()
 		</div>
 	</footer>
 }
@@ -178,6 +182,42 @@ templ langFooter() {
 			</ul>
 		</div>
 	}
+}
+
+// alsoIn is the home page's line for a reader who may not see the strip:
+// "this page is also in…", once for each other language, each said in that
+// language (so a Spanish reader on the English home finds Spanish words).
+// The same for every visitor; nothing when no other language is on.
+templ alsoIn() {
+	if ls := langItems(ctx); len(ls) > 0 {
+		<p class="mt-3 flex flex-wrap gap-x-2 text-sm">
+			for i, l := range otherLangs(ls) {
+				if i > 0 {
+					<span aria-hidden="true">·</span>
+				}
+				<a href={ templ.SafeURL(l.URL) } hreflang={ string(l.Lang) } lang={ string(l.Lang) } class={ textLinkClass }>{ i18n.T(l.Lang, "frame.also_in") }</a>
+			}
+		</p>
+	}
+}
+
+// translationNote is the footer's line on a translated page: how the page
+// was translated, that the English page is the reference, and a link to it.
+// English pages have none.
+templ translationNote() {
+	if translated(ctx) {
+		if en := englishURL(ctx); en != "" {
+			<p class={ translationNoteClass }>
+				@Msg("frame.translated", i18n.A("link", englishLink(en)))
+			</p>
+		}
+	}
+}
+
+// englishLink is the translation note's link to the English page: words in
+// the page's language, to a page in English.
+templ englishLink(href string) {
+	<a href={ templ.SafeURL(href) } hreflang="en" class={ translationLinkClass }>{ children... }</a>
 }
 
 // globeIcon is the language strip's globe: decorative, since the names

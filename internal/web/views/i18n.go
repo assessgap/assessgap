@@ -178,6 +178,28 @@ func externalEnglish(ctx context.Context, href string) bool {
 	return translated(ctx) && external(href)
 }
 
+// otherLangs are ls without the page's own language.
+func otherLangs(ls []langItem) []langItem {
+	var out []langItem
+	for _, l := range ls {
+		if !l.Current {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// englishURL is the page's English version, as the language strip links to
+// it; "" when no other language is on.
+func englishURL(ctx context.Context) string {
+	for _, l := range langItems(ctx) {
+		if l.Lang == i18n.En {
+			return l.URL
+		}
+	}
+	return ""
+}
+
 // langItem is one of the site's languages in the language strip: its name,
 // in itself, whether the page is in it, and the same page in it.
 type langItem struct {

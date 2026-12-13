@@ -5,7 +5,9 @@ package i18n
 func init() {
 	add(Es, Catalog{
 		// The language strip's landmark and the footer's label over the same list.
-		"frame.languages": "Idioma",
+		"frame.languages":  "Idioma",
+		"frame.also_in":    "Esta página también está en español",
+		"frame.translated": "Esta página se tradujo del inglés con inteligencia artificial (IA) y la revisó una segunda IA, independiente de la primera. La página en inglés es la de referencia: <link>leer esta página en inglés</link>.",
 
 		// The header's links (the desktop bar and the phone menu).
 		"frame.nav.main":      "Principal",

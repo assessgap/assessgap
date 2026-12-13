@@ -331,6 +331,52 @@ func TestEnglishLinks(t *testing.T) {
 	}
 }
 
+// TestHomeLineAndNote: each home page says, in each other language, that
+// the page is in it too; a translated page's footer says how it was
+// translated and links to the same page in English; English pages have no
+// such note.
+func TestHomeLineAndNote(t *testing.T) {
+	ts := newLangSite(t, i18n.Es, i18n.Pl)
+	line := regexp.MustCompile(`<a href="([^"]+)" hreflang="([a-z]+)" lang="([a-z]+)" class="[^"]*">([^<]+)</a>`)
+	for _, c := range []struct {
+		path string
+		want []string
+	}{
+		{"/", []string{"/es es Esta página también está en español", "/pl pl Ta strona jest dostępna także po polsku"}},
+		{"/es", []string{"/ en This page is also in English", "/pl pl Ta strona jest dostępna także po polsku"}},
+		{"/pl", []string{"/ en This page is also in English", "/es es Esta página también está en español"}},
+	} {
+		_, _, page := noFollow(t, ts.URL+c.path)
+		main, _, _ := strings.Cut(page, "</main>")
+		var got []string
+		for _, m := range line.FindAllStringSubmatch(main, -1) {
+			if m[2] == m[3] {
+				got = append(got, m[1]+" "+m[2]+" "+m[4])
+			}
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: the home line's links %q, want %q", c.path, got, c.want)
+		}
+	}
+	for _, c := range []struct{ path, en string }{
+		{"/es/il/cook/check/13331030130000/file?rec=no", "/il/cook/check/13331030130000/file?rec=no"},
+		{"/pl/il/lake/townships/antioch", "/il/lake/townships/antioch"},
+		{"/es/no-such-page", "/"},
+	} {
+		_, _, page := noFollow(t, ts.URL+c.path)
+		_, footer, _ := strings.Cut(page, "<footer")
+		if !strings.Contains(footer, `<a href="`+c.en+`" hreflang="en"`) || !strings.Contains(footer, "IA") && !strings.Contains(footer, "AI") {
+			t.Errorf("%s: no translation note linking to %s", c.path, c.en)
+		}
+	}
+	for _, p := range []string{"/", "/il/cook/townships", "/il/lake"} {
+		_, _, page := noFollow(t, ts.URL+p)
+		if strings.Contains(page, "translated from English") {
+			t.Errorf("%s: the English page has the translation note", p)
+		}
+	}
+}
+
 // TestEnglishFormats: i18n's English formats are format's, so an English
 // page that switches to them doesn't change.
 func TestEnglishFormats(t *testing.T) {
