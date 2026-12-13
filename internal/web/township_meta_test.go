@@ -32,10 +32,10 @@ func TestTownshipMeta(t *testing.T) {
 		// Closed, evidence still ahead through its day (#187), then not.
 		{"Hyde Park", at(time.December, 9),
 			"Hyde Park Township (Cook County) appeals closed Dec 8, 2026",
-			"Hyde Park Township, Cook County: the Board of Review's 2026 appeal window closed on December 8, 2026. If you filed before it closed, evidence is due December 18, 2026."},
+			"Hyde Park Township, Cook County: the Board of Review's 2026 appeal window closed on December 8, 2026. If you filed before it closed, evidence is due by December 18, 2026."},
 		{"Hyde Park", at(time.December, 18),
 			"Hyde Park Township (Cook County) appeals closed Dec 8, 2026",
-			"Hyde Park Township, Cook County: the Board of Review's 2026 appeal window closed on December 8, 2026. If you filed before it closed, evidence is due December 18, 2026."},
+			"Hyde Park Township, Cook County: the Board of Review's 2026 appeal window closed on December 8, 2026. If you filed before it closed, evidence is due by December 18, 2026."},
 		{"Hyde Park", at(time.December, 19),
 			"Hyde Park Township (Cook County) appeals closed Dec 8, 2026",
 			"Hyde Park Township, Cook County: the Board of Review's 2026 appeal window closed on December 8, 2026."},

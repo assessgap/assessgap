@@ -72,13 +72,11 @@ func init() {
 		"window.meta.upcoming.title6": "{township} Township appeals: {open} to {close}",
 
 		// …after the Board's window closed.
-		"window.meta.closed.lead": "{township} Township, Cook County: the Board of Review's {year} appeal window closed on {date}.",
-		// After the closed lead, while the evidence deadline is ahead.
-		"window.meta.closed.evidence": "If you filed before it closed, evidence is due {date}.",
-		"window.meta.closed.title1":   "{township} Township (Cook County) appeals closed {date}",
-		"window.meta.closed.title2":   "{township} Township (Cook Co.) appeals closed {date}",
-		"window.meta.closed.title3":   "{township} Township (Cook Co.) appeals ended {date}",
-		"window.meta.closed.title4":   "{township} Township appeals closed {date}",
+		"window.meta.closed.lead":   "{township} Township, Cook County: the Board of Review's {year} appeal window closed on {date}.",
+		"window.meta.closed.title1": "{township} Township (Cook County) appeals closed {date}",
+		"window.meta.closed.title2": "{township} Township (Cook Co.) appeals closed {date}",
+		"window.meta.closed.title3": "{township} Township (Cook Co.) appeals ended {date}",
+		"window.meta.closed.title4": "{township} Township appeals closed {date}",
 
 		// …while the Board hasn't posted the township's dates. {checked} is
 		// the date we last checked the Board's schedule.

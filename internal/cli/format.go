@@ -35,7 +35,12 @@ func windowText(township string, now time.Time) string {
 		return fmt.Sprintf("opens %s, closes %s; evidence due %s. Dates: %s",
 			day(st.Group.Open), day(st.Group.Close), day(st.Group.EvidenceDue), bor.DatesURL)
 	case bor.Closed:
-		return fmt.Sprintf("the %d window closed %s. Dates: %s", bor.SessionYear, day(st.Group.Close), bor.DatesURL)
+		s := fmt.Sprintf("the %d window closed %s", bor.SessionYear, day(st.Group.Close))
+		if bor.EvidenceAhead(st.Group, now) {
+			// Appeals filed in time still upload until then (#187).
+			s += fmt.Sprintf("; if you filed before it closed, evidence due %s", day(st.Group.EvidenceDue))
+		}
+		return s + ". Dates: " + bor.DatesURL
 	}
 	return fmt.Sprintf("dates not posted yet (as of %s). You can pre-register at %s", bor.ScheduleAsOf, bor.PortalURL)
 }

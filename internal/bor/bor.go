@@ -229,6 +229,12 @@ func calendarDays(a, b time.Time) int {
 	return int(day(b).Sub(day(a)).Hours() / 24)
 }
 
+// EvidenceAhead reports whether g's evidence deadline is today or later in
+// Chicago: appeals filed before a close still upload until then.
+func EvidenceAhead(g *Group, now time.Time) bool {
+	return g != nil && now.In(chicago).Format(time.DateOnly) <= g.EvidenceDue.Format(time.DateOnly)
+}
+
 // StatusOf reports where township t's window stands at now.
 func StatusOf(t string, now time.Time) Status {
 	s := Status{Township: t}

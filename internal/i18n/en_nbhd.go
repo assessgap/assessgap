@@ -21,9 +21,7 @@ func init() {
 		"nbhd.when.township":        "{township} Township's dates and how to file",
 		"nbhd.when.guide_own":       "How to appeal on your own",
 		"nbhd.when.guide_statement": "The written statement",
-		// The Board's portal, while the township's dates aren't posted.
-		"nbhd.when.preregister": "Pre-register with the Board",
-		"nbhd.check":            "Check my home",
+		"nbhd.check":                "Check my home",
 		// The township's Board of Review window. {days_left}: "14 days left".
 		"nbhd.window.open":        "{township} Township is open for Board of Review appeals until {date} ({days_left}).",
 		"nbhd.window.upcoming":    "{township} Township opens for Board of Review appeals on {open} and closes on {close}.",

@@ -2022,7 +2022,7 @@ func townshipFacts(t TownshipData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 91, "  <div class=\"mt-2 overflow-x-auto\" tabindex=\"0\" role=\"region\" aria-labelledby=\"bor-outcomes-h\"><table class=\"w-full text-sm\" aria-labelledby=\"bor-outcomes-h\"><thead class=\"bg-stone-50 text-left text-slate-600\"><tr><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 91, "  <div class=\"mt-2 overflow-x-auto\" tabindex=\"0\" role=\"region\" aria-labelledby=\"bor-outcomes-h\"><table class=\"w-full text-sm\"><thead class=\"bg-stone-50 text-left text-slate-600\"><tr><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -2149,7 +2149,7 @@ func assessorOutcomes(o *AssessorOutcomes) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 101, "<div class=\"mt-2 overflow-x-auto\" tabindex=\"0\" role=\"region\" aria-labelledby=\"assessor-outcomes-h\"><table class=\"w-full text-sm\" aria-labelledby=\"assessor-outcomes-h\"><thead class=\"bg-stone-50 text-left text-slate-600\"><tr><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 101, "<div class=\"mt-2 overflow-x-auto\" tabindex=\"0\" role=\"region\" aria-labelledby=\"assessor-outcomes-h\"><table class=\"w-full text-sm\"><thead class=\"bg-stone-50 text-left text-slate-600\"><tr><th scope=\"col\" class=\"px-2 sm:px-3 py-2 font-medium\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -2327,7 +2327,7 @@ func assessorOutcomes(o *AssessorOutcomes) templ.Component {
 }
 
 // outcomesSummary is the Assessor fold's summary, with the id that names its
-// table.
+// table's region.
 func outcomesSummary() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context

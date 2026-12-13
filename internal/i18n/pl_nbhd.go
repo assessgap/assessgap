@@ -21,9 +21,7 @@ func init() {
 		"nbhd.when.township":        "Terminy gminy {township} i jak złożyć odwołanie",
 		"nbhd.when.guide_own":       "Jak samodzielnie złożyć odwołanie",
 		"nbhd.when.guide_statement": "Pisemne stanowisko",
-		// The Board's portal, while the township's dates aren't posted.
-		"nbhd.when.preregister": "Zarejestruj się wstępnie w Board of Review",
-		"nbhd.check":            "Sprawdź swój dom",
+		"nbhd.check":                "Sprawdź swój dom",
 		// The township's Board of Review window. {days_left}: "zostało 14 dni".
 		"nbhd.window.open":        "Gmina {township} przyjmuje odwołania do Board of Review do {date} ({days_left}).",
 		"nbhd.window.upcoming":    "Gmina {township} rozpoczyna przyjmowanie odwołań do Board of Review {open} i kończy {close}.",

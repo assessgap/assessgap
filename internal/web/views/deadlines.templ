@@ -107,11 +107,6 @@ templ Deadlines(s Site, x DeadlinesData) {
 	}
 }
 
-// srText is a message's <sr>…</sr>: words for screen readers only.
-templ srText() {
-	<span class="sr-only">{ children... }</span>
-}
-
 // pastSummary is the folded past list's summary line, styled as a heading
 // but not one: a heading inside <summary> loses its role (#79).
 templ pastSummary(n int) {

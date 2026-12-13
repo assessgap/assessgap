@@ -406,6 +406,12 @@ templ StepNumber(n string) {
 	<span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">{ n }</span>
 }
 
+// srText is a message's <sr>…</sr>: words for screen readers only, such as
+// what a link downloads.
+templ srText() {
+	<span class="sr-only">{ children... }</span>
+}
+
 // SkipLink jumps past the header to the page's main content.
 templ SkipLink() {
 	<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-white focus:px-4 focus:py-3 focus:font-medium focus:text-slate-900">

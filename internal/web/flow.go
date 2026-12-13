@@ -123,7 +123,7 @@ func newFlow(l i18n.Lang, r *comps.Report, now time.Time, a answers) flow {
 		f.assessor = assessorSentence(l, town, now)
 	}
 	if f.st.State != bor.Unscheduled {
-		f.evidenceDue = evidenceAhead(f.st.Group, now)
+		f.evidenceDue = bor.EvidenceAhead(f.st.Group, now)
 	}
 	switch {
 	case r.Unsupported != "" || r.Subject == nil || r.Stats == nil:

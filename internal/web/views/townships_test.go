@@ -53,6 +53,25 @@ func TestEvidenceStep(t *testing.T) {
 	}
 }
 
+// TestNbhdClosedEvidence: a neighborhood page's closed sentence adds the
+// evidence deadline while it's ahead, and only then (#187).
+func TestNbhdClosedEvidence(t *testing.T) {
+	closed := "Hyde Park Township's 2026 Board of Review window closed on December 8, 2026. The Board opens it again next session."
+	tests := []struct {
+		ahead bool
+		want  string
+	}{
+		{true, closed + " If you filed before it closed, evidence is due by December 18, 2026."},
+		{false, closed},
+	}
+	for _, tt := range tests {
+		w := TownshipWindow{State: "closed", Close: "December 8, 2026", EvidenceDue: "December 18, 2026", EvidenceAhead: tt.ahead}
+		if got := nbhdWindowSentence(context.Background(), NbhdData{Township: "Hyde Park", Window: w}); got != tt.want {
+			t.Errorf("ahead %v: %q\nwant %q", tt.ahead, got, tt.want)
+		}
+	}
+}
+
 // TestFileStepsMatchBor: the English catalog's filing steps say what bor's
 // shared constants say, so a change to a rule there can't leave the township
 // pages behind.

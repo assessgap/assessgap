@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/assessgap/assessgap/internal/bor"
 	"github.com/assessgap/assessgap/internal/fixture"
 )
 
@@ -158,6 +159,11 @@ func TestTownship(t *testing.T) {
 		contains string // the line for the township, in stdout
 	}{
 		{"last day of the window", []string{"-on", "2026-12-08", "hyde park"}, 0, "File by Dec 8, 2026 (last day)"},
+		// Closed: the evidence deadline through its day, then not (#187).
+		{"closed, evidence due", []string{"-on", "2026-12-18", "hyde park"}, 0,
+			"Hyde Park Township, Board of Review: the 2026 window closed Dec 8, 2026; if you filed before it closed, evidence due Dec 18, 2026. Dates: " + bor.DatesURL + "\n"},
+		{"closed, evidence past", []string{"-on", "2026-12-19", "hyde park"}, 0,
+			"Hyde Park Township, Board of Review: the 2026 window closed Dec 8, 2026. Dates: " + bor.DatesURL + "\n"},
 		{"bad date", []string{"-on", "2026-13-01", "hyde park"}, 2, ""},
 		{"unknown township", []string{"Springfield"}, 1, ""},
 		{"table: open", []string{"-on", "2026-11-24"}, 0, "Hyde Park      open (15 days left)  Nov 9, 2026   Dec 8, 2026   Dec 18, 2026"},

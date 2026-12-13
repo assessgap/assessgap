@@ -58,7 +58,7 @@ templ Neighborhood(s Site, n NbhdData) {
 								// township page does (#191).
 								if n.Window.State == "unscheduled" {
 									@ActionLink(bor.PortalURL, "↗", "", templ.Attributes{"target": "_blank", "rel": "noopener"}) {
-										@Msg("nbhd.when.preregister")
+										@Msg("township.window.preregister")
 									}
 								}
 								@ActionLink(county.Cook.Path("/townships/")+n.TownshipSlug, "→", "", nil) {
@@ -164,7 +164,12 @@ func nbhdWindowSentence(ctx context.Context, n NbhdData) string {
 	case "upcoming":
 		return T(ctx, "nbhd.window.upcoming", t, i18n.A("open", w.Open), i18n.A("close", w.Close))
 	case "closed":
-		return T(ctx, "nbhd.window.closed", t, i18n.A("year", bor.SessionYear), i18n.A("date", w.Close))
+		s := T(ctx, "nbhd.window.closed", t, i18n.A("year", bor.SessionYear), i18n.A("date", w.Close))
+		if w.EvidenceAhead {
+			// Appeals filed in time still upload until then (#187).
+			s += " " + T(ctx, "flow.file.due_closed", i18n.A("evidence", T(ctx, "flow.file.evidence_by", i18n.A("date", w.EvidenceDue))))
+		}
+		return s
 	}
 	return T(ctx, "nbhd.window.unscheduled", t)
 }

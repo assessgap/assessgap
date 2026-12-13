@@ -388,7 +388,7 @@ templ townshipFacts(t TownshipData) {
 					// A region that takes focus, so a keyboard can scroll it where
 					// it overflows on a phone (#196), as the details page's homes.
 					<div class="mt-2 overflow-x-auto" tabindex="0" role="region" aria-labelledby="bor-outcomes-h">
-						<table class="w-full text-sm" aria-labelledby="bor-outcomes-h">
+						<table class="w-full text-sm">
 							<thead class="bg-stone-50 text-left text-slate-600">
 								<tr>
 									<th scope="col" class="px-2 sm:px-3 py-2 font-medium">@Msg("township.facts.col_filed_by")</th>
@@ -420,7 +420,7 @@ templ townshipFacts(t TownshipData) {
 templ assessorOutcomes(o *AssessorOutcomes) {
 	@Fold(FoldTile, outcomesSummary(), "mt-6", nil) {
 		<div class="mt-2 overflow-x-auto" tabindex="0" role="region" aria-labelledby="assessor-outcomes-h">
-			<table class="w-full text-sm" aria-labelledby="assessor-outcomes-h">
+			<table class="w-full text-sm">
 				<thead class="bg-stone-50 text-left text-slate-600">
 					<tr>
 						<th scope="col" class="px-2 sm:px-3 py-2 font-medium">@Msg("township.outcomes.col_year")</th>
@@ -461,7 +461,7 @@ templ assessorOutcomes(o *AssessorOutcomes) {
 }
 
 // outcomesSummary is the Assessor fold's summary, with the id that names its
-// table.
+// table's region.
 templ outcomesSummary() {
 	<span id="assessor-outcomes-h">@Msg("township.outcomes.summary")</span>
 }

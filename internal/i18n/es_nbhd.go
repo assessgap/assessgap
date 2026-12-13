@@ -21,9 +21,7 @@ func init() {
 		"nbhd.when.township":        "Las fechas del municipio de {township} y cómo presentar",
 		"nbhd.when.guide_own":       "Cómo apelar por su cuenta",
 		"nbhd.when.guide_statement": "La declaración escrita",
-		// El portal de la Board, mientras no se publican las fechas del municipio.
-		"nbhd.when.preregister": "Preinscribirse con la Board",
-		"nbhd.check":            "Revisar mi vivienda",
+		"nbhd.check":                "Revisar mi vivienda",
 		// El período de la Board of Review del municipio. {days_left}: "quedan 14 días".
 		"nbhd.window.open":        "El municipio de {township} está abierto para apelaciones ante la Board of Review hasta el {date} ({days_left}).",
 		"nbhd.window.upcoming":    "El municipio de {township} abre para apelaciones ante la Board of Review el {open} y cierra el {close}.",

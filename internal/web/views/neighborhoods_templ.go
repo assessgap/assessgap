@@ -328,7 +328,7 @@ func Neighborhood(s Site, n NbhdData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = Msg("nbhd.when.preregister").Render(ctx, templ_7745c5c3_Buffer)
+								templ_7745c5c3_Err = Msg("township.window.preregister").Render(ctx, templ_7745c5c3_Buffer)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -860,7 +860,12 @@ func nbhdWindowSentence(ctx context.Context, n NbhdData) string {
 	case "upcoming":
 		return T(ctx, "nbhd.window.upcoming", t, i18n.A("open", w.Open), i18n.A("close", w.Close))
 	case "closed":
-		return T(ctx, "nbhd.window.closed", t, i18n.A("year", bor.SessionYear), i18n.A("date", w.Close))
+		s := T(ctx, "nbhd.window.closed", t, i18n.A("year", bor.SessionYear), i18n.A("date", w.Close))
+		if w.EvidenceAhead {
+			// Appeals filed in time still upload until then (#187).
+			s += " " + T(ctx, "flow.file.due_closed", i18n.A("evidence", T(ctx, "flow.file.evidence_by", i18n.A("date", w.EvidenceDue))))
+		}
+		return s
 	}
 	return T(ctx, "nbhd.window.unscheduled", t)
 }
@@ -942,7 +947,7 @@ func townshipNbhds(t TownshipData) templ.Component {
 						var templ_7745c5c3_Var37 string
 						templ_7745c5c3_Var37, templ_7745c5c3_Err = templruntime.NewAttributeExpression(Href(ctx, l.Path)).ResolveURL(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `neighborhoods.templ`, Line: 183, Col: 34}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `neighborhoods.templ`, Line: 188, Col: 34}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var37)
 						if templ_7745c5c3_Err != nil {
@@ -987,7 +992,7 @@ func townshipNbhds(t TownshipData) templ.Component {
 					var templ_7745c5c3_Var40 string
 					templ_7745c5c3_Var40, templ_7745c5c3_Err = templ.JoinStringErrs(l.Place)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `neighborhoods.templ`, Line: 184, Col: 58}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `neighborhoods.templ`, Line: 189, Col: 58}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var40))
 					if templ_7745c5c3_Err != nil {

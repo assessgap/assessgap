@@ -109,8 +109,9 @@ func TestTownshipRoutes(t *testing.T) {
 }
 
 // TestTownshipTablesNamed: a township page's two outcome tables each scroll
-// in a region a keyboard can focus, and the region and the table are named by
-// an element on the page (#196). Jefferson has both tables in the fixture.
+// in a region a keyboard can focus, named by an element on the page (#196);
+// the region alone is named, as the details page's homes table, so a screen
+// reader doesn't say the name twice. Jefferson has both tables in the fixture.
 func TestTownshipTablesNamed(t *testing.T) {
 	ts := newTestServer(t)
 	_, _, b := get(t, ts.URL+"/il/cook/townships/jefferson")
@@ -122,7 +123,7 @@ func TestTownshipTablesNamed(t *testing.T) {
 	for i, want := range []string{"bor-outcomes-h", "assessor-outcomes-h"} {
 		s := scrollers[i]
 		if !strings.Contains(s, `tabindex="0" role="region" aria-labelledby="`+want+`"`) ||
-			!strings.Contains(s, `<table class="w-full text-sm" aria-labelledby="`+want+`">`) {
+			!strings.Contains(s, `<table class="w-full text-sm">`) {
 			t.Errorf("table %d isn't a focusable region named by #%s: %s", i+1, want, s)
 		}
 		if !strings.Contains(body, `id="`+want+`"`) {
