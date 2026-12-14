@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
-	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/core/bor"
+	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/format"
 )
 
 // gapPhrase states the subject's position against the median as a fact.

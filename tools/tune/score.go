@@ -10,7 +10,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 )
 
 // Trial is one candidate rule: overrides on a base rule plus the statistic

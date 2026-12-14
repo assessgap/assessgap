@@ -6,8 +6,8 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/core/bor"
+	"github.com/assessgap/assessgap/core/format"
 )
 
 func runTownship(ctx context.Context, env *Env, args []string) error {

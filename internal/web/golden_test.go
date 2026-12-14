@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/fixture"
+	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/fixture"
 	"github.com/assessgap/assessgap/internal/golden"
 	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/web/views"
@@ -125,7 +125,7 @@ func TestGoldenWebNoOrphans(t *testing.T) {
 }
 
 // TestGoldenTownships compares the township pages' data on fixed dates with
-// testdata/golden/web/township*.txt: the filing window (from internal/bor)
+// testdata/golden/web/township*.txt: the filing window (from core/bor)
 // and the figures aggregated from the fixture's neighborhoods. Dates are
 // noon in Chicago.
 func TestGoldenTownships(t *testing.T) {

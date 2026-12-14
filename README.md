@@ -64,17 +64,19 @@ go run ./cmd/assessgap serve -app data-sample/app.db
 Without `-db` or `$ASSESSGAP_DB`, `check`, `report`, `serve`, `backtest`, `sample` and `live-eval` use `./data/cook.db`; the `db` steps take their paths from `-db` or `-data` only. For the whole county, run `assessgap db sync` with no flags: about 45 minutes and 9 GB. `ops/refresh.sh` rebuilds the full database safely (fresh download, validation, atomic swap) using `assessgap db fetch|load|build|validate|finalize`. `assessgap backtest -years 2025` reproduces the methodology's 2025 tables against a full database (`tools/tune` reproduces the tuning; see the methodology).
 
 ## Layout
+The comparison, the county data and the evidence report are public Go packages under `core/`, so other apps can build on them (`examples/consumer` is a small one); the website and the command are built on top of them ([docs/dev/core-package.md](docs/dev/core-package.md)).
+
 | Path | What |
 |---|---|
 | `cmd/assessgap`, `internal/cli` | The `assessgap` command and its subcommands |
-| `internal/ingest`, `internal/socrata` | Download county datasets from Socrata; build typed, indexed SQLite tables (`build.sql`) |
-| `internal/live` | Live mode: one home's inputs from the API into an in-memory database |
-| `internal/comps` | The comparison engine: similar homes, statistics, data checks |
-| `internal/search` | Find a parcel by address or PIN (the website and the CLI) |
-| `internal/bor` | Board of Review township calendar and official links |
-| `internal/packet` | The evidence report PDF (a small PDF writer, no dependencies) |
+| `core/ingest`, `core/internal/socrata` | Download county datasets from Socrata; build typed, indexed SQLite tables (`build.sql`) |
+| `core/live` | Live mode: one home's inputs from the API into an in-memory database |
+| `core/comps` | The comparison engine: similar homes, statistics, data checks |
+| `core/search` | Find a parcel by address or PIN (the website and the CLI) |
+| `core/bor` | Board of Review township calendar and official links |
+| `core/packet` | The evidence report PDF (a small PDF writer, no dependencies) |
 | `internal/web` | The website: Go `net/http`, templ, htmx, Tailwind |
-| `internal/fixture`, `internal/golden`, `testdata/` | A frozen slice of county data for tests, and golden outputs that make any change to a homeowner-facing number a reviewable diff ([testdata/README.md](testdata/README.md)) |
+| `core/fixture`, `internal/golden`, `testdata/` | A frozen slice of county data for tests, and golden outputs that make any change to a homeowner-facing number a reviewable diff ([testdata/README.md](testdata/README.md)) |
 | `tools/` | Rebuild the fixture (`fixture`); reproduce the tuning and 2025 holdout (`tune`); the share image (`ogimage`); PR checks (`prcheck`, `prloc`) |
 | `ops/` | Refresh and deploy scripts (Caddy + systemd on a small VPS); `logs.sh` (live logs) and `stats.sh` (daily traffic counts from the access log, no IPs or PINs) |
 

@@ -2,7 +2,7 @@ package views
 
 import (
 	"context"
-	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/core/county"
 	"unicode/utf8"
 
 	"github.com/assessgap/assessgap/internal/i18n"

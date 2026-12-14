@@ -10,15 +10,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/fixture"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/fixture"
+	"github.com/assessgap/assessgap/internal/appdb"
 )
 
 // fuzzHandler serves the fixture in production mode, for driving routes with
 // arbitrary input in-process (no sockets, so the fuzzer runs fast).
 func fuzzHandler(f *testing.F) http.Handler {
 	f.Helper()
-	app, err := store.OpenApp(filepath.Join(f.TempDir(), "app.db"))
+	app, err := appdb.OpenApp(filepath.Join(f.TempDir(), "app.db"))
 	if err != nil {
 		f.Fatal(err)
 	}

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/fixture"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/fixture"
+	"github.com/assessgap/assessgap/core/store"
 
 	_ "modernc.org/sqlite"
 )

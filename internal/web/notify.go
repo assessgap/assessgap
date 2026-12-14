@@ -5,7 +5,7 @@ import (
 	"slices"
 
 	"github.com/a-h/templ"
-	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/core/county"
 	"github.com/assessgap/assessgap/internal/signup"
 	"github.com/assessgap/assessgap/internal/web/views"
 )

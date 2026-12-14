@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/packet"
+	"github.com/assessgap/assessgap/core/packet"
 )
 
 func runReport(ctx context.Context, env *Env, args []string) error {

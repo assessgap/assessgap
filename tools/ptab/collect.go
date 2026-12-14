@@ -13,8 +13,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 func requestLog(dir string) string { return filepath.Join(dir, "requests.log") }

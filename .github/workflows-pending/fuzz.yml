@@ -16,15 +16,15 @@ jobs:
       fail-fast: false
       matrix:
         target:
-          - { pkg: ./internal/search, name: FuzzParsePIN }
-          - { pkg: ./internal/search, name: FuzzNormalizeQuery }
+          - { pkg: ./core/search, name: FuzzParsePIN }
+          - { pkg: ./core/search, name: FuzzNormalizeQuery }
           - { pkg: ./internal/web, name: FuzzTownshipSlug }
           - { pkg: ./internal/web, name: FuzzSearchRoute }
           - { pkg: ./internal/web, name: FuzzCheckRoute }
-          - { pkg: ./internal/live, name: FuzzFetchCountyRows }
-          - { pkg: ./internal/live, name: FuzzSQLQuote }
-          - { pkg: ./internal/socrata, name: FuzzFetchPage }
-          - { pkg: ./internal/ingest, name: FuzzBuildFields }
+          - { pkg: ./core/live, name: FuzzFetchCountyRows }
+          - { pkg: ./core/live, name: FuzzSQLQuote }
+          - { pkg: ./core/internal/socrata, name: FuzzFetchPage }
+          - { pkg: ./core/ingest, name: FuzzBuildFields }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5

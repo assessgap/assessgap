@@ -14,8 +14,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/fixture"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/fixture"
+	"github.com/assessgap/assessgap/core/store"
+	"github.com/assessgap/assessgap/internal/appdb"
 )
 
 // servingDB builds a serving database from the fixture holding only tables,
@@ -100,7 +101,7 @@ func serveDB(t *testing.T, path string) (*httptest.Server, *logBuffer) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { cook.Close() })
-	app, err := store.OpenApp(filepath.Join(t.TempDir(), "app.db"))
+	app, err := appdb.OpenApp(filepath.Join(t.TempDir(), "app.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

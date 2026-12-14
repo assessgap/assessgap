@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/core/county"
 )
 
 // servedCounty is one county this server serves: its profile (name, PIN

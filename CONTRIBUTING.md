@@ -15,7 +15,7 @@ Bigger changes: open an issue first so we can agree on the approach.
 ## The flow
 
 1. **Branch** from `main`.
-2. **Change, and test where it matters.** Read [docs/testing.md](docs/testing.md) first: tests are for costly regressions (the comparison math, dates, parsing, security behaviour, the build), every test must fail without its change, and report-level behaviour belongs in the goldens. Iterate with `go test ./internal/<package>`.
+2. **Change, and test where it matters.** Read [docs/testing.md](docs/testing.md) first: tests are for costly regressions (the comparison math, dates, parsing, security behaviour, the build), every test must fail without its change, and report-level behaviour belongs in the goldens. Iterate with `go test ./core/<package>` or `go test ./internal/<package>`.
 3. **Run `scripts/check.sh`** before pushing. It runs gofmt, `go vet`, golangci-lint, the tests (including the goldens, on a committed fixture of real county data, so nothing skips), a check that generated templ and CSS output is up to date, and the build. It prints only failures. CI runs the same script.
 4. **If a golden fails**, your change moved something a homeowner sees. If that's intended, run `go test ./internal/golden ./internal/web -run Golden -update` and read `git diff testdata/golden`. If it isn't, you found a bug.
 5. **Open a pull request using the template.** "Numbers impact" (either "None, goldens unchanged" or each changed golden and why it's right) and "Risk and rollback" are required; a check fails the PR until they're filled in. A bot adds a table of test vs production lines changed.

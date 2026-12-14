@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/assessor"
-	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/core/assessor"
+	"github.com/assessgap/assessgap/core/bor"
 )
 
 // The pages say when the Board's and the Assessor's schedules were last

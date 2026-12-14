@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 )
 
 // rule1126 is the honest baseline of the 2026-12-02 run. If the engine's

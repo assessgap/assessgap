@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/pdftext"
+	"github.com/assessgap/assessgap/core/pdftext"
 )
 
 // synthetic is a made-up decision in PTAB's usual wording: no real case,

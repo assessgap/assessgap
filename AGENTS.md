@@ -5,25 +5,27 @@ AssessGap helps Cook County homeowners appeal their own property assessments by 
 ## Checks
 
 - **Gate:** `scripts/check.sh` before every push. It runs gofmt, a vague-name check, `go vet`, golangci-lint (`.golangci.yml`), `go test`, a generated-files check and `go build`, and prints only failures. CI runs the same script.
-- **While iterating**, run only what you touched: `go test ./internal/comps`, `go test ./internal/comps -run Synthetic -v`, `go vet ./internal/web`.
+- **While iterating**, run only what you touched: `go test ./core/comps`, `go test ./core/comps -run Synthetic -v`, `go vet ./internal/web`.
 - **Goldens:** if a change moves a number or text in the report JSON, the evidence report's text or the report page's data, `go test ./internal/golden ./internal/web` fails with `case (PIN): field: old → new`. Not covered: how templates place that data, the filing-window text and the chart, so check those by running the site. If the change is intended, run `go test ./internal/golden ./internal/web -run Golden -update`, read `git diff testdata/golden`, and explain each change under "Numbers impact" in the PR. Never update goldens to make a failure go away without understanding it.
 - Never skip the gate, and don't disable a lint rule or add `//nolint` without a one-line reason.
 
 ## Layout
 
-[docs/architecture.md](docs/architecture.md) has the data flow, the dependency rules (enforced by `cmd/assessgap/imports_test.go`), where things live and how to add common things. Read it before adding a package or an import between packages.
+[docs/architecture.md](docs/architecture.md) has the data flow, the dependency rules (enforced by `cmd/assessgap/imports_test.go`), where things live and how to add common things. Read it before adding a package or an import between packages. Everything under `core/` is the **core**: the comparison, the county data and the evidence report, importable by other apps, never importing the site (`internal/`); [docs/dev/core-package.md](docs/dev/core-package.md) says what belongs there and which calls are its API.
 
 | Path | What |
 |---|---|
 | `cmd/assessgap`, `internal/cli` | The `assessgap` command |
-| `internal/comps` | The comparison engine: pool, search widening, similarity, statistics, data checks; each county's `Scheme` |
-| `internal/county`, `internal/illinois` | County profiles and the Illinois state layer ([docs/design/multi-county.md](docs/design/multi-county.md)) |
-| `internal/lakeingest`, `internal/arcgis` | Lake County's data adapter (hidden until launch) |
-| `internal/ingest` (`build.sql`), `internal/socrata`, `internal/store` | Download county datasets and build the SQLite database |
-| `internal/live` | Live mode: one home's inputs from the county API |
-| `internal/search`, `internal/bor`, `internal/packet` | Address/PIN lookup, Board of Review calendar, the evidence report PDF |
+| `core/comps` | The comparison engine: pool, search widening, similarity, statistics, data checks; each county's `Scheme` |
+| `core/county`, `core/illinois` | County profiles and the Illinois state layer ([docs/design/multi-county.md](docs/design/multi-county.md)) |
+| `core/lakeingest`, `core/internal/arcgis` | Lake County's data adapter (hidden until launch) |
+| `core/ingest` (`build.sql`), `core/internal/socrata`, `core/store` | Download county datasets and build the SQLite database |
+| `core/live` | Live mode: one home's inputs from the county API |
+| `core/search`, `core/bor`, `core/packet` | Address/PIN lookup, Board of Review calendar, the evidence report PDF |
 | `internal/web` (`views/*.templ`) | The website |
-| `internal/fixture`, `internal/golden`, `testdata/` | The frozen test fixture and the goldens ([testdata/README.md](testdata/README.md)) |
+| `internal/appdb`, `internal/signup`, `internal/mail` | The website's own database, email signups and the emails |
+| `examples/consumer` | A second app on the core alone, its own module; `scripts/check.sh` tests it |
+| `core/fixture`, `internal/golden`, `testdata/` | The frozen test fixture and the goldens ([testdata/README.md](testdata/README.md)) |
 | `tools/fixture` | Rebuilds the fixture from a full database |
 | `ops/` | Refresh and deploy scripts |
 | `docs/writing.md` | How to write anything a homeowner reads (`scripts/copycheck.sh`) |

@@ -3,7 +3,7 @@ package views
 import (
 	"context"
 
-	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/core/county"
 )
 
 // Lake County, Illinois's pages (internal/web/lake.go): hidden until launch.

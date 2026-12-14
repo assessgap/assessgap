@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/fixture"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/fixture"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // noRedirect is a client that returns redirects instead of following them.

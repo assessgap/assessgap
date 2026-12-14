@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/fixture"
+	"github.com/assessgap/assessgap/core/fixture"
 	"github.com/assessgap/assessgap/internal/golden"
 )
 

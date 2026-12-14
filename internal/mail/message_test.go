@@ -6,13 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/core/bor"
 	"github.com/assessgap/assessgap/internal/golden"
 	"github.com/assessgap/assessgap/internal/signup"
 )
 
 // sampleEmails are one email of each kind, with fixed tokens and Lake Township's
-// 2026 dates from internal/bor (Lake County's on made-up dates). The goldens and the compliance scan
+// 2026 dates from core/bor (Lake County's on made-up dates). The goldens and the compliance scan
 // (internal/golden) read them.
 func sampleEmails() map[string]Message {
 	k, _ := NewKeys(testSecret)

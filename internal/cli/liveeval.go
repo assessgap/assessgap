@@ -12,8 +12,8 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/live"
+	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/live"
 )
 
 // runLiveEval compares live-mode reports with reports from a full local

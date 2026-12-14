@@ -8,10 +8,10 @@ Written 2026-12-09, for the Lake County build approved that day. Lake is county 
 
 | Layer | Where | Cook | Lake |
 |---|---|---|---|
-| State facts (deadline day counts, PTAB, the Property Tax Code) | `internal/illinois` | `bor.PTABDays` reads it | the Board deadline rule, PTAB, the one-third level of assessment |
+| State facts (deadline day counts, PTAB, the Property Tax Code) | `core/illinois` | `bor.PTABDays` reads it | the Board deadline rule, PTAB, the one-third level of assessment |
 | The comparison's half of the profile | `comps.Scheme` | `comps.Cook`: the engine's rules as they were | `comps.Lake` (layer 3) |
 | The rest of the profile: name, PIN format, stages, appeal bodies, calendar | `county.Profile` | `county.Cook` | `county.Lake` (layers 3–4) |
-| The data adapter | `internal/ingest` (Socrata) | unchanged | `internal/lakeingest` (layer 2): ArcGIS REST, the optional Data Extract, the docket books |
+| The data adapter | `core/ingest` (Socrata) | unchanged | `core/lakeingest` (layer 2): ArcGIS REST, the optional Data Extract, the docket books |
 | Pages | `internal/web` | unchanged | `/lake/...` pages behind one switch (layer 4) |
 
 Dependencies: `illinois` is a leaf, and `bor` may import it. `county` imports `comps` and `illinois`; `web` imports `county`. Later layers add only the edges they use (`cli` and `packet` to `county`, `county` to `bor` for Lake's window states), each in `cmd/assessgap/imports_test.go`, which enforces the graph.
@@ -35,7 +35,7 @@ Split in two, because the engine (`comps`) must stay a leaf that every surface a
 
 ### The Illinois state layer
 
-What the Property Tax Code sets for every county, cited once in `internal/illinois`:
+What the Property Tax Code sets for every county, cited once in `core/illinois`:
 - PTAB appeals are due within 30 days of the Board's written decision (35 ILCS 200/16-160). Cook's `bor.PTABDays` now reads it.
 - Outside Cook, a Board of Review complaint is due within 30 days of the township's publication (35 ILCS 200/16-55).
 - Outside Cook, the level of assessment is 33⅓% of fair cash value (35 ILCS 200/9-145).
@@ -88,8 +88,8 @@ Generalized now, because Lake needs it:
 - **the comparison-method switch** (`comps.Scheme`'s flags and `Tiers`): Cook's rates and peer checks on; for Lake, no rates, no peer checks, the recent-sale fact on.
 
 Not generalized (Cook-only code that Lake doesn't use, left where it is):
-- `internal/bor` and `internal/assessor`: Cook's Board groups and Assessor calendar. Lake's 18 township windows are a small table in `county.Lake`; a common calendar type can wait for county 3.
-- `internal/live`, `internal/search`'s address spellings, the guides, `/data`, the neighborhood pages and the emails' wording.
+- `core/bor` and `core/assessor`: Cook's Board groups and Assessor calendar. Lake's 18 township windows are a small table in `county.Lake`; a common calendar type can wait for county 3.
+- `core/live`, `core/search`'s address spellings, the guides, `/data`, the neighborhood pages and the emails' wording.
 - Cook's guided check (`web/flow.go`) and evidence report steps. Lake gets its own short path (layer 4) built from the shared `ui.templ` components, because Lake's procedure differs at almost every step (no Assessor stage, Smartfile, the township grid).
 
 ## Open risks, and when each is settled
@@ -120,8 +120,8 @@ From `claude-directed-app/docs/research/2026-12-lake-spike.md` (2026-12-08), whi
 
 ## Layers of the build
 
-1. This design, `comps.Scheme`, `county.Profile` and `internal/illinois`, with Cook running through them unchanged.
+1. This design, `comps.Scheme`, `county.Profile` and `core/illinois`, with Cook running through them unchanged.
 2. Lake data: the GIS fetcher, the optional extract import, `db build` and validation for Lake, a small fixture and 3 golden homes.
 3. Lake's comparison: `comps.Lake`, its tiers (provisional until the 2026-12-10 backtest), the recent-sale fact, the backtest command.
 4. Lake pages behind the switch: the guided check, a township page pattern, the evidence report.
-5. Lake Board outcomes: the docket parser (`db import-lake-docket`, through `internal/pdftext`) into `bor_appeal`, data only: year, PIN, case, appeal type, agent listed or not, AV before, change and after, land use. It reproduces the spike's line counts for 2023–2025 exactly (36,508 lines; 0 that don't add up) and feeds `lake-backtest`; a Lake outcomes table needs the maintainer's approval.
+5. Lake Board outcomes: the docket parser (`db import-lake-docket`, through `core/pdftext`) into `bor_appeal`, data only: year, PIN, case, appeal type, agent listed or not, AV before, change and after, land use. It reproduces the spike's line counts for 2023–2025 exactly (36,508 lines; 0 that don't add up) and feeds `lake-backtest`; a Lake outcomes table needs the maintainer's approval.

@@ -11,16 +11,17 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/fixture"
+	"github.com/assessgap/assessgap/core/fixture"
+	"github.com/assessgap/assessgap/core/store"
+	"github.com/assessgap/assessgap/internal/appdb"
 	"github.com/assessgap/assessgap/internal/i18n"
-	"github.com/assessgap/assessgap/internal/store"
 )
 
 // newCountiesSite serves Cook's fixture and Lake's (lake, or the Lake
 // fixture when ""), Lake public or not, in production mode.
 func newCountiesSite(t *testing.T, lake string, public bool, langs ...i18n.Lang) *httptest.Server {
 	t.Helper()
-	app, err := store.OpenApp(filepath.Join(t.TempDir(), "app.db"))
+	app, err := appdb.OpenApp(filepath.Join(t.TempDir(), "app.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

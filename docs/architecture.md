@@ -1,6 +1,6 @@
 # Architecture
 
-AssessGap is one Go binary (`assessgap`) with subcommands, plus a few developer tools. It reads public Cook County data into SQLite, compares a home with similar homes, and shows the result three ways: the website, the evidence report PDF and the CLI. This page is the map. [AGENTS.md](../AGENTS.md) has the rules, [methodology.md](methodology.md) the comparison method, and [data-inventory.md](data-inventory.md) the datasets and columns.
+AssessGap is one Go binary (`assessgap`) with subcommands, plus a few developer tools. It reads public Cook County data into SQLite, compares a home with similar homes, and shows the result three ways: the website, the evidence report PDF and the CLI. The code is in two halves: the **core** (`core/...`), everything that turns county data into a comparison and an evidence report, which other apps can import; and the **site** (`internal/...`, `cmd/assessgap`), the website, its languages, the email signups and the command, built on the core ([dev/core-package.md](dev/core-package.md)). This page is the map. [AGENTS.md](../AGENTS.md) has the rules, [methodology.md](methodology.md) the comparison method, and [data-inventory.md](data-inventory.md) the datasets and columns.
 
 ## Data flow
 
@@ -30,34 +30,46 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 
 ## Packages
 
+### The core (`core/`)
+
+Importable by any Go program; [dev/core-package.md](dev/core-package.md) lists the calls another app makes. It imports nothing from the site.
+
+| Layer | Package | Job |
+|---|---|---|
+| Engine and facts | `core/comps` | The comparison: types (`types.go`), loading (`load.go`), selection (`select.go`), statistics and reasons (`analyze.go`), wording of differences (`describe.go`), scope (`scope.go`) |
+| | `core/county` | Each county's profile: name, PIN format, stages, appeal bodies, calendar source, and its comparison scheme (`comps.Scheme`). [design/multi-county.md](design/multi-county.md) |
+| | `core/illinois` | The state layer: what the Property Tax Code sets for every county (PTAB's 30 days, the Board deadline, the level of assessment), cited once |
+| | `core/bor` | Cook's Board of Review calendar and filing facts, township names, Chicago time |
+| | `core/assessor` | Assessor appeal windows and reassessment triads (sources in `docs/assessor-filing-facts.md`) |
+| | `core/search` | PIN parsing, address lookup, homes first, the property type by Assessor class |
+| | `core/address` | The unit in a street address: the property address's own ("... AVE 203"), or for the build a condo's from its owner's mailing address when that is the property's own street (`MailUnit`); the mailing address is never stored |
+| | `core/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
+| Evidence report | `core/packet` | The evidence report PDF: one file per page (`summary.go`, `grid.go`, `steps.go`), the homeowner's answers as added sentences (`owner.go`), with its own minimal PDF writer (`pdf.go`) |
+| Data | `core/store` | Opening SQLite (pragmas) and loading raw CSV pages |
+| | `core/ingest` | Dataset list, the columns we keep, `build.sql`, and condos' units from mailing addresses (`units.go`, after `build.sql`) |
+| | `core/refresh` | Validation and finalizing of a rebuilt database |
+| | `core/live` | One home's data from the API, for live mode: the fetch plan in `live.go` (`Fetch` and its three rounds), the dataset plumbing in `queries.go` |
+| | `core/lakeingest` | Lake County's adapter: the GIS fetch, the optional Data Extract import (an allow-list of columns), `lake.sql` into the same typed tables, and `db lake-validate`'s checks |
+| | `core/pdftext` | A small PDF reader with no dependency: each page's text (`tools/ptab`'s PTAB decisions) or where each character sits (Lake's docket books) |
+| | `core/internal/socrata` | Socrata API client (only the core can import it) |
+| | `core/internal/arcgis` | A public ArcGIS REST layer, page by page, only the fields asked for, with a request cap (Lake County's GIS; only the core can import it) |
+| Tests | `core/fixture` | The frozen fixture databases, Cook's and Lake's, built from `testdata/` (test-only; other apps' tests may use it too) |
+
+### The site (`internal/`, `cmd/`)
+
 | Layer | Package | Job |
 |---|---|---|
 | Entry | `cmd/assessgap` | `main`: calls `cli.Main` |
 | | `internal/cli` | Subcommands, flags, database paths, CLI text output, the evaluation commands (flags in `eval.go`; `backtest.go`, `sample.go`, `liveeval.go`, and the backtest's buckets in `buckets.go`) |
 | Presentation | `internal/web` | HTTP server, routes, limits, the guided check (`flow.go`: `/il/cook/check/{pin}` and its screens, answers carried in the URL), the full report's view model (`/il/cook/check/{pin}/details`), the county registry and each county's routes (`counties.go`; every county under `/<state>/<county>/`, [dev/county-urls.md](dev/county-urls.md)), the 301s from pre-move URLs (`canonical.go`), the chart, township pages, signups |
 | | `internal/web/views` | templ templates and the view structs they render (`types.go`) |
-| | `internal/packet` | The evidence report PDF: one file per page (`summary.go`, `grid.go`, `steps.go`), the homeowner's answers as added sentences (`owner.go`), with its own minimal PDF writer (`pdf.go`) |
-| Engine and facts | `internal/comps` | The comparison: types (`types.go`), loading (`load.go`), selection (`select.go`), statistics and reasons (`analyze.go`), wording of differences (`describe.go`), scope (`scope.go`) |
-| | `internal/county` | Each county's profile: name, PIN format, stages, appeal bodies, calendar source, and its comparison scheme (`comps.Scheme`). [design/multi-county.md](design/multi-county.md) |
-| | `internal/illinois` | The state layer: what the Property Tax Code sets for every county (PTAB's 30 days, the Board deadline, the level of assessment), cited once |
-| | `internal/bor` | Cook's Board of Review calendar and filing facts, township names, Chicago time |
-| | `internal/assessor` | Assessor appeal windows and reassessment triads (sources in `docs/assessor-filing-facts.md`) |
-| | `internal/search` | PIN parsing, address lookup, homes first, the property type by Assessor class |
-| | `internal/address` | The unit in a street address: the property address's own ("... AVE 203"), or for the build a condo's from its owner's mailing address when that is the property's own street (`MailUnit`); the mailing address is never stored |
-| | `internal/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
 | | `internal/i18n` | The website's languages ([design/i18n.md](design/i18n.md)): the message catalog, plural rules, numbers and dates by language, and `Path`, the one function that puts a language in a URL. English is `format`'s output; the PDF, CLI and emails stay English |
-| Data | `internal/socrata` | Socrata API client |
-| | `internal/arcgis` | A public ArcGIS REST layer, page by page, only the fields asked for, with a request cap (Lake County's GIS) |
-| | `internal/pdftext` | A small PDF reader with no dependency: each page's text (`tools/ptab`'s PTAB decisions) or where each character sits (Lake's docket books) |
-| | `internal/lakeingest` | Lake County's adapter: the GIS fetch, the optional Data Extract import (an allow-list of columns), `lake.sql` into the same typed tables, and `db lake-validate`'s checks |
-| | `internal/store` | Opening SQLite (pragmas), loading raw CSV pages, the app database's schema and its migration (`app.go`) |
+| Signups | `internal/appdb` | Opening `app.db` (the website's own database: email signups and their send state), its schema and its migration |
 | | `internal/signup` | The email signups' reads and writes in `app.db`: an address, a township and a reason, never a PIN; the outbox, the per-address guard, the counts |
 | Email | `internal/mail` | The emails (`message.go`, plain text and HTML), signed link tokens (`token.go`), the Resend client (`resend.go`) and the job that sends what is due (`job.go`), run by `assessgap mail send` and by the website for a prompt confirmation |
-| | `internal/ingest` | Dataset list, the columns we keep, `build.sql`, and condos' units from mailing addresses (`units.go`, after `build.sql`) |
-| | `internal/refresh` | Validation and finalizing of a rebuilt database |
-| | `internal/live` | One home's data from the API, for live mode: the fetch plan in `live.go` (`Fetch` and its three rounds), the dataset plumbing in `queries.go` |
-| Tests | `internal/fixture`, `internal/golden`, `internal/e2e` | The frozen fixture database, the golden files, and end-to-end tests of the command run as a subprocess (test-only) |
+| Tests | `internal/golden`, `internal/e2e` | The golden files, and end-to-end tests of the command run as a subprocess (test-only) |
 | Tools | `tools/*` | Fixture rebuild, tuning, the methodology page's figures (`methodfigs`), share image, PR checks (not part of the binary) |
+| Example | `examples/consumer` | A second app on the core alone, in its own Go module, so Go refuses any import of `internal/`. `scripts/check.sh` vets and tests it: it compares a golden home on the fixture and renders its evidence report. After a change to the root `go.mod`, run `go mod tidy` there too |
 
 ## Dependency rules
 
@@ -66,16 +78,22 @@ cmd/assessgap ─► cli ─► web ─► web/views
                   │      ├───► packet ─┐
                   ├──────┴───► mail ───┼─► county ─► comps, bor ─► illinois
                   │                    └─► comps, bor, assessor, search, format, signup   (leaves)
+                  ├─► appdb ─► signup
                   ├─► live ─► ingest ─► store ─► socrata        (leaf)
                   └─► refresh ─► ingest
 ```
 
-1. **Leaves import nothing from this module:** `comps`, `bor`, `assessor`, `search`, `address`, `format`, `i18n`, `socrata`, `signup`, `illinois`. The exceptions are `search`, which uses `format` for `FormatPIN` and `address` for a match's unit, and `bor`, which reads the state layer (`illinois`). `ingest`, `web` and `tools/fixture` use `address` too. `county` sits above the leaves: it imports `comps` and `illinois`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
+Everything right of `cli`, `web`, `web/views`, `mail`, `appdb` and `signup` is in the core.
+
+**The core never imports the site.** A package under `core/` imports only other core packages, the standard library, `github.com/dustin/go-humanize` and `modernc.org/sqlite` (`TestCoreDependencies`), so a program built on the core needs nothing else. The HTTP clients (`socrata`, `arcgis`) are under `core/internal`, out of reach of other modules.
+
+1. **Leaves import nothing from this module:** `comps`, `bor`, `assessor`, `search`, `address`, `format`, `socrata`, `illinois` in the core, `i18n` and `signup` in the site. The exceptions are `search`, which uses `format` for `FormatPIN` and `address` for a match's unit, and `bor`, which reads the state layer (`illinois`). `ingest`, `web` and `tools/fixture` use `address` too. `county` sits above the leaves: it imports `comps` and `illinois`. The engine must stay usable by any surface or tool, and `format` takes the engine's thresholds as arguments (`format.Gap(g, comps.InLine(g))`) rather than importing them.
 2. **Presentation (`web`, `web/views`, `packet`) never imports the data side** (`store`, `ingest`, `refresh`, `live`, `socrata`). It reads a `comps.Report`, or the served tables through the `*sql.DB` it's given.
 3. **The data side never imports presentation or `cli`.**
-4. **Only `cli` imports `web`; only `web` imports `web/views`; only `cmd/assessgap` imports `cli`.** `web/views` imports `county` only for its pages' URLs (`Profile.Path`). `mail` imports only the leaves (`bor`, `format`, `signup`); `web` and `cli` use it. `fixture` and `golden` are imported only by tests; `e2e` holds only tests.
-5. **`tools/*` may import only `comps`, `ingest`, `store` and `pdftext`.**
+4. **Only `cli` imports `web`; only `web` imports `web/views`; only `cmd/assessgap` imports `cli`.** `web/views` imports `county` only for its pages' URLs (`Profile.Path`). `mail` imports `bor`, `county`, `format` and `signup`; `web` and `cli` use it. Only `cli` opens `app.db` (`appdb`). `fixture` and `golden` are imported only by tests; `e2e` holds only tests.
+5. **`tools/*` may import only core packages** (`comps`, `ingest`, `store`, `pdftext`, `address`).
 6. **County adapters are on the data side:** `lakeingest` imports `arcgis`, `pdftext`, `ingest` (for `SplitSQL`) and `store`, and nothing on the read side.
+7. **`examples/consumer` imports only core packages.**
 
 `cmd/assessgap/imports_test.go` enforces these as an allow-list per package, so a new import edge or a new package fails `go test` until the list (and this page) says so.
 
@@ -100,7 +118,7 @@ cmd/assessgap ─► cli ─► web ─► web/views
 | Typed schema | `ingest/build.sql` |
 | SQLite pragmas | `store/open.go` |
 | Website limits and timeouts | `web/server.go`, `web/limit.go`, `cli/serve.go` |
-| Formatting of money, rates, percents, addresses, PINs | `internal/format`. Each surface keeps only its own wording and its placeholder for an unknown value (`cli/format.go`, `web/report.go`, `packet/words.go`). `comps` keeps its own `money`/`pct`, which round slightly differently, for the reasons text |
+| Formatting of money, rates, percents, addresses, PINs | `core/format`. Each surface keeps only its own wording and its placeholder for an unknown value (`cli/format.go`, `web/report.go`, `packet/words.go`). `comps` keeps its own `money`/`pct`, which round slightly differently, for the reasons text |
 | Database path rules (`-db`, `$ASSESSGAP_DB`, live by default) | `cli/source.go` |
 | Goldens and fixture | `internal/golden/cases.go`, `testdata/` ([testdata/README.md](../testdata/README.md)) |
 
@@ -117,7 +135,7 @@ Counts are source files you edit, not counting generated files (`*_templ.go`, `a
 6. `web/views/types.go`, `web/report.go` (`homeRow`), `web/views/report.templ`: the web grid.
 7. Rebuild the fixture from a full database (`tools/fixture`) and update the goldens, explaining each change.
 
-**Another email** (say "the Assessor has opened your township", once the Assessor's stage is in `internal/bor` or its own package), about 4 files:
+**Another email** (say "the Assessor has opened your township", once the Assessor's stage is in `core/bor` or its own package), about 4 files:
 1. `mail/message.go`: a template and a `Render…` function; its golden in `mail/message_test.go`.
 2. `signup/send.go`: a kind constant. `ClaimNotice` already claims one email per signup, kind and window; the window id for an Assessor stage could be `"<year>-assessor-<township>"`.
 3. `mail/job.go`: in `notices`, when it is due (from the stage's dates, never guessed) and `message` to render it.

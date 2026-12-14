@@ -12,17 +12,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/fixture"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/core/fixture"
+	"github.com/assessgap/assessgap/core/format"
+	"github.com/assessgap/assessgap/internal/appdb"
 	"github.com/assessgap/assessgap/internal/i18n"
-	"github.com/assessgap/assessgap/internal/store"
 )
 
 // newLangSite serves the fixture with the given languages on (not dev, so
 // pages are indexed as in production).
 func newLangSite(t *testing.T, langs ...i18n.Lang) *httptest.Server {
 	t.Helper()
-	app, err := store.OpenApp(filepath.Join(t.TempDir(), "app.db"))
+	app, err := appdb.OpenApp(filepath.Join(t.TempDir(), "app.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

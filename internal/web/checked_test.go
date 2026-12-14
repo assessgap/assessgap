@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/assessor"
+	"github.com/assessgap/assessgap/core/assessor"
 )
 
 // The tests' dates count from half a year after the later constant, so a

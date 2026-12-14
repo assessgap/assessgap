@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
-	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/core/bor"
+	"github.com/assessgap/assessgap/core/county"
+	"github.com/assessgap/assessgap/internal/appdb"
 	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/signup"
-	"github.com/assessgap/assessgap/internal/store"
 )
 
 const testSecret = "test-secret-test-secret-test-secret-0123"
@@ -75,7 +75,7 @@ type testJob struct {
 
 func newTestJob(t *testing.T) *testJob {
 	t.Helper()
-	db, err := store.OpenApp(filepath.Join(t.TempDir(), "app.db"))
+	db, err := appdb.OpenApp(filepath.Join(t.TempDir(), "app.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

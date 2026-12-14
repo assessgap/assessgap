@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 )
 
 // TestBuckets: the backtest tables in docs/methodology.md, and the rates the

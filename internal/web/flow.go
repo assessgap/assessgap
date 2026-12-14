@@ -1,7 +1,7 @@
 package web
 
 import (
-	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/core/county"
 	"net/http"
 	"net/url"
 	"slices"
@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
-	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/core/bor"
+	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/format"
+	"github.com/assessgap/assessgap/core/packet"
 	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/mail"
-	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/signup"
 	"github.com/assessgap/assessgap/internal/web/views"
 )

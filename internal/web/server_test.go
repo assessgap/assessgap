@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/fixture"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/fixture"
+	"github.com/assessgap/assessgap/internal/appdb"
 )
 
 func TestMain(m *testing.M) { os.Exit(fixture.Main(m)) }
@@ -24,7 +24,7 @@ func TestMain(m *testing.M) { os.Exit(fixture.Main(m)) }
 // empty app database.
 func newSite(t *testing.T, dev bool) (*Server, *httptest.Server) {
 	t.Helper()
-	app, err := store.OpenApp(filepath.Join(t.TempDir(), "app.db"))
+	app, err := appdb.OpenApp(filepath.Join(t.TempDir(), "app.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

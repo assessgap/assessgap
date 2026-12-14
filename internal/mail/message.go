@@ -8,9 +8,9 @@ import (
 	texttemplate "text/template"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
-	"github.com/assessgap/assessgap/internal/county"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/core/bor"
+	"github.com/assessgap/assessgap/core/county"
+	"github.com/assessgap/assessgap/core/format"
 	"github.com/assessgap/assessgap/internal/signup"
 )
 
@@ -65,7 +65,7 @@ func (c Confirm) Lines() []string {
 }
 
 // Window is a "window open" or "7 days left" email's content, from
-// internal/bor's dates.
+// core/bor's dates.
 type Window struct {
 	Township    string
 	Opened      time.Time

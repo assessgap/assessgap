@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strconv"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 )
 
 // Recent sales. For tax year Y a home's sale counts only if it is dated on or

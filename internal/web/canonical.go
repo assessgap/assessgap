@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/core/county"
 )
 
 // canonical gives each page one URL (#73): a GET or HEAD for a path that

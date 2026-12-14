@@ -13,8 +13,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // The years the scorer splits on: candidates are chosen on the tuning

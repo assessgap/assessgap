@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
-	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/bor"
+	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 var verdicts = []string{comps.Strong, comps.Possible, comps.Weak}

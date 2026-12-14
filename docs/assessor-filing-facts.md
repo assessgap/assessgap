@@ -1,6 +1,6 @@
 # Cook County Assessor: appeal windows, triads and the order of the stages
 
-All facts checked **2026-12-06** against official pages only: the Cook County Assessor (cookcountyassessoril.gov), the Board of Review (cookcountyboardofreview.com) and the Property Tax Appeal Board (ptab.illinois.gov). Each page was fetched with `curl` and a plain user agent, read by one agent, then re-read by a second agent told to disprove each fact (`docs/dev/2026-12-06-assessor.md` has the method and the review). "Not confirmed" means no official page we read states it. `internal/assessor` holds the dates and triads below; update both together.
+All facts checked **2026-12-06** against official pages only: the Cook County Assessor (cookcountyassessoril.gov), the Board of Review (cookcountyboardofreview.com) and the Property Tax Appeal Board (ptab.illinois.gov). Each page was fetched with `curl` and a plain user agent, read by one agent, then re-read by a second agent told to disprove each fact (`docs/dev/2026-12-06-assessor.md` has the method and the review). "Not confirmed" means no official page we read states it. `core/assessor` holds the dates and triads below; update both together.
 
 Short names for sources used below:
 - **Calendar**: the Assessor's "Assessment & Appeal Calendar", https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines ("Last updated: 12/4/2026" when read)

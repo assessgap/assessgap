@@ -1,6 +1,6 @@
 package i18n
 
-// The engine's sentences (internal/comps), which the details page and the
+// The engine's sentences (core/comps), which the details page and the
 // guided check show: the report's reasons, the please-verify checks, the
 // record next to similar homes, the differences between homes, the tax-bill
 // exemptions and why a property can't be compared.

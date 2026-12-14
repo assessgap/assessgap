@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/assessgap/assessgap/internal/pdftext"
+	"github.com/assessgap/assessgap/core/pdftext"
 )
 
 // runText writes txt/DOCKET.txt for every pdf/DOCKET.pdf not yet converted.
