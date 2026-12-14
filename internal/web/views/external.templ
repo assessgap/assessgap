@@ -14,7 +14,11 @@ package views
 // TestExternalLinksNewTab holds every page to it.
 
 // newTab is an external link's cue: the arrow for the eye, the words for a
-// screen reader.
+// screen reader. On a translated page it first says, visibly, that the
+// other site is in English (every site the pages link to is).
 templ newTab() {
+	if translated(ctx) {
+		{ " (" + T(ctx, "frame.in_english") + ")" }
+	}
 	<span aria-hidden="true" class="ml-1">↗</span><span class="sr-only">{ " " + T(ctx, "frame.new_tab") }</span>
 }

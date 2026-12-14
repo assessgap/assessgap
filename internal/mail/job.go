@@ -19,12 +19,14 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/assessgap/assessgap/core/bor"
 	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/signup"
 )
 
@@ -61,13 +63,18 @@ type Job struct {
 	// Lake sends Lake County's emails: on with the site's Lake switch
 	// (ASSESSGAP_LAKE_DB), so no email links to a Lake page that is off.
 	Lake bool
+	// Langs are the site's languages on besides English (ASSESSGAP_LANGS,
+	// as for the site). An email's links keep its signup's language only
+	// while that language is on, so none leads to a 404.
+	Langs []i18n.Lang
 }
 
 // FromEnv builds a Job from the environment: RESEND_API_KEY,
 // ASSESSGAP_MAIL_SECRET, and optionally ASSESSGAP_BASE_URL, MAIL_FROM,
-// MAIL_DAILY_LIMIT, MAIL_CONFIRM_LIMIT, MAIL_MONTHLY_LIMIT and
-// ASSESSGAP_LAKE_DB (Lake County on, as for the site). Without the key
-// or the secret it returns ErrNotConfigured.
+// MAIL_DAILY_LIMIT, MAIL_CONFIRM_LIMIT, MAIL_MONTHLY_LIMIT,
+// ASSESSGAP_LAKE_DB (Lake County on, as for the site) and ASSESSGAP_LANGS
+// (the languages on, as for the site). Without the key or the secret it
+// returns ErrNotConfigured.
 func FromEnv(getenv func(string) string, db *sql.DB, log *slog.Logger) (*Job, error) {
 	key, secret := getenv("RESEND_API_KEY"), getenv("ASSESSGAP_MAIL_SECRET")
 	if key == "" || secret == "" {
@@ -98,6 +105,10 @@ func FromEnv(getenv func(string) string, db *sql.DB, log *slog.Logger) (*Job, er
 			*l.n = n
 		}
 	}
+	langs, err := i18n.ParseList(getenv("ASSESSGAP_LANGS"))
+	if err != nil {
+		return nil, fmt.Errorf("ASSESSGAP_LANGS: %w", err)
+	}
 	url := getenv("RESEND_API_URL") // tests only
 	if url == "" {
 		url = ResendURL
@@ -106,6 +117,7 @@ func FromEnv(getenv func(string) string, db *sql.DB, log *slog.Logger) (*Job, er
 		DB: db, Keys: keys, Base: base, Limits: lim, Log: log, Pace: 600 * time.Millisecond, Now: time.Now,
 		Sender: &Resend{Key: key, URL: url, From: from, ReplyTo: DefaultReplyTo, HTTP: &http.Client{Timeout: 15 * time.Second}},
 		Lake:   lakeOn(getenv("ASSESSGAP_LAKE_DB")),
+		Langs:  langs,
 	}, nil
 }
 
@@ -431,13 +443,13 @@ type rendered struct {
 // window has closed or changed (a Lake one whose dates were removed,
 // corrected or have passed).
 func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
-	unsub := j.Base + "/unsubscribe?t=" + j.Keys.Token(PurposeUnsub, cl.Nonce)
+	unsub := j.link(cl, "/unsubscribe?t="+j.Keys.Token(PurposeUnsub, cl.Nonce))
 	if cl.Kind == signup.KindConfirm {
 		if len(cl.Items) == 0 {
 			return rendered{}, false, nil
 		}
 		m, err := RenderConfirm(cl.Email, Confirm{Items: cl.Items, Now: j.Now(), Unsubscribe: unsub,
-			ConfirmURL: j.Base + "/confirm?t=" + j.Keys.Token(PurposeConfirm, cl.Win)})
+			ConfirmURL: j.link(cl, "/confirm?t="+j.Keys.Token(PurposeConfirm, cl.Win))})
 		return rendered{Message: m}, err == nil, err
 	}
 	if cl.Kind == signup.KindLakeDates {
@@ -446,7 +458,7 @@ func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 			return rendered{}, false, nil
 		}
 		m, err := RenderLakeDates(cl.Email, LakeDates{Township: cl.Township, Session: county.LakeSession,
-			Published: w.Published, Deadline: w.Deadline, TownshipURL: j.Base + county.Lake.Path("/townships/") + county.Slug(cl.Township), Unsubscribe: unsub})
+			Published: w.Published, Deadline: w.Deadline, TownshipURL: j.link(cl, county.Lake.Path("/townships/")+county.Slug(cl.Township)), Unsubscribe: unsub})
 		return rendered{Message: m}, err == nil, err
 	}
 	st := bor.StatusOf(cl.Township, j.Now())
@@ -454,7 +466,7 @@ func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 		return rendered{}, false, nil
 	}
 	w := Window{Township: cl.Township, Opened: st.Group.Open, Closes: st.Group.Close, EvidenceDue: st.Group.EvidenceDue,
-		TownshipURL: j.Base + county.Cook.Path("/townships/") + bor.Slug(cl.Township), Unsubscribe: unsub, Only: !Reminds(st)}
+		TownshipURL: j.link(cl, county.Cook.Path("/townships/")+bor.Slug(cl.Township)), Unsubscribe: unsub, Only: !Reminds(st)}
 	var m Message
 	var err error
 	if cl.Kind == signup.KindOpen {
@@ -463,4 +475,16 @@ func (j *Job) message(cl signup.Claim) (rendered, bool, error) {
 		m, err = RenderLast7(cl.Email, w)
 	}
 	return rendered{Message: m, final: cl.Kind == signup.KindOpen && w.Only}, err == nil, err
+}
+
+// link is the site path p as an absolute URL in the language of cl's signup,
+// or in English when that language isn't on now (turned off since, or never
+// on for this sender): its prefix would be a 404. The email's words stay
+// English either way.
+func (j *Job) link(cl signup.Claim, p string) string {
+	l := i18n.Lang(cl.Lang)
+	if !slices.Contains(j.Langs, l) {
+		l = i18n.En
+	}
+	return j.Base + i18n.Path(l, p)
 }

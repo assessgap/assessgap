@@ -99,17 +99,18 @@ func Hour(t time.Time) string { return t.UTC().Truncate(time.Hour).Format(time.R
 
 // Add stores a signup unless the same (email, township, reason) is already
 // there, and returns the row's id and whether it is new. email must come from
-// Address.
-func Add(ctx context.Context, db *sql.DB, email, township, reason string, now time.Time) (id int64, added bool, err error) {
+// Address; lang is the site's language it was made in ("en", "es"), which
+// its email links keep. A repeat keeps the first row's language.
+func Add(ctx context.Context, db *sql.DB, email, township, reason, lang string, now time.Time) (id int64, added bool, err error) {
 	nonce, err := NewNonce()
 	if err != nil {
 		return 0, false, err
 	}
 	reason = Reason(reason)
 	err = db.QueryRowContext(ctx, `
-		INSERT INTO signup (email, township, reason, nonce, created_at) VALUES (?, ?, ?, ?, ?)
+		INSERT INTO signup (email, township, reason, nonce, created_at, lang) VALUES (?, ?, ?, ?, ?, ?)
 		ON CONFLICT (email, township, reason) DO NOTHING
-		RETURNING id`, email, township, reason, nonce, Date(now)).Scan(&id)
+		RETURNING id`, email, township, reason, nonce, Date(now), lang).Scan(&id)
 	if err == nil {
 		return id, true, nil
 	}

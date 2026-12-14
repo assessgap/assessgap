@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/assessgap/assessgap/core/bor"
+	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/signup"
 	"github.com/assessgap/assessgap/internal/store"
 )
@@ -90,7 +92,7 @@ func newTestJob(t *testing.T) *testJob {
 
 func (tj *testJob) add(t *testing.T, email, township, reason string) int64 {
 	t.Helper()
-	id, _, err := signup.Add(context.Background(), tj.db, email, township, reason, tj.now)
+	id, _, err := signup.Add(context.Background(), tj.db, email, township, reason, "en", tj.now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,6 +184,68 @@ func TestJobWindow(t *testing.T) {
 	}
 	if strings.Contains(tj.logs.String(), "ann@example.com") {
 		t.Errorf("the job logged an address:\n%s", tj.logs)
+	}
+}
+
+// TestJobLinksKeepLanguage: a Spanish signup's emails (the confirmation, a
+// Cook opening email and its retry after an unclear outcome, a Lake "dates
+// posted" email) link under /es while the sender has Spanish on, and to the
+// plain English pages while it is off. The words stay English.
+func TestJobLinksKeepLanguage(t *testing.T) {
+	for _, tc := range []struct {
+		name                       string
+		langs                      []i18n.Lang
+		confirm, unsub, cook, lake string
+	}{
+		{"es on", []i18n.Lang{i18n.Es}, "https://assessgap.com/es/confirm?t=", "https://assessgap.com/es/unsubscribe?t=",
+			"https://assessgap.com/es/il/cook/townships/lake", "https://assessgap.com/es/il/lake/townships/ela"},
+		{"es off", nil, "https://assessgap.com/confirm?t=", "https://assessgap.com/unsubscribe?t=",
+			"https://assessgap.com/il/cook/townships/lake", "https://assessgap.com/il/lake/townships/ela"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tj := newTestJob(t)
+			tj.Langs = tc.langs
+			add := func(email, township, reason string) {
+				if _, _, err := signup.Add(context.Background(), tj.db, email, township, reason, "es", tj.now); err != nil {
+					t.Fatal(err)
+				}
+			}
+			check := func(step string, msgs []Message, want string) {
+				t.Helper()
+				if len(msgs) != 1 {
+					t.Fatalf("%s: sent %s", step, subjects(msgs))
+				}
+				m := msgs[0]
+				if !strings.Contains(m.Text, want) || !strings.HasPrefix(m.Unsubscribe, tc.unsub) || !strings.Contains(m.Text, tc.unsub) {
+					t.Errorf("%s: want %s and %s…:\n%s", step, want, tc.unsub, m.Text)
+				}
+			}
+
+			tj.now = chicago(t, "2026-11-20", 12)
+			add("ann@example.com", "Lake", signup.TownshipOpens)
+			tj.run(t)
+			sent := tj.fake.take()
+			check("confirmation", sent, tc.confirm)
+			tj.confirmAll(t, sent)
+
+			tj.now = chicago(t, "2026-12-01", 9)
+			tj.fake.errs = []error{&SendError{Status: 503, Name: "error", Outcome: Unclear}}
+			tj.run(t)
+			check("opening email", tj.fake.take(), tc.cook)
+			tj.now = tj.now.Add(time.Hour)
+			tj.run(t)
+			check("its retry", tj.fake.take(), tc.cook)
+
+			withLakeDates(t, map[string]county.LakeWindow{"Ela": fakeLakeWindow})
+			tj.Lake = true
+			tj.now = chicago(t, "2027-08-21", 9)
+			add("bo@example.com", "Ela", signup.LakeTownshipOpens)
+			tj.run(t)
+			tj.confirmAll(t, tj.fake.take())
+			tj.now = tj.now.Add(time.Hour)
+			tj.run(t)
+			check("Lake dates", tj.fake.take(), tc.lake)
+		})
 	}
 }
 

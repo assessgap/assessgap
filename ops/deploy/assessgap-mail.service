@@ -17,6 +17,9 @@ EnvironmentFile=-/etc/assessgap/mail.env
 # Lake County's switch, the website's: with it, Lake's "dates posted" emails
 # go out once dates are entered; without it, none (ops/deploy/lake.env.example).
 EnvironmentFile=-/etc/assessgap/lake.env
+# The website's languages: an email's links keep the language its signup was
+# made in while that language is on, else they are the English pages'.
+EnvironmentFile=-/etc/assessgap/langs.env
 ExecStart=/srv/assessgap/assessgap mail send -app /srv/assessgap/data/app.db
 # The run has its own 10-minute deadline; this is the backstop.
 TimeoutStartSec=15min

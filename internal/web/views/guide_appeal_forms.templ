@@ -148,7 +148,14 @@ templ guideLink(href string) {
 // guideExt is ext as a message's wrapper: an official link around the words
 // between its tags.
 templ guideExt(href string) {
-	<a href={ templ.SafeURL(href) } target="_blank" rel="noopener">
+	<a
+		href={ templ.SafeURL(href) }
+		target="_blank"
+		rel="noopener"
+		if externalEnglish(ctx, href) {
+			hreflang="en"
+		}
+	>
 		{ children... }
 		@newTab()
 	</a>

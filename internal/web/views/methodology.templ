@@ -35,7 +35,14 @@ templ methodologyToc() {
 // newTabLink is a link that opens in a new tab, its words given as children
 // (a wrapper for a catalog message's <link>…</link>).
 templ newTabLink(href string) {
-	<a href={ templ.SafeURL(href) } target="_blank" rel="noopener">
+	<a
+		href={ templ.SafeURL(href) }
+		target="_blank"
+		rel="noopener"
+		if externalEnglish(ctx, href) {
+			hreflang="en"
+		}
+	>
 		{ children... }
 		@newTab()
 	</a>
@@ -296,7 +303,14 @@ templ MethodologyPage(s Site, m Methodology) {
 			<ul>
 				for _, src := range m.Sources {
 					<li class="[overflow-wrap:anywhere]">
-						<a href={ templ.SafeURL(m.Repo + "/blob/main/" + src.Path) } target="_blank" rel="noopener">
+						<a
+							href={ templ.SafeURL(m.Repo + "/blob/main/" + src.Path) }
+							target="_blank"
+							rel="noopener"
+							if externalEnglish(ctx, m.Repo) {
+								hreflang="en"
+							}
+						>
 							<code>{ src.Path }</code>
 							@newTab()
 						</a>: { src.What }

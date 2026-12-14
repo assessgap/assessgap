@@ -84,13 +84,13 @@ func init() {
 		"mail.item.open":           "Gmina {township} przyjmuje odwołania do {date}: e-mail z terminami i drugi na 7 dni przed zamknięciem.",
 		"mail.item.open_last_week": "Gmina {township} przyjmuje odwołania do {date}: jeden e-mail z terminami.",
 		"mail.item.upcoming":       "Gmina {township} zaczyna przyjmować odwołania {date}: e-mail w dniu otwarcia i drugi na 7 dni przed zamknięciem.",
-		"mail.item.not_posted":     "Gmina {township}: e-mail, gdy Board of Review (Komisja Odwoławcza) zacznie przyjmować odwołania z tej gminy, i drugi na 7 dni przed zamknięciem.",
+		"mail.item.not_posted":     "Gmina {township}: e-mail, gdy <en>Board of Review</en> (Komisja Odwoławcza) zacznie przyjmować odwołania z tej gminy, i drugi na 7 dni przed zamknięciem.",
 
 		// What a confirmed township signup gets next, on the confirmed page.
 		"mail.next.closes_tonight": "Gmina {township} kończy przyjmowanie odwołań dzisiaj, {date}. Wysyłamy e-maile tylko między 8:00 a 20:00, więc w tym okresie nie będzie e-maila.",
 		"mail.next.open_last_week": "Gmina {township} przyjmuje odwołania do {date}. Wkrótce wyślemy e-mail z jej terminami (wysyłamy między 8:00 a 20:00). To jedyny e-mail w tym okresie.",
 		"mail.next.open":           "Gmina {township} przyjmuje odwołania do {date}. Wkrótce wyślemy e-mail z jej terminami (wysyłamy między 8:00 a 20:00) i jeszcze jeden na 7 dni przed zamknięciem.",
 		"mail.next.upcoming":       "Gmina {township} zaczyna przyjmować odwołania {date}. Wyślemy e-mail tego dnia lub wkrótce potem, a także na 7 dni przed zamknięciem.",
-		"mail.next.not_posted":     "Board of Review (Komisja Odwoławcza) nie opublikowała jeszcze kolejnych terminów dla gminy {township}. Wyślemy e-mail, gdy gmina zacznie przyjmować odwołania, a także na 7 dni przed zamknięciem.",
+		"mail.next.not_posted":     "<en>Board of Review</en> (Komisja Odwoławcza) nie opublikowała jeszcze kolejnych terminów dla gminy {township}. Wyślemy e-mail, gdy gmina zacznie przyjmować odwołania, a także na 7 dni przed zamknięciem.",
 	})
 }
