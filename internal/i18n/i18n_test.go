@@ -207,6 +207,39 @@ func TestGlossary(t *testing.T) {
 	}
 }
 
+// TestEnglishNamesTagged: in Spanish and Polish, an English office, form,
+// button or field name is wrapped in <en>…</en>, so the page marks it
+// lang="en" (WCAG 3.1.2) and a Spanish or Polish voice doesn't read it. Only
+// whole words count: Polish inflects some ("Assessorze"), which are its own.
+func TestEnglishNamesTagged(t *testing.T) {
+	names := []string{"Board of Review", "Board", "Assessor", "Property Tax Appeal Board", "Certificate of Error",
+		"Certificates of Error", "Homeowner Exemption", "Complaint Form", "Submit an Appeal", "File an Appeal",
+		"Smartfile", "Chief County Assessment Office", "Cook County Circuit Court", "Department of Veterans Affairs",
+		"Property Index Number", "Residential Appeal", "Correct Property Characteristics", "Property Over-Assessed"}
+	enPart := regexp.MustCompile(`<en>.*?</en>`)
+	var found []*regexp.Regexp
+	for _, n := range names {
+		found = append(found, regexp.MustCompile(`(^|[^\pL])`+regexp.QuoteMeta(n)+`($|[^\pL])`))
+	}
+	for _, l := range Ready {
+		for k, m := range Keys(l) {
+			if strings.HasSuffix(k, "_value") {
+				continue // a portal value, all English: the template marks the whole of it
+			}
+			rest := enPart.ReplaceAllString(m, "")
+			for i, re := range found {
+				if re.MatchString(rest) {
+					t.Errorf("%s %s: %q untagged: %s", l, k, names[i], m)
+				}
+			}
+		}
+	}
+	// The tag is a translation's own: it isn't part of a message's shape.
+	if got := Names("La <en>Board</en> y <link>la <en>Board</en> {x}</link>"); strings.Join(got, " ") != "<link> <link>{x}" {
+		t.Errorf("Names with <en>: %q", got)
+	}
+}
+
 func TestPluralForm(t *testing.T) {
 	for _, c := range []struct {
 		l    Lang

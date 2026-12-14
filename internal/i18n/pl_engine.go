@@ -54,15 +54,15 @@ func init() {
 
 		// ---- Please-verify checks, under their row of "What the Assessor has
 		// on file". Figures are from the county's records.
-		"engine.flag.land":    "Prosimy sprawdzić wartość szacunkową gruntu. Assessor podaje wartość szacunkową gruntu {land_av} przy działce {land_sf} stóp², czyli {rate} na stopę². Mediana podobnych domów to {median} na stopę², a grunt jest zwykle szacowany według jednej stawki w całym rejonie.",
-		"engine.flag.bldg_sf": "Prosimy sprawdzić powierzchnię budynku. Assessor podaje {sf} stóp². Mediana dla {n} domów w tym rejonie z {rooms} pokojami i {beds} sypialniami wynosi {median} stóp². Jeśli zapis jest błędny, jego poprawienie może mieć większe znaczenie niż jakiekolwiek porównanie.",
+		"engine.flag.land":    "Prosimy sprawdzić wartość szacunkową gruntu. <en>Assessor</en> podaje wartość szacunkową gruntu {land_av} przy działce {land_sf} stóp², czyli {rate} na stopę². Mediana podobnych domów to {median} na stopę², a grunt jest zwykle szacowany według jednej stawki w całym rejonie.",
+		"engine.flag.bldg_sf": "Prosimy sprawdzić powierzchnię budynku. <en>Assessor</en> podaje {sf} stóp². Mediana dla {n} domów w tym rejonie z {rooms} pokojami i {beds} sypialniami wynosi {median} stóp². Jeśli zapis jest błędny, jego poprawienie może mieć większe znaczenie niż jakiekolwiek porównanie.",
 		"engine.flag.beds":    "Prosimy sprawdzić liczbę pomieszczeń. W rejestrze: sypialnie – {beds}, pokoje łącznie – tylko {rooms}.",
 		"engine.flag.fbath":   "Prosimy sprawdzić liczbę łazienek. W rejestrze nie ma żadnej pełnej łazienki.",
 		"engine.flag.yrblt":   "Prosimy sprawdzić rok budowy. W rejestrze: {year}.",
 		// {baths} is engine.baths.*; {median} may have a decimal ("2,5").
-		"engine.flag.baths":          "Prosimy sprawdzić liczbę łazienek. Assessor podaje: {baths}. Mediana liczby łazienek dla {n} domów w tym rejonie z {rooms} pokojami i {beds} sypialniami wynosi {median} (niepełna łazienka liczy się jako pół).",
-		"engine.flag.bsmt_fin":       "Prosimy sprawdzić wykończenie piwnicy. Assessor podaje, że piwnica jest wykończona (pomieszczenie rekreacyjne). Podobne domy z piwnicą niewykończoną: {m} z {n}.",
-		"engine.flag.air":            "Prosimy sprawdzić klimatyzację centralną. Assessor ma ją w rejestrze. Podobne domy bez klimatyzacji centralnej: {m} z {n}.",
+		"engine.flag.baths":          "Prosimy sprawdzić liczbę łazienek. <en>Assessor</en> podaje: {baths}. Mediana liczby łazienek dla {n} domów w tym rejonie z {rooms} pokojami i {beds} sypialniami wynosi {median} (niepełna łazienka liczy się jako pół).",
+		"engine.flag.bsmt_fin":       "Prosimy sprawdzić wykończenie piwnicy. <en>Assessor</en> podaje, że piwnica jest wykończona (pomieszczenie rekreacyjne). Podobne domy z piwnicą niewykończoną: {m} z {n}.",
+		"engine.flag.air":            "Prosimy sprawdzić klimatyzację centralną. <en>Assessor</en> ma ją w rejestrze. Podobne domy bez klimatyzacji centralnej: {m} z {n}.",
 		"engine.baths.full#one":      "{n} pełna łazienka",
 		"engine.baths.full#few":      "{n} pełne łazienki",
 		"engine.baths.full#many":     "{n} pełnych łazienek",
@@ -163,20 +163,20 @@ func init() {
 		"engine.unsupported.no_av":             "Brak w rejestrze wartości szacunkowej za rok podatkowy {year}.",
 		"engine.unsupported.no_split":          "Zapis urzędu {valuer} dla tego PIN za rok podatkowy {year} nie dzieli wartości szacunkowej na budynek i grunt, więc budynku nie można porównać z podobnymi domami.",
 		"engine.unsupported.no_nbhd":           "Brak w rejestrze rejonu wyznaczonego przez urząd {valuer} dla tego PIN.",
-		"engine.valuer.assessor":               "Assessor",
-		"engine.valuer.township_assessor":      "Township Assessor",
+		"engine.valuer.assessor":               "<en>Assessor</en>",
+		"engine.valuer.township_assessor":      "<en>Township Assessor</en>",
 
 		// ---- The homeowner exemption on one year's tax bill. {eav} is dollars
 		// of equalized assessed value; {rate} is a percent with up to three
 		// decimals, before the percent sign; {tax} is dollars and cents;
 		// {source} is a dataset's name ("PTAXSIM 2025.0.0").
 		"engine.exemption.on":      "Ulga dla właściciela-mieszkańca (homeowner exemption) w wysokości {eav} wyrównanej wartości szacunkowej (equalized assessed value, EAV) na rachunku za {year} r.",
-		"engine.exemption.off":     "Brak ulgi dla właściciela-mieszkańca na rachunku za {year} r. Jeśli 1 stycznia {year} r. był to Państwa główny dom, można o nią wystąpić w ramach procedury Certificate of Error (korekta błędu) u Assessora.",
+		"engine.exemption.off":     "Brak ulgi dla właściciela-mieszkańca na rachunku za {year} r. Jeśli 1 stycznia {year} r. był to Państwa główny dom, można o nią wystąpić w ramach procedury <en>Certificate of Error</en> (korekta błędu) u Assessora.",
 		"engine.exemption.tax":     "Przy stawce podatku tej nieruchomości za {year} r. wynoszącej {rate}% standardowa ulga w wysokości {eav} odpowiada kwocie {tax} podatku.",
 		"engine.exemption.not_yet": "Rachunków za {year} r. nie ma jeszcze w zbiorze {source}.",
 		"engine.exemption.no_bill": "Brak w rejestrze rachunku podatkowego za nieruchomość mieszkalną dla tego PIN za {year} r.",
 		// Why only the homeowner exemption is shown.
-		"engine.exemptions.note": "Rachunki mogą też obejmować ulgi dla seniorów, osób z niepełnosprawnościami i weteranów. Nie pokazujemy ich dla żadnego domu, ponieważ ujawniałyby wiek domowników, niepełnosprawność lub służbę wojskową. Jeśli na rachunku zabrakło ulgi, do której były spełnione warunki, procedura Certificate of Error obejmuje te same lata podatkowe.",
+		"engine.exemptions.note": "Rachunki mogą też obejmować ulgi dla seniorów, osób z niepełnosprawnościami i weteranów. Nie pokazujemy ich dla żadnego domu, ponieważ ujawniałyby wiek domowników, niepełnosprawność lub służbę wojskową. Jeśli na rachunku zabrakło ulgi, do której były spełnione warunki, procedura <en>Certificate of Error</en> obejmuje te same lata podatkowe.",
 		// Who each exemption the page never shows per home is for. The names
 		// are the Assessor's.
 		"engine.exemptions.senior.name":        "Senior exemption (ulga dla seniorów)",
@@ -186,7 +186,7 @@ func init() {
 		"engine.exemptions.disability.name":    "Persons with disabilities (osoby z niepełnosprawnościami)",
 		"engine.exemptions.disability.who":     "właściciele domów z niepełnosprawnością, potwierdzoną dokumentami, np. decyzją o przyznaniu świadczeń z tytułu niepełnosprawności.",
 		"engine.exemptions.veterans.name":      "Veterans with disabilities (weterani z niepełnosprawnościami)",
-		"engine.exemptions.veterans.who":       "weterani z niepełnosprawnością związaną ze służbą, poświadczoną przez U.S. Department of Veterans Affairs (Departament ds. Weteranów USA).",
+		"engine.exemptions.veterans.who":       "weterani z niepełnosprawnością związaną ze służbą, poświadczoną przez U.S. <en>Department of Veterans Affairs</en> (Departament ds. Weteranów USA).",
 		"engine.exemptions.returning.name":     "Returning veterans (weterani powracający ze służby)",
 		"engine.exemptions.returning.who":      "weterani powracający z czynnej służby w konflikcie zbrojnym, za rok powrotu.",
 

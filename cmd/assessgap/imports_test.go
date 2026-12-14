@@ -65,8 +65,8 @@ var allowedImports = map[string][]string{
 	"internal/appdb":  {"internal/signup"}, // app.db and its migration; signup: the migration checks old addresses
 
 	// Presentation (the read side).
-	"internal/mail":      {"core/bor", "core/county", "core/format", "internal/signup"}, // the emails and their sender; Lake's dates from its profile
-	"internal/web/views": {"core/assessor", "core/bor", "core/county", "internal/i18n"}, // county: its pages' URLs (Profile.Path)
+	"internal/mail":      {"core/bor", "core/county", "core/format", "internal/i18n", "internal/signup"}, // the emails and their sender; Lake's dates from its profile; i18n: links in the signup's language
+	"internal/web/views": {"core/assessor", "core/bor", "core/county", "internal/i18n"},                  // county: its pages' URLs (Profile.Path)
 	"internal/web": {"core/address", "core/assessor", "core/bor", "core/comps", "core/county", "core/format", "core/illinois", "core/packet", "core/search",
 		"internal/i18n", "internal/mail", "internal/signup", "internal/web/views"},
 

@@ -82,7 +82,7 @@ func lakeHeader(path string) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = header(county.Lake.Path(""), T(ctx, "lake.county"), lakeNav(ctx), path).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = header(county.Lake.Path(""), T(ctx, "lake.county"), lakeNavLinks, path).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -317,7 +317,11 @@ func lakeFooter(s Site) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = langNav("mt-6 text-sm", true).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = langFooter().Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = translationNote().Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -602,7 +606,7 @@ func LakeNoReport(s Site, name, why, steps string) templ.Component {
 						var templ_7745c5c3_Var25 string
 						templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(why)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `lake_frame.templ`, Line: 116, Col: 10}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `lake_frame.templ`, Line: 117, Col: 10}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 						if templ_7745c5c3_Err != nil {

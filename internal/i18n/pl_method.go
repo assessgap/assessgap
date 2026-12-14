@@ -10,9 +10,9 @@ func init() {
 		// The page's tab title, heading and meta description.
 		"method.title": "Metodologia",
 		"method.h1":    "Jak wybieramy podobne domy i jak metoda sprawdziła się na wcześniejszych odwołaniach",
-		"method.desc":  "Jak AssessGap wybiera podobne domy i jak metoda wypadła w porównaniu z wcześniejszymi decyzjami Board of Review (Komisja Odwoławcza).",
+		"method.desc":  "Jak AssessGap wybiera podobne domy i jak metoda wypadła w porównaniu z wcześniejszymi decyzjami <en>Board of Review</en> (Komisja Odwoławcza).",
 		// {appeals}: how many appeals the test year had, "123,456".
-		"method.lead": "Jak wybieramy podobne domy w raporcie i jak metoda sprawdziła się na {appeals} wcześniejszych odwołaniach do Board of Review (Komisja Odwoławcza). Porównujemy wyłącznie wartości szacunkowe (assessed value). Nigdy nie szacujemy, za ile dom mógłby zostać sprzedany.",
+		"method.lead": "Jak wybieramy podobne domy w raporcie i jak metoda sprawdziła się na {appeals} wcześniejszych odwołaniach do <en>Board of Review</en> (Komisja Odwoławcza). Porównujemy wyłącznie wartości szacunkowe (assessed value). Nigdy nie szacujemy, za ile dom mógłby zostać sprzedany.",
 
 		// The "On this page" links to the page's sections.
 		"method.toc.compare":   "Co porównujemy",
@@ -24,7 +24,7 @@ func init() {
 
 		"method.compare.title":         "Co porównujemy",
 		"method.compare.two_parts":     "Wartość szacunkowa (assessed value) składa się z dwóch części: budynku i gruntu. Porównujemy budynek: jego wartość szacunkową podzieloną przez powierzchnię w stopach kwadratowych, dla Państwa domu i dla każdego podobnego domu.",
-		"method.compare.why_not_total": "Dlaczego nie wartość łączna? Assessor szacuje grunt osobno, zwykle według jednej stawki na stopę kwadratową gruntu dla całego rejonu. Podzielenie wartości łącznej przez powierzchnię budynku sprawiłoby, że dom na większej działce wyglądałby na oszacowany za wysoko, nawet jeśli jego budynek jest oszacowany według tej samej stawki co budynki sąsiadów. Decyzje Property Tax Appeal Board (stanowa Komisja Odwoławcza ds. Podatku od Nieruchomości, PTAB) również porównują część budynkową na stopę kwadratową.",
+		"method.compare.why_not_total": "Dlaczego nie wartość łączna? <en>Assessor</en> szacuje grunt osobno, zwykle według jednej stawki na stopę kwadratową gruntu dla całego rejonu. Podzielenie wartości łącznej przez powierzchnię budynku sprawiłoby, że dom na większej działce wyglądałby na oszacowany za wysoko, nawet jeśli jego budynek jest oszacowany według tej samej stawki co budynki sąsiadów. Decyzje <en>Property Tax Appeal Board</en> (stanowa Komisja Odwoławcza ds. Podatku od Nieruchomości, PTAB) również porównują część budynkową na stopę kwadratową.",
 		// {tolerance}: a percent, "1%".
 		"method.compare.land": "Grunt sprawdzamy osobno. Jeśli stawka wartości szacunkowej gruntu na stopę kwadratową różni się o więcej niż {tolerance} od mediany podobnych domów, raport prosi o sprawdzenie tych danych.",
 
@@ -46,16 +46,16 @@ func init() {
 		"method.similar.exact_score":  "Dokładna punktacja",
 		"method.similar.points_added": "Punkty dodawane za każdą różnicę względem Państwa domu:",
 		// <code> is a file name in the code; <link> opens the full rules on GitHub (keep the file name).
-		"method.similar.left_out": "Dom, dla którego liczba podobnych domów jest mniejsza niż {min}, nie jest w ogóle porównywany: raport informuje, że jest ich za mało. Działki z więcej niż jednym budynkiem, bez zarejestrowanej powierzchni budynku lub bez podziału wartości na budynek i grunt są pomijane, zarówno jako dom sprawdzany, jak i jako dom podobny. Kod znajduje się w pliku <code>internal/comps/select.go</code>; pełne zasady są w <link>docs/methodology.md</link> (w języku angielskim).",
+		"method.similar.left_out": "Dom, dla którego liczba podobnych domów jest mniejsza niż {min}, nie jest w ogóle porównywany: raport informuje, że jest ich za mało. Działki z więcej niż jednym budynkiem, bez zarejestrowanej powierzchni budynku lub bez podziału wartości na budynek i grunt są pomijane, zarówno jako dom sprawdzany, jak i jako dom podobny. Kod znajduje się w pliku <code>internal/comps/select.go</code>; pełne zasady są w <link>docs/methodology.md</link>.",
 		// {in_line}: a percent, "1%"; {min} and {min_evidence}: counts of homes.
 		"method.similar.report_states": "Raport podaje następnie medianę stawki budynkowej tych domów, różnicę między stawką Państwa domu a tą medianą oraz liczbę domów, których budynek jest oszacowany niżej na stopę kwadratową. Każdy dom, dla którego liczba podobnych domów wynosi co najmniej {min}, otrzymuje bezpłatny raport z dowodami, z listą najbardziej podobnych domów, oszacowanych niżej i wyżej. Gdy stawka jest co najmniej o {in_line} wyższa od mediany, a liczba podobnych domów oszacowanych niżej wynosi co najmniej {min_evidence}, sprawdzenie krok po kroku przechodzi do etapów składania odwołania; w przeciwnym razie etapy te są dostępne pod jednym linkiem.",
 
 		"method.accuracy.title": "Jak metoda sprawdziła się na wcześniejszych odwołaniach",
-		"method.accuracy.ran":   "Zastosowaliśmy metodę do wcześniejszych odwołań do Board of Review dotyczących obsługiwanych domów, wychodząc od wartości, od których zaczynała Board of Review, i porównaliśmy wyniki z jej decyzjami: obniżeniem wartości szacunkowej o dowolną kwotę albo brakiem zmiany.",
+		"method.accuracy.ran":   "Zastosowaliśmy metodę do wcześniejszych odwołań do <en>Board of Review</en> dotyczących obsługiwanych domów, wychodząc od wartości, od których zaczynała <en>Board of Review</en>, i porównaliśmy wyniki z jej decyzjami: obniżeniem wartości szacunkowej o dowolną kwotę albo brakiem zmiany.",
 		// {tuning_years}: method.years_and; {year}: the test year.
 		"method.accuracy.chose": "Zasady (powyższe wagi, liczbę zatrzymywanych domów, sposób porównania) dobraliśmy wyłącznie na podstawie {tuning_appeals} odwołań z lat {tuning_years}. Potem przetestowaliśmy je jeden raz na {holdout_appeals} odwołaniach z roku {year}, których nie użyto przy doborze. Każda liczba dla roku {year} poniżej pochodzi z tego testu.",
 		// {per100}: a whole number out of 100; {auc}: a decimal, "0.819".
-		"method.accuracy.take_two":   "Weźmy dwa odwołania z roku {year} złożone przez właścicieli domów: jedno, w którym Board of Review obniżyła wartość, i jedno, w którym tego nie zrobiła. Metoda oceniła wyżej to z obniżeniem {per100} razy na 100. Losowy wybór daje 50. (Statystycy nazywają to AUC: {auc}.) Opisuje to odwołania jako całość, a nie wynik dla konkretnego domu.",
+		"method.accuracy.take_two":   "Weźmy dwa odwołania z roku {year} złożone przez właścicieli domów: jedno, w którym <en>Board of Review</en> obniżyła wartość, i jedno, w którym tego nie zrobiła. Metoda oceniła wyżej to z obniżeniem {per100} razy na 100. Losowy wybór daje 50. (Statystycy nazywają to AUC: {auc}.) Opisuje to odwołania jako całość, a nie wynik dla konkretnego domu.",
 		"method.accuracy.auc_detail": "AUC w szczegółach",
 		// AUC figures are decimals ("0.819"); {low} to {high} is a 95% interval.
 		"method.accuracy.auc_holdout": "Złożone samodzielnie, {year} (liczba odwołań z co najmniej {min} podobnymi domami: {n}): {rank} (przedział 95%: od {low} do {high}, przy ponownym losowaniu rejonów). Złożone przez prawnika (liczba odwołań: {att_n}): {att_rank} (od {att_low} do {att_high}).",
@@ -64,7 +64,7 @@ func init() {
 		"method.accuracy.auc_previous":   "W porównaniu z metodą stosowaną przed listopadem 2026, na dzisiejszych danych: {latest} wobec {previous} dla odwołań złożonych samodzielnie, czyli poprawa o {gain} (przedział 95%: od {gain_low} do {gain_high}); dla prawników {att_latest} wobec {att_previous} ({att_gain}, przedział od {att_gain_low} do {att_gain_high}).",
 		"method.accuracy.auc_tuning":     "W latach kalibracji, odwołania złożone samodzielnie (liczba odwołań: {n}, każdy rok na własnych danych): {rank}.",
 		"method.accuracy.five_groups":    "Każdy raport podaje odsetek obniżeń dla jednej z pięciu grup, w zależności od tego, jak daleko stawka budynkowa jest od mediany i ile podobnych domów jest oszacowanych niżej. Dla właścicieli domów, którzy złożyli odwołanie samodzielnie w roku {year}:",
-		"method.accuracy.groups_caption": "Odwołania do Board of Review złożone samodzielnie, rok podatkowy {year}, według grup z raportu.",
+		"method.accuracy.groups_caption": "Odwołania do <en>Board of Review</en> złożone samodzielnie, rok podatkowy {year}, według grup z raportu.",
 		// Column headings of the groups table.
 		"method.accuracy.col_rate":    "Stawka budynku a podobne domy",
 		"method.accuracy.col_appeals": "Odwołania",
@@ -84,7 +84,7 @@ func init() {
 
 		"method.checks.title": "Dane „do sprawdzenia”",
 		// {tuning_rate} and {holdout_rate}: percents.
-		"method.checks.lead": "Niektóre raporty proszą o sprawdzenie danych, które Assessor ma w dokumentacji. Każdą kontrolę zmierzyliśmy na odwołaniach złożonych samodzielnie: odsetek oznaczonych odwołań, w których Board of Review obniżyła wartość, podzielony przez ten sam odsetek dla pozostałych. To jest lift (wskaźnik przewagi). Lift równy 1 oznacza brak różnicy, a poniżej 1 oznacza, że oznaczone odwołania rzadziej kończyły się obniżeniem. Dla porównania: w latach {tuning_years} Board of Review obniżyła wartość w {tuning_rate} wszystkich odwołań złożonych samodzielnie, a w roku {year} – w {holdout_rate}.",
+		"method.checks.lead": "Niektóre raporty proszą o sprawdzenie danych, które <en>Assessor</en> ma w dokumentacji. Każdą kontrolę zmierzyliśmy na odwołaniach złożonych samodzielnie: odsetek oznaczonych odwołań, w których <en>Board of Review</en> obniżyła wartość, podzielony przez ten sam odsetek dla pozostałych. To jest lift (wskaźnik przewagi). Lift równy 1 oznacza brak różnicy, a poniżej 1 oznacza, że oznaczone odwołania rzadziej kończyły się obniżeniem. Dla porównania: w latach {tuning_years} <en>Board of Review</en> obniżyła wartość w {tuning_rate} wszystkich odwołań złożonych samodzielnie, a w roku {year} – w {holdout_rate}.",
 		// <lift> shows a lift figure in bold; lifts are decimals ("1.23"), rates percents.
 		"method.checks.lift":     "Lift <lift>{tuning_lift}</lift> w latach {tuning_years} (oznaczonych: {tuning_flagged}; obniżenie: {tuning_rate}, wobec {tuning_other} pozostałych) oraz <lift>{holdout_lift}</lift> w roku {year} (oznaczonych: {holdout_flagged}; {holdout_rate} wobec {holdout_other}).",
 		"method.checks.too_rare": "Za mało przypadków do pomiaru: oznaczonych odwołań w latach {tuning_years} było {tuning_flagged}, a w roku {year} – {holdout_flagged} (aby podać lift, potrzeba co najmniej {min} w każdym okresie).",
@@ -92,9 +92,9 @@ func init() {
 
 		"method.limits.title":     "Ograniczenia",
 		"method.limits.records":   "Test dla każdego roku korzysta z danych budynków z tego roku (powierzchnia, liczba pomieszczeń itd.). Hrabstwo może jednak później poprawić dane za dany rok, więc korekta wprowadzona po odwołaniu może się w nich pojawić. Opisane wyżej dane do sprawdzenia zmierzono na dzisiejszych danych.",
-		"method.limits.certified": "Test korzystał z zatwierdzonych wartości, od których zaczynała Board of Review. Raporty w większości korzystają z wartości wysłanych przez Assessora za bieżący rok, które mogą się zmienić, zanim trafią do Board of Review.",
+		"method.limits.certified": "Test korzystał z zatwierdzonych wartości, od których zaczynała <en>Board of Review</en>. Raporty w większości korzystają z wartości wysłanych przez Assessora za bieżący rok, które mogą się zmienić, zanim trafią do <en>Board of Review</en>.",
 		"method.limits.sample":    "Osoby, które składają odwołanie, zwykle mają ku temu powód, więc domy, na których opierają się te odsetki, nie są losową próbą domów.",
-		"method.limits.why":       "Board of Review nie zapisuje, dlaczego obniżyła wartość. Obniżenie może wynikać z czegoś innego niż brak jednolitości (pustostan, niedawna sprzedaż, błąd w danych), a tych przyczyn nie da się rozdzielić.",
+		"method.limits.why":       "<en>Board of Review</en> nie zapisuje, dlaczego obniżyła wartość. Obniżenie może wynikać z czegoś innego niż brak jednolitości (pustostan, niedawna sprzedaż, błąd w danych), a tych przyczyn nie da się rozdzielić.",
 
 		"method.reproduce.title": "Samodzielna weryfikacja",
 		// <link> opens the code on GitHub.
@@ -102,7 +102,7 @@ func init() {
 		"method.reproduce.rerun":       "Aby powtórzyć test na danych historycznych, należy pobrać wszystkie publiczne dane hrabstwa (około 45 minut i 9 GB), a następnie uruchomić go dla każdego okresu:",
 		"method.reproduce.tune":        "Tabele danych do sprawdzenia pochodzą z narzędzia do kalibracji, uruchomionego na tych samych pobranych danych:",
 		// Each tag opens a log on GitHub (in English).
-		"method.reproduce.logs": "Hrabstwo stale aktualizuje swoje dane, więc nowo pobrane dane mogą się nieco różnić od wyników w repozytorium. Jak dobrano zasady, wszystkie wypróbowane zasady i te, które się nie sprawdziły, opisują <tune>dziennik kalibracji</tune>, <retest>ponowny test na danych z każdego roku</retest> i <onfile>dziennik danych do sprawdzenia</onfile> (w języku angielskim).",
+		"method.reproduce.logs": "Hrabstwo stale aktualizuje swoje dane, więc nowo pobrane dane mogą się nieco różnić od wyników w repozytorium. Jak dobrano zasady, wszystkie wypróbowane zasady i te, które się nie sprawdziły, opisują <tune>dziennik kalibracji</tune>, <retest>ponowny test na danych z każdego roku</retest> i <onfile>dziennik danych do sprawdzenia</onfile>.",
 
 		// The links at the page's end.
 		"method.check_my_home": "Sprawdź swój dom",

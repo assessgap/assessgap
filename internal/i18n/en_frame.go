@@ -4,8 +4,17 @@ package i18n
 // own words, the link previews, the 404s and the error pages.
 func init() {
 	add(En, Catalog{
-		// The language links' navigation landmark, for screen readers.
-		"frame.languages": "Languages",
+		// The language strip's navigation landmark, for screen readers,
+		// and the footer's visible label over the same list: singular, as
+		// it names the choice of one language.
+		"frame.languages": "Language",
+		// The home page's line, said in the language it leads to: on /es and
+		// /pl this English one leads to English.
+		"frame.also_in": "This page is also in English",
+		// The footer's note on a translated page, about how it was translated
+		// (2026-12-11: AI, checked by a separate AI review); English pages never
+		// show it. <link> is the same page in English.
+		"frame.translated": "This page was translated from English with AI and checked by a second, separate AI. The English page is the reference: <link>read this page in English</link>.",
 
 		// The header's links (the desktop bar and the phone menu). The
 		// landmark's name, for screen readers.
@@ -39,6 +48,9 @@ func init() {
 
 		// Read by screen readers after every link to another site.
 		"frame.new_tab": "(opens in a new tab)",
+		// After an external link on a translated page: the other site is in
+		// English. English pages never show it.
+		"frame.in_english": "in English",
 		// The breadcrumbs' landmark, and the two crumbs many pages share.
 		"frame.breadcrumb":      "Breadcrumb",
 		"frame.crumb.home":      "Home",

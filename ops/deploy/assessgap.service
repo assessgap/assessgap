@@ -15,6 +15,10 @@ EnvironmentFile=-/etc/assessgap/mail.env
 # its pages on (ops/deploy/lake.env.example; docs/dev/lake-launch-checklist.md).
 # Without the file Lake is off.
 EnvironmentFile=-/etc/assessgap/lake.env
+# Spanish and Polish: ASSESSGAP_LANGS=es,pl serves /es and /pl
+# (ops/deploy/langs.env.example; docs/dev/langs-launch-checklist.md).
+# Without the file only English is served, byte for byte as before.
+EnvironmentFile=-/etc/assessgap/langs.env
 # Optional: /srv/assessgap/data/schedule-checked (beside -app) holds one date,
 # YYYY-MM-DD, Chicago's (TZ=America/Chicago date +%F). The ops side writes it
 # after a daily check of the Board's and the Assessor's calendars finds

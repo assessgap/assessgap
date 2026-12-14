@@ -54,15 +54,15 @@ func init() {
 
 		// ---- Datos por verificar, bajo su fila de "Lo que el Assessor tiene
 		// registrado". Las cifras son de los registros del condado.
-		"engine.flag.land":    "Verifique el valor tasado de su terreno. El Assessor tiene un AV del terreno de {land_av} en {land_sf} pies cuadrados, o {rate} por pie². La mediana de viviendas similares es {median} por pie², y por lo general el terreno se tasa con una misma tasa en todo un vecindario.",
-		"engine.flag.bldg_sf": "Verifique los pies cuadrados de su construcción. El Assessor tiene {sf} pies cuadrados. La mediana de {n} viviendas de su vecindario con {rooms} cuartos y {beds} dormitorios es {median} pies cuadrados. Si el registro está equivocado, corregirlo puede importar más que cualquier comparación.",
+		"engine.flag.land":    "Verifique el valor tasado de su terreno. El <en>Assessor</en> tiene un AV del terreno de {land_av} en {land_sf} pies cuadrados, o {rate} por pie². La mediana de viviendas similares es {median} por pie², y por lo general el terreno se tasa con una misma tasa en todo un vecindario.",
+		"engine.flag.bldg_sf": "Verifique los pies cuadrados de su construcción. El <en>Assessor</en> tiene {sf} pies cuadrados. La mediana de {n} viviendas de su vecindario con {rooms} cuartos y {beds} dormitorios es {median} pies cuadrados. Si el registro está equivocado, corregirlo puede importar más que cualquier comparación.",
 		"engine.flag.beds":    "Verifique el número de cuartos. El registro tiene {beds} dormitorios pero solo {rooms} cuartos en total.",
 		"engine.flag.fbath":   "Verifique el número de baños. El registro no tiene ningún baño completo.",
 		"engine.flag.yrblt":   "Verifique el año de construcción. El registro tiene {year}.",
 		// {baths} es engine.baths.*; {median} puede tener un decimal ("2.5").
-		"engine.flag.baths":          "Verifique el número de baños. El Assessor tiene {baths}. La mediana de {n} viviendas de su vecindario con {rooms} cuartos y {beds} dormitorios es {median} baños (un medio baño cuenta como medio).",
-		"engine.flag.bsmt_fin":       "Verifique el acabado del sótano. El Assessor lo tiene como terminado (un cuarto de recreo), pero {m} de las {n} viviendas similares con sótano lo tienen sin terminar.",
-		"engine.flag.air":            "Verifique el aire central. El Assessor tiene aire central en el registro, pero {m} de las {n} viviendas similares no lo tienen.",
+		"engine.flag.baths":          "Verifique el número de baños. El <en>Assessor</en> tiene {baths}. La mediana de {n} viviendas de su vecindario con {rooms} cuartos y {beds} dormitorios es {median} baños (un medio baño cuenta como medio).",
+		"engine.flag.bsmt_fin":       "Verifique el acabado del sótano. El <en>Assessor</en> lo tiene como terminado (un cuarto de recreo), pero {m} de las {n} viviendas similares con sótano lo tienen sin terminar.",
+		"engine.flag.air":            "Verifique el aire central. El <en>Assessor</en> tiene aire central en el registro, pero {m} de las {n} viviendas similares no lo tienen.",
 		"engine.baths.full#one":      "{n} baño completo",
 		"engine.baths.full#other":    "{n} baños completos",
 		"engine.baths.half#one":      "{n} medio baño",
@@ -156,30 +156,30 @@ func init() {
 		"engine.unsupported.no_av":             "No hay valor tasado registrado para el año fiscal {year}.",
 		"engine.unsupported.no_split":          "El registro del {valuer} para este PIN en el año fiscal {year} no divide el valor tasado entre construcción y terreno, así que la construcción no se puede comparar con viviendas similares.",
 		"engine.unsupported.no_nbhd":           "No hay un vecindario del {valuer} registrado para este PIN.",
-		"engine.valuer.assessor":               "Assessor (Tasador)",
-		"engine.valuer.township_assessor":      "Township Assessor (tasador del municipio)",
+		"engine.valuer.assessor":               "<en>Assessor</en> (Tasador)",
+		"engine.valuer.township_assessor":      "<en>Township Assessor</en> (tasador del municipio)",
 
 		// ---- La exención de propietario de vivienda en la factura de un año.
 		// {eav} son dólares de valor tasado ecualizado; {rate} es un porcentaje
 		// con hasta tres decimales, antes del signo de por ciento; {tax} son
 		// dólares y centavos; {source} es el nombre de un conjunto de datos.
-		"engine.exemption.on":      "Exención de propietario de vivienda (Homeowner Exemption) de {eav} en valor tasado ecualizado (EAV) en la factura de {year}.",
-		"engine.exemption.off":     "No hay exención de propietario de vivienda (Homeowner Exemption) en la factura de {year}. Si esta era su vivienda principal el 1 de enero de {year}, puede solicitarla con el proceso del Certificate of Error (Certificado de Error) del Assessor.",
+		"engine.exemption.on":      "Exención de propietario de vivienda (<en>Homeowner Exemption</en>) de {eav} en valor tasado ecualizado (EAV) en la factura de {year}.",
+		"engine.exemption.off":     "No hay exención de propietario de vivienda (<en>Homeowner Exemption</en>) en la factura de {year}. Si esta era su vivienda principal el 1 de enero de {year}, puede solicitarla con el proceso del <en>Certificate of Error</en> (Certificado de Error) del <en>Assessor</en>.",
 		"engine.exemption.tax":     "Con la tasa de impuestos de {year} de esta propiedad, del {rate} %, la exención usual de {eav} equivale a {tax} de impuesto.",
 		"engine.exemption.not_yet": "Las facturas de {year} aún no están en {source}.",
 		"engine.exemption.no_bill": "No hay factura de impuestos residencial registrada para este PIN en {year}.",
 		// Por qué solo se muestra la exención de propietario de vivienda.
-		"engine.exemptions.note": "Las facturas también pueden incluir exenciones para personas mayores, personas con discapacidades y veteranos. No las mostramos para ninguna vivienda, porque revelarían la edad, la discapacidad o el servicio militar de un hogar. Si a una factura le faltó una para la que usted calificaba, el proceso del Certificate of Error cubre los mismos años fiscales.",
+		"engine.exemptions.note": "Las facturas también pueden incluir exenciones para personas mayores, personas con discapacidades y veteranos. No las mostramos para ninguna vivienda, porque revelarían la edad, la discapacidad o el servicio militar de un hogar. Si a una factura le faltó una para la que usted calificaba, el proceso del <en>Certificate of Error</en> cubre los mismos años fiscales.",
 		// Para quién es cada exención que la página nunca muestra por vivienda.
 		// Los nombres son los del Assessor.
 		"engine.exemptions.senior.name":        "Senior exemption (exención para personas mayores)",
 		"engine.exemptions.senior.who":         "propietarios de viviendas de 65 años o más durante el año fiscal, que viven en la vivienda como su residencia principal.",
 		"engine.exemptions.senior_freeze.name": "Senior freeze (congelamiento para personas mayores)",
-		"engine.exemptions.senior_freeze.who":  "personas mayores con ingresos del hogar por debajo del límite del Assessor. Puede mantener el valor gravable de la vivienda al nivel de un año anterior, y se renueva cada año.",
+		"engine.exemptions.senior_freeze.who":  "personas mayores con ingresos del hogar por debajo del límite del <en>Assessor</en>. Puede mantener el valor gravable de la vivienda al nivel de un año anterior, y se renueva cada año.",
 		"engine.exemptions.disability.name":    "Persons with disabilities (personas con discapacidades)",
 		"engine.exemptions.disability.who":     "propietarios de viviendas con una discapacidad, demostrada con documentos como una resolución de beneficios por discapacidad.",
 		"engine.exemptions.veterans.name":      "Veterans with disabilities (veteranos con discapacidades)",
-		"engine.exemptions.veterans.who":       "veteranos con una discapacidad relacionada con el servicio, certificada por el U.S. Department of Veterans Affairs (Departamento de Asuntos de Veteranos de EE. UU.).",
+		"engine.exemptions.veterans.who":       "veteranos con una discapacidad relacionada con el servicio, certificada por el U.S. <en>Department of Veterans Affairs</en> (Departamento de Asuntos de Veteranos de EE. UU.).",
 		"engine.exemptions.returning.name":     "Returning veterans (veteranos que regresan)",
 		"engine.exemptions.returning.who":      "veteranos que regresan del servicio activo en un conflicto armado, para el año en que regresan.",
 
@@ -221,7 +221,7 @@ func init() {
 		"engine.compared.of_layout#other":      "{m} de {n} viviendas {layout}",
 
 		// ---- La última línea de cada informe de Cook (y de Lake).
-		"engine.disclaimer":      "Esto compara valores tasados (AV) de los datos públicos del Assessor. No es una tasación, y no calcula en cuánto se vendería ninguna vivienda.",
+		"engine.disclaimer":      "Esto compara valores tasados (AV) de los datos públicos del <en>Assessor</en>. No es una tasación, y no calcula en cuánto se vendería ninguna vivienda.",
 		"engine.lake_disclaimer": "Esto compara valores tasados (AV) de los datos públicos del Condado de Lake. No es una tasación, y no calcula en cuánto se vendería ninguna vivienda.",
 	})
 }
