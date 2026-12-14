@@ -29,6 +29,10 @@ type Share struct {
 	// which each language's link prefixes (docs/design/i18n.md).
 	Langs     []i18n.Lang
 	PathQuery string
+	// SwitchPath, when set, is where the language links lead instead of
+	// PathQuery: an English path, for a page whose own URL would be a dead
+	// end in another language (a 404, a POST result).
+	SwitchPath string
 	// Alternates are an indexed page's URLs in every language, for its
 	// hreflang links; none when no other language is on.
 	Alternates []Alternate

@@ -94,16 +94,29 @@ func (s *Server) handleSitemap(w http.ResponseWriter, r *http.Request) {
 	o := origin(r)
 	var b strings.Builder
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
-	b.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` + "\n")
-	// Each enabled language's pages follow the English ones; with none, the
-	// sitemap is as it always was.
-	for _, l := range append([]i18n.Lang{i18n.En}, s.langs...) {
+	langs := append([]i18n.Lang{i18n.En}, s.langs...)
+	if len(s.langs) == 0 {
+		b.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` + "\n")
+	} else {
+		b.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">` + "\n")
+	}
+	// Each enabled language's pages follow the English ones, and each URL
+	// lists every language's version and x-default (English), as the pages'
+	// own <link rel="alternate"> do. With none on, the sitemap is as it
+	// always was.
+	for _, l := range langs {
 		for _, p := range append(slices.Clone(indexedPaths), s.nbhdPaths()...) {
+			fmt.Fprintf(&b, "  <url><loc>%s%s</loc>", o, i18n.Path(l, p))
 			if datedPage(p) {
-				fmt.Fprintf(&b, "  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n", o, i18n.Path(l, p), scheduleLastmod())
-				continue
+				fmt.Fprintf(&b, "<lastmod>%s</lastmod>", scheduleLastmod())
 			}
-			fmt.Fprintf(&b, "  <url><loc>%s%s</loc></url>\n", o, i18n.Path(l, p))
+			if len(s.langs) > 0 {
+				for _, alt := range langs {
+					fmt.Fprintf(&b, `<xhtml:link rel="alternate" hreflang="%s" href="%s%s"/>`, alt, o, i18n.Path(alt, p))
+				}
+				fmt.Fprintf(&b, `<xhtml:link rel="alternate" hreflang="x-default" href="%s%s"/>`, o, p)
+			}
+			b.WriteString("</url>\n")
 		}
 	}
 	b.WriteString("</urlset>\n")

@@ -15,6 +15,10 @@ import (
 //   - {name}: a value, HTML-escaped when the message is rendered;
 //   - <name>…</name>: words wrapped by a component the template passes,
 //     such as a link or <strong>. Translators move the tags with the words.
+//   - <en>…</en>, in a translation only: English words in it, such as an
+//     office's or a form's official name ("<en>Board of Review</en> (Junta
+//     de Revisión)"). A page renders them as <span lang="en">, so a screen
+//     reader says them in English; plain text drops the tag.
 //
 // Plural forms are separate keys: "x#one", "x#few", "x#many", "x#other"
 // (see N).
@@ -59,8 +63,16 @@ var missing sync.Map // "lang key" → struct{}: logged once each
 // l lacks it. A key English lacks returns the key itself, so a typo shows
 // on the page and in tests rather than as a blank.
 func Lookup(l Lang, key string) string {
+	m, _ := Find(l, key)
+	return m
+}
+
+// Find is Lookup that also says which language the message is in: l, or
+// English when it fell back, so a page can mark the English words as
+// English for a screen reader.
+func Find(l Lang, key string) (string, Lang) {
 	if m, ok := catalogs[l][key]; ok {
-		return m
+		return m, l
 	}
 	if l != En {
 		if _, seen := missing.LoadOrStore(string(l)+" "+key, struct{}{}); !seen {
@@ -68,9 +80,9 @@ func Lookup(l Lang, key string) string {
 		}
 	}
 	if m, ok := catalogs[En][key]; ok {
-		return m
+		return m, En
 	}
-	return key
+	return key, En
 }
 
 // Arg is a value for a message's {name} slot, or a wrapper for its
@@ -87,10 +99,16 @@ func A(name string, v any) Arg { return Arg{Name: name, Value: v} }
 // form, it falls back to English's form for n, as Lookup falls back to
 // English (English has only #one and #other).
 func LookupN(l Lang, key string, n int) string {
+	m, _ := FindN(l, key, n)
+	return m
+}
+
+// FindN is LookupN that also says which language the message is in.
+func FindN(l Lang, key string, n int) (string, Lang) {
 	if m, ok := catalogs[l][N(l, key, n)]; ok {
-		return m
+		return m, l
 	}
-	return Lookup(l, N(En, key, n))
+	return Find(l, N(En, key, n))
 }
 
 // T is key's message in l as plain text, for an attribute or Go code that

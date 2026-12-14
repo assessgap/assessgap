@@ -74,8 +74,11 @@ type Claim struct {
 	Email    string
 	Nonce    string // the signup's nonce, for its unsubscribe link
 	Township string
-	Tries    int
-	Items    []Item // a confirmation's list
+	// Lang is the language of the signup the send row names, for the email's
+	// links: a retry reads the same row, so every attempt has the same links.
+	Lang  string
+	Tries int
+	Items []Item // a confirmation's list
 }
 
 // Item is one signup a confirmation lists.
@@ -202,7 +205,7 @@ func ClaimConfirm(ctx context.Context, db *sql.DB, email, guard string, idem fun
 // unlisted fills c with email's unconfirmed signups that no confirmation has
 // listed yet, and returns their ids.
 func unlisted(ctx context.Context, tx *sql.Tx, c *Claim) ([]int64, error) {
-	rows, err := tx.QueryContext(ctx, `SELECT id, nonce, township, reason FROM signup
+	rows, err := tx.QueryContext(ctx, `SELECT id, nonce, township, reason, lang FROM signup
 		WHERE email = ? AND confirmed_at IS NULL AND confirm_batch IS NULL ORDER BY id`, c.Email)
 	if err != nil {
 		return nil, err
@@ -211,13 +214,17 @@ func unlisted(ctx context.Context, tx *sql.Tx, c *Claim) ([]int64, error) {
 	var ids []int64
 	for rows.Next() {
 		var id int64
-		var nonce string
+		var nonce, lang string
 		var it Item
-		if err := rows.Scan(&id, &nonce, &it.Township, &it.Reason); err != nil {
+		if err := rows.Scan(&id, &nonce, &it.Township, &it.Reason, &lang); err != nil {
 			return nil, err
 		}
+		// The first row is the one the send row names (ids[0]), so its
+		// nonce and language are what a retry reads back too. One
+		// confirmation lists several rows only when they were all waiting
+		// at once, almost always from one visit in one language.
 		if len(ids) == 0 {
-			c.Nonce, c.Township = nonce, it.Township
+			c.Nonce, c.Township, c.Lang = nonce, it.Township, lang
 		}
 		ids = append(ids, id)
 		c.Items = append(c.Items, it)
@@ -238,7 +245,7 @@ func ClaimNotice(ctx context.Context, db *sql.DB, kind, win, township string, sk
 	}
 	defer tx.Rollback()
 	// "7 days left" goes only to signups that had the "open" email's turn.
-	q := `SELECT s.id, s.email, s.nonce FROM signup s
+	q := `SELECT s.id, s.email, s.nonce, s.lang FROM signup s
 		WHERE s.reason = ? AND s.township = ? AND s.email IS NOT NULL AND s.confirmed_at IS NOT NULL
 		  AND NOT EXISTS (SELECT 1 FROM send d WHERE d.signup_id = s.id AND d.kind = ? AND d.win = ?)`
 	args := []any{noticeReason(kind), township, kind, win}
@@ -249,7 +256,7 @@ func ClaimNotice(ctx context.Context, db *sql.DB, kind, win, township string, sk
 	q += ` ORDER BY s.id LIMIT 1`
 	c := &Claim{Kind: kind, Win: win, Township: township}
 	var id int64
-	err = tx.QueryRowContext(ctx, q, args...).Scan(&id, &c.Email, &c.Nonce)
+	err = tx.QueryRowContext(ctx, q, args...).Scan(&id, &c.Email, &c.Nonce, &c.Lang)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -310,7 +317,7 @@ func Retries(ctx context.Context, db *sql.DB, now time.Time) ([]Claim, error) {
 		return nil, err
 	}
 	rows, err := db.QueryContext(ctx, `
-		SELECT d.id, d.kind, d.win, d.idem, d.tries, s.email, s.nonce, s.township
+		SELECT d.id, d.kind, d.win, d.idem, d.tries, s.email, s.nonce, s.township, s.lang
 		FROM send d JOIN signup s ON s.id = d.signup_id
 		WHERE d.state IN ('claimed', 'failed') AND d.at < ? AND d.tries < ? AND s.email IS NOT NULL
 		ORDER BY d.id`, Hour(now), MaxTries)
@@ -321,7 +328,7 @@ func Retries(ctx context.Context, db *sql.DB, now time.Time) ([]Claim, error) {
 	var out []Claim
 	for rows.Next() {
 		var c Claim
-		if err := rows.Scan(&c.SendID, &c.Kind, &c.Win, &c.Idem, &c.Tries, &c.Email, &c.Nonce, &c.Township); err != nil {
+		if err := rows.Scan(&c.SendID, &c.Kind, &c.Win, &c.Idem, &c.Tries, &c.Email, &c.Nonce, &c.Township, &c.Lang); err != nil {
 			return nil, err
 		}
 		out = append(out, c)

@@ -248,8 +248,18 @@ func (s *Server) page(c func(*http.Request) templ.Component) http.HandlerFunc {
 }
 
 func (s *Server) render(w http.ResponseWriter, r *http.Request, c templ.Component) {
+	s.renderSwitch(w, r, c, "")
+}
+
+// renderSwitch is render for a page whose language links must lead
+// elsewhere than its own URL (views.Share.SwitchPath): one that has no
+// version in another language, such as a POST's result or the page a PDF's
+// URL shows when there is no PDF.
+func (s *Server) renderSwitch(w http.ResponseWriter, r *http.Request, c templ.Component, to string) {
+	sh := s.share(r)
+	sh.SwitchPath = to
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := c.Render(views.WithShare(r.Context(), s.share(r)), w); err != nil {
+	if err := c.Render(views.WithShare(r.Context(), sh), w); err != nil {
 		s.Log.Error("render", "path", maskPIN(r.URL.Path), "err", err)
 	}
 }
@@ -257,11 +267,20 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c templ.Componen
 func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	s.Log.Error("request", "path", maskPIN(r.URL.Path), "err", err)
 	w.WriteHeader(http.StatusInternalServerError)
+	// A failed GET can be tried again in another language; a failed POST's
+	// URL has no page to switch to, so its links lead to where it came from.
+	to := ""
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		to = "/"
+		if r.URL.Path == "/notify" {
+			to = s.notifyFrom(r)
+		}
+	}
 	if s.lake != nil && lakeHidden(r.URL.Path) {
-		s.render(w, r, views.LakeError(s.site))
+		s.renderSwitch(w, r, views.LakeError(s.site), to)
 		return
 	}
-	s.render(w, r, views.Error(s.site))
+	s.renderSwitch(w, r, views.Error(s.site), to)
 }
 
 // loadReport validates the {pin} path value and builds its report, with the
@@ -293,7 +312,11 @@ func (s *Server) buildReport(w http.ResponseWriter, r *http.Request) *comps.Repo
 			s.fail(w, r, err)
 			return nil
 		}
-		s.renderNotFound(w, r, views.CheckShortPIN(s.site, sp))
+		to := "" // the 404's own target: a Lake home the 10 digits name, else home
+		if sp.Lake != nil {
+			to = sp.Lake.URL
+		}
+		s.renderNotFound(w, r, views.CheckShortPIN(s.site, sp), to)
 		return nil
 	}
 	if !county.Cook.PIN.Valid(pin) {
@@ -318,16 +341,26 @@ func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
 	// Under /lake, with Lake on, the 404 is Lake's; with Lake off, nothing
 	// about Lake shows, so it is the site's own.
 	if s.lake != nil && lakeHidden(r.URL.Path) {
-		s.renderNotFound(w, r, views.LakeNotFound(s.site, ""))
+		s.renderNotFound(w, r, views.LakeNotFound(s.site, ""), "")
 		return
 	}
-	s.renderNotFound(w, r, views.NotFound(s.site))
+	s.renderNotFound(w, r, views.NotFound(s.site), "")
 }
 
 // renderNotFound writes a 404 page, whose header marks no page current (#69).
-func (s *Server) renderNotFound(w http.ResponseWriter, r *http.Request, c templ.Component) {
+// The missing page is missing in every language, so its language links lead
+// to the page the 404 itself points to (to: a Lake home, the townships), or
+// with to "" to each language's home (Lake's under /il/lake).
+func (s *Server) renderNotFound(w http.ResponseWriter, r *http.Request, c templ.Component, to string) {
 	sh := s.share(r)
 	sh.NotFound = true
+	sh.SwitchPath = to
+	if to == "" {
+		sh.SwitchPath = "/"
+		if s.lake != nil && lakeHidden(r.URL.Path) {
+			sh.SwitchPath = county.Lake.Path("")
+		}
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusNotFound)
 	if err := c.Render(views.WithShare(r.Context(), sh), w); err != nil {
@@ -370,7 +403,10 @@ func (s *Server) handleReportPDF(w http.ResponseWriter, r *http.Request) {
 	err := packet.RenderFor(&buf, rep, now, o)
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
-		s.render(w, r, views.NoReport(s.site, flowName(i18n.From(r.Context()), rep, unit), noReportWhy(i18n.From(r.Context()), rep), county.Cook.Path("/check/")+rep.PIN, taxExempt(rep)))
+		// The PDF's URL is the same in every language, so the page's
+		// language links lead to the check it links back to.
+		check := county.Cook.Path("/check/") + rep.PIN
+		s.renderSwitch(w, r, views.NoReport(s.site, flowName(i18n.From(r.Context()), rep, unit), noReportWhy(i18n.From(r.Context()), rep), check, taxExempt(rep)), check)
 		return
 	}
 	if err != nil {
@@ -449,7 +485,7 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	again := func(msg string) {
 		typed := truncate(strings.TrimSpace(r.PostForm.Get("email")), maxEmailBytes)
-		s.render(w, r, s.notifyResult(r, views.NotifyFormFor(pin, slug, offered, chosen, msg, typed, remind)))
+		s.renderNotify(w, r, views.NotifyFormFor(pin, slug, offered, chosen, msg, typed, remind))
 	}
 	if len(chosen) == 0 {
 		chosen = []string{} // not nil: the form shows the boxes as they were, unticked
@@ -477,13 +513,13 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if gone {
-			s.render(w, r, s.notifyResult(r, views.NotifyThanks()))
+			s.renderNotify(w, r, views.NotifyThanks())
 			return
 		}
 	}
 	// One row per list; one confirmation lists them all.
 	for _, reason := range chosen {
-		id, added, err := signup.Add(r.Context(), s.App, email, township, reason, time.Now())
+		id, added, err := signup.Add(r.Context(), s.App, email, township, reason, string(i18n.From(r.Context())), time.Now())
 		if err != nil {
 			s.fail(w, r, err)
 			return
@@ -498,7 +534,7 @@ func (s *Server) handleNotify(w http.ResponseWriter, r *http.Request) {
 	s.confirmSoon(email)
 	// The same reply whether the address was new or already signed up, so the
 	// form can't be used to learn who is on the list. Nothing is logged.
-	s.render(w, r, s.notifyResult(r, views.NotifyThanks()))
+	s.renderNotify(w, r, views.NotifyThanks())
 }
 
 // reasonsOf maps form values to signup reasons, each once, in form order.

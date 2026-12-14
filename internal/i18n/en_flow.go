@@ -196,9 +196,14 @@ func init() {
 		"flow.file.wait_closed":       "The Board opens each township once a session, and doesn't set the dates in advance.",
 		"flow.file.wait_not_posted":   "The Board opens each township for at least 30 days once the Assessor has assessed every property in it. You file the appeal then. Pre-registering is optional: you can do it on the Board's portal now with the township, your name, the address and the PIN.",
 		// {assessor} is window.assessor.open.
-		"flow.file.assessor":        "{assessor} It takes appeals on its own site. The steps here are the Board's.",
-		"flow.file.assessor_link":   "The Assessor's online appeals",
-		"flow.file.copy":            "Copy",
+		"flow.file.assessor":      "{assessor} It takes appeals on its own site. The steps here are the Board's.",
+		"flow.file.assessor_link": "The Assessor's online appeals",
+		"flow.file.copy":          "Copy",
+		// What flow.js says after a click (its English words are its own
+		// defaults; these reach it on a translated page).
+		"flow.file.copied":          "Copied",
+		"flow.file.downloaded":      "Downloaded",
+		"flow.file.download_again":  "Download again",
 		"flow.file.show_pins#one":   "Show the {n} PINs",
 		"flow.file.show_pins#other": "Show the {n} PINs",
 		"flow.file.comparables":     "The Board's analysts pull their own for every appeal.",

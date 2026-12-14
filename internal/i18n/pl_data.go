@@ -7,19 +7,19 @@ func init() {
 	add(Pl, Catalog{
 		"data.crumb.data": "Dane",
 		// The page's heading and the dataset's name.
-		"data.title":       "Wyniki odwołań do Cook County Board of Review",
-		"data.title_years": "Wyniki odwołań do Cook County Board of Review, lata podatkowe {years}",
+		"data.title":       "Wyniki odwołań do <en>Cook County Board of Review</en>",
+		"data.title_years": "Wyniki odwołań do <en>Cook County Board of Review</en>, lata podatkowe {years}",
 		// The search title.
-		"data.tab_title": "Wyniki odwołań do Cook County Board of Review, {years}",
+		"data.tab_title": "Wyniki odwołań do <en>Cook County Board of Review</en>, {years}",
 		// The search description.
-		"data.desc":       "Wyniki odwołań do Cook County Board of Review (Komisja Odwoławcza hrabstwa Cook) według roku, klasy, gminy i rejonu, złożonych samodzielnie i przez prawnika, z plikami CSV.",
-		"data.desc_years": "Wyniki odwołań do Cook County Board of Review (Komisja Odwoławcza hrabstwa Cook) za lata podatkowe {years} według roku i klasy, złożonych samodzielnie i przez prawnika, z plikami CSV według gmin i rejonów.",
+		"data.desc":       "Wyniki odwołań do <en>Cook County Board of Review</en> (Komisja Odwoławcza hrabstwa Cook) według roku, klasy, gminy i rejonu, złożonych samodzielnie i przez prawnika, z plikami CSV.",
+		"data.desc_years": "Wyniki odwołań do <en>Cook County Board of Review</en> (Komisja Odwoławcza hrabstwa Cook) za lata podatkowe {years} według roku i klasy, złożonych samodzielnie i przez prawnika, z plikami CSV według gmin i rejonów.",
 		// The caveat that follows every past appeal rate. It must not read as
 		// a prediction.
 		// The selection caveat after it.
 		"data.caveat": "Właściciele sami decydują, czy złożyć odwołanie, a prawnicy wybierają, których spraw się podejmą, więc te odsetki opisują złożone odwołania. Nie porównują właścicieli z prawnikami i nie mówią, jaki wynik dałoby odwołanie dla konkretnego domu.",
 		// {rate}: a share, "62%"; {appeals}: a count.
-		"data.lead":          "Według otwartych danych hrabstwa Cook o decyzjach Board of Review (Komisja Odwoławcza) za lata podatkowe {years} obniżeniem wartości szacunkowej zakończyło się {rate} z {appeals} odwołań złożonych samodzielnie przez właścicieli dla domów innych niż mieszkania (condo).",
+		"data.lead":          "Według otwartych danych hrabstwa Cook o decyzjach <en>Board of Review</en> (Komisja Odwoławcza) za lata podatkowe {years} obniżeniem wartości szacunkowej zakończyło się {rate} z {appeals} odwołań złożonych samodzielnie przez właścicieli dla domów innych niż mieszkania (condo).",
 		"data.unavailable":   "Tabele odwołań są w tej chwili niedostępne. Prosimy spróbować ponownie za minutę.",
 		"data.by_year":       "Według roku podatkowego, {years}",
 		"data.by_class":      "Według klasy",
@@ -47,13 +47,13 @@ func init() {
 		"data.file_nbhds#many":     "Według rejonów wyznaczonych przez Assessora, {years} (CSV, {n} rejonów)",
 		"data.file_groups":         "Według grupy klas, {years} (CSV)",
 		"data.file_classes":        "Według klasy, {years} (CSV)",
-		"data.files_help":          "Jeden wiersz na grupę, rok podatkowy i składającego, z liczbą odwołań, liczbą odwołań, w których Board of Review obniżyła wartość szacunkową, oraz odsetkiem. W wierszu z mniej niż 50 odwołaniami liczba obniżeń i odsetek są puste. Tabelę według klasy powyżej odtwarza plik według grupy klas: z powodu tych pustych pól wiersze pliku według klasy nie sumują się do niej. Każdy plik zaczyna się od wierszy rozpoczynających się znakiem #, które podają źródło i to zastrzeżenie. Pliki są w języku angielskim.",
+		"data.files_help":          "Jeden wiersz na grupę, rok podatkowy i składającego, z liczbą odwołań, liczbą odwołań, w których <en>Board of Review</en> obniżyła wartość szacunkową, oraz odsetkiem. W wierszu z mniej niż 50 odwołaniami liczba obniżeń i odsetek są puste. Tabelę według klasy powyżej odtwarza plik według grupy klas: z powodu tych pustych pól wiersze pliku według klasy nie sumują się do niej. Każdy plik zaczyna się od wierszy rozpoczynających się znakiem #, które podają źródło i to zastrzeżenie. Pliki są w języku angielskim.",
 		"data.method":              "Skąd pochodzą liczby",
 		// "Decrease" is the Board's own word in the data. <link>: the county's dataset, in a new tab.
-		"data.method_body": "Każda decyzja Board of Review dotycząca nieruchomości mieszkalnej innej niż mieszkanie typu condo (klasy 299 i 399), lata podatkowe {years}, z <link>otwartych danych hrabstwa Cook</link>, dla nieruchomości ujętych w danych działek Assessora, które podają gminę i rejon. Obniżenie to decyzja Board of Review o treści „Decrease”, w dowolnej wysokości. „Złożone samodzielnie” oznacza, że Board of Review zapisała odwołanie jako złożone przez podatnika; pozostałe, w tym kilka bez zapisanego składającego, liczą się jako złożone przez prawnika. Grupa z mniej niż 50 odwołaniami ma podaną liczbę, ale bez odsetka. To te same odwołania, na których opiera się liczba na stronie głównej oraz strony każdej gminy i rejonu.",
+		"data.method_body": "Każda decyzja <en>Board of Review</en> dotycząca nieruchomości mieszkalnej innej niż mieszkanie typu condo (klasy 299 i 399), lata podatkowe {years}, z <link>otwartych danych hrabstwa Cook</link>, dla nieruchomości ujętych w danych działek Assessora, które podają gminę i rejon. Obniżenie to decyzja <en>Board of Review</en> o treści „Decrease”, w dowolnej wysokości. „Złożone samodzielnie” oznacza, że <en>Board of Review</en> zapisała odwołanie jako złożone przez podatnika; pozostałe, w tym kilka bez zapisanego składającego, liczą się jako złożone przez prawnika. Grupa z mniej niż 50 odwołaniami ma podaną liczbę, ale bez odsetka. To te same odwołania, na których opiera się liczba na stronie głównej oraz strony każdej gminy i rejonu.",
 		"data.cite":        "Jak cytować",
 		// {title}: data.title_years.
-		"data.cite_body": "AssessGap, „{title}”, https://assessgap.com/il/cook/data, na podstawie otwartych danych hrabstwa Cook (odwołania do Board of Review). Prosimy podać datę pobrania.",
-		"data.outcome":   "W roku podatkowym {year} obniżenie uzyskało {rate} z {appeals} odwołań do Board of Review, które właściciele z hrabstwa Cook złożyli samodzielnie w sprawie domów innych niż mieszkania (condo).",
+		"data.cite_body": "AssessGap, „{title}”, https://assessgap.com/il/cook/data, na podstawie otwartych danych hrabstwa Cook (odwołania do <en>Board of Review</en>). Prosimy podać datę pobrania.",
+		"data.outcome":   "W roku podatkowym {year} obniżenie uzyskało {rate} z {appeals} odwołań do <en>Board of Review</en>, które właściciele z hrabstwa Cook złożyli samodzielnie w sprawie domów innych niż mieszkania (condo).",
 	})
 }
