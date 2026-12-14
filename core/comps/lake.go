@@ -9,7 +9,7 @@ import (
 )
 
 // Lake County, Illinois's scheme (docs/design/multi-county.md). Its database
-// comes from internal/lakeingest: the class is the county GIS house type code,
+// comes from core/lakeingest: the class is the county GIS house type code,
 // or a word for a property that isn't a single-family home.
 
 // LakeDisclaimer goes on every Lake report.

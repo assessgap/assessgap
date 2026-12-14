@@ -16,65 +16,78 @@ const module = "github.com/assessgap/assessgap/"
 
 // allowedImports is the dependency rule from docs/architecture.md: the only
 // packages of this module each package's production code (not its tests) may
-// import. Leaves (bor, comps, search, socrata) import none, presentation never
-// reaches the database build, and nothing but cli imports web. A new edge or a
-// new package is a design decision: update docs/architecture.md with it.
+// import. It has two halves. The core (core/...) is what another app can
+// import: it never imports the site, and TestCoreDependencies holds it to the
+// standard library and two modules (docs/dev/core-package.md). The site
+// (internal/..., cmd, tools) is built on top of it. Within each, leaves import
+// little, presentation never reaches the database build, and nothing but cli
+// imports web. A new edge or a new package is a design decision: update
+// docs/architecture.md with it.
 var allowedImports = map[string][]string{
-	"cmd/assessgap": {"internal/cli"},
-
-	// Leaves: rules, facts and formatting, with no internal imports but format
-	// and the state layer.
-	"core/illinois":    nil, // the state layer: Illinois facts for every county
-	"core/bor":         {"core/illinois"},
-	"core/assessor":    nil,
-	"core/comps":       nil,
-	"core/format":      nil,
-	"internal/i18n":    nil, // the website's languages: catalog, plurals, number and date formats, URL prefix
-	"core/address":     nil, // the unit in a street address: the property's, or a condo's from its mailing address
-	"core/search":      {"core/address", "core/format"},
-	"internal/socrata": nil,
-	"internal/arcgis":  nil, // a public ArcGIS REST layer, page by page
-	"core/pdftext":     nil, // where each character sits on a PDF's pages (Lake's docket books)
-	"internal/signup":  nil, // the signup table's reads and writes; no PIN, no address in logs
+	// The core. Leaves: rules, facts and formatting, with no imports but
+	// format, address and the state layer.
+	"core/illinois": nil, // the state layer: Illinois facts for every county
+	"core/bor":      {"core/illinois"},
+	"core/assessor": nil,
+	"core/comps":    nil,
+	"core/format":   nil,
+	"core/address":  nil, // the unit in a street address: the property's, or a condo's from its mailing address
+	"core/search":   {"core/address", "core/format"},
+	"core/pdftext":  nil, // where each character sits on a PDF's pages (Lake's docket books)
+	// The HTTP clients the adapters use; under core/internal, so nothing
+	// outside the core can import them.
+	"core/internal/socrata": nil,
+	"core/internal/arcgis":  nil, // a public ArcGIS REST layer, page by page
 
 	// County profiles: each county's data shape and procedure, above the
 	// engine (docs/design/multi-county.md).
 	"core/county": {"core/comps", "core/illinois"},
 
 	// Building the database (the write side).
-	"internal/store":   {"internal/signup", "internal/socrata"},                // signup: the migration checks old addresses
-	"internal/ingest":  {"core/address", "internal/socrata", "internal/store"}, // address: a condo's unit (Units)
-	"internal/refresh": {"internal/ingest"},
+	"core/store":   {"core/internal/socrata"},
+	"core/ingest":  {"core/address", "core/internal/socrata", "core/store"}, // address: a condo's unit (Units)
+	"core/refresh": {"core/ingest"},
 	// Lake County's adapter (docs/design/multi-county.md); ingest for SplitSQL.
-	"internal/lakeingest": {"internal/arcgis", "internal/ingest", "core/pdftext", "internal/store"},
-	"internal/live":       {"core/comps", "internal/ingest", "internal/socrata", "internal/store"},
+	"core/lakeingest": {"core/internal/arcgis", "core/ingest", "core/pdftext", "core/store"},
+	"core/live":       {"core/comps", "core/ingest", "core/internal/socrata", "core/store"},
+
+	// The evidence report.
+	"core/packet": {"core/bor", "core/comps", "core/format"},
+
+	// Test support, imported only from _test.go files (this repository's and
+	// other apps'): the frozen fixture databases.
+	"core/fixture": {"core/ingest", "core/lakeingest", "core/store"},
+
+	// The site.
+	"cmd/assessgap":   {"internal/cli"},
+	"internal/i18n":   nil,                 // the website's languages: catalog, plurals, number and date formats, URL prefix
+	"internal/signup": nil,                 // the signup table's reads and writes; no PIN, no address in logs
+	"internal/appdb":  {"internal/signup"}, // app.db and its migration; signup: the migration checks old addresses
 
 	// Presentation (the read side).
-	"core/packet":        {"core/bor", "core/comps", "core/format"},
 	"internal/mail":      {"core/bor", "core/county", "core/format", "internal/signup"}, // the emails and their sender; Lake's dates from its profile
 	"internal/web/views": {"core/assessor", "core/bor", "core/county", "internal/i18n"}, // county: its pages' URLs (Profile.Path)
-	"internal/web": {"core/address", "core/assessor", "core/bor", "core/comps", "core/county", "core/format", "internal/i18n", "core/illinois",
-		"core/packet", "core/search", "internal/mail", "internal/signup", "internal/web/views"},
+	"internal/web": {"core/address", "core/assessor", "core/bor", "core/comps", "core/county", "core/format", "core/illinois", "core/packet", "core/search",
+		"internal/i18n", "internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
-	"internal/cli": {"core/bor", "core/comps", "core/county", "core/format", "internal/i18n", "internal/ingest", "internal/lakeingest", "internal/live",
-		"internal/mail", "core/packet", "internal/refresh", "core/search", "internal/signup", "internal/store", "internal/web"},
+	"internal/cli": {"core/bor", "core/comps", "core/county", "core/format", "core/ingest", "core/lakeingest", "core/live", "core/packet", "core/refresh",
+		"core/search", "core/store", "internal/appdb", "internal/i18n", "internal/mail", "internal/signup", "internal/web"},
 
-	// Test support, imported only from _test.go files. internal/e2e holds only
-	// tests (it runs the command as a subprocess) and a doc.go.
-	"internal/fixture": {"internal/ingest", "internal/lakeingest", "internal/store"},
-	"internal/golden":  nil,
-	"internal/e2e":     nil,
+	// Test support for the site. internal/e2e holds only tests (it runs the
+	// command as a subprocess) and a doc.go.
+	"internal/golden": nil,
+	"internal/e2e":    nil,
 
 	// Developer tools.
-	"tools/fixture":     {"core/address", "internal/ingest", "internal/store"}, // address: a mailing address is kept only as its unit
-	"tools/lakefixture": {"internal/store"},
+	"tools/fixture":     {"core/address", "core/ingest", "core/store"}, // address: a mailing address is kept only as its unit
+	"tools/lakefixture": {"core/store"},
 	"tools/methodfigs":  nil,
 	"tools/ogimage":     nil,
 	"tools/prcheck":     nil,
 	"tools/prloc":       nil,
-	"tools/ptab":        {"core/comps", "core/pdftext", "internal/store"},    // pdftext: the decisions' text
-	"tools/tune":        {"core/comps", "internal/ingest", "internal/store"}, // ingest: build.sql's res_char, rerun on 2025 records
+	"tools/ptab":        {"core/comps", "core/pdftext", "core/store"}, // pdftext: the decisions' text
+	"tools/tune":        {"core/comps", "core/ingest", "core/store"},  // ingest: build.sql's res_char, rerun on 2025 records
 }
 
 // TestImports fails when a package imports one of this module's packages that

@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/assessgap/assessgap/internal/ingest"
+	"github.com/assessgap/assessgap/core/ingest"
 )
 
 // Tables are the typed tables ingest.Build produces. Each must be non-empty.

@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/fixture"
+	"github.com/assessgap/assessgap/core/fixture"
 	_ "modernc.org/sqlite"
 )
 

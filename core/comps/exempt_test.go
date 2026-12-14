@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/fixture"
+	"github.com/assessgap/assessgap/core/fixture"
 )
 
 // TestExemptionsHandChecked is the hand-checked case: PIN 13331030130000

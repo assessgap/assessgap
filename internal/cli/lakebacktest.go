@@ -13,7 +13,7 @@ import (
 
 	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/core/county"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // runLakeBacktest scores Lake County's Board of Review complaints for a year

@@ -4,7 +4,7 @@ Two things live here: a frozen slice of real county data (`fixture/`) and the go
 
 ## `fixture/`: frozen county data
 
-One CSV page per ingested dataset, with only the columns `build.sql` reads (`ingest.Columns`). Tests build it into SQLite with the same code as a real build (`ingest.Load`, then `ingest.Build`) through `internal/fixture`, so CI runs every test that needs a database, and the fixture exercises `build.sql` too.
+One CSV page per ingested dataset, with only the columns `build.sql` reads (`ingest.Columns`). Tests build it into SQLite with the same code as a real build (`ingest.Load`, then `ingest.Build`) through `core/fixture`, so CI runs every test that needs a database, and the fixture exercises `build.sql` too.
 
 | | |
 |---|---|
@@ -51,7 +51,7 @@ go run ./cmd/assessgap check -db data-fixture/cook.db 13331030130000
 
 ## `lake/fixture/`: Lake County's frozen data
 
-Lake County, Illinois is county 2, built hidden behind a switch ([docs/design/multi-county.md](../docs/design/multi-county.md)). Its fixture has the same shape as Cook's: one CSV page per raw table, built into a database by the same code as a real build (`lakeingest.Load`, then `lakeingest.Build`) through `internal/fixture` (`fixture.OpenLake`).
+Lake County, Illinois is county 2, built hidden behind a switch ([docs/design/multi-county.md](../docs/design/multi-county.md)). Its fixture has the same shape as Cook's: one CSV page per raw table, built into a database by the same code as a real build (`lakeingest.Load`, then `lakeingest.Build`) through `core/fixture` (`fixture.OpenLake`).
 
 | | |
 |---|---|

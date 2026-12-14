@@ -1,5 +1,5 @@
 // Package signup reads and writes the email signups in the app database
-// (schema in internal/store). A signup is an address, a township and a
+// (schema in internal/appdb). A signup is an address, a township and a
 // reason: never a PIN or a street address. Nothing here logs an address.
 package signup
 

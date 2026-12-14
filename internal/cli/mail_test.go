@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
+	"github.com/assessgap/assessgap/internal/appdb"
 	"github.com/assessgap/assessgap/internal/signup"
-	"github.com/assessgap/assessgap/internal/store"
 )
 
 // TestMailSendNotConfigured: without the key or the secret, "mail send"
 // says so, exits 1 and sends nothing; "mail stats" counts without addresses.
 func TestMailSendNotConfigured(t *testing.T) {
 	app := filepath.Join(t.TempDir(), "app.db")
-	db, err := store.OpenApp(app)
+	db, err := appdb.OpenApp(app)
 	if err != nil {
 		t.Fatal(err)
 	}

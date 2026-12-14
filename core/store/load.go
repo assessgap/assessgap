@@ -12,7 +12,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/assessgap/assessgap/internal/socrata"
+	"github.com/assessgap/assessgap/core/internal/socrata"
 	_ "modernc.org/sqlite"
 )
 

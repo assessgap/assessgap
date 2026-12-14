@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // TestBuildResCharYear: res_char_year, what the backtest compares each year

@@ -6,9 +6,10 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/assessgap/assessgap/core/store"
+	"github.com/assessgap/assessgap/internal/appdb"
 	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/signup"
-	"github.com/assessgap/assessgap/internal/store"
 )
 
 const mailUsage = `usage: assessgap mail <step> [-app path]
@@ -48,7 +49,7 @@ func runMail(ctx context.Context, env *Env, args []string) error {
 // still deletes unconfirmed signups past 30 days, as Privacy says.
 func mailSend(ctx context.Context, env *Env, appPath string) error {
 	log := slog.New(slog.NewTextHandler(env.Stderr, nil))
-	db, err := store.OpenAppCurrent(appPath)
+	db, err := appdb.OpenAppCurrent(appPath)
 	if err != nil {
 		return err
 	}

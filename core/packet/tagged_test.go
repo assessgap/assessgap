@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/assessgap/assessgap/core/comps"
-	"github.com/assessgap/assessgap/internal/fixture"
+	"github.com/assessgap/assessgap/core/fixture"
 )
 
 // TestTaggedPDF reads a rendered evidence report back as a screen reader's

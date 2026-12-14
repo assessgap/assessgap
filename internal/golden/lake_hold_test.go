@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/assessgap/assessgap/core/comps"
-	"github.com/assessgap/assessgap/internal/fixture"
+	"github.com/assessgap/assessgap/core/fixture"
 )
 
 // TestLakeHeldNotComparables: the homes comps.Lake holds (the synthetic Cuba,

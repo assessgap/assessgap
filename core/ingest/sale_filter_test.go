@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/ingest"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/ingest"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // TestBuildSaleNullFlags covers what the fixture can't: a sale whose filter

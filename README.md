@@ -67,14 +67,14 @@ Without `-db` or `$ASSESSGAP_DB`, `check`, `report`, `serve`, `backtest`, `sampl
 | Path | What |
 |---|---|
 | `cmd/assessgap`, `internal/cli` | The `assessgap` command and its subcommands |
-| `internal/ingest`, `internal/socrata` | Download county datasets from Socrata; build typed, indexed SQLite tables (`build.sql`) |
-| `internal/live` | Live mode: one home's inputs from the API into an in-memory database |
+| `core/ingest`, `core/internal/socrata` | Download county datasets from Socrata; build typed, indexed SQLite tables (`build.sql`) |
+| `core/live` | Live mode: one home's inputs from the API into an in-memory database |
 | `core/comps` | The comparison engine: similar homes, statistics, data checks |
 | `core/search` | Find a parcel by address or PIN (the website and the CLI) |
 | `core/bor` | Board of Review township calendar and official links |
 | `core/packet` | The evidence report PDF (a small PDF writer, no dependencies) |
 | `internal/web` | The website: Go `net/http`, templ, htmx, Tailwind |
-| `internal/fixture`, `internal/golden`, `testdata/` | A frozen slice of county data for tests, and golden outputs that make any change to a homeowner-facing number a reviewable diff ([testdata/README.md](testdata/README.md)) |
+| `core/fixture`, `internal/golden`, `testdata/` | A frozen slice of county data for tests, and golden outputs that make any change to a homeowner-facing number a reviewable diff ([testdata/README.md](testdata/README.md)) |
 | `tools/` | Rebuild the fixture (`fixture`); reproduce the tuning and 2025 holdout (`tune`); the share image (`ogimage`); PR checks (`prcheck`, `prloc`) |
 | `ops/` | Refresh and deploy scripts (Caddy + systemd on a small VPS); `logs.sh` (live logs) and `stats.sh` (daily traffic counts from the access log, no IPs or PINs) |
 

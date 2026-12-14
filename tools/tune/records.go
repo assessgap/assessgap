@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/assessgap/assessgap/internal/ingest"
+	"github.com/assessgap/assessgap/core/ingest"
 )
 
 // Characteristic records. The build keeps one res_char row per PIN from the

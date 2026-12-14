@@ -1,5 +1,5 @@
 -- Lake County's adapter: turns raw_lake_* tables into the typed tables the
--- engine reads (the same columns as internal/ingest/build.sql's, in
+-- engine reads (the same columns as core/ingest/build.sql's, in
 -- lake.db). Run by "assessgap db lake-build". Idempotent.
 --
 -- raw_lake_gis     the county GIS layer (WABParcels/MapServer/12), land use 40

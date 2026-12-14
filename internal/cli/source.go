@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // DefaultDB is where the database lives when neither -db nor $ASSESSGAP_DB says.

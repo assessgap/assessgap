@@ -1,7 +1,7 @@
 // Package lakeingest is Lake County, Illinois's data adapter: it fetches the
 // county GIS parcel layer, optionally reads the county's Data Extract and the
 // Board of Review's docket books, and builds lake.db's typed tables, the same
-// ones internal/ingest builds for Cook (docs/design/multi-county.md).
+// ones core/ingest builds for Cook (docs/design/multi-county.md).
 //
 // Personal data never enters: the GIS fetch names its fields (no taxpayer
 // name or mailing address, legal description or document number), the
@@ -21,9 +21,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/arcgis"
-	"github.com/assessgap/assessgap/internal/ingest"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/ingest"
+	"github.com/assessgap/assessgap/core/internal/arcgis"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // Layer is the county GIS "Tax Parcel Information" layer.

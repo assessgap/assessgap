@@ -24,8 +24,8 @@ import (
 	"time"
 
 	"github.com/assessgap/assessgap/core/comps"
-	"github.com/assessgap/assessgap/internal/ingest"
-	"github.com/assessgap/assessgap/internal/socrata"
+	"github.com/assessgap/assessgap/core/ingest"
+	"github.com/assessgap/assessgap/core/internal/socrata"
 	_ "modernc.org/sqlite"
 )
 

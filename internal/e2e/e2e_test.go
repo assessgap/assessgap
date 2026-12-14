@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/assessgap/assessgap/core/fixture"
 	"github.com/assessgap/assessgap/internal/cli"
-	"github.com/assessgap/assessgap/internal/fixture"
 )
 
 // asCommand, set to 1 in a child's environment, makes this test binary run

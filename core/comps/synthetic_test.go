@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/ingest"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/ingest"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // The synthetic builder makes a tiny in-memory county database of hand-written

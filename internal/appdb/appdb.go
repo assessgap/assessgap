@@ -1,4 +1,7 @@
-package store
+// Package appdb opens the website's own database, app.db: the email
+// signups and their send state, never county data. It is the site's,
+// not the core's (docs/dev/core-package.md).
+package appdb
 
 import (
 	"context"
@@ -11,6 +14,8 @@ import (
 	"time"
 
 	"github.com/assessgap/assessgap/internal/signup"
+
+	_ "modernc.org/sqlite" // the "sqlite" driver
 )
 
 // AppVersion is the app database's schema version (PRAGMA user_version).

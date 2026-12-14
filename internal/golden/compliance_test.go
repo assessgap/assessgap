@@ -24,12 +24,12 @@ import (
 	"testing"
 
 	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/fixture"
 	"github.com/assessgap/assessgap/core/packet"
+	"github.com/assessgap/assessgap/internal/appdb"
 	"github.com/assessgap/assessgap/internal/cli"
-	"github.com/assessgap/assessgap/internal/fixture"
 	"github.com/assessgap/assessgap/internal/golden"
 	"github.com/assessgap/assessgap/internal/i18n"
-	"github.com/assessgap/assessgap/internal/store"
 	"github.com/assessgap/assessgap/internal/web"
 	"github.com/assessgap/assessgap/internal/web/views"
 
@@ -548,7 +548,7 @@ func TestCompliancePacket(t *testing.T) {
 
 // TestComplianceWebsite scans the site's pages and the report page for every case.
 func TestComplianceWebsite(t *testing.T) {
-	app, err := store.OpenApp(filepath.Join(t.TempDir(), "app.db"))
+	app, err := appdb.OpenApp(filepath.Join(t.TempDir(), "app.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/ingest"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/ingest"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // decimal is the shape Socrata uses for numbers in CSV ("30000", "2026.0").

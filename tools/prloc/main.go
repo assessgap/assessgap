@@ -63,7 +63,7 @@ func classify(path string) string {
 		path == "go.sum":
 		return kindGenerated
 	case strings.HasSuffix(path, "_test.go"),
-		strings.HasPrefix(path, "internal/fixture/"), // test-only packages
+		strings.HasPrefix(path, "core/fixture/"), // test-only packages
 		strings.HasPrefix(path, "internal/golden/"),
 		strings.HasPrefix(path, "testdata/"):
 		return kindTest

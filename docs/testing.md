@@ -11,9 +11,9 @@ The suite is deliberately small. Keep it that way: a test that doesn't guard som
 - **Board of Review dates and windows** (`core/bor`): open, upcoming, closed, days left, time zones.
 - **PIN and address parsing and search** (`core/search`): a wrong match shows someone else's home.
 - **The evidence report PDF** (`core/packet`): it renders, fits its pages, and shows the same figures as the report.
-- **Live mode matching the database** (`internal/live`): the same inputs as a full build.
+- **Live mode matching the database** (`core/live`): the same inputs as a full build.
 - **HTTP security behaviour** (`internal/web`): rate limits, the client IP behind the proxy, headers, input validation, status codes.
-- **Ingest and build correctness** (`internal/ingest`, `internal/refresh`): what gets downloaded, what `build.sql` keeps, and the refresh's validation and swap.
+- **Ingest and build correctness** (`core/ingest`, `core/refresh`): what gets downloaded, what `build.sql` keeps, and the refresh's validation and swap.
 
 ## Prefer the goldens for report-level behaviour
 
@@ -21,7 +21,7 @@ If the question is "what does the report say for this home?", the answer belongs
 
 Use the two data sources for different jobs, and don't mix them:
 
-- **The real-data fixture** (`internal/fixture`, `testdata/fixture/`) for goldens and for tests that need a realistic database. It is frozen; only a deliberate rebuild changes it.
+- **The real-data fixture** (`core/fixture`, `testdata/fixture/`) for goldens and for tests that need a realistic database. It is frozen; only a deliberate rebuild changes it.
 - **The synthetic builder** (`core/comps/synthetic_test.go`) for engine edge cases real data can't reach cleanly: 0 or 2 comparable homes, an even-count median, ties, zero square feet, no characteristics row. Expected numbers are worked out by hand in a comment.
 
 ## Every test must
@@ -30,7 +30,7 @@ Use the two data sources for different jobs, and don't mix them:
 2. **Hardcode its expected values.** Never compute the expectation with production code (`want := median(xs)`, `want := round(st.MedianAVPerSF*sf, 0)`). Write the number, and show the arithmetic in a comment if it isn't obvious.
 3. **Live at the one cheapest layer that owns the behaviour.** The median is tested in `comps`, not again through the CLI and the website. The CLI's tests cover argument parsing and address resolution; the website's cover HTTP behaviour.
 4. **Be table-driven when cases differ only in inputs and expected outputs.** One row per distinct behaviour, named for it. Don't add rows that exercise the same branch, and don't branch inside the loop body.
-5. **Be deterministic.** No network (live mode is tested against a fake county API that serves the fixture, `internal/live`), no wall clock (pass a `time.Time`), no `time.Sleep`, no map iteration order in assertions.
+5. **Be deterministic.** No network (live mode is tested against a fake county API that serves the fixture, `core/live`), no wall clock (pass a `time.Time`), no `time.Sleep`, no map iteration order in assertions.
 
 ## Don't write tests that
 
@@ -73,9 +73,9 @@ Each recipe names the layer that owns the behaviour; don't repeat it in the othe
 3. If it reads the database, give it SQL a hand-built in-memory table can drive (as `TestLoadAppeals` does for the backtest), not only the fixture.
 
 **A new data column** (in `ingest.Columns`, used by `build.sql`).
-1. Add it to `ingest.Columns` and `build.sql`. The fake county API in `internal/live` serves whatever the raw tables hold, so `TestLiveMatchesDatabase` covers live mode once the fixture has the column.
+1. Add it to `ingest.Columns` and `build.sql`. The fake county API in `core/live` serves whatever the raw tables hold, so `TestLiveMatchesDatabase` covers live mode once the fixture has the column.
 2. Rebuild the fixture with `tools/fixture` from a full database (testdata/README.md), and update the goldens in the same PR. If the column can hold a person's name, add it to `scrub` in `tools/fixture`; `TestCommittedFixture` checks the scrub and the sort order.
-3. A filter or `CASE` in `build.sql` that the fixture can't reach (a NULL flag, a $0 price) gets an `internal/ingest` test on hand-written raw rows (`writeRaw` in `build_fuzz_test.go`).
+3. A filter or `CASE` in `build.sql` that the fixture can't reach (a NULL flag, a $0 price) gets an `core/ingest` test on hand-written raw rows (`writeRaw` in `build_fuzz_test.go`).
 
 **Showing a test fails without its change.** Break the line it guards (a `<` for `<=`, a dropped filter), run `go test -count=1` on the package and on every package that imports it (`go list -test -deps`), and restore it; `git diff` must be empty afterwards. `-count=1` matters: without it, go test can report a cached "ok".
 

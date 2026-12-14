@@ -15,17 +15,17 @@ import (
 
 	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/core/county"
+	"github.com/assessgap/assessgap/core/fixture"
 	"github.com/assessgap/assessgap/core/packet"
-	"github.com/assessgap/assessgap/internal/fixture"
+	"github.com/assessgap/assessgap/internal/appdb"
 	"github.com/assessgap/assessgap/internal/golden"
-	"github.com/assessgap/assessgap/internal/store"
 	"github.com/assessgap/assessgap/internal/web"
 )
 
 // lakeSite serves the Cook and Lake fixtures with Lake turned on, or off.
 func lakeSite(t *testing.T, on bool) *httptest.Server {
 	t.Helper()
-	app, err := store.OpenApp(filepath.Join(t.TempDir(), "app.db"))
+	app, err := appdb.OpenApp(filepath.Join(t.TempDir(), "app.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ var lakePaths = []string{"/il/lake", "/il/lake/townships", "/il/lake/townships/e
 // refused; as serve does then, Lake stays off and /healthz answers 503 with a
 // "lake:" line, while Cook serves as usual.
 func TestLakeUnavailable(t *testing.T) {
-	app, err := store.OpenApp(filepath.Join(t.TempDir(), "app.db"))
+	app, err := appdb.OpenApp(filepath.Join(t.TempDir(), "app.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

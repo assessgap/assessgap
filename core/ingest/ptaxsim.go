@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/assessgap/assessgap/internal/socrata"
+	"github.com/assessgap/assessgap/core/internal/socrata"
 )
 
 // PTAXSIM is the Assessor's tax-bill database (github.com/ccao-data/ptaxsim),

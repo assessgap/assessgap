@@ -31,8 +31,8 @@ import (
 	"strings"
 
 	"github.com/assessgap/assessgap/core/address"
-	"github.com/assessgap/assessgap/internal/ingest"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/ingest"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // scrub replaces columns that can hold a person's name. Nothing in build.sql

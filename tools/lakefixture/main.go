@@ -19,7 +19,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 func main() {

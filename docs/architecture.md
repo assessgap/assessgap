@@ -46,17 +46,18 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 | | `core/address` | The unit in a street address: the property address's own ("... AVE 203"), or for the build a condo's from its owner's mailing address when that is the property's own street (`MailUnit`); the mailing address is never stored |
 | | `core/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
 | | `internal/i18n` | The website's languages ([design/i18n.md](design/i18n.md)): the message catalog, plural rules, numbers and dates by language, and `Path`, the one function that puts a language in a URL. English is `format`'s output; the PDF, CLI and emails stay English |
-| Data | `internal/socrata` | Socrata API client |
-| | `internal/arcgis` | A public ArcGIS REST layer, page by page, only the fields asked for, with a request cap (Lake County's GIS) |
+| Data | `core/internal/socrata` | Socrata API client |
+| | `core/internal/arcgis` | A public ArcGIS REST layer, page by page, only the fields asked for, with a request cap (Lake County's GIS) |
 | | `core/pdftext` | A small PDF reader with no dependency: each page's text (`tools/ptab`'s PTAB decisions) or where each character sits (Lake's docket books) |
-| | `internal/lakeingest` | Lake County's adapter: the GIS fetch, the optional Data Extract import (an allow-list of columns), `lake.sql` into the same typed tables, and `db lake-validate`'s checks |
-| | `internal/store` | Opening SQLite (pragmas), loading raw CSV pages, the app database's schema and its migration (`app.go`) |
+| | `core/lakeingest` | Lake County's adapter: the GIS fetch, the optional Data Extract import (an allow-list of columns), `lake.sql` into the same typed tables, and `db lake-validate`'s checks |
+| | `core/store` | Opening SQLite (pragmas) and loading raw CSV pages |
+| | `internal/appdb` | Opening `app.db` (the website's own database: email signups and their send state), its schema and its migration |
 | | `internal/signup` | The email signups' reads and writes in `app.db`: an address, a township and a reason, never a PIN; the outbox, the per-address guard, the counts |
 | Email | `internal/mail` | The emails (`message.go`, plain text and HTML), signed link tokens (`token.go`), the Resend client (`resend.go`) and the job that sends what is due (`job.go`), run by `assessgap mail send` and by the website for a prompt confirmation |
-| | `internal/ingest` | Dataset list, the columns we keep, `build.sql`, and condos' units from mailing addresses (`units.go`, after `build.sql`) |
-| | `internal/refresh` | Validation and finalizing of a rebuilt database |
-| | `internal/live` | One home's data from the API, for live mode: the fetch plan in `live.go` (`Fetch` and its three rounds), the dataset plumbing in `queries.go` |
-| Tests | `internal/fixture`, `internal/golden`, `internal/e2e` | The frozen fixture database, the golden files, and end-to-end tests of the command run as a subprocess (test-only) |
+| | `core/ingest` | Dataset list, the columns we keep, `build.sql`, and condos' units from mailing addresses (`units.go`, after `build.sql`) |
+| | `core/refresh` | Validation and finalizing of a rebuilt database |
+| | `core/live` | One home's data from the API, for live mode: the fetch plan in `live.go` (`Fetch` and its three rounds), the dataset plumbing in `queries.go` |
+| Tests | `core/fixture`, `internal/golden`, `internal/e2e` | The frozen fixture database, the golden files, and end-to-end tests of the command run as a subprocess (test-only) |
 | Tools | `tools/*` | Fixture rebuild, tuning, the methodology page's figures (`methodfigs`), share image, PR checks (not part of the binary) |
 
 ## Dependency rules

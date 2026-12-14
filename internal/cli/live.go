@@ -9,9 +9,9 @@ import (
 
 	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/core/format"
+	"github.com/assessgap/assessgap/core/ingest"
+	"github.com/assessgap/assessgap/core/live"
 	"github.com/assessgap/assessgap/core/search"
-	"github.com/assessgap/assessgap/internal/ingest"
-	"github.com/assessgap/assessgap/internal/live"
 )
 
 func newFetcher(env *Env) *live.Fetcher {

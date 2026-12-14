@@ -9,13 +9,13 @@ import (
 func TestClassify(t *testing.T) {
 	tests := []struct{ path, want string }{
 		{"internal/comps/select.go", kindProduction},
-		{"internal/ingest/build.sql", kindProduction},
+		{"core/ingest/build.sql", kindProduction},
 		{"internal/web/views/report.templ", kindProduction},
 		{"internal/web/styles/input.css", kindProduction},
 		{"scripts/check.sh", kindProduction},
 		{"internal/comps/comps_test.go", kindTest},
-		{"internal/golden/golden.go", kindTest},   // test-only package
-		{"internal/fixture/fixture.go", kindTest}, // test-only package
+		{"internal/golden/golden.go", kindTest}, // test-only package
+		{"core/fixture/fixture.go", kindTest},   // test-only package
 		{"testdata/README.md", kindTest},
 		{"internal/web/views/report_templ.go", kindGenerated},
 		{"internal/web/static/app.css", kindGenerated},

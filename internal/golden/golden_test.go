@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/fixture"
 	"github.com/assessgap/assessgap/core/packet"
 	"github.com/assessgap/assessgap/internal/cli"
-	"github.com/assessgap/assessgap/internal/fixture"
 	"github.com/assessgap/assessgap/internal/golden"
 )
 

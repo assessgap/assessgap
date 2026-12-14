@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/fixture"
-	"github.com/assessgap/assessgap/internal/ingest"
-	"github.com/assessgap/assessgap/internal/refresh"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/fixture"
+	"github.com/assessgap/assessgap/core/ingest"
+	"github.com/assessgap/assessgap/core/refresh"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // TestBuildExemptions pins the fixture's exemption table to what PTAXSIM

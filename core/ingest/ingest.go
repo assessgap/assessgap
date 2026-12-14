@@ -15,8 +15,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/socrata"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/internal/socrata"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // Domain is the Cook County open data portal.

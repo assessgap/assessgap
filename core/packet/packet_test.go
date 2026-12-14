@@ -19,8 +19,8 @@ import (
 
 	"github.com/assessgap/assessgap/core/bor"
 	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/fixture"
 	"github.com/assessgap/assessgap/core/format"
-	"github.com/assessgap/assessgap/internal/fixture"
 )
 
 func TestMain(m *testing.M) { os.Exit(fixture.Main(m)) }

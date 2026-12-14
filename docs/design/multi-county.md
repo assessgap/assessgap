@@ -11,7 +11,7 @@ Written 2026-12-09, for the Lake County build approved that day. Lake is county 
 | State facts (deadline day counts, PTAB, the Property Tax Code) | `core/illinois` | `bor.PTABDays` reads it | the Board deadline rule, PTAB, the one-third level of assessment |
 | The comparison's half of the profile | `comps.Scheme` | `comps.Cook`: the engine's rules as they were | `comps.Lake` (layer 3) |
 | The rest of the profile: name, PIN format, stages, appeal bodies, calendar | `county.Profile` | `county.Cook` | `county.Lake` (layers 3–4) |
-| The data adapter | `internal/ingest` (Socrata) | unchanged | `internal/lakeingest` (layer 2): ArcGIS REST, the optional Data Extract, the docket books |
+| The data adapter | `core/ingest` (Socrata) | unchanged | `core/lakeingest` (layer 2): ArcGIS REST, the optional Data Extract, the docket books |
 | Pages | `internal/web` | unchanged | `/lake/...` pages behind one switch (layer 4) |
 
 Dependencies: `illinois` is a leaf, and `bor` may import it. `county` imports `comps` and `illinois`; `web` imports `county`. Later layers add only the edges they use (`cli` and `packet` to `county`, `county` to `bor` for Lake's window states), each in `cmd/assessgap/imports_test.go`, which enforces the graph.
@@ -89,7 +89,7 @@ Generalized now, because Lake needs it:
 
 Not generalized (Cook-only code that Lake doesn't use, left where it is):
 - `core/bor` and `core/assessor`: Cook's Board groups and Assessor calendar. Lake's 18 township windows are a small table in `county.Lake`; a common calendar type can wait for county 3.
-- `internal/live`, `core/search`'s address spellings, the guides, `/data`, the neighborhood pages and the emails' wording.
+- `core/live`, `core/search`'s address spellings, the guides, `/data`, the neighborhood pages and the emails' wording.
 - Cook's guided check (`web/flow.go`) and evidence report steps. Lake gets its own short path (layer 4) built from the shared `ui.templ` components, because Lake's procedure differs at almost every step (no Assessor stage, Smartfile, the township grid).
 
 ## Open risks, and when each is settled

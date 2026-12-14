@@ -11,9 +11,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/assessgap/assessgap/internal/ingest"
-	"github.com/assessgap/assessgap/internal/socrata"
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/ingest"
+	"github.com/assessgap/assessgap/core/internal/socrata"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // queries fetches dataset pages into dir/<part>/ and loads them as raw tables.

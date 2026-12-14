@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/store"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // writeXLSX writes a minimal workbook: header and rows as shared strings or

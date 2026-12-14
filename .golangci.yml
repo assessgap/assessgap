@@ -47,7 +47,7 @@ linters:
         - (*os.File).Close
         - (io.Closer).Close
         - (*database/sql.Tx).Rollback
-        - (*github.com/assessgap/assessgap/internal/live.Result).Close # closes an in-memory database
+        - (*github.com/assessgap/assessgap/core/live.Result).Close # closes an in-memory database
 
     staticcheck:
       checks:

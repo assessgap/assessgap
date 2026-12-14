@@ -12,9 +12,10 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/assessgap/assessgap/core/store"
+	"github.com/assessgap/assessgap/internal/appdb"
 	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/mail"
-	"github.com/assessgap/assessgap/internal/store"
 	"github.com/assessgap/assessgap/internal/web"
 )
 
@@ -42,8 +43,8 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 		return err
 	}
 	defer cook.Close()
-	app, err := store.OpenApp(*appPath)
-	if errors.Is(err, store.ErrVacuumPending) {
+	app, err := appdb.OpenApp(*appPath)
+	if errors.Is(err, appdb.ErrVacuumPending) {
 		log.Warn("app.db vacuum pending; the next start retries it", "err", err)
 		err = nil
 	}
