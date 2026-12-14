@@ -6,7 +6,8 @@
 #   scripts/smoke.sh [base-url]        # default https://assessgap.com
 #   scripts/smoke.sh http://127.0.0.1:8121
 #
-# About 50 sequential GETs (62 with SMOKE_LAKE=1), nothing else (no POSTs, no load). Exits 0 when
+# About 50 sequential GETs (62 with SMOKE_LAKE=1, about 20 more with Spanish and
+# Polish on), nothing else (no POSTs, no load). Exits 0 when
 # every check passes, 1 otherwise, printing one line per check.
 #
 # Every county's pages are under /il/<county>/ (docs/dev/county-urls.md);
@@ -15,6 +16,11 @@
 # (internal/web/testdata/premove-sitemap-prod.txt: 691 URLs, up to 2 GETs
 # each):
 # run that against https://assessgap.com once, after the deploy.
+#
+# Spanish and Polish (docs/dev/langs-launch-checklist.md): SMOKE_LANGS=1
+# requires them on (/etc/assessgap/langs.env on the server), SMOKE_LANGS=0
+# off. Unset, it checks whichever /es shows and says which, so a caller that
+# doesn't know the switch checks what the site serves instead of failing.
 #
 # Guided check: for PIN 13331030130000 (public in testdata/golden) it walks
 # the five steps by the links and the form each page gives, answering "the
@@ -284,11 +290,64 @@ expect_redirect /guides/written-statement 301 /il/cook/guides/written-statement
 expect_redirect /deadlines 301 /il/cook/deadlines
 expect_redirect /data/board-of-review-townships.csv 301 /il/cook/data/board-of-review-townships.csv
 expect_redirect /il/cook 302 /
-# With Spanish on (-langs es), its pre-move URLs too.
-get /es
-if [ "$status" = 200 ]; then
+langs=${SMOKE_LANGS:-}
+if [ -z "$langs" ]; then
+  get /es
+  if [ "$status" = 200 ]; then langs=1; else langs=0; fi
+  ok "languages: $([ "$langs" = 1 ] && echo on || echo off), as /es answers $status (set SMOKE_LANGS=1 or 0 to require one)"
+fi
+if [ "$langs" = 1 ]; then
+  # Each home in its language, with the strip: the current language marked,
+  # English linked, and the home page's line to the other languages.
+  for l in es pl; do
+    if expect /$l 200 text/html; then
+      has /$l "<html lang=\"$l\"" && has /$l '<span aria-current="true"[^>]*>(Español|Polski)</span>' &&
+        has /$l 'href="/" hreflang="en" lang="en" rel="alternate"' && has /$l 'This page is also in English' &&
+        ok "/$l: in its language, with the language strip"
+    fi
+  done
+  # A township page: its own canonical and every language's alternate.
   expect_redirect /es/townships/jefferson 301 /es/il/cook/townships/jefferson
-  expect /es/il/cook/townships/jefferson 200 text/html || true
+  if expect /es/il/cook/townships/jefferson 200 text/html; then
+    has /es/il/cook/townships/jefferson '<link rel="canonical" href="[^"]*/es/il/cook/townships/jefferson">' &&
+      has /es/il/cook/townships/jefferson '<link rel="alternate" hreflang="pl" href="[^"]*/pl/il/cook/townships/jefferson">' &&
+      has /es/il/cook/townships/jefferson '<link rel="alternate" hreflang="x-default" href="[^"]*/il/cook/townships/jefferson">' &&
+      ok "/es/il/cook/townships/jefferson: canonical and alternates"
+  fi
+  # A check in Polish: in Polish, not indexed, its English link keeps the path.
+  if expect "/pl/il/cook/check/$pin" 200 text/html; then
+    [ "$(header X-Robots-Tag)" = noindex ] || bad "/pl/il/cook/check/$pin: X-Robots-Tag \"$(header X-Robots-Tag)\", want noindex"
+    has "/pl/il/cook/check/$pin" '<html lang="pl"' && has "/pl/il/cook/check/$pin" "href=\"/il/cook/check/$pin\" hreflang=\"en\"" &&
+      ok "/pl/il/cook/check/$pin: Polish, noindex, English one tap away"
+  fi
+  # The packet in Spanish: the PDF's link says the PDF is English.
+  if expect "/es/il/cook/check/$pin/packet" 200 text/html; then
+    has "/es/il/cook/check/$pin/packet" 'report\.pdf[^"]*" [^>]*hreflang="en"[^>]*type="application/pdf"' &&
+      has "/es/il/cook/check/$pin/packet" 'PDF, en inglés' && ok "/es/il/cook/check/$pin/packet: the PDF link says English"
+  fi
+  # A 404 in Spanish: its language links lead to each home, never another 404.
+  if expect /es/no-such-page 404 text/html; then
+    has /es/no-such-page 'href="/" hreflang="en"' && has /es/no-such-page 'href="/pl" hreflang="pl"' &&
+      ok "/es/no-such-page: language links to each home"
+  fi
+  get /sitemap.xml
+  if grep -q "<loc>[^<]*/pl/il/cook/townships/jefferson</loc>" "$tmp/body" && grep -q 'xhtml:link rel="alternate" hreflang="es"' "$tmp/body"; then
+    ok "/sitemap.xml: Spanish and Polish pages, with alternates"
+  else
+    bad "/sitemap.xml: no Polish township page or no alternates"
+  fi
+  get /robots.txt
+  grep -q '^Disallow: /es/search$' "$tmp/body" && grep -q '^Disallow: /pl/search$' "$tmp/body" && ok "/robots.txt: translated search disallowed" ||
+    bad "/robots.txt: no Disallow for /es/search or /pl/search"
+else
+  expect /es 404 text/html || true
+  expect /pl/il/cook/townships 404 text/html || true
+  get /sitemap.xml
+  if grep -Eq '<loc>[^<]*//[^/<]*/(es|pl)(/|<)|xhtml:link' "$tmp/body"; then
+    bad "/sitemap.xml: lists a translated page or alternates with the languages off"
+  else
+    ok "/sitemap.xml: English only"
+  fi
 fi
 # /data and one of its CSVs. Their tables load a few seconds after the server
 # starts (up to a couple of minutes on the 1-vCPU droplet), answering 503 until

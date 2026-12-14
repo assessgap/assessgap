@@ -2,26 +2,11 @@ package views
 
 import (
 	"context"
-	"slices"
 
 	"github.com/assessgap/assessgap/core/county"
 )
 
 // Lake County, Illinois's pages (internal/web/lake.go): hidden until launch.
-
-// lakeNavKeys are the catalog keys of lakeNavLinks' labels, by section.
-var lakeNavKeys = map[string]string{"check": "lake.check_home", "lake-townships": "lake.townships"}
-
-// lakeNav is lakeNavLinks with their labels in the page's language.
-func lakeNav(ctx context.Context) []navLink {
-	out := slices.Clone(lakeNavLinks)
-	for i, l := range out {
-		if k, ok := lakeNavKeys[l.Section]; ok {
-			out[i].Label = T(ctx, k)
-		}
-	}
-	return out
-}
 
 // lakeTownshipsCrumbs are /il/lake/townships' breadcrumbs: Lake County, then
 // the list (current). A township's page adds itself after them (#202).

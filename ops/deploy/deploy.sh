@@ -18,6 +18,12 @@ ssh "$host" 'set -euo pipefail
   # Check the new Caddyfile before anything restarts, so a bad one stops the
   # deploy with the old site still up.
   sudo -u caddy caddy validate --config /tmp/Caddyfile --adapter caddyfile >/dev/null
+  # A sender run in progress finishes first (stopping a oneshot waits), so
+  # it never writes while the website migrates app.db, and the timer
+  # can no longer start the new sender before the website has migrated it.
+  sudo systemctl stop assessgap-mail.timer assessgap-mail.service 2>/dev/null || true
+  # If a step below fails, the old site keeps running: so must its emails.
+  trap "sudo systemctl start assessgap-mail.timer" EXIT
   sudo install -m 755 -o root -g root /tmp/assessgap /srv/assessgap/assessgap
   sudo install -m 644 /tmp/assessgap.service /etc/systemd/system/assessgap.service
   sudo install -m 644 /tmp/assessgap-mail.service /etc/systemd/system/assessgap-mail.service
@@ -27,14 +33,12 @@ ssh "$host" 'set -euo pipefail
   # The journal keeps the request log about 30 days, as Privacy says.
   sudo install -D -m 644 /tmp/journald-retention.conf /etc/systemd/journald.conf.d/assessgap-retention.conf
   sudo systemctl restart systemd-journald
-  # A sender run in progress finishes first (stopping a oneshot waits), so
-  # it never writes while the website migrates app.db.
-  sudo systemctl stop assessgap-mail.timer assessgap-mail.service 2>/dev/null || true
   sudo systemctl daemon-reload
   sudo systemctl enable -q assessgap
   # The website migrates app.db as it starts; the sender refuses an
   # unmigrated one, so the timer comes once the site answers.
   sudo systemctl restart assessgap
+  trap - EXIT # from here the checks below decide when the timer comes back
   sudo -u caddy caddy validate --config /etc/caddy/Caddyfile >/dev/null
   sudo systemctl reload caddy
   # /healthz answers 503 with the reason when a table is missing or a
@@ -56,4 +60,5 @@ ssh "$host" 'set -euo pipefail
   curl -fsS --retry 36 --retry-delay 5 -o /dev/null -w "data %{http_code}\n" http://127.0.0.1:8080/il/cook/data || true
   health; ok
   if sudo test -s /etc/assessgap/mail.env; then echo "mail: configured"; else echo "mail: NOT configured (no /etc/assessgap/mail.env); nothing is sent"; fi
-  if sudo test -s /etc/assessgap/lake.env; then echo "lake: on (/etc/assessgap/lake.env)"; else echo "lake: off (no /etc/assessgap/lake.env)"; fi'
+  if sudo test -s /etc/assessgap/lake.env; then echo "lake: on (/etc/assessgap/lake.env)"; else echo "lake: off (no /etc/assessgap/lake.env)"; fi
+  if sudo grep -Eq "^ASSESSGAP_LANGS=[a-z]" /etc/assessgap/langs.env 2>/dev/null; then echo "langs: on (/etc/assessgap/langs.env: $(sudo cat /etc/assessgap/langs.env | grep -v "^#" | tr -d "\n"))"; else echo "langs: off (no /etc/assessgap/langs.env)"; fi'

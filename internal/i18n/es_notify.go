@@ -85,7 +85,7 @@ func init() {
 		"mail.item.open":           "El municipio de {township} está abierto para apelaciones hasta el {date}: un correo con sus fechas y otro 7 días antes de que cierre.",
 		"mail.item.open_last_week": "El municipio de {township} está abierto para apelaciones hasta el {date}: un correo con sus fechas.",
 		"mail.item.upcoming":       "El municipio de {township} abre para apelaciones el {date}: un correo cuando abra y otro 7 días antes de que cierre.",
-		"mail.item.not_posted":     "Municipio de {township}: un correo cuando la Board of Review (Junta de Revisión) lo abra para apelaciones y otro 7 días antes de que cierre.",
+		"mail.item.not_posted":     "Municipio de {township}: un correo cuando la <en>Board of Review</en> (Junta de Revisión) lo abra para apelaciones y otro 7 días antes de que cierre.",
 
 		// What a confirmed township signup gets next, on the confirmed page.
 		// {township}: a township's name; {date}: a long date.
@@ -93,6 +93,6 @@ func init() {
 		"mail.next.open_last_week": "El municipio de {township} está abierto para apelaciones hasta el {date}. Pronto le enviaremos sus fechas por correo (enviamos entre las 8 a. m. y las 8 p. m.). Es el único correo para este período.",
 		"mail.next.open":           "El municipio de {township} está abierto para apelaciones hasta el {date}. Pronto le enviaremos sus fechas por correo (enviamos entre las 8 a. m. y las 8 p. m.), y otra vez 7 días antes de que cierre.",
 		"mail.next.upcoming":       "El municipio de {township} abre para apelaciones el {date}. Le escribiremos ese día o poco después, y 7 días antes de que cierre.",
-		"mail.next.not_posted":     "La Board of Review (Junta de Revisión) todavía no ha publicado las próximas fechas del municipio de {township}. Le escribiremos cuando abra el municipio, y 7 días antes de que cierre.",
+		"mail.next.not_posted":     "La <en>Board of Review</en> (Junta de Revisión) todavía no ha publicado las próximas fechas del municipio de {township}. Le escribiremos cuando abra el municipio, y 7 días antes de que cierre.",
 	})
 }

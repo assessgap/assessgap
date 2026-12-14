@@ -160,7 +160,14 @@ templ pageLink(path string) {
 
 // repoLink is the link to the code on GitHub, in a new tab.
 templ repoLink() {
-	<a href="https://github.com/assessgap/assessgap" target="_blank" rel="noopener">{ children... }@newTab()</a>
+	<a
+		href="https://github.com/assessgap/assessgap"
+		target="_blank"
+		rel="noopener"
+		if translated(ctx) {
+			hreflang="en"
+		}
+	>{ children... }@newTab()</a>
 }
 
 // supportEmail is the support address as a mailto link inside prose.

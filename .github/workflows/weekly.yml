@@ -24,12 +24,12 @@ jobs:
       fail-fast: false
       matrix:
         target:
-          - { pkg: ./internal/search, fn: FuzzParsePIN }
-          - { pkg: ./internal/search, fn: FuzzNormalizeQuery }
-          - { pkg: ./internal/ingest, fn: FuzzBuildFields }
-          - { pkg: ./internal/socrata, fn: FuzzFetchPage }
-          - { pkg: ./internal/live, fn: FuzzFetchCountyRows }
-          - { pkg: ./internal/live, fn: FuzzSQLQuote }
+          - { pkg: ./core/search, fn: FuzzParsePIN }
+          - { pkg: ./core/search, fn: FuzzNormalizeQuery }
+          - { pkg: ./core/ingest, fn: FuzzBuildFields }
+          - { pkg: ./core/internal/socrata, fn: FuzzFetchPage }
+          - { pkg: ./core/live, fn: FuzzFetchCountyRows }
+          - { pkg: ./core/live, fn: FuzzSQLQuote }
           - { pkg: ./internal/web, fn: FuzzCheckRoute }
           - { pkg: ./internal/web, fn: FuzzSearchRoute }
           - { pkg: ./internal/web, fn: FuzzTownshipSlug }
