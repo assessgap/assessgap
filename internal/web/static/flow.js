@@ -12,11 +12,14 @@
     b.hidden = false;
     b.addEventListener("click", () => {
       navigator.clipboard.writeText(b.dataset.copy).then(() => {
+        // A translated page gives the word in its language (data-copied);
+        // English pages carry none, so they stay as they were.
+        const copied = b.dataset.copied || "Copied";
         said.textContent = "";
-        setTimeout(() => { said.textContent = "Copied " + b.dataset.copy; }, 50);
+        setTimeout(() => { said.textContent = copied + " " + b.dataset.copy; }, 50);
         // The label may hold a screen-reader-only part; put it back as it was.
         const was = Array.from(b.childNodes);
-        b.textContent = "Copied";
+        b.textContent = copied;
         setTimeout(() => b.replaceChildren(...was), 1500);
       });
     });
@@ -36,8 +39,8 @@
       tick.setAttribute("aria-hidden", "true");
       tick.className = "font-bold text-ink";
       tick.textContent = "✓ ";
-      done.replaceChildren(tick, "Downloaded");
-      if (label) label.textContent = "Download again";
+      done.replaceChildren(tick, a.dataset.done || "Downloaded");
+      if (label) label.textContent = a.dataset.again || "Download again";
     });
   });
 })();
@@ -96,7 +99,9 @@
     if (!main) return false;
     // The panel has its own way back; the page's links back would leave the
     // screen and lose the reader's place.
-    main.querySelectorAll("[data-flow-back], nav[aria-label='Breadcrumb']").forEach((e) => e.remove());
+    // A translated page's breadcrumb has a translated name, so it is
+    // marked data-breadcrumb (an English one keeps its markup as it was).
+    main.querySelectorAll("[data-flow-back], nav[aria-label='Breadcrumb'], nav[data-breadcrumb]").forEach((e) => e.remove());
     // The panel's own h2 names it; the page's h1 would be a second h1 on
     // the screen, so it becomes the panel's second-level heading. The page's
     // <header> was inside <main>; in the dialog it would be a second banner

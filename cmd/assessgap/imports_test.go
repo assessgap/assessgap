@@ -51,8 +51,8 @@ var allowedImports = map[string][]string{
 
 	// Presentation (the read side).
 	"core/packet":        {"core/bor", "core/comps", "core/format"},
-	"internal/mail":      {"core/bor", "core/county", "core/format", "internal/signup"}, // the emails and their sender; Lake's dates from its profile
-	"internal/web/views": {"core/assessor", "core/bor", "core/county", "internal/i18n"}, // county: its pages' URLs (Profile.Path)
+	"internal/mail":      {"core/bor", "core/county", "core/format", "internal/i18n", "internal/signup"}, // the emails and their sender; Lake's dates from its profile; i18n: links in the signup's language
+	"internal/web/views": {"core/assessor", "core/bor", "core/county", "internal/i18n"},                  // county: its pages' URLs (Profile.Path)
 	"internal/web": {"core/address", "core/assessor", "core/bor", "core/comps", "core/county", "core/format", "internal/i18n", "core/illinois",
 		"core/packet", "core/search", "internal/mail", "internal/signup", "internal/web/views"},
 

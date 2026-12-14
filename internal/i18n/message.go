@@ -77,6 +77,10 @@ func cutName(s string, end byte) (string, string, bool) {
 	return s[:i], s[i+1:], true
 }
 
+// EnglishWrap is the wrapper a translation puts around English words in it
+// (catalog.go): the page renders it as <span lang="en">.
+const EnglishWrap = "en"
+
 // Names lists a message's {slots} and <wraps>, sorted, each once, each
 // with the wrappers it sits in: "{n}", "<link>", "<link>{town}". Two
 // languages' versions of a message must have the same, so a translation
@@ -91,6 +95,8 @@ func Names(m string) []string {
 			switch {
 			case p.Slot != "":
 				out = append(out, in+"{"+p.Slot+"}")
+			case p.Wrap == EnglishWrap:
+				walk(p.Children, in) // a translation's own marking, not the message's structure
 			case p.Wrap != "":
 				out = append(out, in+"<"+p.Wrap+">")
 				wraps = append(wraps, p.Wrap)

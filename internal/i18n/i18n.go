@@ -5,7 +5,8 @@
 // It is a leaf: it imports nothing from this module. English is the
 // default and lives at the site's plain URLs; another language lives under
 // its prefix ("/es/…") and only when the server enables it. The evidence
-// report PDF, the CLI and the emails stay English and don't use it.
+// report PDF, the CLI and the emails stay English; the emails use only Path,
+// so their links open the site in the signup's language.
 package i18n
 
 import (
@@ -43,10 +44,6 @@ func (l Lang) Name() string {
 	}
 	return "English"
 }
-
-// Code is the language's tag in capitals ("ES"), for the phone header's
-// compact language links.
-func (l Lang) Code() string { return strings.ToUpper(string(l)) }
 
 // ParseList reads a comma-separated list of languages ("es,pl") for the
 // server's switch. English is always on and may be listed; anything not in
