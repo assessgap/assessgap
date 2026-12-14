@@ -1,7 +1,7 @@
 // Package mail sends AssessGap's few emails through Resend: the confirmation
 // a signup asks for, and for township reminders, one email when the Board of
 // Review opens the township and one 7 days before it closes. Dates come from
-// internal/bor only; a township without posted dates gets nothing. A Lake
+// core/bor only; a township without posted dates gets nothing. A Lake
 // County township's signups get one email when its dates are in the county
 // profile (county.LakeWindows), and nothing until then.
 //
@@ -23,7 +23,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/core/bor"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/signup"
 )
@@ -314,7 +314,7 @@ func (j *Job) lakeNotices(ctx context.Context, c *Counts) error {
 }
 
 // dated is an open window with every date posted. A township the Board
-// opened without dates in internal/bor gets nothing: we never guess a date.
+// opened without dates in core/bor gets nothing: we never guess a date.
 func dated(st bor.Status) bool {
 	return st.State == bor.Open && st.Group != nil && !st.Group.Open.IsZero() && !st.Group.Close.IsZero() && !st.Group.EvidenceDue.IsZero()
 }

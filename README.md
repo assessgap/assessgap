@@ -71,7 +71,7 @@ Without `-db` or `$ASSESSGAP_DB`, `check`, `report`, `serve`, `backtest`, `sampl
 | `internal/live` | Live mode: one home's inputs from the API into an in-memory database |
 | `internal/comps` | The comparison engine: similar homes, statistics, data checks |
 | `internal/search` | Find a parcel by address or PIN (the website and the CLI) |
-| `internal/bor` | Board of Review township calendar and official links |
+| `core/bor` | Board of Review township calendar and official links |
 | `internal/packet` | The evidence report PDF (a small PDF writer, no dependencies) |
 | `internal/web` | The website: Go `net/http`, templ, htmx, Tailwind |
 | `internal/fixture`, `internal/golden`, `testdata/` | A frozen slice of county data for tests, and golden outputs that make any change to a homeowner-facing number a reviewable diff ([testdata/README.md](testdata/README.md)) |

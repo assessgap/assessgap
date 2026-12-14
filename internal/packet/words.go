@@ -3,11 +3,11 @@ package packet
 import (
 	"fmt"
 
+	"github.com/assessgap/assessgap/core/format"
 	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/format"
 )
 
-// Figures use internal/format, as the web page and the CLI do. What is here
+// Figures use core/format, as the web page and the CLI do. What is here
 // is the PDF's own wording and placeholders.
 
 // assessorSearch is where a homeowner finds any PIN's property record.

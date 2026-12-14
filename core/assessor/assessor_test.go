@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/core/bor"
 )
 
 // TestStatusOf uses Bloom's 2026 window (November 3 – December 17, 2026) and

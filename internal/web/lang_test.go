@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/assessgap/assessgap/core/format"
 	"github.com/assessgap/assessgap/internal/fixture"
-	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/store"
 )

@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/assessgap/assessgap/internal/address"
+	"github.com/assessgap/assessgap/core/address"
 )
 
 // condoClass is the Assessor's class for a residential condominium unit, the

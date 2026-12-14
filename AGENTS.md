@@ -17,11 +17,11 @@ AssessGap helps Cook County homeowners appeal their own property assessments by 
 |---|---|
 | `cmd/assessgap`, `internal/cli` | The `assessgap` command |
 | `internal/comps` | The comparison engine: pool, search widening, similarity, statistics, data checks; each county's `Scheme` |
-| `internal/county`, `internal/illinois` | County profiles and the Illinois state layer ([docs/design/multi-county.md](docs/design/multi-county.md)) |
+| `internal/county`, `core/illinois` | County profiles and the Illinois state layer ([docs/design/multi-county.md](docs/design/multi-county.md)) |
 | `internal/lakeingest`, `internal/arcgis` | Lake County's data adapter (hidden until launch) |
 | `internal/ingest` (`build.sql`), `internal/socrata`, `internal/store` | Download county datasets and build the SQLite database |
 | `internal/live` | Live mode: one home's inputs from the county API |
-| `internal/search`, `internal/bor`, `internal/packet` | Address/PIN lookup, Board of Review calendar, the evidence report PDF |
+| `internal/search`, `core/bor`, `internal/packet` | Address/PIN lookup, Board of Review calendar, the evidence report PDF |
 | `internal/web` (`views/*.templ`) | The website |
 | `internal/fixture`, `internal/golden`, `testdata/` | The frozen test fixture and the goldens ([testdata/README.md](testdata/README.md)) |
 | `tools/fixture` | Rebuilds the fixture from a full database |

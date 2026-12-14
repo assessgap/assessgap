@@ -30,7 +30,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/assessgap/assessgap/internal/address"
+	"github.com/assessgap/assessgap/core/address"
 	"github.com/assessgap/assessgap/internal/ingest"
 	"github.com/assessgap/assessgap/internal/store"
 )

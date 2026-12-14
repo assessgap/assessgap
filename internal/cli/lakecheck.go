@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/assessgap/assessgap/core/format"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/county"
-	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/search"
 )
 

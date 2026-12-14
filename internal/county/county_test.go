@@ -3,7 +3,7 @@ package county
 import (
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/core/format"
 	"github.com/assessgap/assessgap/internal/search"
 )
 

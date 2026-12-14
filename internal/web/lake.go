@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/assessgap/assessgap/core/format"
+	"github.com/assessgap/assessgap/core/illinois"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/county"
-	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/i18n"
-	"github.com/assessgap/assessgap/internal/illinois"
 	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/search"
 	"github.com/assessgap/assessgap/internal/web/views"

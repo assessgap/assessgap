@@ -39,16 +39,16 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 | | `internal/packet` | The evidence report PDF: one file per page (`summary.go`, `grid.go`, `steps.go`), the homeowner's answers as added sentences (`owner.go`), with its own minimal PDF writer (`pdf.go`) |
 | Engine and facts | `internal/comps` | The comparison: types (`types.go`), loading (`load.go`), selection (`select.go`), statistics and reasons (`analyze.go`), wording of differences (`describe.go`), scope (`scope.go`) |
 | | `internal/county` | Each county's profile: name, PIN format, stages, appeal bodies, calendar source, and its comparison scheme (`comps.Scheme`). [design/multi-county.md](design/multi-county.md) |
-| | `internal/illinois` | The state layer: what the Property Tax Code sets for every county (PTAB's 30 days, the Board deadline, the level of assessment), cited once |
-| | `internal/bor` | Cook's Board of Review calendar and filing facts, township names, Chicago time |
-| | `internal/assessor` | Assessor appeal windows and reassessment triads (sources in `docs/assessor-filing-facts.md`) |
+| | `core/illinois` | The state layer: what the Property Tax Code sets for every county (PTAB's 30 days, the Board deadline, the level of assessment), cited once |
+| | `core/bor` | Cook's Board of Review calendar and filing facts, township names, Chicago time |
+| | `core/assessor` | Assessor appeal windows and reassessment triads (sources in `docs/assessor-filing-facts.md`) |
 | | `internal/search` | PIN parsing, address lookup, homes first, the property type by Assessor class |
-| | `internal/address` | The unit in a street address: the property address's own ("... AVE 203"), or for the build a condo's from its owner's mailing address when that is the property's own street (`MailUnit`); the mailing address is never stored |
-| | `internal/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
+| | `core/address` | The unit in a street address: the property address's own ("... AVE 203"), or for the build a condo's from its owner's mailing address when that is the property's own street (`MailUnit`); the mailing address is never stored |
+| | `core/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
 | | `internal/i18n` | The website's languages ([design/i18n.md](design/i18n.md)): the message catalog, plural rules, numbers and dates by language, and `Path`, the one function that puts a language in a URL. English is `format`'s output; the PDF, CLI and emails stay English |
 | Data | `internal/socrata` | Socrata API client |
 | | `internal/arcgis` | A public ArcGIS REST layer, page by page, only the fields asked for, with a request cap (Lake County's GIS) |
-| | `internal/pdftext` | A small PDF reader with no dependency: each page's text (`tools/ptab`'s PTAB decisions) or where each character sits (Lake's docket books) |
+| | `core/pdftext` | A small PDF reader with no dependency: each page's text (`tools/ptab`'s PTAB decisions) or where each character sits (Lake's docket books) |
 | | `internal/lakeingest` | Lake County's adapter: the GIS fetch, the optional Data Extract import (an allow-list of columns), `lake.sql` into the same typed tables, and `db lake-validate`'s checks |
 | | `internal/store` | Opening SQLite (pragmas), loading raw CSV pages, the app database's schema and its migration (`app.go`) |
 | | `internal/signup` | The email signups' reads and writes in `app.db`: an address, a township and a reason, never a PIN; the outbox, the per-address guard, the counts |
@@ -100,7 +100,7 @@ cmd/assessgap ─► cli ─► web ─► web/views
 | Typed schema | `ingest/build.sql` |
 | SQLite pragmas | `store/open.go` |
 | Website limits and timeouts | `web/server.go`, `web/limit.go`, `cli/serve.go` |
-| Formatting of money, rates, percents, addresses, PINs | `internal/format`. Each surface keeps only its own wording and its placeholder for an unknown value (`cli/format.go`, `web/report.go`, `packet/words.go`). `comps` keeps its own `money`/`pct`, which round slightly differently, for the reasons text |
+| Formatting of money, rates, percents, addresses, PINs | `core/format`. Each surface keeps only its own wording and its placeholder for an unknown value (`cli/format.go`, `web/report.go`, `packet/words.go`). `comps` keeps its own `money`/`pct`, which round slightly differently, for the reasons text |
 | Database path rules (`-db`, `$ASSESSGAP_DB`, live by default) | `cli/source.go` |
 | Goldens and fixture | `internal/golden/cases.go`, `testdata/` ([testdata/README.md](../testdata/README.md)) |
 
@@ -117,7 +117,7 @@ Counts are source files you edit, not counting generated files (`*_templ.go`, `a
 6. `web/views/types.go`, `web/report.go` (`homeRow`), `web/views/report.templ`: the web grid.
 7. Rebuild the fixture from a full database (`tools/fixture`) and update the goldens, explaining each change.
 
-**Another email** (say "the Assessor has opened your township", once the Assessor's stage is in `internal/bor` or its own package), about 4 files:
+**Another email** (say "the Assessor has opened your township", once the Assessor's stage is in `core/bor` or its own package), about 4 files:
 1. `mail/message.go`: a template and a `Render…` function; its golden in `mail/message_test.go`.
 2. `signup/send.go`: a kind constant. `ClaimNotice` already claims one email per signup, kind and window; the window id for an Assessor stage could be `"<year>-assessor-<township>"`.
 3. `mail/job.go`: in `notices`, when it is due (from the stage's dates, never guessed) and `message` to render it.

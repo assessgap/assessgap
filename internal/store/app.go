@@ -274,7 +274,7 @@ CREATE INDEX IF NOT EXISTS signup_batch ON signup (confirm_batch);
 -- The outbox: one row per email a signup is due, claimed before it is sent.
 -- The unique key is what makes every email go out at most once per signup,
 -- window and kind. win is a Board of Review window, "<session year>-<group>"
--- from internal/bor ("2026-5"), or the attempt ("1", "2", "3") for a
+-- from core/bor ("2026-5"), or the attempt ("1", "2", "3") for a
 -- confirmation. idem is the Resend Idempotency-Key, fixed per row, so a retry
 -- after an unclear outcome (a timeout) can't send twice.
 CREATE TABLE IF NOT EXISTS send (

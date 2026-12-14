@@ -17,10 +17,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/core/bor"
+	"github.com/assessgap/assessgap/core/format"
 	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/fixture"
-	"github.com/assessgap/assessgap/internal/format"
 )
 
 func TestMain(m *testing.M) { os.Exit(fixture.Main(m)) }

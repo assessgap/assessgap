@@ -20,7 +20,7 @@ Paid appeal services sell exactly this work. Every item uses public data in bulk
 |---|---|---|---|---|
 | 3 | [Condos](#3-condos-class-299) | About 457,000 condo units we turn away today | `condo_chars` (have), `bor_appeals` (refilter) | A spike, then one or two runs |
 | 4 | [Two-to-six-flats and mixed use](#4-two-to-six-flats-and-mixed-use-classes-211-and-212) | Small multi-family owners we turn away today | `res_chars` (have) | One run |
-| 5 | 2027 Assessor windows for the City | About half the county's homes, in the City's 2027 reassessment | the Assessor's calendar (watched daily) | One edit of `internal/assessor` per posting |
+| 5 | 2027 Assessor windows for the City | About half the county's homes, in the City's 2027 reassessment | the Assessor's calendar (watched daily) | One edit of `core/assessor` per posting |
 
 Each feature is its own branch off `main`: they don't depend on each other, so they aren't a stack. Number 4 can run alongside any other. Items 1 and 2 below are kept as the record of what was planned.
 
@@ -45,7 +45,7 @@ The CLI report shows the same facts.
 
 It updates once a year, after bills go out, so the section says which bill year the data covers.
 
-**Scope line.** The report states what's recorded and what the published procedure is. It never says "you're owed", "you qualify", "you're eligible for a refund" or a "chance of" anything. Add those phrases to `internal/golden/compliance_test.go`. Keep the Certificate of Error window (tax years) in code with its source link, as `internal/bor` does for the Board of Review calendar, so it's one edit each year.
+**Scope line.** The report states what's recorded and what the published procedure is. It never says "you're owed", "you qualify", "you're eligible for a refund" or a "chance of" anything. Add those phrases to `internal/golden/compliance_test.go`. Keep the Certificate of Error window (tax years) in code with its source link, as `core/bor` does for the Board of Review calendar, so it's one edit each year.
 
 **Tests.**
 - Extend the fixture with PTAXSIM rows for its PINs. Include at least one PIN with a homeowner exemption every year and one missing it for some years.

@@ -7,8 +7,8 @@ import (
 	"os"
 	"time"
 
+	"github.com/assessgap/assessgap/core/format"
 	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/format"
 	"github.com/assessgap/assessgap/internal/ingest"
 	"github.com/assessgap/assessgap/internal/live"
 	"github.com/assessgap/assessgap/internal/search"

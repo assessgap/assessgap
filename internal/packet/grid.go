@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/assessgap/assessgap/core/format"
 	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/format"
 )
 
 // Page 2: the comparable-property grid, on a landscape page.

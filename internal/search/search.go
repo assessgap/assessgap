@@ -9,8 +9,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/assessgap/assessgap/internal/address"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/core/address"
+	"github.com/assessgap/assessgap/core/format"
 )
 
 // Match is one search result.

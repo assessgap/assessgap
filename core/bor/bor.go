@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/illinois"
+	"github.com/assessgap/assessgap/core/illinois"
 	// America/Chicago must load even on a host without zoneinfo: mustLoc's
 	// fixed UTC-6 fallback is an hour off in daylight time, when groups 1-3 close.
 	_ "time/tzdata"

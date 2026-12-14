@@ -5,8 +5,8 @@ import (
 	"github.com/assessgap/assessgap/internal/county"
 	"net/http"
 
-	"github.com/assessgap/assessgap/internal/assessor"
-	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/core/assessor"
+	"github.com/assessgap/assessgap/core/bor"
 	"github.com/assessgap/assessgap/internal/i18n"
 
 	"github.com/assessgap/assessgap/internal/web/views"

@@ -3,7 +3,7 @@ package lakeingest
 import (
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/pdftext"
+	"github.com/assessgap/assessgap/core/pdftext"
 )
 
 // row lays text out at the given positions on one line, a glyph every 4 units.

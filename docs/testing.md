@@ -8,7 +8,7 @@ The suite is deliberately small. Keep it that way: a test that doesn't guard som
 
 - **Comparison math and statistics** (`internal/comps`): the pool, the search widening, the similarity distance, the median, the gap, percentiles, the value at the median rate, the lower-assessed homes, the tiers, the data checks.
 - **Backtest figures** (`internal/cli/eval.go`): the numbers quoted in `docs/methodology.md` and in report text.
-- **Board of Review dates and windows** (`internal/bor`): open, upcoming, closed, days left, time zones.
+- **Board of Review dates and windows** (`core/bor`): open, upcoming, closed, days left, time zones.
 - **PIN and address parsing and search** (`internal/search`): a wrong match shows someone else's home.
 - **The evidence report PDF** (`internal/packet`): it renders, fits its pages, and shows the same figures as the report.
 - **Live mode matching the database** (`internal/live`): the same inputs as a full build.

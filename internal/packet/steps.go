@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
-	"github.com/assessgap/assessgap/internal/format"
+	"github.com/assessgap/assessgap/core/bor"
+	"github.com/assessgap/assessgap/core/format"
 )
 
 // Page 3: the filing steps, from the Board of Review's published rules.

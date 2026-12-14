@@ -24,40 +24,40 @@ var allowedImports = map[string][]string{
 
 	// Leaves: rules, facts and formatting, with no internal imports but format
 	// and the state layer.
-	"internal/illinois": nil, // the state layer: Illinois facts for every county
-	"internal/bor":      {"internal/illinois"},
-	"internal/assessor": nil,
-	"internal/comps":    nil,
-	"internal/format":   nil,
-	"internal/i18n":     nil, // the website's languages: catalog, plurals, number and date formats, URL prefix
-	"internal/address":  nil, // the unit in a street address: the property's, or a condo's from its mailing address
-	"internal/search":   {"internal/address", "internal/format"},
-	"internal/socrata":  nil,
-	"internal/arcgis":   nil, // a public ArcGIS REST layer, page by page
-	"internal/pdftext":  nil, // where each character sits on a PDF's pages (Lake's docket books)
-	"internal/signup":   nil, // the signup table's reads and writes; no PIN, no address in logs
+	"core/illinois":    nil, // the state layer: Illinois facts for every county
+	"core/bor":         {"core/illinois"},
+	"core/assessor":    nil,
+	"internal/comps":   nil,
+	"core/format":      nil,
+	"internal/i18n":    nil, // the website's languages: catalog, plurals, number and date formats, URL prefix
+	"core/address":     nil, // the unit in a street address: the property's, or a condo's from its mailing address
+	"internal/search":  {"core/address", "core/format"},
+	"internal/socrata": nil,
+	"internal/arcgis":  nil, // a public ArcGIS REST layer, page by page
+	"core/pdftext":     nil, // where each character sits on a PDF's pages (Lake's docket books)
+	"internal/signup":  nil, // the signup table's reads and writes; no PIN, no address in logs
 
 	// County profiles: each county's data shape and procedure, above the
 	// engine (docs/design/multi-county.md).
-	"internal/county": {"internal/comps", "internal/illinois"},
+	"internal/county": {"internal/comps", "core/illinois"},
 
 	// Building the database (the write side).
-	"internal/store":   {"internal/signup", "internal/socrata"},                    // signup: the migration checks old addresses
-	"internal/ingest":  {"internal/address", "internal/socrata", "internal/store"}, // address: a condo's unit (Units)
+	"internal/store":   {"internal/signup", "internal/socrata"},                // signup: the migration checks old addresses
+	"internal/ingest":  {"core/address", "internal/socrata", "internal/store"}, // address: a condo's unit (Units)
 	"internal/refresh": {"internal/ingest"},
 	// Lake County's adapter (docs/design/multi-county.md); ingest for SplitSQL.
-	"internal/lakeingest": {"internal/arcgis", "internal/ingest", "internal/pdftext", "internal/store"},
+	"internal/lakeingest": {"internal/arcgis", "internal/ingest", "core/pdftext", "internal/store"},
 	"internal/live":       {"internal/comps", "internal/ingest", "internal/socrata", "internal/store"},
 
 	// Presentation (the read side).
-	"internal/packet":    {"internal/bor", "internal/comps", "internal/format"},
-	"internal/mail":      {"internal/bor", "internal/county", "internal/format", "internal/signup"}, // the emails and their sender; Lake's dates from its profile
-	"internal/web/views": {"internal/assessor", "internal/bor", "internal/county", "internal/i18n"}, // county: its pages' URLs (Profile.Path)
-	"internal/web": {"internal/address", "internal/assessor", "internal/bor", "internal/comps", "internal/county", "internal/format", "internal/i18n", "internal/illinois",
+	"internal/packet":    {"core/bor", "internal/comps", "core/format"},
+	"internal/mail":      {"core/bor", "internal/county", "core/format", "internal/signup"}, // the emails and their sender; Lake's dates from its profile
+	"internal/web/views": {"core/assessor", "core/bor", "internal/county", "internal/i18n"}, // county: its pages' URLs (Profile.Path)
+	"internal/web": {"core/address", "core/assessor", "core/bor", "internal/comps", "internal/county", "core/format", "internal/i18n", "core/illinois",
 		"internal/packet", "internal/search", "internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
-	"internal/cli": {"internal/bor", "internal/comps", "internal/county", "internal/format", "internal/i18n", "internal/ingest", "internal/lakeingest", "internal/live",
+	"internal/cli": {"core/bor", "internal/comps", "internal/county", "core/format", "internal/i18n", "internal/ingest", "internal/lakeingest", "internal/live",
 		"internal/mail", "internal/packet", "internal/refresh", "internal/search", "internal/signup", "internal/store", "internal/web"},
 
 	// Test support, imported only from _test.go files. internal/e2e holds only
@@ -67,14 +67,14 @@ var allowedImports = map[string][]string{
 	"internal/e2e":     nil,
 
 	// Developer tools.
-	"tools/fixture":     {"internal/address", "internal/ingest", "internal/store"}, // address: a mailing address is kept only as its unit
+	"tools/fixture":     {"core/address", "internal/ingest", "internal/store"}, // address: a mailing address is kept only as its unit
 	"tools/lakefixture": {"internal/store"},
 	"tools/methodfigs":  nil,
 	"tools/ogimage":     nil,
 	"tools/prcheck":     nil,
 	"tools/prloc":       nil,
-	"tools/ptab":        {"internal/comps", "internal/pdftext", "internal/store"}, // pdftext: the decisions' text
-	"tools/tune":        {"internal/comps", "internal/ingest", "internal/store"},  // ingest: build.sql's res_char, rerun on 2025 records
+	"tools/ptab":        {"internal/comps", "core/pdftext", "internal/store"},    // pdftext: the decisions' text
+	"tools/tune":        {"internal/comps", "internal/ingest", "internal/store"}, // ingest: build.sql's res_char, rerun on 2025 records
 }
 
 // TestImports fails when a package imports one of this module's packages that
@@ -82,24 +82,55 @@ var allowedImports = map[string][]string{
 // (An entry for a package that doesn't exist yet is allowed, so a branch that
 // adds a package can be listed before it merges.)
 func TestImports(t *testing.T) {
-	for pkg, imports := range moduleImports(t, filepath.Join("..", "..")) {
+	for pkg, imports := range packageImports(t, filepath.Join("..", "..")) {
 		allowed, known := allowedImports[pkg]
 		if !known {
 			t.Errorf("%s is a new package: add it and its allowed imports to allowedImports and docs/architecture.md", pkg)
 			continue
 		}
-		for _, imp := range imports {
-			if !slices.Contains(allowed, imp) {
+		for _, p := range imports {
+			imp, ok := strings.CutPrefix(p, module)
+			if ok && !slices.Contains(allowed, imp) {
 				t.Errorf("%s imports %s, which the dependency rule doesn't allow (docs/architecture.md)", pkg, imp)
 			}
 		}
 	}
 }
 
-// moduleImports maps each package directory under root (as a slash path) to
-// the module packages its non-test files import, sorted. Git-ignored scratch
+// coreModules are the only modules besides the standard library that core
+// packages may import, so that a program built on the core alone needs no
+// more (docs/dev/core-package.md).
+var coreModules = []string{"github.com/dustin/go-humanize", "modernc.org/sqlite"}
+
+// TestCoreDependencies fails when a core package imports a package of this
+// module outside core/ (the site), or a module other than coreModules.
+func TestCoreDependencies(t *testing.T) {
+	for pkg, imports := range packageImports(t, filepath.Join("..", "..")) {
+		if !strings.HasPrefix(pkg, "core/") {
+			continue
+		}
+		for _, p := range imports {
+			if imp, ok := strings.CutPrefix(p, module); ok {
+				if !strings.HasPrefix(imp, "core/") {
+					t.Errorf("%s imports %s: the core never imports the site", pkg, imp)
+				}
+				continue
+			}
+			first, _, _ := strings.Cut(p, "/")
+			if !strings.Contains(first, ".") {
+				continue // the standard library
+			}
+			if !slices.ContainsFunc(coreModules, func(m string) bool { return p == m || strings.HasPrefix(p, m+"/") }) {
+				t.Errorf("%s imports %s: a core package may use only the standard library and %v", pkg, p, coreModules)
+			}
+		}
+	}
+}
+
+// packageImports maps each package directory under root (as a slash path) to
+// the import paths its non-test files use, sorted. Git-ignored scratch
 // directories (data*, bin) are skipped.
-func moduleImports(t *testing.T, root string) map[string][]string {
+func packageImports(t *testing.T, root string) map[string][]string {
 	t.Helper()
 	out := map[string][]string{}
 	fset := token.NewFileSet()
@@ -142,8 +173,8 @@ func moduleImports(t *testing.T, root string) map[string][]string {
 			if err != nil {
 				return err
 			}
-			if imp, ok := strings.CutPrefix(p, module); ok && !slices.Contains(out[pkg], imp) {
-				out[pkg] = append(out[pkg], imp)
+			if !slices.Contains(out[pkg], p) {
+				out[pkg] = append(out[pkg], p)
 			}
 		}
 		return nil

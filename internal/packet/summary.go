@@ -5,9 +5,9 @@ import (
 	"math"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/core/bor"
+	"github.com/assessgap/assessgap/core/format"
 	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/format"
 )
 
 // Page 1: the property, the comparison and the uniformity figure.

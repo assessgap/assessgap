@@ -125,7 +125,7 @@ func TestGoldenWebNoOrphans(t *testing.T) {
 }
 
 // TestGoldenTownships compares the township pages' data on fixed dates with
-// testdata/golden/web/township*.txt: the filing window (from internal/bor)
+// testdata/golden/web/township*.txt: the filing window (from core/bor)
 // and the figures aggregated from the fixture's neighborhoods. Dates are
 // noon in Chicago.
 func TestGoldenTownships(t *testing.T) {

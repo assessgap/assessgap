@@ -12,8 +12,8 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	"context"
 	"fmt"
-	"github.com/assessgap/assessgap/internal/assessor"
-	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/core/assessor"
+	"github.com/assessgap/assessgap/core/bor"
 	"github.com/assessgap/assessgap/internal/county"
 	"github.com/assessgap/assessgap/internal/i18n"
 )

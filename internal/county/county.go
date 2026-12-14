@@ -1,14 +1,14 @@
 // Package county holds each county's profile: what differs between counties
 // in data shape and procedure, above the comparison engine. The engine's half
-// is comps.Scheme; the state's half is internal/illinois.
+// is comps.Scheme; the state's half is core/illinois.
 // docs/design/multi-county.md explains the split and what is generalized.
 package county
 
 import (
 	"strings"
 
+	"github.com/assessgap/assessgap/core/illinois"
 	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/illinois"
 )
 
 // Profile is one county.
@@ -151,5 +151,5 @@ var Cook = Profile{
 		{"Cook County Board of Review", true, "https://www.cookcountyboardofreview.com/"},
 		{"Illinois Property Tax Appeal Board", true, illinois.PTABURL},
 	},
-	Calendar: "internal/bor (the Board's posted township groups) and internal/assessor",
+	Calendar: "core/bor (the Board's posted township groups) and core/assessor",
 }

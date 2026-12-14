@@ -3,7 +3,7 @@ package web
 import (
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/bor"
+	"github.com/assessgap/assessgap/core/bor"
 	"github.com/assessgap/assessgap/internal/i18n"
 )
 

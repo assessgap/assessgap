@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/assessgap/assessgap/internal/pdftext"
+	"github.com/assessgap/assessgap/core/pdftext"
 )
 
 // DocketLine is one line of a Lake County Board of Review docket book: the
