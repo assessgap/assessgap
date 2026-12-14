@@ -97,6 +97,10 @@ func runServe(ctx context.Context, env *Env, args []string) error {
 		if err != nil {
 			job = nil
 			log.Warn("mail not configured: signups are stored, confirmations wait for the sender")
+		} else {
+			// The languages this site serves, which -langs may set apart
+			// from ASSESSGAP_LANGS: a confirmation's links must open here.
+			job.Langs = langs
 		}
 		site.SetMail(&keys, job)
 	} else {

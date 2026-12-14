@@ -97,13 +97,13 @@ func init() {
 		"report.grid.col.total_av":     "Wart. szac. łącznie",
 
 		// ---- "What the Assessor has on file".
-		"report.onfile.heading":        "Co Assessor ma w dokumentacji",
-		"report.onfile.lead":           "Cook County Assessor (urząd szacujący nieruchomości hrabstwa Cook) szacuje dom na podstawie tych danych, dlatego prosimy porównać je ze stanem faktycznym. Różnice względem podobnych domów są normalne. Błędne dane już nie, a o ich poprawienie można poprosić.",
+		"report.onfile.heading":        "Co <en>Assessor</en> ma w dokumentacji",
+		"report.onfile.lead":           "<en>Cook County Assessor</en> (urząd szacujący nieruchomości hrabstwa Cook) szacuje dom na podstawie tych danych, dlatego prosimy porównać je ze stanem faktycznym. Różnice względem podobnych domów są normalne. Błędne dane już nie, a o ich poprawienie można poprosić.",
 		"report.onfile.stand_out#one":  "{n} cecha odbiega od podobnych domów. Prosimy ją sprawdzić.",
 		"report.onfile.stand_out#few":  "{n} cechy odbiegają od podobnych domów. Prosimy je sprawdzić.",
 		"report.onfile.stand_out#many": "{n} cech odbiega od podobnych domów. Prosimy je sprawdzić.",
 		// For screen readers: the table's title.
-		"report.onfile.caption":       "Co Assessor ma w dokumentacji, obok podobnych domów",
+		"report.onfile.caption":       "Co <en>Assessor</en> ma w dokumentacji, obok podobnych domów",
 		"report.onfile.col.detail":    "Cecha",
 		"report.onfile.col.on_file":   "W dokumentacji",
 		"report.onfile.col.typical":   "Typowo dla podobnych domów",
@@ -117,19 +117,19 @@ func init() {
 		"report.correct.lead": "Tak, jak każdy urząd opisuje to na swojej stronie internetowej (sprawdzono {date}).",
 		// The published ways to correct a record.
 		"report.correction.assessor.name": "Poprosić Assessora o poprawienie danych",
-		"report.correction.assessor.text": "Wnioski online Assessora obejmują dla właścicieli domów „Correct Property Characteristics” (korekta cech nieruchomości). Taki wniosek można złożyć o każdej porze roku i nie jest to odwołanie.",
+		"report.correction.assessor.text": "Wnioski online Assessora obejmują dla właścicieli domów „<en>Correct Property Characteristics</en>” (korekta cech nieruchomości). Taki wniosek można złożyć o każdej porze roku i nie jest to odwołanie.",
 		"report.correction.assessor.link": "Wnioski online Assessora",
-		"report.correction.board.name":    "Odwołać się do Board of Review (Komisja Odwoławcza)",
-		"report.correction.board.text":    "W okresie przyjmowania odwołań w gminie Board of Review przyjmuje odwołania z powodu „błędnego opisu nieruchomości, np. powierzchni mieszkalnej w stopach kwadratowych”. Jako dowód sugeruje plan pomiarowy działki (plat of survey), pismo od uprawnionego architekta lub rysunek architekta.",
-		"report.correction.board.link":    "Podstawy odwołania do Board of Review",
+		"report.correction.board.name":    "Odwołać się do <en>Board of Review</en> (Komisja Odwoławcza)",
+		"report.correction.board.text":    "W okresie przyjmowania odwołań w gminie <en>Board of Review</en> przyjmuje odwołania z powodu „błędnego opisu nieruchomości, np. powierzchni mieszkalnej w stopach kwadratowych”. Jako dowód sugeruje plan pomiarowy działki (plat of survey), pismo od uprawnionego architekta lub rysunek architekta.",
+		"report.correction.board.link":    "Podstawy odwołania do <en>Board of Review</en>",
 		"report.correction.coe.name":      "Poprawić rachunek, który już wystawiono",
-		"report.correction.coe.text":      "Certificate of Error (korekta błędu) wydany przez Assessora może skorygować wartość szacunkową po wystawieniu rachunku podatkowego. Jeśli Board of Review rozpatrywała już ten rok, ona także musi go zatwierdzić. Wnioski mogą zostać odrzucone.",
-		"report.correction.coe.link":      "Strona Assessora o Certificate of Error",
+		"report.correction.coe.text":      "<en>Certificate of Error</en> (korekta błędu) wydany przez Assessora może skorygować wartość szacunkową po wystawieniu rachunku podatkowego. Jeśli <en>Board of Review</en> rozpatrywała już ten rok, ona także musi go zatwierdzić. Wnioski mogą zostać odrzucone.",
+		"report.correction.coe.link":      "Strona Assessora o <en>Certificate of Error</en>",
 
 		// ---- "Exemptions on your tax bills". {years} is a span: "2022–2025".
 		"report.exemptions.heading": "Ulgi na rachunkach podatkowych",
 		"report.exemptions.lead":    "Czy każdy rachunek podatkowy z lat {years} uwzględniał ulgę dla właściciela-mieszkańca (homeowner exemption).",
-		"report.exemptions.coe":     "O pominiętą ulgę z tych lat nadal można wystąpić w ramach procedury Certificate of Error u Assessora.",
+		"report.exemptions.coe":     "O pominiętą ulgę z tych lat nadal można wystąpić w ramach procedury <en>Certificate of Error</en> u Assessora.",
 		// Each year's badge.
 		"report.exemptions.on":      "Ulga na rachunku",
 		"report.exemptions.off":     "Brak ulgi na rachunku",
@@ -141,12 +141,12 @@ func init() {
 		"report.exemptions.not_main":      "Według Państwa odpowiedzi 1 stycznia {year} r. nie było to Państwa główne miejsce zamieszkania.",
 		"report.exemptions.not_main_line": "Według Państwa odpowiedzi 1 stycznia żadnego z lat bez ulgi nie było to Państwa główne miejsce zamieszkania.",
 		"report.exemptions.no_bill_why":   "Rok bez rachunku w rejestrze może być rokiem sprzed powstania tego numeru PIN, np. po podziale działki lub przekształceniu budynku w mieszkania (condo), gdy rachunki wystawiano na PIN, z którego ten powstał. Może też chodzić o rok, w którym nieruchomość nie była opodatkowana jako dom, np. pusta działka przed budową domu.",
-		"report.exemptions.coe_link":      "Strona Assessora o Certificate of Error",
+		"report.exemptions.coe_link":      "Strona Assessora o <en>Certificate of Error</en>",
 		// {source} is a dataset's name ("PTAXSIM 2025.0.0").
 		"report.exemptions.source":       "Źródło: {source}, dane Assessora z rachunków podatkowych, do roku podatkowego {year}. Oficjalnym dokumentem jest rachunek podatkowy.",
 		"report.exemptions.others":       "Ulgi dla seniorów, osób z niepełnosprawnościami i weteranów",
 		"report.exemptions.other":        "<strong>{name}:</strong> {who}",
-		"report.exemptions.requirements": "Wymagania dla każdej ulgi (Assessor)",
+		"report.exemptions.requirements": "Wymagania dla każdej ulgi (<en>Assessor</en>)",
 
 		// ---- Recorded sales.
 		"report.sales.heading": "Zarejestrowane sprzedaże tej nieruchomości",
@@ -154,7 +154,7 @@ func init() {
 		"report.sales.row":     "{date}: {price}",
 
 		// ---- The footnote, after engine.disclaimer: which values were used.
-		"report.stage.certified": "Wykorzystano zatwierdzone (certified) wartości Assessora za rok {year}, czyli te, które rozpatruje Board of Review.",
+		"report.stage.certified": "Wykorzystano zatwierdzone (certified) wartości Assessora za rok {year}, czyli te, które rozpatruje <en>Board of Review</en>.",
 		"report.stage.mailed":    "Wykorzystano wartości za rok {year} wysłane przez Assessora pocztą. Zatwierdzone wartości dla tej gminy nie zostały jeszcze opublikowane i mogą się zmienić po odwołaniach do Assessora. Aktualizujemy dane, gdy hrabstwo je publikuje.",
 		"report.problem":         "Coś tu wygląda na błędne? <link>Prosimy napisać do nas</link>, co widać, a sprawdzimy to w danych hrabstwa.",
 		// The subject line of the email the link above starts.

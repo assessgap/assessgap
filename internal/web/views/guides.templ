@@ -173,7 +173,14 @@ templ GuideStep(n string) {
 
 // ext is an official link inside a guide's text, by the site's link rule.
 templ ext(href, text string) {
-	<a href={ templ.SafeURL(href) } target="_blank" rel="noopener">
+	<a
+		href={ templ.SafeURL(href) }
+		target="_blank"
+		rel="noopener"
+		if externalEnglish(ctx, href) {
+			hreflang="en"
+		}
+	>
 		{ text }
 		@newTab()
 	</a>

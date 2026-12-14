@@ -27,6 +27,15 @@ func (s *Server) language(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		l, p := i18n.Split(r.URL.Path, s.langs)
 		if l == i18n.En {
+			// An email sent while a language was on links under its prefix
+			// (internal/mail); after it is turned off, those links still
+			// confirm and unsubscribe, in English. Nothing else under the
+			// prefix is served.
+			if off, rest := i18n.Split(r.URL.Path, i18n.All[1:]); off != i18n.En && (rest == "/confirm" || rest == "/unsubscribe") {
+				r2 := r.Clone(r.Context())
+				r2.URL.Path, r2.URL.RawPath = rest, ""
+				r = r2
+			}
 			next.ServeHTTP(w, r)
 			return
 		}

@@ -234,14 +234,33 @@ const (
 	menuPanelClass   = "absolute inset-x-0 top-full border-b border-stone-200 bg-white shadow-popover"
 )
 
-// The header's language links. On a phone each is a code in the gap between
-// the logo and Menu: two stack (24 px each) below 375 px, where side by
-// side they'd fit with only a few pixels to spare, if at all (one fits
-// across at 320), and sit side by side above it. From sm up they are named
-// in full, like the other header links.
+// The language strip above the header (langStrip): every language by its own
+// name, 44 px tall on a phone and 36 px from sm up. The current language is
+// plain text marked by weight and a 2 px bar, never by color alone; the
+// others are underlined so they read as links (docs/design/i18n.md).
 const (
-	langListClass = "flex flex-col min-[375px]:flex-row min-[375px]:gap-x-1 sm:gap-x-4"
-	langLinkClass = "inline-flex h-6 min-w-6 items-center justify-center rounded-control px-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-100 hover:text-ink min-[375px]:h-10 min-[375px]:px-2 min-[375px]:text-sm sm:px-3 sm:font-normal sm:text-slate-600"
+	langStripClass   = "border-b border-stone-200 bg-stone-50"
+	langStripNav     = "flex items-center justify-end gap-1 text-sm"
+	langStripList    = "flex flex-wrap items-center justify-end"
+	langCurrentClass = "inline-flex min-h-11 items-center px-3 font-semibold text-ink shadow-[inset_0_-2px_0_var(--color-ink)] sm:min-h-9"
+	// The strip's links fill its height, so the focus ring is drawn inside
+	// them: outside, the page's top edge and the header would cover it.
+	langLinkClass = "focus-inset inline-flex min-h-11 items-center rounded-control px-3 text-slate-700 underline underline-offset-4 hover:bg-stone-100 hover:text-ink sm:min-h-9"
+	// The footer's copy, on ink, as tall as the strip's: the current one in
+	// white with a bar, the others as footer links.
+	langFooterCurrent = "inline-flex min-h-11 items-center font-semibold text-white shadow-[inset_0_-2px_0_var(--color-white)] sm:min-h-9"
+	langFooterLink    = "inline-flex min-h-11 items-center hover:text-white hover:underline sm:min-h-9"
+)
+
+// alsoInLinkClass makes a home-page "also in" link a full target: 44 px on
+// a phone, 36 px from sm up, like the language strip.
+const alsoInLinkClass = "inline-flex min-h-11 items-center sm:min-h-9"
+
+// The footer's translation note on a translated page, and its link to the
+// English page: running text on ink, so the link is underlined.
+const (
+	translationNoteClass = "mt-4 max-w-measure text-sm text-stone-400"
+	translationLinkClass = "underline underline-offset-4 hover:text-white"
 )
 
 // footerLinkClass is a link in the footer, on ink.

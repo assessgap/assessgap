@@ -99,12 +99,12 @@ func init() {
 		"report.grid.col.total_av":     "AV total",
 
 		// ---- "Lo que el Assessor tiene registrado".
-		"report.onfile.heading":         "Lo que el Assessor tiene registrado",
-		"report.onfile.lead":            "El Assessor (Tasador) calcula el valor de su vivienda con estos datos, así que compárelos con la realidad. Ser distinta de viviendas similares es normal. Un dato equivocado no lo es, y puede pedir que lo corrijan.",
+		"report.onfile.heading":         "Lo que el <en>Assessor</en> tiene registrado",
+		"report.onfile.lead":            "El <en>Assessor</en> (Tasador) calcula el valor de su vivienda con estos datos, así que compárelos con la realidad. Ser distinta de viviendas similares es normal. Un dato equivocado no lo es, y puede pedir que lo corrijan.",
 		"report.onfile.stand_out#one":   "{n} dato se aparta de lo usual en viviendas similares. Revíselo de nuevo.",
 		"report.onfile.stand_out#other": "{n} datos se apartan de lo usual en viviendas similares. Revíselos de nuevo.",
 		// Para lectores de pantalla: el título de la tabla.
-		"report.onfile.caption":       "Lo que el Assessor tiene registrado, junto a viviendas similares",
+		"report.onfile.caption":       "Lo que el <en>Assessor</en> tiene registrado, junto a viviendas similares",
 		"report.onfile.col.detail":    "Dato",
 		"report.onfile.col.on_file":   "Registrado",
 		"report.onfile.col.typical":   "Lo usual en viviendas similares",
@@ -118,20 +118,20 @@ func init() {
 		"report.correct.lead": "Tal como cada oficina lo describe en su propio sitio web (revisado el {date}).",
 		// Las formas publicadas de corregir un registro. Los nombres de
 		// oficinas, formularios y páginas son los del condado.
-		"report.correction.assessor.name": "Pedir al Assessor que lo corrija",
-		"report.correction.assessor.text": `Los trámites en línea del Assessor incluyen "Correct Property Characteristics" (corregir las características de la propiedad) para propietarios de viviendas. Puede presentarlo en cualquier época del año, y no es una apelación.`,
-		"report.correction.assessor.link": "Los trámites en línea del Assessor",
-		"report.correction.board.name":    "Apelar ante la Board of Review",
-		"report.correction.board.text":    `Mientras su municipio está abierto, la Board of Review (Junta de Revisión) acepta apelaciones por "an incorrect description of property like the square footage of living area" (una descripción incorrecta de la propiedad, como la superficie del área habitable). Como evidencia sugiere un plano de agrimensura, una carta de un arquitecto certificado o un dibujo de un arquitecto.`,
-		"report.correction.board.link":    "Los motivos de apelación de la Board of Review",
+		"report.correction.assessor.name": "Pedir al <en>Assessor</en> que lo corrija",
+		"report.correction.assessor.text": `Los trámites en línea del <en>Assessor</en> incluyen "<en>Correct Property Characteristics</en>" (corregir las características de la propiedad) para propietarios de viviendas. Puede presentarlo en cualquier época del año, y no es una apelación.`,
+		"report.correction.assessor.link": "Los trámites en línea del <en>Assessor</en>",
+		"report.correction.board.name":    "Apelar ante la <en>Board of Review</en>",
+		"report.correction.board.text":    `Mientras su municipio está abierto, la <en>Board of Review</en> (Junta de Revisión) acepta apelaciones por "an incorrect description of property like the square footage of living area" (una descripción incorrecta de la propiedad, como la superficie del área habitable). Como evidencia sugiere un plano de agrimensura, una carta de un arquitecto certificado o un dibujo de un arquitecto.`,
+		"report.correction.board.link":    "Los motivos de apelación de la <en>Board of Review</en>",
 		"report.correction.coe.name":      "Corregir una factura que ya salió",
-		"report.correction.coe.text":      "Un Certificate of Error (Certificado de Error) del Assessor puede corregir un valor tasado después de que se emite la factura de impuestos. Si la Board of Review ya revisó ese año, la Board también tiene que aprobarlo. Las solicitudes pueden ser denegadas.",
-		"report.correction.coe.link":      "La página del Certificate of Error del Assessor",
+		"report.correction.coe.text":      "Un <en>Certificate of Error</en> (Certificado de Error) del <en>Assessor</en> puede corregir un valor tasado después de que se emite la factura de impuestos. Si la <en>Board of Review</en> ya revisó ese año, la <en>Board</en> también tiene que aprobarlo. Las solicitudes pueden ser denegadas.",
+		"report.correction.coe.link":      "La página del <en>Certificate of Error</en> del <en>Assessor</en>",
 
 		// ---- "Exenciones en sus facturas de impuestos". {years} es un período.
 		"report.exemptions.heading": "Exenciones en sus facturas de impuestos",
-		"report.exemptions.lead":    "Si cada factura de impuestos de {years} tuvo la exención de propietario de vivienda (Homeowner Exemption).",
-		"report.exemptions.coe":     "Una que faltó en estos años todavía se puede reclamar con el proceso del Certificate of Error (Certificado de Error) del Assessor.",
+		"report.exemptions.lead":    "Si cada factura de impuestos de {years} tuvo la exención de propietario de vivienda (<en>Homeowner Exemption</en>).",
+		"report.exemptions.coe":     "Una que faltó en estos años todavía se puede reclamar con el proceso del <en>Certificate of Error</en> (Certificado de Error) del <en>Assessor</en>.",
 		// La etiqueta de cada año.
 		"report.exemptions.on":      "Exención en la factura",
 		"report.exemptions.off":     "Sin exención en la factura",
@@ -143,12 +143,12 @@ func init() {
 		"report.exemptions.not_main":      "Usted nos dijo que esta no era su vivienda principal el 1 de enero de {year}.",
 		"report.exemptions.not_main_line": "Usted nos dijo que esta no era su vivienda principal el 1 de enero de ninguno de los años sin la exención.",
 		"report.exemptions.no_bill_why":   "Un año sin factura en el registro puede ser anterior a la existencia de este PIN, como después de una división del lote o una conversión a condominios, cuando las facturas estaban a nombre del PIN de origen. O la propiedad no pagaba impuestos como vivienda ese año, como un lote vacío antes de construir una casa.",
-		"report.exemptions.coe_link":      "La página del Certificate of Error del Assessor",
+		"report.exemptions.coe_link":      "La página del <en>Certificate of Error</en> del <en>Assessor</en>",
 		// {source} es el nombre de un conjunto de datos ("PTAXSIM 2025.0.0").
-		"report.exemptions.source":       "Fuente: {source}, los datos de facturas de impuestos del Assessor, hasta el año fiscal {year}. Su factura de impuestos es el registro oficial.",
+		"report.exemptions.source":       "Fuente: {source}, los datos de facturas de impuestos del <en>Assessor</en>, hasta el año fiscal {year}. Su factura de impuestos es el registro oficial.",
 		"report.exemptions.others":       "Exenciones para personas mayores, personas con discapacidades y veteranos",
 		"report.exemptions.other":        "<strong>{name}:</strong> {who}",
-		"report.exemptions.requirements": "Los requisitos de cada exención (Assessor)",
+		"report.exemptions.requirements": "Los requisitos de cada exención (<en>Assessor</en>)",
 
 		// ---- Ventas registradas.
 		"report.sales.heading": "Ventas registradas de esta propiedad",
@@ -156,8 +156,8 @@ func init() {
 		"report.sales.row":     "{date}: {price}",
 
 		// ---- La nota al pie, después de engine.disclaimer: qué valores se usaron.
-		"report.stage.certified": "Usa los valores certificados de {year} del Assessor, que son los que revisa la Board of Review.",
-		"report.stage.mailed":    "Usa los valores de {year} que el Assessor envió por correo. Los valores certificados de este municipio aún no salen, y pueden cambiar después de las apelaciones ante el Assessor. Actualizamos a medida que el condado publica.",
+		"report.stage.certified": "Usa los valores certificados de {year} del <en>Assessor</en>, que son los que revisa la <en>Board of Review</en>.",
+		"report.stage.mailed":    "Usa los valores de {year} que el <en>Assessor</en> envió por correo. Los valores certificados de este municipio aún no salen, y pueden cambiar después de las apelaciones ante el <en>Assessor</en>. Actualizamos a medida que el condado publica.",
 		"report.problem":         "¿Algo aquí parece incorrecto? <link>Escríbanos</link> con lo que ve, y lo compararemos con los datos del condado.",
 		// El asunto del correo que inicia el enlace de arriba.
 		"report.problem.subject": "Problema con el informe del PIN {pin}",

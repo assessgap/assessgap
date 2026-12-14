@@ -10,7 +10,7 @@ func init() {
 		"nbhd.crumb": "Rejon {code}",
 		"nbhd.h1":    "{place}: odwołania w sprawie podatku od nieruchomości",
 		// <link>: jumps to the search box further down the page.
-		"nbhd.intro":            "Odwołania do Board of Review (Komisja Odwoławcza) w rejonie (neighborhood) {code} wyznaczonym przez Cook County Assessor (urząd szacujący nieruchomości hrabstwa Cook), gmina (township) {township}. Assessor grupuje pobliskie domy w rejony takie jak ten, a nasze sprawdzenie porównuje dom z domami z tego samego rejonu. Nie wiadomo, czy to właściwy rejon? <link>Sprawdź swój dom</link>, a sprawdzenie użyje rejonu, w którym leży ten dom.",
+		"nbhd.intro":            "Odwołania do <en>Board of Review</en> (Komisja Odwoławcza) w rejonie (neighborhood) {code} wyznaczonym przez <en>Cook County Assessor</en> (urząd szacujący nieruchomości hrabstwa Cook), gmina (township) {township}. <en>Assessor</en> grupuje pobliskie domy w rejony takie jak ten, a nasze sprawdzenie porównuje dom z domami z tego samego rejonu. Nie wiadomo, czy to właściwy rejon? <link>Sprawdź swój dom</link>, a sprawdzenie użyje rejonu, w którym leży ten dom.",
 		"nbhd.appeals.heading":  "Właściciele domów, którzy złożyli odwołanie samodzielnie, {years}",
 		"nbhd.appeals.appeals":  "Odwołania",
 		"nbhd.appeals.reduced":  "Z obniżeniem",
@@ -23,14 +23,14 @@ func init() {
 		"nbhd.when.guide_statement": "Pisemne stanowisko",
 		"nbhd.check":                "Sprawdź swój dom",
 		// The township's Board of Review window. {days_left}: "zostało 14 dni".
-		"nbhd.window.open":        "Gmina {township} przyjmuje odwołania do Board of Review do {date} ({days_left}).",
-		"nbhd.window.upcoming":    "Gmina {township} rozpoczyna przyjmowanie odwołań do Board of Review {open} i kończy {close}.",
-		"nbhd.window.closed":      "Okres składania odwołań do Board of Review w gminie {township} w roku {year} zakończył się {date}. Board of Review otworzy ją ponownie w następnej sesji.",
-		"nbhd.window.unscheduled": "Board of Review nie opublikowała jeszcze terminów dla gminy {township}. Można zarejestrować się wstępnie na jej portalu, zanim gmina zacznie przyjmować odwołania.",
+		"nbhd.window.open":        "Gmina {township} przyjmuje odwołania do <en>Board of Review</en> do {date} ({days_left}).",
+		"nbhd.window.upcoming":    "Gmina {township} rozpoczyna przyjmowanie odwołań do <en>Board of Review</en> {open} i kończy {close}.",
+		"nbhd.window.closed":      "Okres składania odwołań do <en>Board of Review</en> w gminie {township} w roku {year} zakończył się {date}. <en>Board of Review</en> otworzy ją ponownie w następnej sesji.",
+		"nbhd.window.unscheduled": "<en>Board of Review</en> nie opublikowała jeszcze terminów dla gminy {township}. Można zarejestrować się wstępnie na jej portalu, zanim gmina zacznie przyjmować odwołania.",
 		// A folded section's summary.
 		"nbhd.fold_summary": "Liczby i położenie domów",
 		// Two tables: appeals by who filed, then where the homes are.
-		"nbhd.table.filers_caption": "Odwołania do Board of Review według tego, kto je złożył",
+		"nbhd.table.filers_caption": "Odwołania do <en>Board of Review</en> według tego, kto je złożył",
 		"nbhd.table.filed_by":       "Kto złożył",
 		"nbhd.table.appeals":        "Odwołania",
 		"nbhd.table.reduced":        "Obniżono",
@@ -43,7 +43,7 @@ func init() {
 		"nbhd.table.share":          "Udział",
 		"nbhd.table.zip":            "ZIP {zip}",
 		"nbhd.table.no_muni":        "Brak miejscowości w danych",
-		"nbhd.notes.appeals":        "Decyzje Board of Review z otwartych danych hrabstwa Cook, lata podatkowe {years}, dla nieruchomości mieszkalnych innych niż mieszkania (condo) w tym rejonie. Odwołanie to jedna nieruchomość w jednym roku podatkowym, więc dom, który odwoływał się dwa razy, liczy się dwa razy. Średnie obniżenie uwzględnia tylko odwołania zakończone obniżeniem, jako odsetek wartości szacunkowej.",
+		"nbhd.notes.appeals":        "Decyzje <en>Board of Review</en> z otwartych danych hrabstwa Cook, lata podatkowe {years}, dla nieruchomości mieszkalnych innych niż mieszkania (condo) w tym rejonie. Odwołanie to jedna nieruchomość w jednym roku podatkowym, więc dom, który odwoływał się dwa razy, liczy się dwa razy. Średnie obniżenie uwzględnia tylko odwołania zakończone obniżeniem, jako odsetek wartości szacunkowej.",
 		// {homes}: a count, "1 234".
 		"nbhd.notes.places": "Miejscowości pochodzą z danych działek Assessora dla {homes} domów jednorodzinnych i szeregowych w tym rejonie. Miejscowość, w której leży mniej niż jedna dziesiąta z nich, nie jest wymieniona.",
 		// The links at the foot of the page, for screen readers.
@@ -66,8 +66,8 @@ func init() {
 		"nbhd.title.short": "{place}: odwołania podatkowe, rejon {code}",
 		"nbhd.title.code":  "Rejon {code}: odwołania w sprawie podatku od nieruchomości",
 		// Search descriptions. {appeals}: a count; {years}: "2023–2025".
-		"nbhd.desc.long":  "{place}, gmina {township}, hrabstwo Cook, rejon {code}: liczba odwołań do Board of Review złożonych samodzielnie w latach {years}: {appeals}, oraz odsetek zakończonych obniżeniem.",
-		"nbhd.desc.short": "{place}, gmina {township}, hrabstwo Cook, rejon {code}: liczba odwołań do Board of Review złożonych samodzielnie w latach {years}: {appeals}.",
+		"nbhd.desc.long":  "{place}, gmina {township}, hrabstwo Cook, rejon {code}: liczba odwołań do <en>Board of Review</en> złożonych samodzielnie w latach {years}: {appeals}, oraz odsetek zakończonych obniżeniem.",
+		"nbhd.desc.short": "{place}, gmina {township}, hrabstwo Cook, rejon {code}: liczba odwołań do <en>Board of Review</en> złożonych samodzielnie w latach {years}: {appeals}.",
 
 		// The list on a township's page. {n}: at least 50.
 		"nbhd.list.intro":    "Wyniki odwołań w każdym rejonie wyznaczonym przez Assessora, w którym właściciele samodzielnie złożyli co najmniej {n} odwołań, według miejscowości w danych działek.",

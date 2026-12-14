@@ -190,7 +190,7 @@ func (s *Server) loadLakeReport(w http.ResponseWriter, r *http.Request) *comps.R
 		// A Cook PIN gets Lake's 404 with the way to its Cook check, as
 		// Lake's search offers (#203).
 		if cook := cookCheckURL(r.PathValue("pin")); cook != "" {
-			s.renderNotFound(w, r, views.LakeNotFound(s.site, cook))
+			s.renderNotFound(w, r, views.LakeNotFound(s.site, cook), cook)
 			return nil
 		}
 		s.notFound(w, r)
@@ -441,7 +441,8 @@ func (s *Server) handleLakePDF(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, packet.ErrUnsupported) {
 		w.WriteHeader(http.StatusNotFound)
 		l := i18n.From(r.Context())
-		s.render(w, r, views.LakeNoReport(s.site, lakeName(l, rep), noReportWhy(l, rep), county.Lake.Path("/check/")+rep.PIN+"/file"))
+		steps := county.Lake.Path("/check/") + rep.PIN + "/file"
+		s.renderSwitch(w, r, views.LakeNoReport(s.site, lakeName(l, rep), noReportWhy(l, rep), steps), steps) // the PDF's URL has no language
 		return
 	}
 	if err != nil {
