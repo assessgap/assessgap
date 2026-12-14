@@ -93,6 +93,14 @@ check_generated() {
 	fi
 }
 
+# examples/consumer is a second app on the core alone, in its own module (so Go
+# refuses any import of internal/): it must build, vet and pass its tests, and
+# its go.mod must list exactly what the core needs. After a change to the
+# root go.mod, run "go mod tidy" in examples/consumer.
+check_consumer() {
+	(cd examples/consumer && go mod tidy -diff && go vet ./... && go test -timeout 10m ./...)
+}
+
 if [ ! -x bin/tailwindcss ]; then
 	if [ "${REQUIRE_TAILWIND:-}" = 1 ]; then
 		scripts/tailwind.sh >/dev/null
@@ -111,6 +119,7 @@ step "golangci-lint $GOLANGCI_LINT_VERSION" lint
 # shellcheck disable=SC2086
 step "go test" go test -timeout 10m $pkgs
 step "generated files up to date" check_generated
+step "examples/consumer (the core alone)" check_consumer
 # shellcheck disable=SC2086
 step "go build" go build $pkgs
 

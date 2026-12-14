@@ -64,6 +64,8 @@ go run ./cmd/assessgap serve -app data-sample/app.db
 Without `-db` or `$ASSESSGAP_DB`, `check`, `report`, `serve`, `backtest`, `sample` and `live-eval` use `./data/cook.db`; the `db` steps take their paths from `-db` or `-data` only. For the whole county, run `assessgap db sync` with no flags: about 45 minutes and 9 GB. `ops/refresh.sh` rebuilds the full database safely (fresh download, validation, atomic swap) using `assessgap db fetch|load|build|validate|finalize`. `assessgap backtest -years 2025` reproduces the methodology's 2025 tables against a full database (`tools/tune` reproduces the tuning; see the methodology).
 
 ## Layout
+The comparison, the county data and the evidence report are public Go packages under `core/`, so other apps can build on them (`examples/consumer` is a small one); the website and the command are built on top of them ([docs/dev/core-package.md](docs/dev/core-package.md)).
+
 | Path | What |
 |---|---|
 | `cmd/assessgap`, `internal/cli` | The `assessgap` command and its subcommands |

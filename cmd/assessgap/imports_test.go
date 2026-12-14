@@ -79,6 +79,10 @@ var allowedImports = map[string][]string{
 	"internal/golden": nil,
 	"internal/e2e":    nil,
 
+	// A second app on the core alone, in its own module (scripts/check.sh
+	// builds and tests it): core packages only.
+	"examples/consumer": {"core/comps", "core/county", "core/format", "core/packet", "core/store"},
+
 	// Developer tools.
 	"tools/fixture":     {"core/address", "core/ingest", "core/store"}, // address: a mailing address is kept only as its unit
 	"tools/lakefixture": {"core/store"},
