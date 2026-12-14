@@ -10,21 +10,23 @@ import (
 	"github.com/assessgap/assessgap/core/store"
 )
 
-// TestVersion: /version names this binary's core and each served county's
-// database build; a database built before builds recorded one says null, and
-// the site still serves.
+// TestVersion: /version names this binary's core and each publicly served
+// county's database build (Lake's only once public); a database built before
+// builds recorded one says null, and the site still serves.
 func TestVersion(t *testing.T) {
 	at := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	fix := core.Info{Tree: "fixture"}
+	cook := &store.BuildInfo{ID: "fixture-cook", County: "il/cook", FirstYear: 2022, LastYear: 2026, BuiltAt: at, Core: fix}
 	for _, c := range []struct {
 		name string
 		url  string
 		want map[string]*store.BuildInfo
 	}{
-		{"cook and lake", newLangSite(t).URL, map[string]*store.BuildInfo{
-			"il/cook": {ID: "fixture-cook", County: "il/cook", FirstYear: 2022, LastYear: 2026, BuiltAt: at, Core: fix},
+		{"cook and public lake", newCountiesSite(t, "", true).URL, map[string]*store.BuildInfo{
+			"il/cook": cook,
 			"il/lake": {ID: "fixture-lake", County: "il/lake", FirstYear: 2024, LastYear: 2026, BuiltAt: at, Core: fix},
 		}},
+		{"lake hidden until launch", newCountiesSite(t, "", false).URL, map[string]*store.BuildInfo{"il/cook": cook}},
 		{"no build record", func() string { ts, _ := serveDB(t, servingDB(t, ServingTables)); return ts.URL }(),
 			map[string]*store.BuildInfo{"il/cook": nil}},
 	} {

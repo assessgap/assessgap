@@ -46,8 +46,15 @@ serving() {
   "$bin" db serving-tables -county "$county" -check "$out.tmp"
   # The build record (build_info) is one of the serving tables, so it ships
   # inside this file. A database built before builds recorded one has none:
-  # say so, and ship it anyway (the site's /version says null).
-  "$bin" db build-info -db "$out.tmp" || echo "warning: $src has no build record; rebuild it to record one" >&2
+  # say so (db build-info exits 3), and ship it anyway (the site's /version
+  # says null). Any other failure stops the sync.
+  local rc=0
+  "$bin" db build-info -db "$out.tmp" || rc=$?
+  case $rc in
+    0) ;;
+    3) echo "warning: $src has no build record; rebuild it to record one" >&2 ;;
+    *) exit "$rc" ;;
+  esac
   mv "$out.tmp" "$out"
   rsync -a --partial --progress "$out" "$host:/tmp/$county.db.new"
 }

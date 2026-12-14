@@ -6,9 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"maps"
 	"net/http"
 
 	"github.com/assessgap/assessgap/core"
+	"github.com/assessgap/assessgap/core/county"
 	"github.com/assessgap/assessgap/core/store"
 )
 
@@ -16,7 +18,7 @@ import (
 // (core.Version) and the build of each county database it serves
 // (store.BuildInfo), so another app on the core can tell whether it computes
 // with the same code and the same data. Nothing in it is about a home or a
-// visitor. A county appears only while the site serves it.
+// visitor. A county appears only while the site serves it publicly.
 type version struct {
 	Core core.Info                   `json:"core"`
 	Data map[string]*store.BuildInfo `json:"data"`
@@ -26,7 +28,13 @@ type version struct {
 func (s *Server) handleVersion(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
-	if err := json.NewEncoder(w).Encode(version{Core: core.Version(), Data: s.builds}); err != nil {
+	data := maps.Clone(s.builds)
+	if !s.lakePublic {
+		// Hidden until launch: /version doesn't announce Lake before the
+		// site-wide search does (PublishLake).
+		delete(data, county.Lake.Key())
+	}
+	if err := json.NewEncoder(w).Encode(version{Core: core.Version(), Data: data}); err != nil {
 		s.Log.Warn("/version not written", "err", err)
 	}
 }

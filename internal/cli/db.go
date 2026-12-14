@@ -326,7 +326,7 @@ func dbServingTables(ctx context.Context, env *Env, args []string) error {
 }
 
 // dbBuildInfo prints the database's build record (store.BuildInfo) as JSON,
-// for ops/deploy/sync-data.sh's log. It fails on a database built before
+// for ops/deploy/sync-data.sh's log. It exits 3 on a database built before
 // builds recorded one.
 func dbBuildInfo(ctx context.Context, env *Env, args []string) error {
 	fl := newFlags(env, "db build-info", "[-db path]")
@@ -340,6 +340,11 @@ func dbBuildInfo(ctx context.Context, env *Env, args []string) error {
 	}
 	defer db.Close()
 	b, err := store.ReadBuildInfo(ctx, db)
+	if errors.Is(err, store.ErrNoBuildInfo) {
+		// Its own status, so sync-data.sh can warn on this and stop on any
+		// other failure.
+		return &exitError{3, fmt.Sprintf("%s: %v", *path, err)}
+	}
 	if err != nil {
 		return fmt.Errorf("%s: %w", *path, err)
 	}

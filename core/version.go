@@ -16,12 +16,14 @@ import (
 	"sync"
 )
 
-// sources are the files under core/ as compiled into this binary. The
-// directory pattern skips names starting with "." or "_" (Go ignores those
-// files too); treeHash also skips tests and testdata. About 0.7 MB of
-// read-only data, read once.
+// sources are the core's Go and SQL files as compiled into this binary,
+// tests included (embed can't leave them out; treeHash does). File patterns,
+// not directories: a directory pattern would fail the build on an empty or
+// junk-only directory and take in ignored files (a stray PDF or database).
+// TestTreeIsDisk fails when a source the patterns miss appears (a deeper
+// package). About 0.7 MB of read-only data, read once.
 //
-//go:embed *
+//go:embed *.go */*.go */*.sql */*/*.go
 var sources embed.FS
 
 // module is this repository's module path.
@@ -30,11 +32,12 @@ const module = "github.com/assessgap/assessgap"
 // Info identifies the core a binary was built from.
 type Info struct {
 	// Tree is the identity to compare: "sha256:" and the hex SHA-256 of the
-	// core's source files (InTree). Two binaries with the same Tree run
-	// the same core code, however they were built (go build, go run, go
-	// test, a dependency, a replace directive, a source archive without
-	// .git); any change to a core source file changes it, and a change
-	// outside core/ (the site, docs) doesn't.
+	// core's source files (InTree). Two binaries with the same Tree were
+	// built from the same core source, however they were built (go build,
+	// go run, go test, a dependency, a replace directive, a source archive
+	// without .git); any change to a core source file changes it, and a
+	// change outside core/ (the site, docs) doesn't. It doesn't cover the
+	// Go toolchain or the dependencies' versions (SQLite's among them).
 	Tree string `json:"tree"`
 	// Module is this module's version as Go recorded it: a pseudo-version
 	// (with "+dirty" for uncommitted changes) when built in a checkout of
@@ -86,10 +89,10 @@ var version = sync.OnceValue(func() Info {
 })
 
 // InTree reports whether a file under core/ (a slash path relative to
-// core/) is part of Tree: every file except tests, testdata and names
-// starting with "." or "_".
+// core/) is part of Tree: the Go and SQL files, except tests, testdata and
+// names starting with "." or "_" (which Go ignores).
 func InTree(name string) bool {
-	if strings.HasSuffix(name, "_test.go") {
+	if strings.HasSuffix(name, "_test.go") || !strings.HasSuffix(name, ".go") && !strings.HasSuffix(name, ".sql") {
 		return false
 	}
 	for _, part := range strings.Split(name, "/") {
