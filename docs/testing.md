@@ -6,11 +6,11 @@ The suite is deliberately small. Keep it that way: a test that doesn't guard som
 
 ## Where tests are worth it
 
-- **Comparison math and statistics** (`internal/comps`): the pool, the search widening, the similarity distance, the median, the gap, percentiles, the value at the median rate, the lower-assessed homes, the tiers, the data checks.
+- **Comparison math and statistics** (`core/comps`): the pool, the search widening, the similarity distance, the median, the gap, percentiles, the value at the median rate, the lower-assessed homes, the tiers, the data checks.
 - **Backtest figures** (`internal/cli/eval.go`): the numbers quoted in `docs/methodology.md` and in report text.
 - **Board of Review dates and windows** (`core/bor`): open, upcoming, closed, days left, time zones.
-- **PIN and address parsing and search** (`internal/search`): a wrong match shows someone else's home.
-- **The evidence report PDF** (`internal/packet`): it renders, fits its pages, and shows the same figures as the report.
+- **PIN and address parsing and search** (`core/search`): a wrong match shows someone else's home.
+- **The evidence report PDF** (`core/packet`): it renders, fits its pages, and shows the same figures as the report.
 - **Live mode matching the database** (`internal/live`): the same inputs as a full build.
 - **HTTP security behaviour** (`internal/web`): rate limits, the client IP behind the proxy, headers, input validation, status codes.
 - **Ingest and build correctness** (`internal/ingest`, `internal/refresh`): what gets downloaded, what `build.sql` keeps, and the refresh's validation and swap.
@@ -22,7 +22,7 @@ If the question is "what does the report say for this home?", the answer belongs
 Use the two data sources for different jobs, and don't mix them:
 
 - **The real-data fixture** (`internal/fixture`, `testdata/fixture/`) for goldens and for tests that need a realistic database. It is frozen; only a deliberate rebuild changes it.
-- **The synthetic builder** (`internal/comps/synthetic_test.go`) for engine edge cases real data can't reach cleanly: 0 or 2 comparable homes, an even-count median, ties, zero square feet, no characteristics row. Expected numbers are worked out by hand in a comment.
+- **The synthetic builder** (`core/comps/synthetic_test.go`) for engine edge cases real data can't reach cleanly: 0 or 2 comparable homes, an even-count median, ties, zero square feet, no characteristics row. Expected numbers are worked out by hand in a comment.
 
 ## Every test must
 
@@ -58,7 +58,7 @@ Each recipe names the layer that owns the behaviour; don't repeat it in the othe
 **A new report field** (a field on `comps.Report` or `comps.Stats`).
 1. Add the field. `go test ./internal/golden ./internal/web` then fails with `field: (new) → value` under each case that has it.
 2. Run `go test ./internal/golden ./internal/web -run Golden -update` and read `git diff testdata/golden`: check a few values by hand against the fixture, and explain them under "Numbers impact".
-3. If no golden case reaches an interesting value (zero, a tie, a boundary), add a synthetic case in `internal/comps/synthetic_test.go` with the arithmetic in a comment, or a new case in `internal/golden/cases.go` if a fixture home shows it.
+3. If no golden case reaches an interesting value (zero, a tie, a boundary), add a synthetic case in `core/comps/synthetic_test.go` with the arithmetic in a comment, or a new case in `internal/golden/cases.go` if a fixture home shows it.
 4. If the website or the terminal text shows it, the web goldens cover `toView`; a figure printed by `assessgap check` (no `-json`) needs a line in `TestCheckText`, because the goldens pin the JSON, not the text.
 
 **A new page** (a route in `internal/web`).
@@ -89,8 +89,8 @@ Step 1 and the details page must show the golden's figures, exactly against a lo
 
 ```sh
 scripts/check.sh                                   # the full gate (what CI runs)
-go test ./internal/comps                           # one package while iterating
-go test ./internal/comps -run Synthetic -v         # one test
+go test ./core/comps                           # one package while iterating
+go test ./core/comps -run Synthetic -v         # one test
 go test ./internal/golden ./internal/web -run Golden -update   # rewrite goldens, deliberately
 ```
 

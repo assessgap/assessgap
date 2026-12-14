@@ -3,7 +3,7 @@ package cli
 import (
 	"sort"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 )
 
 // How the backtest groups and scores appeals. The bucket labels and cut

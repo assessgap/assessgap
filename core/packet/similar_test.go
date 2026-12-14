@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 )
 
 // TestSpan pins where the subject sits among its most similar homes, and

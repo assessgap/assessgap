@@ -27,11 +27,11 @@ var allowedImports = map[string][]string{
 	"core/illinois":    nil, // the state layer: Illinois facts for every county
 	"core/bor":         {"core/illinois"},
 	"core/assessor":    nil,
-	"internal/comps":   nil,
+	"core/comps":       nil,
 	"core/format":      nil,
 	"internal/i18n":    nil, // the website's languages: catalog, plurals, number and date formats, URL prefix
 	"core/address":     nil, // the unit in a street address: the property's, or a condo's from its mailing address
-	"internal/search":  {"core/address", "core/format"},
+	"core/search":      {"core/address", "core/format"},
 	"internal/socrata": nil,
 	"internal/arcgis":  nil, // a public ArcGIS REST layer, page by page
 	"core/pdftext":     nil, // where each character sits on a PDF's pages (Lake's docket books)
@@ -39,7 +39,7 @@ var allowedImports = map[string][]string{
 
 	// County profiles: each county's data shape and procedure, above the
 	// engine (docs/design/multi-county.md).
-	"internal/county": {"internal/comps", "core/illinois"},
+	"core/county": {"core/comps", "core/illinois"},
 
 	// Building the database (the write side).
 	"internal/store":   {"internal/signup", "internal/socrata"},                // signup: the migration checks old addresses
@@ -47,18 +47,18 @@ var allowedImports = map[string][]string{
 	"internal/refresh": {"internal/ingest"},
 	// Lake County's adapter (docs/design/multi-county.md); ingest for SplitSQL.
 	"internal/lakeingest": {"internal/arcgis", "internal/ingest", "core/pdftext", "internal/store"},
-	"internal/live":       {"internal/comps", "internal/ingest", "internal/socrata", "internal/store"},
+	"internal/live":       {"core/comps", "internal/ingest", "internal/socrata", "internal/store"},
 
 	// Presentation (the read side).
-	"internal/packet":    {"core/bor", "internal/comps", "core/format"},
-	"internal/mail":      {"core/bor", "internal/county", "core/format", "internal/signup"}, // the emails and their sender; Lake's dates from its profile
-	"internal/web/views": {"core/assessor", "core/bor", "internal/county", "internal/i18n"}, // county: its pages' URLs (Profile.Path)
-	"internal/web": {"core/address", "core/assessor", "core/bor", "internal/comps", "internal/county", "core/format", "internal/i18n", "core/illinois",
-		"internal/packet", "internal/search", "internal/mail", "internal/signup", "internal/web/views"},
+	"core/packet":        {"core/bor", "core/comps", "core/format"},
+	"internal/mail":      {"core/bor", "core/county", "core/format", "internal/signup"}, // the emails and their sender; Lake's dates from its profile
+	"internal/web/views": {"core/assessor", "core/bor", "core/county", "internal/i18n"}, // county: its pages' URLs (Profile.Path)
+	"internal/web": {"core/address", "core/assessor", "core/bor", "core/comps", "core/county", "core/format", "internal/i18n", "core/illinois",
+		"core/packet", "core/search", "internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
-	"internal/cli": {"core/bor", "internal/comps", "internal/county", "core/format", "internal/i18n", "internal/ingest", "internal/lakeingest", "internal/live",
-		"internal/mail", "internal/packet", "internal/refresh", "internal/search", "internal/signup", "internal/store", "internal/web"},
+	"internal/cli": {"core/bor", "core/comps", "core/county", "core/format", "internal/i18n", "internal/ingest", "internal/lakeingest", "internal/live",
+		"internal/mail", "core/packet", "internal/refresh", "core/search", "internal/signup", "internal/store", "internal/web"},
 
 	// Test support, imported only from _test.go files. internal/e2e holds only
 	// tests (it runs the command as a subprocess) and a doc.go.
@@ -73,8 +73,8 @@ var allowedImports = map[string][]string{
 	"tools/ogimage":     nil,
 	"tools/prcheck":     nil,
 	"tools/prloc":       nil,
-	"tools/ptab":        {"internal/comps", "core/pdftext", "internal/store"},    // pdftext: the decisions' text
-	"tools/tune":        {"internal/comps", "internal/ingest", "internal/store"}, // ingest: build.sql's res_char, rerun on 2025 records
+	"tools/ptab":        {"core/comps", "core/pdftext", "internal/store"},    // pdftext: the decisions' text
+	"tools/tune":        {"core/comps", "internal/ingest", "internal/store"}, // ingest: build.sql's res_char, rerun on 2025 records
 }
 
 // TestImports fails when a package imports one of this module's packages that

@@ -13,11 +13,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/county"
+	"github.com/assessgap/assessgap/core/packet"
 	"github.com/assessgap/assessgap/internal/fixture"
 	"github.com/assessgap/assessgap/internal/golden"
-	"github.com/assessgap/assessgap/internal/packet"
 	"github.com/assessgap/assessgap/internal/store"
 	"github.com/assessgap/assessgap/internal/web"
 )

@@ -23,7 +23,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/internal/ingest"
 	"github.com/assessgap/assessgap/internal/socrata"
 	_ "modernc.org/sqlite"

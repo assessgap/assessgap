@@ -14,7 +14,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 )
 
 // Tuning years and the held-out year. The holdout's appeals and pools are

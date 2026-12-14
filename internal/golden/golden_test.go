@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/packet"
 	"github.com/assessgap/assessgap/internal/cli"
-	"github.com/assessgap/assessgap/internal/comps"
 	"github.com/assessgap/assessgap/internal/fixture"
 	"github.com/assessgap/assessgap/internal/golden"
-	"github.com/assessgap/assessgap/internal/packet"
 )
 
 func TestMain(m *testing.M) { os.Exit(fixture.Main(m)) }

@@ -65,7 +65,7 @@ It updates once a year, after bills go out, so the section says which bill year 
 
 ## 2. What the county has on file
 
-**Why.** A wrong recorded square footage, bathroom count or basement is one of the most common reasons an appeal wins, and correcting a record can matter more than any comparison. Today we flag only a few obvious errors (`characteristicFlags` in `internal/comps/analyze.go`).
+**Why.** A wrong recorded square footage, bathroom count or basement is one of the most common reasons an appeal wins, and correcting a record can matter more than any comparison. Today we flag only a few obvious errors (`characteristicFlags` in `core/comps/analyze.go`).
 
 **What the homeowner sees.** A table, "What the Assessor has on file", always shown: building and land square feet, rooms, bedrooms, full and half baths, basement and its finish, garage, central air, fireplaces and year built. Next to each value is what's typical for similar homes in the neighborhood. The existing please-verify flags move into this table, and a few are added for values far from the neighborhood norm (baths, basement, garage). Below the table, "How to correct a record" gives the published routes: an Assessor appeal or a Board of Review appeal with evidence, and the Certificate of Error process for past years where it applies. Check each route against the agencies' own pages before writing it.
 
@@ -101,7 +101,7 @@ Item 1 serves condo owners before item 3 ships, so build item 1's exemption sect
 **Why.** These are small multi-family owners, often owner-occupied, whom we turn away today.
 
 **Plan.**
-- Add a multi-family class group to `internal/comps/scope.go`.
+- Add a multi-family class group to `core/comps/scope.go`.
 - Compare only within it, never against single-family homes.
 - Match on apartment count (`char_apts`) as well as size and age.
 - Start with 211, and with 212 only where there are no commercial units (`char_ncu` = 0), since a commercial unit changes how the property is valued.

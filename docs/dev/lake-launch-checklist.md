@@ -75,7 +75,7 @@ Put it after Cook's own sync and smoke, so a Lake failure can't roll Cook back. 
 
 ## 5. Enter the 2027 dates (when the county posts them)
 
-Only from the county's posted page (`county.LakeDatesURL`), never from a past year's pattern. In `internal/county/lake.go`:
+Only from the county's posted page (`county.LakeDatesURL`), never from a past year's pattern. In `core/county/lake.go`:
 
 ```go
 var LakeWindows = map[int]map[string]LakeWindow{
@@ -85,7 +85,7 @@ var LakeWindows = map[int]map[string]LakeWindow{
 }
 ```
 
-`go test ./internal/county` checks every entry (a Lake township, both dates, at most 31 days apart). Deploy. Pages show the window, and on the next daytime run each confirmed signup for that township gets one "dates posted" email. A date corrected later sends nothing more: the email links to the township page and the county's own dates page.
+`go test ./core/county` checks every entry (a Lake township, both dates, at most 31 days apart). Deploy. Pages show the window, and on the next daytime run each confirmed signup for that township gets one "dates posted" email. A date corrected later sends nothing more: the email links to the township page and the county's own dates page.
 
 ## 5b. Put Lake in the site-wide search (when the owner decides)
 

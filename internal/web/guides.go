@@ -2,7 +2,7 @@ package web
 
 import (
 	"fmt"
-	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/core/county"
 	"net/http"
 
 	"github.com/assessgap/assessgap/core/assessor"

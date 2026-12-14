@@ -1,6 +1,6 @@
 package i18n
 
-// Las oraciones del motor (internal/comps), que muestran la página de
+// Las oraciones del motor (core/comps), que muestran la página de
 // detalles y la revisión guiada: los motivos del informe, los datos por
 // verificar, el registro junto a viviendas similares, las diferencias entre
 // viviendas, las exenciones de la factura y por qué una propiedad no se puede

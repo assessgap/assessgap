@@ -4,8 +4,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/core/illinois"
-	"github.com/assessgap/assessgap/internal/comps"
 )
 
 // Lake County, Illinois's official pages. The county's site serves automated

@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/county"
 	"github.com/assessgap/assessgap/core/format"
-	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/county"
-	"github.com/assessgap/assessgap/internal/search"
+	"github.com/assessgap/assessgap/core/search"
 )
 
 // runLakeCheck is "check" for Lake County: its own database and scheme. Lake

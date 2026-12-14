@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 )
 
 // TestTukeyTrim: quartiles 10 and 12 (interquartile range 2) keep rates

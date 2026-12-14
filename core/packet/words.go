@@ -3,8 +3,8 @@ package packet
 import (
 	"fmt"
 
+	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/core/format"
-	"github.com/assessgap/assessgap/internal/comps"
 )
 
 // Figures use core/format, as the web page and the CLI do. What is here

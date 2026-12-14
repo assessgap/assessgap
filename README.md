@@ -69,10 +69,10 @@ Without `-db` or `$ASSESSGAP_DB`, `check`, `report`, `serve`, `backtest`, `sampl
 | `cmd/assessgap`, `internal/cli` | The `assessgap` command and its subcommands |
 | `internal/ingest`, `internal/socrata` | Download county datasets from Socrata; build typed, indexed SQLite tables (`build.sql`) |
 | `internal/live` | Live mode: one home's inputs from the API into an in-memory database |
-| `internal/comps` | The comparison engine: similar homes, statistics, data checks |
-| `internal/search` | Find a parcel by address or PIN (the website and the CLI) |
+| `core/comps` | The comparison engine: similar homes, statistics, data checks |
+| `core/search` | Find a parcel by address or PIN (the website and the CLI) |
 | `core/bor` | Board of Review township calendar and official links |
-| `internal/packet` | The evidence report PDF (a small PDF writer, no dependencies) |
+| `core/packet` | The evidence report PDF (a small PDF writer, no dependencies) |
 | `internal/web` | The website: Go `net/http`, templ, htmx, Tailwind |
 | `internal/fixture`, `internal/golden`, `testdata/` | A frozen slice of county data for tests, and golden outputs that make any change to a homeowner-facing number a reviewable diff ([testdata/README.md](testdata/README.md)) |
 | `tools/` | Rebuild the fixture (`fixture`); reproduce the tuning and 2025 holdout (`tune`); the share image (`ogimage`); PR checks (`prcheck`, `prloc`) |

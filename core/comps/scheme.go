@@ -4,7 +4,7 @@ import "strings"
 
 // Scheme is the comparison half of a county's profile: what the engine must
 // know about one county's data and Board to compare its homes. The county
-// profile (internal/county) holds the rest: names, PINs, filing steps and
+// profile (core/county) holds the rest: names, PINs, filing steps and
 // sources. docs/design/multi-county.md explains the split.
 //
 // Cook is the scheme every report used before a second county; its values

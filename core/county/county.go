@@ -7,8 +7,8 @@ package county
 import (
 	"strings"
 
+	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/core/illinois"
-	"github.com/assessgap/assessgap/internal/comps"
 )
 
 // Profile is one county.

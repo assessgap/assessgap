@@ -36,13 +36,13 @@ comps.Report  ──►  web (the guided check and the full report, via web/view
 | | `internal/cli` | Subcommands, flags, database paths, CLI text output, the evaluation commands (flags in `eval.go`; `backtest.go`, `sample.go`, `liveeval.go`, and the backtest's buckets in `buckets.go`) |
 | Presentation | `internal/web` | HTTP server, routes, limits, the guided check (`flow.go`: `/il/cook/check/{pin}` and its screens, answers carried in the URL), the full report's view model (`/il/cook/check/{pin}/details`), the county registry and each county's routes (`counties.go`; every county under `/<state>/<county>/`, [dev/county-urls.md](dev/county-urls.md)), the 301s from pre-move URLs (`canonical.go`), the chart, township pages, signups |
 | | `internal/web/views` | templ templates and the view structs they render (`types.go`) |
-| | `internal/packet` | The evidence report PDF: one file per page (`summary.go`, `grid.go`, `steps.go`), the homeowner's answers as added sentences (`owner.go`), with its own minimal PDF writer (`pdf.go`) |
-| Engine and facts | `internal/comps` | The comparison: types (`types.go`), loading (`load.go`), selection (`select.go`), statistics and reasons (`analyze.go`), wording of differences (`describe.go`), scope (`scope.go`) |
-| | `internal/county` | Each county's profile: name, PIN format, stages, appeal bodies, calendar source, and its comparison scheme (`comps.Scheme`). [design/multi-county.md](design/multi-county.md) |
+| | `core/packet` | The evidence report PDF: one file per page (`summary.go`, `grid.go`, `steps.go`), the homeowner's answers as added sentences (`owner.go`), with its own minimal PDF writer (`pdf.go`) |
+| Engine and facts | `core/comps` | The comparison: types (`types.go`), loading (`load.go`), selection (`select.go`), statistics and reasons (`analyze.go`), wording of differences (`describe.go`), scope (`scope.go`) |
+| | `core/county` | Each county's profile: name, PIN format, stages, appeal bodies, calendar source, and its comparison scheme (`comps.Scheme`). [design/multi-county.md](design/multi-county.md) |
 | | `core/illinois` | The state layer: what the Property Tax Code sets for every county (PTAB's 30 days, the Board deadline, the level of assessment), cited once |
 | | `core/bor` | Cook's Board of Review calendar and filing facts, township names, Chicago time |
 | | `core/assessor` | Assessor appeal windows and reassessment triads (sources in `docs/assessor-filing-facts.md`) |
-| | `internal/search` | PIN parsing, address lookup, homes first, the property type by Assessor class |
+| | `core/search` | PIN parsing, address lookup, homes first, the property type by Assessor class |
 | | `core/address` | The unit in a street address: the property address's own ("... AVE 203"), or for the build a condo's from its owner's mailing address when that is the property's own street (`MailUnit`); the mailing address is never stored |
 | | `core/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
 | | `internal/i18n` | The website's languages ([design/i18n.md](design/i18n.md)): the message catalog, plural rules, numbers and dates by language, and `Path`, the one function that puts a language in a URL. English is `format`'s output; the PDF, CLI and emails stay English |

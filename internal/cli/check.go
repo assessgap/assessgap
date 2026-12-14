@@ -13,9 +13,9 @@ import (
 	"unicode/utf8"
 
 	"github.com/assessgap/assessgap/core/bor"
+	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/core/format"
-	"github.com/assessgap/assessgap/internal/comps"
-	"github.com/assessgap/assessgap/internal/search"
+	"github.com/assessgap/assessgap/core/search"
 )
 
 func runCheck(ctx context.Context, env *Env, args []string) error {

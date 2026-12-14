@@ -10,7 +10,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 )
 
 // The "what the county has on file" backtest (docs/dev/2026-11-30-onfile.md):

@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/core/format"
-	"github.com/assessgap/assessgap/internal/comps"
 )
 
 // NotAffiliated goes on every page.

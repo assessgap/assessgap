@@ -16,8 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         target:
-          - { pkg: ./internal/search, name: FuzzParsePIN }
-          - { pkg: ./internal/search, name: FuzzNormalizeQuery }
+          - { pkg: ./core/search, name: FuzzParsePIN }
+          - { pkg: ./core/search, name: FuzzNormalizeQuery }
           - { pkg: ./internal/web, name: FuzzTownshipSlug }
           - { pkg: ./internal/web, name: FuzzSearchRoute }
           - { pkg: ./internal/web, name: FuzzCheckRoute }

@@ -89,7 +89,7 @@ Generalized now, because Lake needs it:
 
 Not generalized (Cook-only code that Lake doesn't use, left where it is):
 - `core/bor` and `core/assessor`: Cook's Board groups and Assessor calendar. Lake's 18 township windows are a small table in `county.Lake`; a common calendar type can wait for county 3.
-- `internal/live`, `internal/search`'s address spellings, the guides, `/data`, the neighborhood pages and the emails' wording.
+- `internal/live`, `core/search`'s address spellings, the guides, `/data`, the neighborhood pages and the emails' wording.
 - Cook's guided check (`web/flow.go`) and evidence report steps. Lake gets its own short path (layer 4) built from the shared `ui.templ` components, because Lake's procedure differs at almost every step (no Assessor stage, Smartfile, the township grid).
 
 ## Open risks, and when each is settled

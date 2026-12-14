@@ -3,7 +3,7 @@ package views
 import (
 	"context"
 	"encoding/json"
-	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/core/county"
 	"time"
 
 	"github.com/assessgap/assessgap/internal/i18n"

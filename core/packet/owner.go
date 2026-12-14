@@ -3,8 +3,8 @@ package packet
 import (
 	"fmt"
 
+	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/core/format"
-	"github.com/assessgap/assessgap/internal/comps"
 )
 
 // Owner is what the website adds to the report: what the homeowner told its

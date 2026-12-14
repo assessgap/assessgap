@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/assessgap/assessgap/core/bor"
-	"github.com/assessgap/assessgap/internal/county"
+	"github.com/assessgap/assessgap/core/county"
 	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/signup"

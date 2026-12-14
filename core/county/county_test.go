@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/assessgap/assessgap/core/format"
-	"github.com/assessgap/assessgap/internal/search"
+	"github.com/assessgap/assessgap/core/search"
 )
 
 // Cook's PIN format must read and write PINs exactly as search.ParsePIN and

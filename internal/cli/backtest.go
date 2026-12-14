@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 )
 
 // assessgap backtest: the comparison's tiers and groups against actual Board

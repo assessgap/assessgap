@@ -9,7 +9,7 @@ package views
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "github.com/assessgap/assessgap/internal/county"
+import "github.com/assessgap/assessgap/core/county"
 
 // siteHeader is the bar on every Cook page.
 func siteHeader(path string) templ.Component {

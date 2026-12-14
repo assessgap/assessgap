@@ -2,7 +2,7 @@
 
 AssessGap's readers are Cook County homeowners. Most of them have a tax bill in one hand and a phone in the other. Write the way a sharp neighbor who works for the county would explain it at the kitchen table: plainly, briefly, with the number first.
 
-This applies to everything a person reads: pages, report sentences (`internal/comps`), the PDF, CLI output, emails, PR summaries meant for the maintainer. The scope line in [AGENTS.md](../AGENTS.md) still wins. These rules decide how to say a fact, never whether a disclaimer can go.
+This applies to everything a person reads: pages, report sentences (`core/comps`), the PDF, CLI output, emails, PR summaries meant for the maintainer. The scope line in [AGENTS.md](../AGENTS.md) still wins. These rules decide how to say a fact, never whether a disclaimer can go.
 
 ## The rules
 

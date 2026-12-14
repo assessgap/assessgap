@@ -25,7 +25,7 @@ func TestQuotedRatesMatch(t *testing.T) {
 			ProSeWin float64 `json:"pro_se_win"`
 		} `json:"groups"`
 	}
-	if err := json.Unmarshal([]byte(read(t, filepath.Join("..", "web", "methodology.json"))), &figs); err != nil {
+	if err := json.Unmarshal([]byte(read(t, filepath.Join("..", "..", "internal", "web", "methodology.json"))), &figs); err != nil {
 		t.Fatal(err)
 	}
 	var fromJSON []int

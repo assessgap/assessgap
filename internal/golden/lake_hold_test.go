@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/assessgap/assessgap/internal/comps"
+	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/internal/fixture"
 )
 
