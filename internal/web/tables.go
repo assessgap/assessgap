@@ -7,14 +7,19 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+
+	"github.com/assessgap/assessgap/core/comps"
+	"github.com/assessgap/assessgap/core/county"
+	"github.com/assessgap/assessgap/core/store"
 )
 
 // ServingTables are the county tables the website reads, directly or through
 // comps and search: the whole serving database. ops/deploy/sync-data.sh ships
 // exactly these (assessgap db serving-tables), New checks them at startup,
 // and TestServingDB serves a database holding only these. A new query on
-// another table fails that test until the table is added here.
-var ServingTables = []string{
+// another table fails that test until the table is added here. The
+// comparison's own tables (comps.Tables) are always among them.
+var ServingTables = withComps(county.Cook.Scheme, []string{
 	"parcel",         // search, township and neighborhood pages, the report
 	"assessment",     // the report's values
 	"res_char",       // the report's characteristics
@@ -26,24 +31,44 @@ var ServingTables = []string{
 	"data_source",    // the exemptions' source and years
 	"bor_appeal",     // /data's tables and CSVs
 	"ccao_appeal",    // township pages' Assessor appeal outcomes
-}
+})
 
 // OptionalServingTables are shipped with ServingTables, but a database
 // without them still serves, and is healthy: what reads them shows less. A
 // table read by code that must also run on a database synced before the
 // table was shipped goes here.
 var OptionalServingTables = []string{
-	"condo_char", // search results' condo sizes and bedrooms (matchFacts)
+	"condo_char",         // search results' condo sizes and bedrooms (matchFacts)
+	store.BuildInfoTable, // which build the file is (/version); none in a database built before builds recorded it
 }
 
 // LakeServingTables are the tables Lake County's pages read, from lake.db
-// (docs/design/multi-county.md); a Lake sync ships exactly these.
-var LakeServingTables = []string{
+// (docs/design/multi-county.md), the comparison's among them; a Lake sync
+// ships these and LakeOptionalServingTables.
+var LakeServingTables = withComps(county.Lake.Scheme, []string{
 	"parcel",     // search and the check's address
 	"assessment", // the values
 	"res_char",   // the characteristics
 	"sale",       // the recent qualified sale
 	"lake_meta",  // the roll year
+})
+
+// LakeOptionalServingTables are OptionalServingTables' counterpart for Lake.
+var LakeOptionalServingTables = []string{
+	store.BuildInfoTable,
+}
+
+// withComps is site followed by those of comps.Tables(sc) it doesn't list,
+// so a table the comparison starts reading ships and is checked without a
+// second list to update.
+func withComps(sc comps.Scheme, site []string) []string {
+	out := slices.Clone(site)
+	for _, t := range comps.Tables(sc) {
+		if !slices.Contains(out, t) {
+			out = append(out, t)
+		}
+	}
+	return out
 }
 
 // MissingTables lists the ServingTables db doesn't have, in ServingTables'

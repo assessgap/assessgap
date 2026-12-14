@@ -62,6 +62,10 @@ type PINFormat struct {
 // is "/il/cook/townships". Every URL of a county page is built with it.
 func (p *Profile) Path(page string) string { return p.Prefix + page }
 
+// Key is the county's prefix without the slash, "il/cook": its name in a
+// database's build record (store.BuildInfo) and in the site's /version.
+func (p *Profile) Key() string { return strings.TrimPrefix(p.Prefix, "/") }
+
 // Counties are the counties the site knows, in the order pages list them.
 // Which of them a server serves, and to whom, is the server's to decide
 // (web's registry).

@@ -36,6 +36,7 @@ Importable by any Go program; [dev/core-package.md](dev/core-package.md) lists t
 
 | Layer | Package | Job |
 |---|---|---|
+| Identity | `core` | The core's own version (`core.Version`): a hash of its embedded sources, so a program and a database build can name the core they ran ([dev/core-package.md](dev/core-package.md)) |
 | Engine and facts | `core/comps` | The comparison: types (`types.go`), loading (`load.go`), selection (`select.go`), statistics and reasons (`analyze.go`), wording of differences (`describe.go`), scope (`scope.go`) |
 | | `core/county` | Each county's profile: name, PIN format, stages, appeal bodies, calendar source, and its comparison scheme (`comps.Scheme`). [design/multi-county.md](design/multi-county.md) |
 | | `core/illinois` | The state layer: what the Property Tax Code sets for every county (PTAB's 30 days, the Board deadline, the level of assessment), cited once |
@@ -45,7 +46,7 @@ Importable by any Go program; [dev/core-package.md](dev/core-package.md) lists t
 | | `core/address` | The unit in a street address: the property address's own ("... AVE 203"), or for the build a condo's from its owner's mailing address when that is the property's own street (`MailUnit`); the mailing address is never stored |
 | | `core/format` | How figures and names read on every surface: money, rates, percents, the gap, baths, distance, addresses, PINs |
 | Evidence report | `core/packet` | The evidence report PDF: one file per page (`summary.go`, `grid.go`, `steps.go`), the homeowner's answers as added sentences (`owner.go`), with its own minimal PDF writer (`pdf.go`) |
-| Data | `core/store` | Opening SQLite (pragmas) and loading raw CSV pages |
+| Data | `core/store` | Opening SQLite (pragmas), loading raw CSV pages, and each database's build record (`build_info`: `StampBuild`, `ReadBuildInfo`) |
 | | `core/ingest` | Dataset list, the columns we keep, `build.sql`, and condos' units from mailing addresses (`units.go`, after `build.sql`) |
 | | `core/refresh` | Validation and finalizing of a rebuilt database |
 | | `core/live` | One home's data from the API, for live mode: the fetch plan in `live.go` (`Fetch` and its three rounds), the dataset plumbing in `queries.go` |
@@ -141,7 +142,7 @@ Counts are source files you edit, not counting generated files (`*_templ.go`, `a
 3. `mail/job.go`: in `notices`, when it is due (from the stage's dates, never guessed) and `message` to render it.
 4. The site copy that promises it (`NotifyFormFor` in `web/views/pages.templ`) and Privacy. Each email kind added is one more a signup gets per window, so the "at most two" line changes with it.
 
-**A nightly refresh:** the steps exist (`db sync`, `db validate`, `db finalize`, `ops/refresh.sh`, `ops/deploy/sync-data.sh`). What's missing is a scheduler entry and the hand-off from refresh to sync. The served tables are `web.ServingTables` (`assessgap db serving-tables`); `sync-data.sh` ships exactly those, the server checks them at startup and `/healthz` answers 503 naming any that are missing.
+**A nightly refresh:** the steps exist (`db sync`, `db validate`, `db finalize`, `ops/refresh.sh`, `ops/deploy/sync-data.sh`). What's missing is a scheduler entry and the hand-off from refresh to sync. The served tables are `web.ServingTables` (`assessgap db serving-tables`); `sync-data.sh` ships exactly those, the server checks them at startup and `/healthz` answers 503 naming any that are missing. The comparison's own tables (`comps.Tables`) are always among them. Each database carries its build record (`build_info`, shipped with the serving tables), and `/version` answers, as JSON, the core the server was built from and the build of each county database it serves.
 
 **A page:** route in `web/server.go` for a site-wide page, or in its county's routes (`cookRoutes` in `web/counties.go`, `lakeRoutes`) under `county.X.Path(…)` for a county's page, the template in `web/views/pages.templ` (or a new `.templ`), `indexedPaths` in `web/seo.go` for the sitemap, the header or footer in `web/views/nav.go` and `nav.templ`, and `PAGES` in `ops/stats.py`.
 

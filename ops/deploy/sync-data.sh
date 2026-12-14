@@ -44,6 +44,10 @@ serving() {
   [ "$(sqlite3 "$out.tmp" 'PRAGMA integrity_check')" = ok ]
   [ "$(sqlite3 "$out.tmp" "select count(*) from sqlite_master where type='index'")" -ge "$min" ]
   "$bin" db serving-tables -county "$county" -check "$out.tmp"
+  # The build record (build_info) is one of the serving tables, so it ships
+  # inside this file. A database built before builds recorded one has none:
+  # say so, and ship it anyway (the site's /version says null).
+  "$bin" db build-info -db "$out.tmp" || echo "warning: $src has no build record; rebuild it to record one" >&2
   mv "$out.tmp" "$out"
   rsync -a --partial --progress "$out" "$host:/tmp/$county.db.new"
 }

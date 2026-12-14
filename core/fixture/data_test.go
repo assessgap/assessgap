@@ -1,12 +1,38 @@
 package fixture
 
 import (
+	"context"
+	"database/sql"
 	"encoding/csv"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/assessgap/assessgap/core/store"
 )
+
+func TestMain(m *testing.M) { os.Exit(Main(m)) }
+
+// TestBuildRecords: the fixture databases carry build records whose
+// build-dependent values are fixed and whose years are the fixture's.
+func TestBuildRecords(t *testing.T) {
+	for _, c := range []struct {
+		db   func(testing.TB) *sql.DB
+		want store.BuildInfo
+	}{
+		{Open, store.BuildInfo{ID: "fixture-cook", County: "il/cook", FirstYear: 2022, LastYear: 2026, BuiltAt: BuiltAt, Core: Core}},
+		{OpenLake, store.BuildInfo{ID: "fixture-lake", County: "il/lake", FirstYear: 2024, LastYear: 2026, BuiltAt: BuiltAt, Core: Core}},
+	} {
+		got, err := store.ReadBuildInfo(context.Background(), c.db(t))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != c.want {
+			t.Errorf("%s: got %+v, want %+v", c.want.ID, got, c.want)
+		}
+	}
+}
 
 // TestCommittedFixture checks two promises testdata/README.md makes about the
 // committed CSVs, which a rebuild by tools/fixture could quietly break: no

@@ -30,6 +30,7 @@ import (
 	"github.com/assessgap/assessgap/core/comps"
 	"github.com/assessgap/assessgap/core/county"
 	"github.com/assessgap/assessgap/core/packet"
+	"github.com/assessgap/assessgap/core/store"
 	"github.com/assessgap/assessgap/internal/i18n"
 	"github.com/assessgap/assessgap/internal/mail"
 	"github.com/assessgap/assessgap/internal/signup"
@@ -89,6 +90,11 @@ type Server struct {
 	healthMu sync.Mutex
 	problems []string
 
+	// builds are the served databases' build records by county key, read at
+	// startup for /version; nil for a database built before builds
+	// recorded one.
+	builds map[string]*store.BuildInfo
+
 	// now is the clock the guided check and the signup form read the
 	// township's window by: time.Now, or a fixed day in tests.
 	now func() time.Time
@@ -108,6 +114,7 @@ func New(cook, app *sql.DB, dev bool, log *slog.Logger) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
+	s.builds = map[string]*store.BuildInfo{county.Cook.Key(): readBuild(cook, log)}
 	if len(missing) > 0 {
 		log.Error("the county database lacks tables the site reads; /healthz answers 503", "missing", strings.Join(missing, ", "))
 		s.unhealthy("missing tables: " + strings.Join(missing, ", "))
@@ -206,6 +213,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
 	mux.HandleFunc("GET "+IndexNowKeyPath, handleIndexNowKey)
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
+	mux.HandleFunc("GET /version", s.handleVersion)
 	mux.HandleFunc("GET /{$}", s.page(func(r *http.Request) templ.Component { return views.Home(s.site) }))
 	mux.HandleFunc("GET /how-it-works", s.page(func(r *http.Request) templ.Component { return views.HowItWorks(s.site, s.how) }))
 	mux.HandleFunc("GET /methodology", s.page(func(r *http.Request) templ.Component {

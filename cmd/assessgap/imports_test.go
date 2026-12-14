@@ -26,6 +26,7 @@ const module = "github.com/assessgap/assessgap/"
 var allowedImports = map[string][]string{
 	// The core. Leaves: rules, facts and formatting, with no imports but
 	// format, address and the state layer.
+	"core":          nil, // the core's own version (core.Version), from its embedded sources
 	"core/illinois": nil, // the state layer: Illinois facts for every county
 	"core/bor":      {"core/illinois"},
 	"core/assessor": nil,
@@ -44,7 +45,7 @@ var allowedImports = map[string][]string{
 	"core/county": {"core/comps", "core/illinois"},
 
 	// Building the database (the write side).
-	"core/store":   {"core/internal/socrata"},
+	"core/store":   {"core", "core/internal/socrata"},                       // core: the build record names the core that built it
 	"core/ingest":  {"core/address", "core/internal/socrata", "core/store"}, // address: a condo's unit (Units)
 	"core/refresh": {"core/ingest"},
 	// Lake County's adapter (docs/design/multi-county.md); ingest for SplitSQL.
@@ -56,7 +57,7 @@ var allowedImports = map[string][]string{
 
 	// Test support, imported only from _test.go files (this repository's and
 	// other apps'): the frozen fixture databases.
-	"core/fixture": {"core/ingest", "core/lakeingest", "core/store"},
+	"core/fixture": {"core", "core/ingest", "core/lakeingest", "core/store"},
 
 	// The site.
 	"cmd/assessgap":   {"internal/cli"},
@@ -67,11 +68,11 @@ var allowedImports = map[string][]string{
 	// Presentation (the read side).
 	"internal/mail":      {"core/bor", "core/county", "core/format", "internal/i18n", "internal/signup"}, // the emails and their sender; Lake's dates from its profile; i18n: links in the signup's language
 	"internal/web/views": {"core/assessor", "core/bor", "core/county", "internal/i18n"},                  // county: its pages' URLs (Profile.Path)
-	"internal/web": {"core/address", "core/assessor", "core/bor", "core/comps", "core/county", "core/format", "core/illinois", "core/packet", "core/search",
+	"internal/web": {"core", "core/address", "core/assessor", "core/bor", "core/comps", "core/county", "core/format", "core/illinois", "core/packet", "core/search", "core/store",
 		"internal/i18n", "internal/mail", "internal/signup", "internal/web/views"},
 
 	// The command wires everything together.
-	"internal/cli": {"core/bor", "core/comps", "core/county", "core/format", "core/ingest", "core/lakeingest", "core/live", "core/packet", "core/refresh",
+	"internal/cli": {"core", "core/bor", "core/comps", "core/county", "core/format", "core/ingest", "core/lakeingest", "core/live", "core/packet", "core/refresh",
 		"core/search", "core/store", "internal/appdb", "internal/i18n", "internal/mail", "internal/signup", "internal/web"},
 
 	// Test support for the site. internal/e2e holds only tests (it runs the
@@ -119,16 +120,20 @@ func TestImports(t *testing.T) {
 // more (docs/dev/core-package.md).
 var coreModules = []string{"github.com/dustin/go-humanize", "modernc.org/sqlite"}
 
+// isCore reports whether a package path relative to the module is the core:
+// core itself (its version) or a package under core/.
+func isCore(pkg string) bool { return pkg == "core" || strings.HasPrefix(pkg, "core/") }
+
 // TestCoreDependencies fails when a core package imports a package of this
 // module outside core/ (the site), or a module other than coreModules.
 func TestCoreDependencies(t *testing.T) {
 	for pkg, imports := range packageImports(t, filepath.Join("..", "..")) {
-		if !strings.HasPrefix(pkg, "core/") {
+		if !isCore(pkg) {
 			continue
 		}
 		for _, p := range imports {
 			if imp, ok := strings.CutPrefix(p, module); ok {
-				if !strings.HasPrefix(imp, "core/") {
+				if !isCore(imp) {
 					t.Errorf("%s imports %s: the core never imports the site", pkg, imp)
 				}
 				continue

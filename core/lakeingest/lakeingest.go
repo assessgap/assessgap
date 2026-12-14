@@ -64,7 +64,11 @@ const (
 	Docket  = "lake_docket"
 )
 
-// Tables are the typed tables Build creates.
+// County is Lake's key in the build record (store.BuildInfo).
+const County = "il/lake"
+
+// Tables are the typed tables Build creates. It also records the build in
+// store.BuildInfoTable, which isn't a county table.
 var Tables = []string{"parcel", "assessment", "res_char", "sale", "bor_appeal", "lake_meta"}
 
 //go:embed lake.sql
@@ -115,7 +119,8 @@ func Load(db *sql.DB, rawDir string, log func(string, ...any)) error {
 	return nil
 }
 
-// Build turns the raw_lake_* tables into the typed tables. Idempotent.
+// Build turns the raw_lake_* tables into the typed tables, then records the
+// build (store.StampBuild). Idempotent.
 func Build(ctx context.Context, db *sql.DB, log func(string, ...any)) error {
 	// An extract imported before the column list grew gets the new columns
 	// (empty), so lake.sql can read them.
@@ -135,6 +140,11 @@ func Build(ctx context.Context, db *sql.DB, log func(string, ...any)) error {
 			log("%-60.60s %s", firstLine(stmt), d.Round(time.Millisecond))
 		}
 	}
+	b, err := store.StampBuild(ctx, db, County)
+	if err != nil {
+		return err
+	}
+	log("build %s: %s, %d–%d", b.ID, b.County, b.FirstYear, b.LastYear)
 	return nil
 }
 
