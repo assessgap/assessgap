@@ -4,8 +4,21 @@ import (
 	"testing"
 
 	"github.com/assessgap/assessgap/core/format"
+	"github.com/assessgap/assessgap/core/ingest"
+	"github.com/assessgap/assessgap/core/lakeingest"
 	"github.com/assessgap/assessgap/core/search"
 )
+
+// Each county's build records itself under the key its profile answers to,
+// so a database's build record names the county the site serves it as.
+func TestBuildCountyKeys(t *testing.T) {
+	if ingest.County != Cook.Key() || ingest.County != "il/cook" {
+		t.Errorf("ingest.County %q, Cook.Key() %q, want il/cook", ingest.County, Cook.Key())
+	}
+	if lakeingest.County != Lake.Key() || lakeingest.County != "il/lake" {
+		t.Errorf("lakeingest.County %q, Lake.Key() %q, want il/lake", lakeingest.County, Lake.Key())
+	}
+}
 
 // Cook's PIN format must read and write PINs exactly as search.ParsePIN and
 // format.PIN always have, since Cook's URLs and pages use those.

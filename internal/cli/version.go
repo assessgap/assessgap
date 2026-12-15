@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"runtime/debug"
+
+	"github.com/assessgap/assessgap/core"
 )
 
 // Set by release builds:
@@ -21,6 +23,9 @@ func runVersion(_ context.Context, env *Env, args []string) error {
 		return err
 	}
 	fmt.Fprintln(env.Stdout, versionLine())
+	// The core's identity, the same value the site's /version gives and a
+	// database's build record holds (core.Version).
+	fmt.Fprintln(env.Stdout, "core "+core.Version().Tree)
 	return nil
 }
 

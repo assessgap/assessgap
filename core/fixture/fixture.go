@@ -17,7 +17,9 @@ import (
 	"runtime"
 	"sync"
 	"testing"
+	"time"
 
+	"github.com/assessgap/assessgap/core"
 	"github.com/assessgap/assessgap/core/ingest"
 	"github.com/assessgap/assessgap/core/lakeingest"
 	"github.com/assessgap/assessgap/core/store"
@@ -31,6 +33,26 @@ var Dir = func() string {
 
 // LakeDir is testdata/lake/fixture: Lake County's frozen pages.
 var LakeDir = filepath.Join(Dir, "..", "lake", "fixture")
+
+// BuiltAt and Core are the fixture databases' build time and core in their
+// build records (store.BuildInfo), fixed so that nothing built from the
+// fixture changes with the time or the code of the build. Their IDs are
+// "fixture-cook" and "fixture-lake"; the years are the fixture's own.
+var (
+	BuiltAt = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	Core    = core.Info{Tree: "fixture"}
+)
+
+// fixBuild gives db's build record the fixture's fixed values.
+func fixBuild(db *sql.DB, id string) error {
+	ctx := context.Background()
+	b, err := store.ReadBuildInfo(ctx, db)
+	if err != nil {
+		return err
+	}
+	b.ID, b.BuiltAt, b.Core = id, BuiltAt, Core
+	return store.WriteBuildInfo(ctx, db, b)
+}
 
 var (
 	once    sync.Once
@@ -126,6 +148,10 @@ func buildLake() (string, error) {
 		db.Close()
 		return "", err
 	}
+	if err := fixBuild(db, "fixture-lake"); err != nil {
+		db.Close()
+		return "", err
+	}
 	if _, err := db.Exec("PRAGMA wal_checkpoint(TRUNCATE)"); err != nil {
 		db.Close()
 		return "", err
@@ -149,6 +175,10 @@ func build() (string, error) {
 		return "", err
 	}
 	if err := ingest.Build(context.Background(), db, quiet); err != nil {
+		db.Close()
+		return "", err
+	}
+	if err := fixBuild(db, "fixture-cook"); err != nil {
 		db.Close()
 		return "", err
 	}

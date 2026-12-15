@@ -50,6 +50,7 @@ func (s *Server) EnableLake(db *sql.DB) error {
 		return fmt.Errorf("the Lake database has no roll year: %w", err)
 	}
 	s.lake = &lakeSite{db: db, eng: comps.NewFor(db, comps.Lake)}
+	s.builds[county.Lake.Key()] = readBuild(db, s.Log)
 	s.site.Lake = views.LakeSources{DatesURL: county.LakeDatesURL, RulesURL: county.LakeRulesURL, RulesYear: county.LakeRulesYear}
 	return nil
 }

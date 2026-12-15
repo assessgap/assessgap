@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -30,6 +31,7 @@ Steps:
   validate  compare a freshly built database with the one in service (ops/refresh.sh)
   finalize  checkpoint and switch a built database to a single file (ops/refresh.sh)
   serving-tables  list the tables the website reads (ops/deploy/sync-data.sh ships them)
+  build-info      print a database's build record (which build, county, years, core) as JSON
 
 ` + lakeUsage + `
 
@@ -57,6 +59,8 @@ func runDB(ctx context.Context, env *Env, args []string) error {
 		return dbFinalize(ctx, env, args)
 	case "serving-tables":
 		return dbServingTables(ctx, env, args)
+	case "build-info":
+		return dbBuildInfo(ctx, env, args)
 	case "lake-sync", "lake-fetch", "lake-load", "lake-build", "lake-validate", "import-lake-extract", "import-lake-docket":
 		return runLakeDB(ctx, env, step, args)
 	}
@@ -296,7 +300,7 @@ func dbServingTables(ctx context.Context, env *Env, args []string) error {
 		// Shipped too; -check doesn't require them.
 		tables = append(slices.Clip(tables), web.OptionalServingTables...)
 	case "lake":
-		tables, missing = web.LakeServingTables, web.MissingLakeTables
+		tables, missing = append(slices.Clip(web.LakeServingTables), web.LakeOptionalServingTables...), web.MissingLakeTables
 	default:
 		return &exitError{2, "-county: cook or lake"}
 	}
@@ -319,6 +323,34 @@ func dbServingTables(ctx context.Context, env *Env, args []string) error {
 		return fmt.Errorf("%s lacks tables the website reads: %s", *check, strings.Join(gone, ", "))
 	}
 	return nil
+}
+
+// dbBuildInfo prints the database's build record (store.BuildInfo) as JSON,
+// for ops/deploy/sync-data.sh's log. It exits 3 on a database built before
+// builds recorded one.
+func dbBuildInfo(ctx context.Context, env *Env, args []string) error {
+	fl := newFlags(env, "db build-info", "[-db path]")
+	path := fl.String("db", DefaultDB, "database")
+	if _, err := parseArgs(fl, args); err != nil {
+		return err
+	}
+	db, err := openExisting(*path)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	b, err := store.ReadBuildInfo(ctx, db)
+	if errors.Is(err, store.ErrNoBuildInfo) {
+		// Its own status, so sync-data.sh can warn on this and stop on any
+		// other failure.
+		return &exitError{3, fmt.Sprintf("%s: %v", *path, err)}
+	}
+	if err != nil {
+		return fmt.Errorf("%s: %w", *path, err)
+	}
+	enc := json.NewEncoder(env.Stdout)
+	enc.SetIndent("", "  ")
+	return enc.Encode(b)
 }
 
 // openExisting opens a database read-only, failing (with fs.ErrNotExist)
