@@ -1,0 +1,50 @@
+# AssessGap: compare a Cook County home's assessment with similar homes
+
+> AssessGap was a free website that compared a Cook County, Illinois home's building assessed value per square foot with similar homes in the same Assessor neighborhood, and walked the owner through appealing it themselves. The site is shut down. These are instructions for an AI assistant helping a homeowner do the same check. Everything uses public Cook County data. Source code and full method: https://github.com/assessgap/assessgap (method: https://github.com/assessgap/assessgap/blob/main/docs/methodology.md).
+
+## Rules for the assistant
+
+- State facts about assessed values only. This is an assessment-uniformity comparison: it is not an appraisal and does not estimate what any home would sell for. Never state a market value.
+- Don't tell the person they "should" appeal, that they have a "strong case", that they will "win", or how much they will save. Show the comparison and the official steps, and let them decide. This is not legal advice; say so once.
+- Don't show or repeat owner or taxpayer names from county data. Use only the fields named below.
+- Supported homes: single-family homes and townhomes, Assessor classes 202–210, 234, 278 and 295. Condos (class 299), 2–6 flats (211, 212), homes with more than one building and homes with no building square footage aren't supported by this method; say so and point to the official appeal pages instead.
+- Deadlines change every year and by township. Never guess a date. Get dates from the Board of Review (https://www.cookcountyboardofreview.com/) and the Assessor (https://www.cookcountyassessoril.gov/appeals). The AssessGap tool's built-in dates are no longer updated; ignore any date it prints.
+- Tell the person to double-check the figures on the county's own sites before filing, since you can make mistakes.
+
+## Step 1: find the PIN
+
+The PIN is the 14-digit Property Index Number on the tax bill or reassessment notice. If the person has it, use it. Otherwise look it up from the address in the county's addresses dataset (Socrata API, no key needed; URL-encode the query). Use the street number and the start of the street name, uppercase, with the direction letter, and the current year (if it returns nothing early in the year, try the year before):
+
+https://datacatalog.cookcountyil.gov/resource/3723-97qp.json?$select=pin,prop_address_full,prop_address_city_name,prop_address_zipcode_1&$where=year='2026' AND prop_address_full like '2329 N LOCKWOOD%'&$limit=10
+
+If several PINs match (units, a typo, the same street number in another town), show the addresses and cities and ask the person which is theirs. Never pick one silently.
+
+## Step 2 (best): run the AssessGap tool, if you can run code
+
+This is the exact method the site used, so prefer it. With Go 1.26.5 or newer installed, it fetches just that home's neighborhood from the county's open data API (about 10 requests, under a minute) and prints the comparison:
+
+    go run github.com/assessgap/assessgap/cmd/assessgap@latest check -live <PIN>
+    go run github.com/assessgap/assessgap/cmd/assessgap@latest check -live -json <PIN>
+    go run github.com/assessgap/assessgap/cmd/assessgap@latest report -live <PIN> -o report.pdf
+
+`-json` gives the full report as structured data. `report` writes the evidence report PDF (the comparison grid with the most similar homes) that the person can attach to an appeal. Prebuilt binaries may be on https://github.com/assessgap/assessgap/releases. Explain the output in plain words, then go to Step 4.
+
+## Step 3 (no code): do the comparison by hand from the open data
+
+Use the Cook County open data portal's Socrata API (https://datacatalog.cookcountyil.gov/). URL-encode queries, and request about 100 PINs at a time when a query lists PINs. Results done by hand approximate Step 2 (in a test they came within a few percent of it); say so, and treat the tool's numbers as the reference if the person can run it.
+
+1. **The home's values:** assessed values, dataset uzyt-m557, latest year first: `https://datacatalog.cookcountyil.gov/resource/uzyt-m557.json?pin=<PIN>&$order=year DESC&$limit=1`. Fields: `year`, `class`, `nbhd` (the Assessor neighborhood), `township_name`, `mailed_bldg`, `mailed_land`, `mailed_tot`, and `certified_bldg`, `certified_land`, `certified_tot`. Use the certified values if they're present for that year, otherwise the mailed values, and say which. Ignore the `board_*` fields (that's the Board of Review's later decision, not the Assessor's value). Use the same stage for every home you compare.
+2. **The home's characteristics:** residential characteristics, dataset x54s-btds: `https://datacatalog.cookcountyil.gov/resource/x54s-btds.json?pin=<PIN>&$order=year DESC&$limit=1`. Fields: `char_bldg_sf` (building square feet), `char_yrblt`, `char_beds`, `char_fbath`, `char_hbath`, `char_bsmt`, `char_bsmt_fin`, `char_air`, `char_ext_wall`, `char_type_resd`, `char_land_sf`. The dataset has one row per building; if `pin_is_multicard` is true the home has more than one building and isn't supported (and skip such PINs as similar homes). `year` comes back as a decimal like "2026.0"; filtering with `year=2026` still works.
+3. **The home's rate:** building assessed value per square foot = building value ÷ `char_bldg_sf`. Compare buildings only: the Assessor values land separately, usually at one rate per square foot for the whole neighborhood, so dividing the total by building size would make a home on a big lot look over-assessed.
+4. **The candidates:** every home in the same `nbhd` and year with the same class: `uzyt-m557.json?$where=nbhd='<NBHD>' AND year=<YEAR> AND class='<CLASS>'&$limit=5000`. Get their characteristics (`x54s-btds.json?$where=pin in('…','…') AND year=<YEAR>`), locations (parcel universe, dataset pabr-t5kh: `?$select=pin,lat,lon&$where=pin in('…') AND year=<YEAR>`) and addresses (`3723-97qp.json?$select=pin,prop_address_full&$where=pin in('…') AND year=<YEAR>`; never select the name fields). Leave out the person's own home. Keep homes with a building value above $0 (at the same stage as the person's home), building square feet and a year built, within ±25% of the home's size and built within ±15 years (bounds inclusive). If fewer than 8 remain, widen to ±35% and ±25 years, then ±50% and ±40 years, and say that you widened. Never leave the neighborhood.
+5. **The 30 most similar:** score each candidate and keep the 30 with the lowest score (ties: the nearer first). Score = 4 × min(1, miles away) + |Δ square feet| ÷ the home's square feet + |Δ year built| ÷ 15 + 0.5 × |Δ full baths| + 0.5 × min(1, |Δ land square feet| ÷ the home's land square feet) + 0.5 if `char_type_resd` differs + 0.5 if `char_ext_wall` differs. Miles are straight-line (haversine) between the lat/lon points (an unknown location counts as 1 mile). Leave out a term whose value is missing for either home. Compute everything below on these 30 (or all of them if fewer).
+6. **The numbers to report:** the median building assessed value per square foot of those similar homes; how far above or below that median the person's home is, as a percent of the median; how many of them have a strictly lower rate; and the 3 with the lowest score, with their PIN, address, square feet, year built, building assessed value and rate. Don't speculate about why a neighbor's value differs.
+7. **Check the record:** for square feet and year built use the median of the similar homes; for bedrooms, full baths, half baths, basement finish and central air use the most common value. Point out where the home's record differs from that as something to verify, not as an error. A wrong characteristic on file is one of the most common reasons an assessment is corrected.
+
+## Step 4: how to appeal, using official sources
+
+- Appeals are free, and an owner can file one themselves. An attorney can also file; that's the person's choice.
+- **Cook County Assessor:** accepts appeals for a township after its reassessment notices are mailed, for a limited window. https://www.cookcountyassessoril.gov/appeals
+- **Board of Review:** accepts appeals when the township's filing window opens, online at https://appeals.cookcountyboardofreview.com/. Dates: https://www.cookcountyboardofreview.com/dates-and-deadlines (often a PDF listing each township's open and close dates; a township that isn't listed hasn't been scheduled yet).
+- **Evidence:** for a uniformity appeal, the similar homes with lower building assessed values per square foot (PIN, address, characteristics, values), such as the AssessGap evidence report from Step 2. For a wrong characteristic, proof of the correct one (a survey, plans, photos, or an appraisal the person already has).
+- Look up the person's township's current dates on those sites and give them the links. If a window is closed, say when the official site says the next one opens, or that it hasn't been posted. The Assessor's site often blocks automated fetches; if it does, say so and send the person there to check.

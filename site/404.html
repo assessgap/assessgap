@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AssessGap is shut down</title>
+<meta name="description" content="AssessGap, a free Cook County property assessment comparison, is shut down. You can still run the same check with your own AI assistant or from your computer.">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="Instructions for AI assistants">
+<style>
+  :root { color-scheme: light dark; --fg: #1e293b; --muted: #475569; --bg: #ffffff; --card: #f1f5f9; --link: #1d4ed8; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #e2e8f0; --muted: #94a3b8; --bg: #0f172a; --card: #1e293b; --link: #93c5fd; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); }
+  main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 1.25rem; }
+  h2 { font-size: 1.2rem; margin: 2.25rem 0 0.5rem; }
+  a { color: var(--link); text-underline-offset: 2px; }
+  pre { background: var(--card); padding: 1rem; border-radius: 0.5rem; white-space: pre-wrap; word-break: break-word; font-size: 0.9rem; line-height: 1.5; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .small { color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Sorry, I had to shut AssessGap down</h1>
+
+<p>Some unexpected busyness in life is taking priority, and I can't keep the site running the way it deserves. Thanks to everyone who used it to check their assessment.</p>
+
+<p>The good news is that everything it did still works without me. The data is all public from Cook County, and the code is open source on <a href="https://github.com/assessgap/assessgap">GitHub</a>. If you use an AI assistant (ChatGPT, Claude, Gemini or similar), you can point it at this site, give it your address, and it can follow the same steps the site used.</p>
+
+<h2>Use your own AI assistant</h2>
+
+<p>Copy this into your assistant and fill in your address. It works best with one that can browse the web, and best of all with one that can run code.</p>
+
+<pre><code>Read https://assessgap.com/llms.txt and follow it to compare my home's
+property assessment with similar homes in Cook County.
+My address is: [your street address, city, ZIP]</code></pre>
+
+<p>Your assistant will look up your PIN, compare your home's assessed value per square foot with similar homes in your neighborhood, and walk you through how to file an appeal yourself with the Assessor or the Board of Review. AI assistants can make mistakes, so check the numbers against the county's own sites before you file.</p>
+
+<h2>Or run it yourself</h2>
+
+<p>If you're comfortable with a terminal, the same check runs on your computer in about a minute, straight from the county's open data. Install <a href="https://go.dev/dl/">Go</a>, then run this with the 14-digit PIN from your tax bill.</p>
+
+<pre><code>go run github.com/assessgap/assessgap/cmd/assessgap@latest check -live 13331030130000
+go run github.com/assessgap/assessgap/cmd/assessgap@latest report -live 13331030130000 -o report.pdf</code></pre>
+
+<p>The second line makes the evidence report PDF. The tool's built-in appeal dates are no longer updated, so always get dates from the <a href="https://www.cookcountyboardofreview.com/">Board of Review</a> and the <a href="https://www.cookcountyassessoril.gov/">Assessor</a> directly.</p>
+
+<h2>Where to file</h2>
+
+<p>Appeals are free and you can file them yourself. The <a href="https://www.cookcountyassessoril.gov/appeals">Cook County Assessor</a> takes appeals after your reassessment notice is mailed, and the <a href="https://www.cookcountyboardofreview.com/">Board of Review</a> takes them when your township's window opens, through its <a href="https://appeals.cookcountyboardofreview.com/">online filing system</a>.</p>
+
+<p class="small">AssessGap compared assessed values only. It was never an appraisal or legal advice, and the same goes for anything your assistant tells you using these steps. This site has no cookies, tracking or sign-ups. Email reminders have stopped, and the signup list was deleted. Questions or bugs can go to <a href="https://github.com/assessgap/assessgap/issues">GitHub issues</a>, though I may be slow to answer. © AssessGap LLC.</p>
+</main>
+</body>
+</html>
