@@ -1,0 +1,11 @@
+// The shutdown page on Cloudflare (site/README.md). For a Workers project with
+// static assets: serve site/, and answer unknown paths (every old link) with
+// site/404.html instead of an empty 404. A Pages project ignores this file.
+{
+  "name": "assessgap",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page"
+  }
+}
